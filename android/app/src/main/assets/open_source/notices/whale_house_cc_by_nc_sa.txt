@@ -1,0 +1,20 @@
+鲸屋 3D 场景 / 鲸鱼娘角色模型 —— 授权与署名
+
+角色模型：Deepseek-Dafeiyu-Chibi-3D-Model v1.0.2
+作者：PekolandBBQ
+https://github.com/PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model
+
+形象原型：上善无形（bilibili 4456176）、ZipZipPipe（bilibili 4168597）
+
+许可：CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+本 APP 对该模型仅做动画裁剪与贴图降采样，未修改几何、UV、蒙皮与动画曲线；
+场景（海边木屋、海面、灯光、铭牌、UI）为本项目代码生成，未引入原仓库 AGPL-3.0 的小屋/庭院资产。
+
+· 署名：必须保留上述作者与来源。
+· 非商业：不得用于付费、内购、广告分成或企业分发；商用须另行取得权利人书面授权。
+· 相同方式共享：对本模型的演绎作品须以 CC BY-NC-SA 4.0 分发。
+
+围裙上的 DeepSeek 鲸鱼标识属品牌资产，公开或商用前请自行确认标识使用规范。
+本说明不构成法律意见。

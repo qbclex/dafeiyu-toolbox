@@ -1,0 +1,83 @@
+# 大肥鱼工具箱
+
+一款面向日常使用的 Android 工具箱，包含 205 个工具、25 个分类。绝大多数功能可离线使用，无需登录账号。
+
+<p>
+  <img src="docs/screenshots/home.png" width="24%" />
+  <img src="docs/screenshots/categories.png" width="24%" />
+  <img src="docs/screenshots/settings.png" width="24%" />
+  <img src="docs/screenshots/dark.png" width="24%" />
+</p>
+
+## 功能特性
+
+- **205 个工具 / 25 个分类**：壁纸、影视、音乐、游戏、查询、文本编码、文件工具、调试组件等。
+- **工作台**：问候卡、收藏、推荐与快捷入口；底部胶囊导航。
+- **收藏**：分类页长按或点星标收藏，展示在工作台收藏卡，使用 SharedPreferences 持久化。
+- **深色模式**：一键切换，状态栏与导航栏图标自动适配。
+- **双形象**：鲸鱼娘（图标、问候头像、设置/关于）与胖鲸（收藏空态、分类页、波浪页脚）。
+- **肥鱼小屋**：设置页横幅进入的离线 3D 鲸屋，支持拖动旋转、双指缩放、切换心境与角色互动；「图标底色跟随主题」可在设置 · 主题与外观中关闭。
+- **阅读与学习**：小说阅读（热榜、热门推荐、多源搜索、书架/历史/下载/阅读器，含 11 套字体、竹子纹理、章节拖动、听书与自动阅读）；学习分类 7 个工具（专注时刻 / 作业待办 / 公式速查 / 单词 / ZZUPocket / 学习资源 / RUNSHOT）。
+- **音乐**：三源自动匹配整首播放，提供标准 / 高品质 / 无损三档；首页榜单与推荐歌单带封面预加载。
+- **影视**：豆瓣推荐与多线路片源搜索，使用 ExoPlayer 播放，倍速与全屏控制条集成在画面内。
+- **无需登录**：本地工具直接可用，不依赖账号体系。
+
+## 下载与安装
+
+在 [Releases](https://github.com/qbclex/dafeiyu-toolbox/releases) 页面下载最新 APK 安装即可；本地构建产物位于 `dist/`。
+
+```bash
+adb install -r dist/dafeiyu-toolbox-1.7.0.apk
+adb shell am start -n com.dafeiyu.toolbox/com.dafeiyu.toolsapp.MainActivity
+```
+
+应用 ID 为 `com.dafeiyu.toolbox`，代码包名为 `com.dafeiyu.toolsapp`。
+
+## 本地构建
+
+环境要求：JDK 21、Android SDK 37、Gradle 9.8.2（AGP 9.2.1，内置 Kotlin）。
+
+```bash
+cd android
+./gradlew :app:assembleDebug
+```
+
+- `minSdk 26 / targetSdk 36 / compileSdk 37`
+- 依赖版本见 `android/gradle/libs.versions.toml`，其余传递依赖以 constraints 固定。
+- 工程位于中文路径下时，`gradle.properties` 已配置 `android.overridePathCheck=true`；如仍遇到资源编译问题，建议将工程复制到纯 ASCII 路径构建。
+
+构建类型：
+
+| 类型 | 说明 |
+| --- | --- |
+| `debug` | 不裁剪资源与代码，便于调试 |
+| `release` | 启用 R8 裁剪、混淆与资源压缩 |
+| `showcase` | 演示用构建，预置肥鱼小屋门牌号，不对外发布 |
+
+## 工程结构
+
+```
+android/app/src/main/java/com/dafeiyu/toolsapp/
+├── MainActivity.kt               # 应用入口
+├── navigation/                   # 路由注册表与导航宿主
+├── ui/shell/                     # 主题、工作台、分类、设置与小屋外壳
+├── ui/                           # 通用组件与占位页
+└── feature/                      # 各工具模块
+```
+
+工具页面按分类组织在 `feature/` 下；新增工具时同步更新 `navigation/RouteRegistry.kt` 与 `navigation/AppNavHost.kt`。
+
+## 测试说明
+
+- 205 个工具入口均在 Android 模拟器上完成实际打开验证，无崩溃、无空白页、无无效内容。
+- 发布构建已在 API 37 模拟器上完成冒烟测试。
+
+## 素材与许可
+
+- **代码**：MIT，见 [LICENSE](LICENSE)。
+- **鲸鱼娘形象**：CC BY-NC-SA 4.0，仅限非商业使用。署名：角色形象 上善无形（原创 OC「溟月」）；DeepSeek 元素二创 ZipZipPipe；改进版修复 QYQCAMIAO。详见 [NOTICE](NOTICE.md)。
+- **胖鲸形象**：由本项目基于公开形象生成并处理为透明底，仅用于本项目的非商业展示。
+
+## 免责声明
+
+本项目仅供技术学习与个人使用，不得用于商业用途。工具聚合的数据来自公开接口，使用时请遵守各平台服务条款与当地法律法规。

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="toolbox_updates" path="update/" />
+    <cache-path name="video_install" path="video_app_install/" />
+    <cache-path name="shared_apks" path="shared_apks/" />
+    <cache-path name="shared_icons" path="shared_icons/" />
+    <cache-path name="shared_images" path="shared_images/" />
+    <cache-path name="shared_text" path="shared_text/" />
+    <cache-path name="notes_share" path="notes_share/" />
+    <cache-path name="notes_share_card" path="notes_share_card/" />
+    <cache-path name="bead_export" path="bead_export/" />
+    <cache-path name="web_upload" path="web_upload/" />
+    <files-path name="pdfs" path="pdfs/" />
+    <files-path name="download_exports" path="download_exports/" />
+    <external-files-path name="app_downloads" path="Download/" />
+    <external-path name="legacy_downloads" path="Download/大肥鱼/" />
+    <external-path name="legacy_pictures" path="Pictures/大肥鱼/" />
+    <external-path name="legacy_weather" path="Pictures/中央气象台/" />
+</paths>

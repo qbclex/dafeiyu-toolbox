@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="exo_black_opacity_60">#98000000</color>
+    <color name="exo_black_opacity_70">#b3000000</color>
+    <color name="exo_bottom_bar_background">#b0000000</color>
+    <color name="exo_edit_mode_background_color">#fff4f3f0</color>
+    <color name="exo_styled_error_message_background">#80808080</color>
+    <color name="exo_white">#ffffff</color>
+    <color name="exo_white_opacity_70">#b3ffffff</color>
+    <color name="ic_launcher_background">#F7F2E8</color>
+    <color name="splash_logo_tint">#2f6249</color>
+    <color name="splash_screen_background">#e7f3e9</color>
+</resources>

@@ -1,0 +1,35 @@
+# 本地工作文件（不公开）
+work/
+.workbuddy/
+vibe_images/
+.probe/
+*.latest.apk
+/*.apk
+/android/reference/
+/report/
+
+# 构建产物与本地配置
+**/build/
+**/.gradle/
+android/local.properties
+*.hprof
+*.log
+
+# 仓库根目录下的临时验证截图
+/*.png
+/*.jpg
+/*.xml
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+dist/*.apk
+
+# 鲸屋 3D 交付包原件与建模工作区（运行所需文件已打进 app assets）
+/肥鱼小屋3D模型/
+
+# 汇报用截图与录屏素材
+/展示图.zip
+/展示图/

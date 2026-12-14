@@ -1,0 +1,3090 @@
+[
+  {
+    "group": "androidx.activity",
+    "name": "activity",
+    "version": "1.13.0",
+    "projectName": "Activity",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.13.0/activity-1.13.0.pom"
+  },
+  {
+    "group": "androidx.activity",
+    "name": "activity-compose",
+    "version": "1.13.0",
+    "projectName": "Activity Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/1.13.0/activity-compose-1.13.0.pom"
+  },
+  {
+    "group": "androidx.activity",
+    "name": "activity-ktx",
+    "version": "1.13.0",
+    "projectName": "Activity Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/activity/activity-ktx/1.13.0/activity-ktx-1.13.0.pom"
+  },
+  {
+    "group": "androidx.annotation",
+    "name": "annotation-experimental",
+    "version": "1.5.1",
+    "projectName": "Experimental annotation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/annotation#1.5.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.5.1/annotation-experimental-1.5.1.pom"
+  },
+  {
+    "group": "androidx.annotation",
+    "name": "annotation-jvm",
+    "version": "1.10.0",
+    "projectName": "Annotation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/annotation#1.10.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.10.0/annotation-jvm-1.10.0.pom"
+  },
+  {
+    "group": "androidx.appcompat",
+    "name": "appcompat",
+    "version": "1.7.1",
+    "projectName": "AppCompat",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.7.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.1/appcompat-1.7.1.pom"
+  },
+  {
+    "group": "androidx.appcompat",
+    "name": "appcompat-resources",
+    "version": "1.7.1",
+    "projectName": "AppCompat Resources",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.7.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.1/appcompat-resources-1.7.1.pom"
+  },
+  {
+    "group": "androidx.arch.core",
+    "name": "core-common",
+    "version": "2.2.0",
+    "projectName": "Android Arch-Common",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/arch-core#2.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom"
+  },
+  {
+    "group": "androidx.arch.core",
+    "name": "core-runtime",
+    "version": "2.2.0",
+    "projectName": "Android Arch-Runtime",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/arch-core#2.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom"
+  },
+  {
+    "group": "androidx.asynclayoutinflater",
+    "name": "asynclayoutinflater",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Async Layout Inflater",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/asynclayoutinflater/asynclayoutinflater/1.0.0/asynclayoutinflater-1.0.0.pom"
+  },
+  {
+    "group": "androidx.autofill",
+    "name": "autofill",
+    "version": "1.0.0",
+    "projectName": "AndroidX Autofill",
+    "projectUrl": "https://developer.android.com/jetpack/androidx",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/autofill/autofill/1.0.0/autofill-1.0.0.pom"
+  },
+  {
+    "group": "androidx.cardview",
+    "name": "cardview",
+    "version": "1.0.0",
+    "projectName": "Android Support CardView v7",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/cardview/cardview/1.0.0/cardview-1.0.0.pom"
+  },
+  {
+    "group": "androidx.collection",
+    "name": "collection-jvm",
+    "version": "1.5.0",
+    "projectName": "collections",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/collection#1.5.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.pom"
+  },
+  {
+    "group": "androidx.collection",
+    "name": "collection-ktx",
+    "version": "1.5.0",
+    "projectName": "Collections Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/collection#1.5.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.pom"
+  },
+  {
+    "group": "androidx.compose",
+    "name": "compose-bom",
+    "version": "2026.08.00",
+    "projectName": "Jetpack Compose Libraries BOM",
+    "projectUrl": "https://developer.android.com/jetpack",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/2026.08.00/compose-bom-2026.08.00.pom"
+  },
+  {
+    "group": "androidx.compose.animation",
+    "name": "animation-android",
+    "version": "1.12.0",
+    "projectName": "Compose Animation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-animation#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/animation/animation-android/1.12.0/animation-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.animation",
+    "name": "animation-core-android",
+    "version": "1.12.0",
+    "projectName": "Compose Animation Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-animation#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/animation/animation-core-android/1.12.0/animation-core-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.foundation",
+    "name": "foundation",
+    "version": "1.12.0",
+    "projectName": "Compose Foundation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation/1.12.0/foundation-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.foundation",
+    "name": "foundation-android",
+    "version": "1.12.0",
+    "projectName": "Compose Foundation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-android/1.12.0/foundation-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.foundation",
+    "name": "foundation-layout-android",
+    "version": "1.12.0",
+    "projectName": "Compose Layouts",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-layout-android/1.12.0/foundation-layout-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-android",
+    "version": "1.12.0",
+    "projectName": "Compose Material Components",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-android/1.12.0/material-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-icons-core",
+    "version": "1.7.8",
+    "projectName": "Compose Material Icons Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-core/1.7.8/material-icons-core-1.7.8.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-icons-core-android",
+    "version": "1.7.8",
+    "projectName": "Compose Material Icons Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-core-android/1.7.8/material-icons-core-android-1.7.8.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-icons-extended",
+    "version": "1.7.8",
+    "projectName": "Compose Material Icons Extended",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-extended/1.7.8/material-icons-extended-1.7.8.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-icons-extended-android",
+    "version": "1.7.8",
+    "projectName": "Compose Material Icons Extended",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-extended-android/1.7.8/material-icons-extended-android-1.7.8.pom"
+  },
+  {
+    "group": "androidx.compose.material",
+    "name": "material-ripple-android",
+    "version": "1.12.0",
+    "projectName": "Compose Material Ripple",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-ripple-android/1.12.0/material-ripple-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3",
+    "version": "1.5.0-alpha26",
+    "projectName": "Compose Material3 Components",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0-alpha26/material3-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-adaptive-navigation-suite",
+    "version": "1.5.0-alpha26",
+    "projectName": "Material Adaptive Navigation Suite",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-adaptive-navigation-suite/1.5.0-alpha26/material3-adaptive-navigation-suite-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-adaptive-navigation-suite-android",
+    "version": "1.5.0-alpha26",
+    "projectName": "Material Adaptive Navigation Suite",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-adaptive-navigation-suite-android/1.5.0-alpha26/material3-adaptive-navigation-suite-android-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-android",
+    "version": "1.5.0-alpha26",
+    "projectName": "Compose Material3 Components",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0-alpha26/material3-android-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-ripple-android",
+    "version": "1.5.0-alpha26",
+    "projectName": "Compose Material3 Ripple",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-ripple-android/1.5.0-alpha26/material3-ripple-android-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-window-size-class",
+    "version": "1.5.0-alpha26",
+    "projectName": "Compose Material 3 Window Size Class",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-window-size-class/1.5.0-alpha26/material3-window-size-class-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3",
+    "name": "material3-window-size-class-android",
+    "version": "1.5.0-alpha26",
+    "projectName": "Compose Material 3 Window Size Class",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-window-size-class-android/1.5.0-alpha26/material3-window-size-class-android-1.5.0-alpha26.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive/1.3.0/adaptive-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive-android",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-android/1.3.0/adaptive-android-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive-layout",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-layout/1.3.0/adaptive-layout-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive-layout-android",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-layout-android/1.3.0/adaptive-layout-android-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive-navigation",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-navigation/1.3.0/adaptive-navigation-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.material3.adaptive",
+    "name": "adaptive-navigation-android",
+    "version": "1.3.0",
+    "projectName": "Material Adaptive",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-navigation-android/1.3.0/adaptive-navigation-android-1.3.0.pom"
+  },
+  {
+    "group": "androidx.compose.runtime",
+    "name": "runtime-android",
+    "version": "1.12.0",
+    "projectName": "Compose Runtime",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-android/1.12.0/runtime-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.runtime",
+    "name": "runtime-annotation-android",
+    "version": "1.12.0",
+    "projectName": "Compose Runtime Annotation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-annotation-android/1.12.0/runtime-annotation-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.runtime",
+    "name": "runtime-retain-android",
+    "version": "1.12.0",
+    "projectName": "Compose Runtime Retain",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-retain-android/1.12.0/runtime-retain-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.runtime",
+    "name": "runtime-saveable-android",
+    "version": "1.12.0",
+    "projectName": "Compose Saveable",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-saveable-android/1.12.0/runtime-saveable-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui",
+    "version": "1.12.0",
+    "projectName": "Compose UI",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui/1.12.0/ui-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-android",
+    "version": "1.12.0",
+    "projectName": "Compose UI",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-android/1.12.0/ui-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-geometry-android",
+    "version": "1.12.0",
+    "projectName": "Compose Geometry",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-geometry-android/1.12.0/ui-geometry-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-graphics",
+    "version": "1.12.0",
+    "projectName": "Compose Graphics",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-graphics/1.12.0/ui-graphics-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-graphics-android",
+    "version": "1.12.0",
+    "projectName": "Compose Graphics",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-graphics-android/1.12.0/ui-graphics-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-text-android",
+    "version": "1.12.0",
+    "projectName": "Compose UI Text",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-text-android/1.12.0/ui-text-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-tooling-preview",
+    "version": "1.12.0",
+    "projectName": "Compose UI Preview Tooling",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-tooling-preview/1.12.0/ui-tooling-preview-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-tooling-preview-android",
+    "version": "1.12.0",
+    "projectName": "Compose UI Preview Tooling",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-tooling-preview-android/1.12.0/ui-tooling-preview-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-unit-android",
+    "version": "1.12.0",
+    "projectName": "Compose Unit",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-unit-android/1.12.0/ui-unit-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.compose.ui",
+    "name": "ui-util-android",
+    "version": "1.12.0",
+    "projectName": "Compose Util",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-util-android/1.12.0/ui-util-android-1.12.0.pom"
+  },
+  {
+    "group": "androidx.concurrent",
+    "name": "concurrent-futures",
+    "version": "1.2.0",
+    "projectName": "Futures",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/concurrent#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures/1.2.0/concurrent-futures-1.2.0.pom"
+  },
+  {
+    "group": "androidx.constraintlayout",
+    "name": "constraintlayout",
+    "version": "2.1.0",
+    "projectName": "Android ConstraintLayout",
+    "projectUrl": "http://tools.android.com",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout/2.1.0/constraintlayout-2.1.0.pom"
+  },
+  {
+    "group": "androidx.constraintlayout",
+    "name": "constraintlayout-core",
+    "version": "1.0.0",
+    "projectName": "Android ConstraintLayout Core",
+    "projectUrl": "http://tools.android.com",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout-core/1.0.0/constraintlayout-core-1.0.0.pom"
+  },
+  {
+    "group": "androidx.coordinatorlayout",
+    "name": "coordinatorlayout",
+    "version": "1.1.0",
+    "projectName": "Android Support Library Coordinator Layout",
+    "projectUrl": "https://developer.android.com/jetpack/androidx",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/coordinatorlayout/coordinatorlayout/1.1.0/coordinatorlayout-1.1.0.pom"
+  },
+  {
+    "group": "androidx.core",
+    "name": "core",
+    "version": "1.19.0",
+    "projectName": "Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/core#1.19.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.19.0/core-1.19.0.pom"
+  },
+  {
+    "group": "androidx.core",
+    "name": "core-ktx",
+    "version": "1.19.0",
+    "projectName": "Core Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/core#1.19.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.19.0/core-ktx-1.19.0.pom"
+  },
+  {
+    "group": "androidx.core",
+    "name": "core-splashscreen",
+    "version": "1.2.0",
+    "projectName": "SplashScreen",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/core#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/core/core-splashscreen/1.2.0/core-splashscreen-1.2.0.pom"
+  },
+  {
+    "group": "androidx.core",
+    "name": "core-viewtree",
+    "version": "1.0.0",
+    "projectName": "androidx.core:core-viewtree",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/core#1.0.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.pom"
+  },
+  {
+    "group": "androidx.cursoradapter",
+    "name": "cursoradapter",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Cursor Adapter",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.pom"
+  },
+  {
+    "group": "androidx.customview",
+    "name": "customview",
+    "version": "1.1.0",
+    "projectName": "Android Support Library Custom View",
+    "projectUrl": "https://developer.android.com/jetpack/androidx",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.1.0/customview-1.1.0.pom"
+  },
+  {
+    "group": "androidx.customview",
+    "name": "customview-poolingcontainer",
+    "version": "1.0.0",
+    "projectName": "androidx.customview:poolingcontainer",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/customview#1.0.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.pom"
+  },
+  {
+    "group": "androidx.documentfile",
+    "name": "documentfile",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Document File",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.0.0/documentfile-1.0.0.pom"
+  },
+  {
+    "group": "androidx.drawerlayout",
+    "name": "drawerlayout",
+    "version": "1.1.1",
+    "projectName": "Android Support Library Drawer Layout",
+    "projectUrl": "https://developer.android.com/jetpack/androidx",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.1.1/drawerlayout-1.1.1.pom"
+  },
+  {
+    "group": "androidx.dynamicanimation",
+    "name": "dynamicanimation",
+    "version": "1.1.0",
+    "projectName": "DynamicAnimation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/dynamicanimation#1.1.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.pom"
+  },
+  {
+    "group": "androidx.emoji2",
+    "name": "emoji2",
+    "version": "1.4.0",
+    "projectName": "Emoji2",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.4.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.pom"
+  },
+  {
+    "group": "androidx.emoji2",
+    "name": "emoji2-views-helper",
+    "version": "1.4.0",
+    "projectName": "Emoji2 Views Helper",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.4.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.4.0/emoji2-views-helper-1.4.0.pom"
+  },
+  {
+    "group": "androidx.exifinterface",
+    "name": "exifinterface",
+    "version": "1.4.2",
+    "projectName": "ExifInterface",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/exifinterface#1.4.2",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.2/exifinterface-1.4.2.pom"
+  },
+  {
+    "group": "androidx.fragment",
+    "name": "fragment",
+    "version": "1.5.4",
+    "projectName": "Android Support Library fragment",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/fragment#1.5.4",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.pom"
+  },
+  {
+    "group": "androidx.graphics",
+    "name": "graphics-path",
+    "version": "1.0.1",
+    "projectName": "Android Graphics Path",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/graphics#1.0.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.pom"
+  },
+  {
+    "group": "androidx.graphics",
+    "name": "graphics-shapes",
+    "version": "1.1.0",
+    "projectName": "Graphics Shapes",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/graphics#1.1.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.1.0/graphics-shapes-1.1.0.pom"
+  },
+  {
+    "group": "androidx.graphics",
+    "name": "graphics-shapes-android",
+    "version": "1.1.0",
+    "projectName": "Graphics Shapes",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/graphics#1.1.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes-android/1.1.0/graphics-shapes-android-1.1.0.pom"
+  },
+  {
+    "group": "androidx.interpolator",
+    "name": "interpolator",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Interpolators",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.pom"
+  },
+  {
+    "group": "androidx.legacy",
+    "name": "legacy-support-core-ui",
+    "version": "1.0.0",
+    "projectName": "Android Support Library core UI",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-ui/1.0.0/legacy-support-core-ui-1.0.0.pom"
+  },
+  {
+    "group": "androidx.legacy",
+    "name": "legacy-support-core-utils",
+    "version": "1.0.0",
+    "projectName": "Android Support Library core utils",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-utils/1.0.0/legacy-support-core-utils-1.0.0.pom"
+  },
+  {
+    "group": "androidx.legacy",
+    "name": "legacy-support-v4",
+    "version": "1.0.0",
+    "projectName": "Android Support Library v4",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-v4/1.0.0/legacy-support-v4-1.0.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-common-java8",
+    "version": "2.11.0",
+    "projectName": "Lifecycle-Common for Java 8",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common-java8/2.11.0/lifecycle-common-java8-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-common-jvm",
+    "version": "2.11.0",
+    "projectName": "Lifecycle-Common",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common-jvm/2.11.0/lifecycle-common-jvm-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-livedata",
+    "version": "2.11.0",
+    "projectName": "Lifecycle LiveData",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.11.0/lifecycle-livedata-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-livedata-core",
+    "version": "2.11.0",
+    "projectName": "Lifecycle LiveData Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.11.0/lifecycle-livedata-core-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-livedata-core-ktx",
+    "version": "2.11.0",
+    "projectName": "LiveData Core Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core-ktx/2.11.0/lifecycle-livedata-core-ktx-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-process",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Process",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.11.0/lifecycle-process-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Runtime",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-android/2.11.0/lifecycle-runtime-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-compose",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Runtime Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/2.11.0/lifecycle-runtime-compose-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-compose-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Runtime Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose-android/2.11.0/lifecycle-runtime-compose-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-ktx",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-ktx/2.11.0/lifecycle-runtime-ktx-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-ktx-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-ktx-android/2.11.0/lifecycle-runtime-ktx-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-service",
+    "version": "2.11.0",
+    "projectName": "Lifecycle Service",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-service/2.11.0/lifecycle-service-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel",
+    "version": "2.11.0",
+    "projectName": "Lifecycle ViewModel",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.11.0/lifecycle-viewmodel-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle ViewModel",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-android/2.11.0/lifecycle-viewmodel-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-compose-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle ViewModel Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose-android/2.11.0/lifecycle-viewmodel-compose-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-ktx",
+    "version": "2.11.0",
+    "projectName": "Lifecycle ViewModel Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-ktx/2.11.0/lifecycle-viewmodel-ktx-2.11.0.pom"
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-savedstate-android",
+    "version": "2.11.0",
+    "projectName": "Lifecycle ViewModel with SavedState",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate-android/2.11.0/lifecycle-viewmodel-savedstate-android-2.11.0.pom"
+  },
+  {
+    "group": "androidx.loader",
+    "name": "loader",
+    "version": "1.0.0",
+    "projectName": "Android Support Library loader",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/loader/loader/1.0.0/loader-1.0.0.pom"
+  },
+  {
+    "group": "androidx.localbroadcastmanager",
+    "name": "localbroadcastmanager",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Local Broadcast Manager",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.0.0/localbroadcastmanager-1.0.0.pom"
+  },
+  {
+    "group": "androidx.media",
+    "name": "media",
+    "version": "1.7.0",
+    "projectName": "Media",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/media#1.7.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media/media/1.7.0/media-1.7.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-common",
+    "version": "1.11.0",
+    "projectName": "Media3 common module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-common/1.11.0/media3-common-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-container",
+    "version": "1.11.0",
+    "projectName": "Media3 Container module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-container/1.11.0/media3-container-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-database",
+    "version": "1.11.0",
+    "projectName": "Media3 database module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-database/1.11.0/media3-database-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-datasource",
+    "version": "1.11.0",
+    "projectName": "Media3 DataSource module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource/1.11.0/media3-datasource-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-datasource-okhttp",
+    "version": "1.11.0",
+    "projectName": "Media3 OkHttp DataSource module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource-okhttp/1.11.0/media3-datasource-okhttp-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-decoder",
+    "version": "1.11.0",
+    "projectName": "Media3 decoder module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-decoder/1.11.0/media3-decoder-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-exoplayer",
+    "version": "1.11.0",
+    "projectName": "Media3 ExoPlayer module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.11.0/media3-exoplayer-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-exoplayer-dash",
+    "version": "1.11.0",
+    "projectName": "Media3 ExoPlayer DASH module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-dash/1.11.0/media3-exoplayer-dash-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-exoplayer-hls",
+    "version": "1.11.0",
+    "projectName": "Media3 ExoPlayer HLS module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-hls/1.11.0/media3-exoplayer-hls-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-exoplayer-smoothstreaming",
+    "version": "1.11.0",
+    "projectName": "Media3 ExoPlayer SmoothStreaming module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-smoothstreaming/1.11.0/media3-exoplayer-smoothstreaming-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-extractor",
+    "version": "1.11.0",
+    "projectName": "Media3 Extractor module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-extractor/1.11.0/media3-extractor-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-session",
+    "version": "1.11.0",
+    "projectName": "Media3 Session module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/1.11.0/media3-session-1.11.0.pom"
+  },
+  {
+    "group": "androidx.media3",
+    "name": "media3-ui",
+    "version": "1.11.0",
+    "projectName": "Media3 UI module",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-ui/1.11.0/media3-ui-1.11.0.pom"
+  },
+  {
+    "group": "androidx.navigation",
+    "name": "navigation-common-android",
+    "version": "2.9.8",
+    "projectName": "Navigation Common",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-common-android/2.9.8/navigation-common-android-2.9.8.pom"
+  },
+  {
+    "group": "androidx.navigation",
+    "name": "navigation-compose",
+    "version": "2.9.8",
+    "projectName": "Compose Navigation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-compose/2.9.8/navigation-compose-2.9.8.pom"
+  },
+  {
+    "group": "androidx.navigation",
+    "name": "navigation-compose-android",
+    "version": "2.9.8",
+    "projectName": "Compose Navigation",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-compose-android/2.9.8/navigation-compose-android-2.9.8.pom"
+  },
+  {
+    "group": "androidx.navigation",
+    "name": "navigation-runtime-android",
+    "version": "2.9.8",
+    "projectName": "Navigation Runtime",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-runtime-android/2.9.8/navigation-runtime-android-2.9.8.pom"
+  },
+  {
+    "group": "androidx.navigationevent",
+    "name": "navigationevent-android",
+    "version": "1.0.0",
+    "projectName": "Navigation Event",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.0.0/navigationevent-android-1.0.0.pom"
+  },
+  {
+    "group": "androidx.navigationevent",
+    "name": "navigationevent-compose-android",
+    "version": "1.0.0",
+    "projectName": "NavigationEvent Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.0.0/navigationevent-compose-android-1.0.0.pom"
+  },
+  {
+    "group": "androidx.palette",
+    "name": "palette",
+    "version": "1.0.0",
+    "projectName": "Android Support Palette v7",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/palette/palette/1.0.0/palette-1.0.0.pom"
+  },
+  {
+    "group": "androidx.palette",
+    "name": "palette-ktx",
+    "version": "1.0.0",
+    "projectName": "Palette Kotlin Extensions",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/palette/palette-ktx/1.0.0/palette-ktx-1.0.0.pom"
+  },
+  {
+    "group": "androidx.print",
+    "name": "print",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Print",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/print/print/1.0.0/print-1.0.0.pom"
+  },
+  {
+    "group": "androidx.profileinstaller",
+    "name": "profileinstaller",
+    "version": "1.4.1",
+    "projectName": "Profile Installer",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/profileinstaller#1.4.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/1.4.1/profileinstaller-1.4.1.pom"
+  },
+  {
+    "group": "androidx.recyclerview",
+    "name": "recyclerview",
+    "version": "1.3.0",
+    "projectName": "Android Support RecyclerView",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/recyclerview#1.3.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.3.0/recyclerview-1.3.0.pom"
+  },
+  {
+    "group": "androidx.resourceinspection",
+    "name": "resourceinspection-annotation",
+    "version": "1.0.1",
+    "projectName": "Android Resource Inspection - Annotations",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/resourceinspection#1.0.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.pom"
+  },
+  {
+    "group": "androidx.savedstate",
+    "name": "savedstate-android",
+    "version": "1.4.0",
+    "projectName": "Saved State",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-android/1.4.0/savedstate-android-1.4.0.pom"
+  },
+  {
+    "group": "androidx.savedstate",
+    "name": "savedstate-compose-android",
+    "version": "1.4.0",
+    "projectName": "Saved State Compose",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-compose-android/1.4.0/savedstate-compose-android-1.4.0.pom"
+  },
+  {
+    "group": "androidx.savedstate",
+    "name": "savedstate-ktx",
+    "version": "1.4.0",
+    "projectName": "SavedState Kotlin Extensions",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-ktx/1.4.0/savedstate-ktx-1.4.0.pom"
+  },
+  {
+    "group": "androidx.security",
+    "name": "security-crypto",
+    "version": "1.1.0",
+    "projectName": "Security",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/security#1.1.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/security/security-crypto/1.1.0/security-crypto-1.1.0.pom"
+  },
+  {
+    "group": "androidx.slidingpanelayout",
+    "name": "slidingpanelayout",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Sliding Pane Layout",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/slidingpanelayout/slidingpanelayout/1.0.0/slidingpanelayout-1.0.0.pom"
+  },
+  {
+    "group": "androidx.startup",
+    "name": "startup-runtime",
+    "version": "1.2.0",
+    "projectName": "Startup Runtime",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/startup#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.2.0/startup-runtime-1.2.0.pom"
+  },
+  {
+    "group": "androidx.swiperefreshlayout",
+    "name": "swiperefreshlayout",
+    "version": "1.0.0",
+    "projectName": "Android Support Library Custom View",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/swiperefreshlayout/swiperefreshlayout/1.0.0/swiperefreshlayout-1.0.0.pom"
+  },
+  {
+    "group": "androidx.tracing",
+    "name": "tracing",
+    "version": "1.2.0",
+    "projectName": "Android Tracing",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.2.0/tracing-1.2.0.pom"
+  },
+  {
+    "group": "androidx.transition",
+    "name": "transition",
+    "version": "1.5.0",
+    "projectName": "Transition",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/transition#1.5.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/transition/transition/1.5.0/transition-1.5.0.pom"
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "name": "vectordrawable",
+    "version": "1.2.0",
+    "projectName": "VectorDrawable",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/vectordrawable#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.2.0/vectordrawable-1.2.0.pom"
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "name": "vectordrawable-animated",
+    "version": "1.2.0",
+    "projectName": "AnimatedVectorDrawable",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/vectordrawable#1.2.0",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.2.0/vectordrawable-animated-1.2.0.pom"
+  },
+  {
+    "group": "androidx.versionedparcelable",
+    "name": "versionedparcelable",
+    "version": "1.1.1",
+    "projectName": "VersionedParcelable",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom"
+  },
+  {
+    "group": "androidx.viewpager",
+    "name": "viewpager",
+    "version": "1.0.0",
+    "projectName": "Android Support Library View Pager",
+    "projectUrl": "http://developer.android.com/tools/extras/support-library.html",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/viewpager/viewpager/1.0.0/viewpager-1.0.0.pom"
+  },
+  {
+    "group": "androidx.viewpager2",
+    "name": "viewpager2",
+    "version": "1.0.0",
+    "projectName": "AndroidX Widget ViewPager2",
+    "projectUrl": "https://developer.android.com/jetpack/androidx",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/viewpager2/viewpager2/1.0.0/viewpager2-1.0.0.pom"
+  },
+  {
+    "group": "androidx.window",
+    "name": "window",
+    "version": "1.5.1",
+    "projectName": "WindowManager",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/window#1.5.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/window/window/1.5.1/window-1.5.1.pom"
+  },
+  {
+    "group": "androidx.window",
+    "name": "window-core-android",
+    "version": "1.5.1",
+    "projectName": "WindowManager Core",
+    "projectUrl": "https://developer.android.com/jetpack/androidx/releases/window#1.5.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/androidx/window/window-core-android/1.5.1/window-core-android-1.5.1.pom"
+  },
+  {
+    "group": "ch.obermuhlner",
+    "name": "big-math",
+    "version": "2.3.2",
+    "projectName": "Big Math",
+    "projectUrl": "https://github.com/eobermuhlner/big-math",
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "https://raw.githubusercontent.com/eobermuhlner/big-math/master/LICENSE.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/ch/obermuhlner/big-math/2.3.2/big-math-2.3.2.pom"
+  },
+  {
+    "group": "cn.6tail",
+    "name": "lunar",
+    "version": "1.7.7",
+    "projectName": "${project.groupId}:${project.artifactId}",
+    "projectUrl": "https://github.com/6tail/lunar-java",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "http://opensource.org/licenses/MIT"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/cn/6tail/lunar/1.7.7/lunar-1.7.7.pom"
+  },
+  {
+    "group": "com.amap.api",
+    "name": "location",
+    "version": "6.5.1",
+    "projectName": "lo",
+    "projectUrl": "http://lbs.amap.com",
+    "licenses": [
+      {
+        "name": "Beijing Autonavi Tuqiang Technology Co., Ltd, Version 1.0",
+        "url": "http://www.amap.com/licenses/LICENSE-1.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://maven.aliyun.com/repository/public/com/amap/api/location/6.5.1/location-6.5.1.pom"
+  },
+  {
+    "group": "com.baidu.mobstat",
+    "name": "mtj-sdk",
+    "version": "4.0.7.6",
+    "projectName": "mobstat",
+    "projectUrl": "https://mtj.baidu.com/web/welcome/login",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/baidu/mobstat/mtj-sdk/4.0.7.6/mtj-sdk-4.0.7.6.pom"
+  },
+  {
+    "group": "com.caverock",
+    "name": "androidsvg-aar",
+    "version": "1.4",
+    "projectName": "AndroidSVG",
+    "projectUrl": "https://github.com/BigBadaboom/androidsvg",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/caverock/androidsvg-aar/1.4/androidsvg-aar-1.4.pom"
+  },
+  {
+    "group": "com.github.EudyContreras",
+    "name": "Snap-Scaffold",
+    "version": "1.0.3-beta",
+    "projectName": "",
+    "projectUrl": "",
+    "licenses": [],
+    "evidenceUrl": "https://jitpack.io/com/github/EudyContreras/Snap-Scaffold/1.0.3-beta/Snap-Scaffold-1.0.3-beta.pom"
+  },
+  {
+    "group": "com.github.KvColorPalette",
+    "name": "KvColorPalette-Android",
+    "version": "3.2.0",
+    "projectName": "KvColorPalette/KvColorPalette-Android",
+    "projectUrl": "https://github.com/KvColorPalette/KvColorPalette-Android",
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "https://api.github.com/licenses/mit"
+      }
+    ],
+    "evidenceUrl": "https://jitpack.io/com/github/KvColorPalette/KvColorPalette-Android/3.2.0/KvColorPalette-Android-3.2.0.pom"
+  },
+  {
+    "group": "com.github.KvColorPalette",
+    "name": "KvColorPicker-Android",
+    "version": "3.0.1",
+    "projectName": "KvColorPalette/KvColorPicker-Android",
+    "projectUrl": "https://github.com/KvColorPalette/KvColorPicker-Android",
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "https://api.github.com/licenses/mit"
+      }
+    ],
+    "evidenceUrl": "https://jitpack.io/com/github/KvColorPalette/KvColorPicker-Android/3.0.1/KvColorPicker-Android-3.0.1.pom"
+  },
+  {
+    "group": "com.github.ajalt.colormath",
+    "name": "colormath-jvm",
+    "version": "3.6.1",
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/github/ajalt/colormath/colormath-jvm/3.6.1/colormath-jvm-3.6.1.pom",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "https://opensource.org/licenses/MIT"
+      }
+    ],
+    "projectUrl": "https://github.com/ajalt/colormath/"
+  },
+  {
+    "group": "com.google.accompanist",
+    "name": "accompanist-drawablepainter",
+    "version": "0.37.3",
+    "projectName": "Accompanist Drawable Painter library",
+    "projectUrl": "https://github.com/google/accompanist/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/accompanist/accompanist-drawablepainter/0.37.3/accompanist-drawablepainter-0.37.3.pom"
+  },
+  {
+    "group": "com.google.android.gms",
+    "name": "play-services-base",
+    "version": "18.9.0",
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.9.0/play-services-base-18.9.0.pom",
+    "projectName": "play-services-base",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Android Software Development Kit License",
+        "url": "https://developer.android.com/studio/terms.html"
+      }
+    ]
+  },
+  {
+    "group": "com.google.android.gms",
+    "name": "play-services-basement",
+    "version": "18.9.0",
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.pom",
+    "projectName": "play-services-basement",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Android Software Development Kit License",
+        "url": "https://developer.android.com/studio/terms.html"
+      }
+    ]
+  },
+  {
+    "group": "com.google.android.gms",
+    "name": "play-services-location",
+    "version": "21.4.0",
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-location/21.4.0/play-services-location-21.4.0.pom",
+    "projectName": "play-services-location",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Android Software Development Kit License",
+        "url": "https://developer.android.com/studio/terms.html"
+      }
+    ]
+  },
+  {
+    "group": "com.google.android.gms",
+    "name": "play-services-tasks",
+    "version": "18.4.0",
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.4.0/play-services-tasks-18.4.0.pom",
+    "projectName": "play-services-tasks",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Android Software Development Kit License",
+        "url": "https://developer.android.com/studio/terms.html"
+      }
+    ]
+  },
+  {
+    "group": "com.google.android.material",
+    "name": "material",
+    "version": "1.13.0",
+    "evidenceUrl": "https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.13.0/material-1.13.0.pom",
+    "projectName": "Material Components for Android",
+    "projectUrl": "https://github.com/material-components/material-components-android",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ]
+  },
+  {
+    "group": "com.google.code.gson",
+    "name": "gson",
+    "version": "2.14.0",
+    "projectName": "Gson",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.pom"
+  },
+  {
+    "group": "com.google.crypto.tink",
+    "name": "tink-android",
+    "version": "1.8.0",
+    "projectName": "Tink Cryptography API for Android",
+    "projectUrl": "http://github.com/tink-crypto/tink-java",
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink-android/1.8.0/tink-android-1.8.0.pom"
+  },
+  {
+    "group": "com.google.errorprone",
+    "name": "error_prone_annotations",
+    "version": "2.48.0",
+    "projectName": "error-prone annotations",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "Apache 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.pom"
+  },
+  {
+    "group": "com.google.guava",
+    "name": "failureaccess",
+    "version": "1.0.2",
+    "projectName": "Guava InternalFutureFailureAccess and InternalFutures",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.pom",
+    "licenseParentUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom"
+  },
+  {
+    "group": "com.google.guava",
+    "name": "guava",
+    "version": "33.3.1-android",
+    "projectName": "Guava: Google Core Libraries for Java",
+    "projectUrl": "https://github.com/google/guava",
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-android/guava-33.3.1-android.pom",
+    "licenseParentUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.3.1-android/guava-parent-33.3.1-android.pom"
+  },
+  {
+    "group": "com.google.guava",
+    "name": "listenablefuture",
+    "version": "9999.0-empty-to-avoid-conflict-with-guava",
+    "projectName": "Guava ListenableFuture only",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom",
+    "licenseParentUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom"
+  },
+  {
+    "group": "com.google.zxing",
+    "name": "core",
+    "version": "3.5.3",
+    "projectName": "ZXing Core",
+    "projectUrl": "",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.pom",
+    "licenseParentUrl": "https://repo.maven.apache.org/maven2/com/google/zxing/zxing-parent/3.5.3/zxing-parent-3.5.3.pom"
+  },
+  {
+    "group": "com.materialkolor",
+    "name": "material-color-utilities-android",
+    "version": "5.0.0",
+    "projectName": "MaterialKolor",
+    "projectUrl": "https://github.com/jordond/materialkolor",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "https://github.com/jordond/materialkolor/blob/master/LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/materialkolor/material-color-utilities-android/5.0.0/material-color-utilities-android-5.0.0.pom"
+  },
+  {
+    "group": "com.materialkolor",
+    "name": "material-kolor",
+    "version": "5.0.0",
+    "projectName": "MaterialKolor",
+    "projectUrl": "https://github.com/jordond/materialkolor",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "https://github.com/jordond/materialkolor/blob/master/LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/materialkolor/material-kolor/5.0.0/material-kolor-5.0.0.pom"
+  },
+  {
+    "group": "com.materialkolor",
+    "name": "material-kolor-android",
+    "version": "5.0.0",
+    "projectName": "MaterialKolor",
+    "projectUrl": "https://github.com/jordond/materialkolor",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "https://github.com/jordond/materialkolor/blob/master/LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/materialkolor/material-kolor-android/5.0.0/material-kolor-android-5.0.0.pom"
+  },
+  {
+    "group": "com.mocharealm.accompanist",
+    "name": "lyrics-core",
+    "version": "0.4.5",
+    "projectName": "Accompanist Lyrics Core",
+    "projectUrl": "https://mocharealm.com/open-source",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "com.mocharealm.accompanist",
+    "name": "lyrics-core-jvm",
+    "version": "0.4.5",
+    "projectName": "Accompanist Lyrics Core",
+    "projectUrl": "https://mocharealm.com/open-source",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "com.mocharealm.accompanist",
+    "name": "lyrics-ui",
+    "version": "1.0.19",
+    "projectName": "Accompanist Lyrics UI",
+    "projectUrl": "https://mocharealm.com/open-source",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "com.mocharealm.accompanist",
+    "name": "lyrics-ui-android",
+    "version": "1.0.19",
+    "projectName": "Accompanist Lyrics UI",
+    "projectUrl": "https://mocharealm.com/open-source",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "com.mocharealm.gaze",
+    "name": "capsule-android",
+    "version": "2.1.1-patch2",
+    "projectName": "Gaze Capsule",
+    "projectUrl": "https://mocharealm.com/open-source",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "com.mohamedrejeb.ksoup",
+    "name": "ksoup-entities-jvm",
+    "version": "0.6.0",
+    "projectName": "Ksoup",
+    "projectUrl": "https://github.com/MohamedRejeb/Ksoup",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/mohamedrejeb/ksoup/ksoup-entities-jvm/0.6.0/ksoup-entities-jvm-0.6.0.pom"
+  },
+  {
+    "group": "com.mohamedrejeb.ksoup",
+    "name": "ksoup-html-jvm",
+    "version": "0.6.0",
+    "projectName": "Ksoup",
+    "projectUrl": "https://github.com/MohamedRejeb/Ksoup",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/mohamedrejeb/ksoup/ksoup-html-jvm/0.6.0/ksoup-html-jvm-0.6.0.pom"
+  },
+  {
+    "group": "com.mohamedrejeb.richeditor",
+    "name": "richeditor-compose",
+    "version": "1.1.0",
+    "projectName": "Compose Rich Editor",
+    "projectUrl": "https://github.com/MohamedRejeb/Compose-Rich-Editor",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/mohamedrejeb/richeditor/richeditor-compose/1.1.0/richeditor-compose-1.1.0.pom"
+  },
+  {
+    "group": "com.mohamedrejeb.richeditor",
+    "name": "richeditor-compose-android",
+    "version": "1.1.0",
+    "projectName": "Compose Rich Editor",
+    "projectUrl": "https://github.com/MohamedRejeb/Compose-Rich-Editor",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/mohamedrejeb/richeditor/richeditor-compose-android/1.1.0/richeditor-compose-android-1.1.0.pom"
+  },
+  {
+    "group": "com.patrykandpatrick.vico",
+    "name": "compose",
+    "version": "3.3.0",
+    "projectName": "Vico",
+    "projectUrl": "https://github.com/patrykandpatrick/vico",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose/3.3.0/compose-3.3.0.pom"
+  },
+  {
+    "group": "com.patrykandpatrick.vico",
+    "name": "compose-android",
+    "version": "3.3.0",
+    "projectName": "Vico",
+    "projectUrl": "https://github.com/patrykandpatrick/vico",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose-android/3.3.0/compose-android-3.3.0.pom"
+  },
+  {
+    "group": "com.patrykandpatrick.vico",
+    "name": "compose-m3",
+    "version": "3.3.0",
+    "projectName": "Vico",
+    "projectUrl": "https://github.com/patrykandpatrick/vico",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose-m3/3.3.0/compose-m3-3.3.0.pom"
+  },
+  {
+    "group": "com.patrykandpatrick.vico",
+    "name": "compose-m3-android",
+    "version": "3.3.0",
+    "projectName": "Vico",
+    "projectUrl": "https://github.com/patrykandpatrick/vico",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose-m3-android/3.3.0/compose-m3-android-3.3.0.pom"
+  },
+  {
+    "group": "com.squareup.okhttp3",
+    "name": "okhttp",
+    "version": "5.5.0",
+    "projectName": "okhttp",
+    "projectUrl": "https://lysine.dev/okhttp/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/5.5.0/okhttp-5.5.0.pom"
+  },
+  {
+    "group": "com.squareup.okhttp3",
+    "name": "okhttp-android",
+    "version": "5.5.0",
+    "projectName": "okhttp",
+    "projectUrl": "https://lysine.dev/okhttp/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-android/5.5.0/okhttp-android-5.5.0.pom"
+  },
+  {
+    "group": "com.squareup.okio",
+    "name": "okio-jvm",
+    "version": "3.18.1",
+    "projectName": "okio",
+    "projectUrl": "https://github.com/lysine-dev/okio/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.18.1/okio-jvm-3.18.1.pom"
+  },
+  {
+    "group": "dev.drewhamilton.poko",
+    "name": "poko-annotations-jvm",
+    "version": "0.23.1",
+    "projectName": "Poko Annotations",
+    "projectUrl": "https://github.com/drewhamilton/Poko",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/dev/drewhamilton/poko/poko-annotations-jvm/0.23.1/poko-annotations-jvm-0.23.1.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-android",
+    "version": "3.4.0",
+    "projectName": "coil",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-android/3.4.0/coil-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-compose",
+    "version": "3.4.0",
+    "projectName": "coil-compose",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-compose/3.4.0/coil-compose-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-compose-android",
+    "version": "3.4.0",
+    "projectName": "coil-compose",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-compose-android/3.4.0/coil-compose-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-compose-core-android",
+    "version": "3.4.0",
+    "projectName": "coil-compose-core",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-compose-core-android/3.4.0/coil-compose-core-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-core-android",
+    "version": "3.4.0",
+    "projectName": "coil-core",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-core-android/3.4.0/coil-core-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-gif",
+    "version": "3.4.0",
+    "projectName": "coil-gif",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-gif/3.4.0/coil-gif-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-network-core-android",
+    "version": "3.4.0",
+    "projectName": "coil-network-core",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-network-core-android/3.4.0/coil-network-core-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-network-okhttp",
+    "version": "3.4.0",
+    "projectName": "coil-network-okhttp",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-network-okhttp/3.4.0/coil-network-okhttp-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-network-okhttp-android",
+    "version": "3.4.0",
+    "projectName": "coil-network-okhttp",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-network-okhttp-android/3.4.0/coil-network-okhttp-android-3.4.0.pom"
+  },
+  {
+    "group": "io.coil-kt.coil3",
+    "name": "coil-video",
+    "version": "3.4.0",
+    "projectName": "coil-video",
+    "projectUrl": "https://github.com/coil-kt/coil",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-video/3.4.0/coil-video-3.4.0.pom"
+  },
+  {
+    "group": "io.github.densermeerkat",
+    "name": "hyphen",
+    "version": "0.6.0-alpha05",
+    "projectName": "Hyphen",
+    "projectUrl": "https://github.com/DenserMeerkat/hyphen",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/densermeerkat/hyphen/0.6.0-alpha05/hyphen-0.6.0-alpha05.pom"
+  },
+  {
+    "group": "io.github.densermeerkat",
+    "name": "hyphen-android",
+    "version": "0.6.0-alpha05",
+    "projectName": "Hyphen",
+    "projectUrl": "https://github.com/DenserMeerkat/hyphen",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/densermeerkat/hyphen-android/0.6.0-alpha05/hyphen-android-0.6.0-alpha05.pom"
+  },
+  {
+    "group": "io.github.kyant0",
+    "name": "capsule",
+    "version": "2.1.3",
+    "projectName": "Capsule",
+    "projectUrl": "https://github.com/Kyant0/Capsule",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/kyant0/capsule/2.1.3/capsule-2.1.3.pom"
+  },
+  {
+    "group": "io.github.oikvpqya.compose.fastscroller",
+    "name": "fastscroller-core",
+    "version": "0.3.2",
+    "projectName": "",
+    "projectUrl": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-core/0.3.2/fastscroller-core-0.3.2.pom"
+  },
+  {
+    "group": "io.github.oikvpqya.compose.fastscroller",
+    "name": "fastscroller-core-android",
+    "version": "0.3.2",
+    "projectName": "",
+    "projectUrl": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-core-android/0.3.2/fastscroller-core-android-0.3.2.pom"
+  },
+  {
+    "group": "io.github.oikvpqya.compose.fastscroller",
+    "name": "fastscroller-material3",
+    "version": "0.3.2",
+    "projectName": "",
+    "projectUrl": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-material3/0.3.2/fastscroller-material3-0.3.2.pom"
+  },
+  {
+    "group": "io.github.oikvpqya.compose.fastscroller",
+    "name": "fastscroller-material3-android",
+    "version": "0.3.2",
+    "projectName": "",
+    "projectUrl": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-material3-android/0.3.2/fastscroller-material3-android-0.3.2.pom"
+  },
+  {
+    "group": "jakarta.inject",
+    "name": "jakarta.inject-api",
+    "version": "2.0.1",
+    "projectName": "Jakarta Dependency Injection",
+    "projectUrl": "https://github.com/eclipse-ee4j/injection-api",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.pom"
+  },
+  {
+    "group": "javax.measure",
+    "name": "unit-api",
+    "version": "2.2",
+    "projectName": "Units of Measurement API",
+    "projectUrl": "https://unitsofmeasurement.github.io/unit-api/",
+    "licenses": [
+      {
+        "name": "BSD 3-Clause",
+        "url": "LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/javax/measure/unit-api/2.2/unit-api-2.2.pom"
+  },
+  {
+    "group": "jp.co.cyberagent.android",
+    "name": "gpuimage",
+    "version": "2.1.0",
+    "projectName": "gpuimage",
+    "projectUrl": "https://github.com/cats-oss/android-gpuimage",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.apache.commons",
+    "name": "commons-math3",
+    "version": "3.6.1",
+    "projectName": "Apache Commons Math",
+    "projectUrl": "http://commons.apache.org/proper/commons-math/",
+    "licenses": [],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.pom",
+    "licenseParentUrl": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/39/commons-parent-39.pom"
+  },
+  {
+    "group": "org.apiguardian",
+    "name": "apiguardian-api",
+    "version": "1.1.2",
+    "projectName": "org.apiguardian:apiguardian-api",
+    "projectUrl": "https://github.com/apiguardian-team/apiguardian",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.pom"
+  },
+  {
+    "group": "org.jetbrains",
+    "name": "annotations",
+    "version": "23.0.0",
+    "projectName": "JetBrains Java Annotations",
+    "projectUrl": "https://github.com/JetBrains/java-annotations",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom"
+  },
+  {
+    "group": "org.jetbrains",
+    "name": "markdown-jvm",
+    "version": "0.7.8",
+    "projectName": "markdown",
+    "projectUrl": "https://github.com/JetBrains/markdown",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/markdown-jvm/0.7.8/markdown-jvm-0.7.8.pom"
+  },
+  {
+    "group": "org.jetbrains.compose.components",
+    "name": "components-resources-android",
+    "version": "1.10.2",
+    "projectName": "Resources for Compose JB",
+    "projectUrl": "https://github.com/JetBrains/compose-jb",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.jetbrains.compose.components",
+    "name": "components-ui-tooling-preview-android",
+    "version": "1.10.2",
+    "projectName": "Experimental Compose Multiplatform tooling library API. This library provides the API required to declare @Preview composables in user apps.",
+    "projectUrl": "https://github.com/JetBrains/compose-jb",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-stdlib",
+    "version": "2.4.10",
+    "projectName": "Kotlin Stdlib",
+    "projectUrl": "https://kotlinlang.org/",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.pom"
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "projectName": "kotlinx-coroutines-android",
+    "projectUrl": "https://github.com/Kotlin/kotlinx.coroutines",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.pom"
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "projectName": "kotlinx-coroutines-core",
+    "projectUrl": "https://github.com/Kotlin/kotlinx.coroutines",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.pom"
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-serialization-core-jvm",
+    "version": "1.10.0",
+    "projectName": "kotlinx-serialization-core",
+    "projectUrl": "https://github.com/Kotlin/kotlinx.serialization",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-serialization-json",
+    "version": "1.10.0",
+    "projectName": "kotlinx-serialization-json",
+    "projectUrl": "https://github.com/Kotlin/kotlinx.serialization",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-serialization-json-jvm",
+    "version": "1.10.0",
+    "projectName": "kotlinx-serialization-json",
+    "projectUrl": "https://github.com/Kotlin/kotlinx.serialization",
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "cached-pom"
+  },
+  {
+    "group": "org.jsoup",
+    "name": "jsoup",
+    "version": "1.23.1",
+    "projectName": "jsoup Java HTML Parser",
+    "projectUrl": "https://jsoup.org/",
+    "licenses": [
+      {
+        "name": "The MIT License",
+        "url": "https://jsoup.org/license"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.23.1/jsoup-1.23.1.pom"
+  },
+  {
+    "group": "org.jspecify",
+    "name": "jspecify",
+    "version": "1.0.0",
+    "projectName": "JSpecify annotations",
+    "projectUrl": "http://jspecify.org/",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom"
+  },
+  {
+    "group": "tech.units",
+    "name": "indriya",
+    "version": "2.2",
+    "projectName": "Units of Measurement Reference Implementation",
+    "projectUrl": "http://units.tech",
+    "licenses": [
+      {
+        "name": "BSD 3-Clause",
+        "url": "LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/tech/units/indriya/2.2/indriya-2.2.pom"
+  },
+  {
+    "group": "tech.uom.lib",
+    "name": "uom-lib-common",
+    "version": "2.2",
+    "projectName": "Units of Measurement Common Library for Java",
+    "projectUrl": "https://unitsofmeasurement.github.io/uom-lib",
+    "licenses": [
+      {
+        "name": "BSD",
+        "url": "LICENSE"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/tech/uom/lib/uom-lib-common/2.2/uom-lib-common-2.2.pom"
+  },
+  {
+    "group": "com.tom-roush",
+    "name": "pdfbox-android",
+    "version": "2.0.27.0",
+    "projectName": "PdfBox-Android",
+    "projectUrl": "https://github.com/TomRoush/PdfBox-Android",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.pom"
+  },
+  {
+    "group": "org.bouncycastle",
+    "name": "bcpkix-jdk15to18",
+    "version": "1.87",
+    "projectName": "Bouncy Castle PKIX, CMS, EAC, TSP, PKCS, OCSP, CMP, and CRMF APIs",
+    "projectUrl": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+    "licenses": [
+      {
+        "name": "Bouncy Castle Licence",
+        "url": "https://www.bouncycastle.org/licence.html"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk15to18/1.87/bcpkix-jdk15to18-1.87.pom"
+  },
+  {
+    "group": "org.bouncycastle",
+    "name": "bcprov-jdk15to18",
+    "version": "1.87",
+    "projectName": "Bouncy Castle Provider",
+    "projectUrl": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+    "licenses": [
+      {
+        "name": "Bouncy Castle Licence",
+        "url": "https://www.bouncycastle.org/licence.html"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk15to18/1.87/bcprov-jdk15to18-1.87.pom"
+  },
+  {
+    "group": "org.bouncycastle",
+    "name": "bcutil-jdk15to18",
+    "version": "1.87",
+    "projectName": "Bouncy Castle ASN.1 Extension and Utility APIs",
+    "projectUrl": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+    "licenses": [
+      {
+        "name": "Bouncy Castle Licence",
+        "url": "https://www.bouncycastle.org/licence.html"
+      }
+    ],
+    "evidenceUrl": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk15to18/1.87/bcutil-jdk15to18-1.87.pom"
+  }
+]

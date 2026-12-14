@@ -1,0 +1,4955 @@
+{
+  "schema": 1,
+  "configuration": "releaseRuntimeClasspath",
+  "reviewedOn": "2026-11-15",
+  "runtimeCoordinates": [
+    "androidx.activity:activity-compose:1.13.0",
+    "androidx.activity:activity-ktx:1.13.0",
+    "androidx.activity:activity:1.13.0",
+    "androidx.annotation:annotation-experimental:1.5.1",
+    "androidx.annotation:annotation-jvm:1.10.0",
+    "androidx.appcompat:appcompat-resources:1.7.1",
+    "androidx.appcompat:appcompat:1.7.1",
+    "androidx.arch.core:core-common:2.2.0",
+    "androidx.arch.core:core-runtime:2.2.0",
+    "androidx.asynclayoutinflater:asynclayoutinflater:1.0.0",
+    "androidx.autofill:autofill:1.0.0",
+    "androidx.cardview:cardview:1.0.0",
+    "androidx.collection:collection-jvm:1.5.0",
+    "androidx.collection:collection-ktx:1.5.0",
+    "androidx.compose.animation:animation-android:1.12.0",
+    "androidx.compose.animation:animation-core-android:1.12.0",
+    "androidx.compose.foundation:foundation-android:1.12.0",
+    "androidx.compose.foundation:foundation-layout-android:1.12.0",
+    "androidx.compose.material3.adaptive:adaptive-android:1.3.0",
+    "androidx.compose.material3.adaptive:adaptive-layout-android:1.3.0",
+    "androidx.compose.material3.adaptive:adaptive-navigation-android:1.3.0",
+    "androidx.compose.material3:material3-adaptive-navigation-suite-android:1.5.0-alpha26",
+    "androidx.compose.material3:material3-android:1.5.0-alpha26",
+    "androidx.compose.material3:material3-ripple-android:1.5.0-alpha26",
+    "androidx.compose.material3:material3-window-size-class-android:1.5.0-alpha26",
+    "androidx.compose.material:material-android:1.12.0",
+    "androidx.compose.material:material-icons-core-android:1.7.8",
+    "androidx.compose.material:material-icons-extended-android:1.7.8",
+    "androidx.compose.material:material-ripple-android:1.12.0",
+    "androidx.compose.runtime:runtime-android:1.12.0",
+    "androidx.compose.runtime:runtime-annotation-android:1.12.0",
+    "androidx.compose.runtime:runtime-retain-android:1.12.0",
+    "androidx.compose.runtime:runtime-saveable-android:1.12.0",
+    "androidx.compose.ui:ui-android:1.12.0",
+    "androidx.compose.ui:ui-geometry-android:1.12.0",
+    "androidx.compose.ui:ui-graphics-android:1.12.0",
+    "androidx.compose.ui:ui-text-android:1.12.0",
+    "androidx.compose.ui:ui-tooling-preview-android:1.12.0",
+    "androidx.compose.ui:ui-unit-android:1.12.0",
+    "androidx.compose.ui:ui-util-android:1.12.0",
+    "androidx.concurrent:concurrent-futures:1.2.0",
+    "androidx.constraintlayout:constraintlayout-core:1.0.0",
+    "androidx.constraintlayout:constraintlayout:2.1.0",
+    "androidx.coordinatorlayout:coordinatorlayout:1.1.0",
+    "androidx.core:core-ktx:1.19.0",
+    "androidx.core:core-splashscreen:1.2.0",
+    "androidx.core:core-viewtree:1.0.0",
+    "androidx.core:core:1.19.0",
+    "androidx.cursoradapter:cursoradapter:1.0.0",
+    "androidx.customview:customview-poolingcontainer:1.0.0",
+    "androidx.customview:customview:1.1.0",
+    "androidx.documentfile:documentfile:1.0.0",
+    "androidx.drawerlayout:drawerlayout:1.1.1",
+    "androidx.dynamicanimation:dynamicanimation:1.1.0",
+    "androidx.emoji2:emoji2-views-helper:1.4.0",
+    "androidx.emoji2:emoji2:1.4.0",
+    "androidx.exifinterface:exifinterface:1.4.2",
+    "androidx.fragment:fragment:1.5.4",
+    "androidx.graphics:graphics-path:1.0.1",
+    "androidx.graphics:graphics-shapes-android:1.1.0",
+    "androidx.interpolator:interpolator:1.0.0",
+    "androidx.legacy:legacy-support-core-ui:1.0.0",
+    "androidx.legacy:legacy-support-core-utils:1.0.0",
+    "androidx.legacy:legacy-support-v4:1.0.0",
+    "androidx.lifecycle:lifecycle-common-java8:2.11.0",
+    "androidx.lifecycle:lifecycle-common-jvm:2.11.0",
+    "androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0",
+    "androidx.lifecycle:lifecycle-livedata-core:2.11.0",
+    "androidx.lifecycle:lifecycle-livedata:2.11.0",
+    "androidx.lifecycle:lifecycle-process:2.11.0",
+    "androidx.lifecycle:lifecycle-runtime-android:2.11.0",
+    "androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0",
+    "androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0",
+    "androidx.lifecycle:lifecycle-service:2.11.0",
+    "androidx.lifecycle:lifecycle-viewmodel-android:2.11.0",
+    "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.0",
+    "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0",
+    "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0",
+    "androidx.lifecycle:lifecycle-viewmodel:2.11.0",
+    "androidx.loader:loader:1.0.0",
+    "androidx.localbroadcastmanager:localbroadcastmanager:1.0.0",
+    "androidx.media3:media3-common:1.11.0",
+    "androidx.media3:media3-container:1.11.0",
+    "androidx.media3:media3-database:1.11.0",
+    "androidx.media3:media3-datasource-okhttp:1.11.0",
+    "androidx.media3:media3-datasource:1.11.0",
+    "androidx.media3:media3-decoder:1.11.0",
+    "androidx.media3:media3-exoplayer-dash:1.11.0",
+    "androidx.media3:media3-exoplayer-hls:1.11.0",
+    "androidx.media3:media3-exoplayer-smoothstreaming:1.11.0",
+    "androidx.media3:media3-exoplayer:1.11.0",
+    "androidx.media3:media3-extractor:1.11.0",
+    "androidx.media3:media3-session:1.11.0",
+    "androidx.media3:media3-ui:1.11.0",
+    "androidx.media:media:1.7.0",
+    "androidx.navigation:navigation-common-android:2.9.8",
+    "androidx.navigation:navigation-compose-android:2.9.8",
+    "androidx.navigation:navigation-runtime-android:2.9.8",
+    "androidx.navigationevent:navigationevent-android:1.0.0",
+    "androidx.navigationevent:navigationevent-compose-android:1.0.0",
+    "androidx.palette:palette-ktx:1.0.0",
+    "androidx.palette:palette:1.0.0",
+    "androidx.print:print:1.0.0",
+    "androidx.profileinstaller:profileinstaller:1.4.1",
+    "androidx.recyclerview:recyclerview:1.3.0",
+    "androidx.resourceinspection:resourceinspection-annotation:1.0.1",
+    "androidx.savedstate:savedstate-android:1.4.0",
+    "androidx.savedstate:savedstate-compose-android:1.4.0",
+    "androidx.savedstate:savedstate-ktx:1.4.0",
+    "androidx.security:security-crypto:1.1.0",
+    "androidx.slidingpanelayout:slidingpanelayout:1.0.0",
+    "androidx.startup:startup-runtime:1.2.0",
+    "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0",
+    "androidx.tracing:tracing:1.2.0",
+    "androidx.transition:transition:1.5.0",
+    "androidx.vectordrawable:vectordrawable-animated:1.2.0",
+    "androidx.vectordrawable:vectordrawable:1.2.0",
+    "androidx.versionedparcelable:versionedparcelable:1.1.1",
+    "androidx.viewpager2:viewpager2:1.0.0",
+    "androidx.viewpager:viewpager:1.0.0",
+    "androidx.window:window-core-android:1.5.1",
+    "androidx.window:window:1.5.1",
+    "ch.obermuhlner:big-math:2.3.2",
+    "cn.6tail:lunar:1.7.7",
+    "com.amap.api:location:6.5.1",
+    "com.baidu.mobstat:mtj-sdk:4.0.7.6",
+    "com.caverock:androidsvg-aar:1.4",
+    "com.github.EudyContreras:Snap-Scaffold:1.0.3-beta",
+    "com.github.KvColorPalette:KvColorPalette-Android:3.2.0",
+    "com.github.KvColorPalette:KvColorPicker-Android:3.0.1",
+    "com.github.ajalt.colormath:colormath-jvm:3.6.1",
+    "com.google.accompanist:accompanist-drawablepainter:0.37.3",
+    "com.google.android.gms:play-services-base:18.9.0",
+    "com.google.android.gms:play-services-basement:18.9.0",
+    "com.google.android.gms:play-services-location:21.4.0",
+    "com.google.android.gms:play-services-tasks:18.4.0",
+    "com.google.android.material:material:1.13.0",
+    "com.google.code.gson:gson:2.14.0",
+    "com.google.crypto.tink:tink-android:1.8.0",
+    "com.google.errorprone:error_prone_annotations:2.48.0",
+    "com.google.guava:failureaccess:1.0.2",
+    "com.google.guava:guava:33.3.1-android",
+    "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "com.google.zxing:core:3.5.3",
+    "com.materialkolor:material-color-utilities-android:5.0.0",
+    "com.materialkolor:material-kolor-android:5.0.0",
+    "com.mocharealm.accompanist:lyrics-core-jvm:0.4.5",
+    "com.mocharealm.accompanist:lyrics-ui-android:1.0.19",
+    "com.mocharealm.gaze:capsule-android:2.1.1-patch2",
+    "com.mohamedrejeb.ksoup:ksoup-entities-jvm:0.6.0",
+    "com.mohamedrejeb.ksoup:ksoup-html-jvm:0.6.0",
+    "com.mohamedrejeb.richeditor:richeditor-compose-android:1.1.0",
+    "com.patrykandpatrick.vico:compose-android:3.3.0",
+    "com.patrykandpatrick.vico:compose-m3-android:3.3.0",
+    "com.squareup.okhttp3:okhttp-android:5.5.0",
+    "com.squareup.okio:okio-jvm:3.18.1",
+    "com.tom-roush:pdfbox-android:2.0.27.0",
+    "dev.drewhamilton.poko:poko-annotations-jvm:0.23.1",
+    "io.coil-kt.coil3:coil-android:3.4.0",
+    "io.coil-kt.coil3:coil-compose-android:3.4.0",
+    "io.coil-kt.coil3:coil-compose-core-android:3.4.0",
+    "io.coil-kt.coil3:coil-core-android:3.4.0",
+    "io.coil-kt.coil3:coil-gif:3.4.0",
+    "io.coil-kt.coil3:coil-network-core-android:3.4.0",
+    "io.coil-kt.coil3:coil-network-okhttp-android:3.4.0",
+    "io.coil-kt.coil3:coil-video:3.4.0",
+    "io.github.densermeerkat:hyphen-android:0.6.0-alpha05",
+    "io.github.kyant0:capsule:2.1.3",
+    "io.github.oikvpqya.compose.fastscroller:fastscroller-core-android:0.3.2",
+    "io.github.oikvpqya.compose.fastscroller:fastscroller-material3-android:0.3.2",
+    "jakarta.inject:jakarta.inject-api:2.0.1",
+    "javax.measure:unit-api:2.2",
+    "jp.co.cyberagent.android:gpuimage:2.1.0",
+    "org.apache.commons:commons-math3:3.6.1",
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.bouncycastle:bcpkix-jdk15to18:1.87",
+    "org.bouncycastle:bcprov-jdk15to18:1.87",
+    "org.bouncycastle:bcutil-jdk15to18:1.87",
+    "org.jetbrains.compose.components:components-resources-android:1.10.2",
+    "org.jetbrains.compose.components:components-ui-tooling-preview-android:1.10.2",
+    "org.jetbrains.kotlin:kotlin-stdlib:2.4.10",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.10.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.10.0",
+    "org.jetbrains:annotations:23.0.0",
+    "org.jetbrains:markdown-jvm:0.7.8",
+    "org.jsoup:jsoup:1.23.1",
+    "org.jspecify:jspecify:1.0.0",
+    "tech.units:indriya:2.2",
+    "tech.uom.lib:uom-lib-common:2.2"
+  ],
+  "entries": [
+    {
+      "id": "androidx.activity:activity-compose:1.13.0",
+      "name": "activity-compose",
+      "group": "androidx.activity",
+      "version": "1.13.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/1.13.0/activity-compose-1.13.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.activity:activity-compose:1.13.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.foundation:foundation:1.12.0",
+      "name": "foundation",
+      "group": "androidx.compose.foundation",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation/1.12.0/foundation-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.foundation:foundation-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3.adaptive:adaptive:1.3.0",
+      "name": "adaptive",
+      "group": "androidx.compose.material3.adaptive",
+      "version": "1.3.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive/1.3.0/adaptive-1.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3.adaptive:adaptive-android:1.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3.adaptive:adaptive-layout:1.3.0",
+      "name": "adaptive-layout",
+      "group": "androidx.compose.material3.adaptive",
+      "version": "1.3.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-layout/1.3.0/adaptive-layout-1.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3.adaptive:adaptive-layout-android:1.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3.adaptive:adaptive-navigation:1.3.0",
+      "name": "adaptive-navigation",
+      "group": "androidx.compose.material3.adaptive",
+      "version": "1.3.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-navigation/1.3.0/adaptive-navigation-1.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3.adaptive:adaptive-navigation-android:1.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3:material3:1.5.0-alpha26",
+      "name": "material3",
+      "group": "androidx.compose.material3",
+      "version": "1.5.0-alpha26",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0-alpha26/material3-1.5.0-alpha26.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3:material3-android:1.5.0-alpha26"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3:material3-adaptive-navigation-suite:1.5.0-alpha26",
+      "name": "material3-adaptive-navigation-suite",
+      "group": "androidx.compose.material3",
+      "version": "1.5.0-alpha26",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-adaptive-navigation-suite/1.5.0-alpha26/material3-adaptive-navigation-suite-1.5.0-alpha26.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3:material3-adaptive-navigation-suite-android:1.5.0-alpha26"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3:material3-window-size-class:1.5.0-alpha26",
+      "name": "material3-window-size-class",
+      "group": "androidx.compose.material3",
+      "version": "1.5.0-alpha26",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-window-size-class/1.5.0-alpha26/material3-window-size-class-1.5.0-alpha26.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3:material3-window-size-class-android:1.5.0-alpha26"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material:material-icons-core:1.7.8",
+      "name": "material-icons-core",
+      "group": "androidx.compose.material",
+      "version": "1.7.8",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-core/1.7.8/material-icons-core-1.7.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material:material-icons-core-android:1.7.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material:material-icons-extended:1.7.8",
+      "name": "material-icons-extended",
+      "group": "androidx.compose.material",
+      "version": "1.7.8",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.8",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-icons-extended/1.7.8/material-icons-extended-1.7.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material:material-icons-extended-android:1.7.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui:1.12.0",
+      "name": "ui",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui/1.12.0/ui-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-graphics:1.12.0",
+      "name": "ui-graphics",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-graphics/1.12.0/ui-graphics-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-graphics-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-tooling-preview:1.12.0",
+      "name": "ui-tooling-preview",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-tooling-preview/1.12.0/ui-tooling-preview-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-tooling-preview-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.core:core-ktx:1.19.0",
+      "name": "core-ktx",
+      "group": "androidx.core",
+      "version": "1.19.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/core#1.19.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.19.0/core-ktx-1.19.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.core:core-ktx:1.19.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.core:core-splashscreen:1.2.0",
+      "name": "core-splashscreen",
+      "group": "androidx.core",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/core#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/core/core-splashscreen/1.2.0/core-splashscreen-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.core:core-splashscreen:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.exifinterface:exifinterface:1.4.2",
+      "name": "exifinterface",
+      "group": "androidx.exifinterface",
+      "version": "1.4.2",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/exifinterface#1.4.2",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.2/exifinterface-1.4.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.exifinterface:exifinterface:1.4.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.graphics:graphics-shapes:1.1.0",
+      "name": "graphics-shapes",
+      "group": "androidx.graphics",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/graphics#1.1.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.1.0/graphics-shapes-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.graphics:graphics-shapes-android:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.legacy:legacy-support-v4:1.0.0",
+      "name": "legacy-support-v4",
+      "group": "androidx.legacy",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-v4/1.0.0/legacy-support-v4-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.legacy:legacy-support-v4:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-process:2.11.0",
+      "name": "lifecycle-process",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.11.0/lifecycle-process-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-process:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-runtime-compose:2.11.0",
+      "name": "lifecycle-runtime-compose",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/2.11.0/lifecycle-runtime-compose-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-runtime-ktx:2.11.0",
+      "name": "lifecycle-runtime-ktx",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-ktx/2.11.0/lifecycle-runtime-ktx-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-datasource-okhttp:1.11.0",
+      "name": "media3-datasource-okhttp",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource-okhttp/1.11.0/media3-datasource-okhttp-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-datasource-okhttp:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-exoplayer:1.11.0",
+      "name": "media3-exoplayer",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.11.0/media3-exoplayer-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-exoplayer:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-exoplayer-dash:1.11.0",
+      "name": "media3-exoplayer-dash",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-dash/1.11.0/media3-exoplayer-dash-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-exoplayer-dash:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-exoplayer-hls:1.11.0",
+      "name": "media3-exoplayer-hls",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-hls/1.11.0/media3-exoplayer-hls-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-exoplayer-hls:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-exoplayer-smoothstreaming:1.11.0",
+      "name": "media3-exoplayer-smoothstreaming",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-smoothstreaming/1.11.0/media3-exoplayer-smoothstreaming-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-exoplayer-smoothstreaming:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-session:1.11.0",
+      "name": "media3-session",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/1.11.0/media3-session-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-session:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-ui:1.11.0",
+      "name": "media3-ui",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-ui/1.11.0/media3-ui-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-ui:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.navigation:navigation-compose:2.9.8",
+      "name": "navigation-compose",
+      "group": "androidx.navigation",
+      "version": "2.9.8",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-compose/2.9.8/navigation-compose-2.9.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.navigation:navigation-compose-android:2.9.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.palette:palette-ktx:1.0.0",
+      "name": "palette-ktx",
+      "group": "androidx.palette",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/palette/palette-ktx/1.0.0/palette-ktx-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.palette:palette-ktx:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.security:security-crypto:1.1.0",
+      "name": "security-crypto",
+      "group": "androidx.security",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/security#1.1.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/security/security-crypto/1.1.0/security-crypto-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.security:security-crypto:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.window:window:1.5.1",
+      "name": "window",
+      "group": "androidx.window",
+      "version": "1.5.1",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://developer.android.com/jetpack/androidx/releases/window#1.5.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/window/window/1.5.1/window-1.5.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.window:window:1.5.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ch.obermuhlner:big-math:2.3.2",
+      "name": "big-math",
+      "group": "ch.obermuhlner",
+      "version": "2.3.2",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/eobermuhlner/big-math",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/eobermuhlner/big-math/master/LICENSE.txt"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/eobermuhlner/big-math/master/LICENSE.txt",
+        "https://repo.maven.apache.org/maven2/ch/obermuhlner/big-math/2.3.2/big-math-2.3.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/3f2b8b72c971b8d96498a7cf.txt"
+      ],
+      "coordinates": [
+        "ch.obermuhlner:big-math:2.3.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "cn.6tail:lunar:1.7.7",
+      "name": "lunar",
+      "group": "cn.6tail",
+      "version": "1.7.7",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/6tail/lunar-java",
+      "licenseUrls": [
+        "https://opensource.org/licenses/MIT"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/6tail/lunar-java/master/LICENSE",
+        "https://repo.maven.apache.org/maven2/cn/6tail/lunar/1.7.7/lunar-1.7.7.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/d9210caf1844dcf410095cea.txt"
+      ],
+      "coordinates": [
+        "cn.6tail:lunar:1.7.7"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.amap.api:location:6.5.1",
+      "name": "location",
+      "group": "com.amap.api",
+      "version": "6.5.1",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": true,
+      "url": "https://lbs.amap.com",
+      "licenseUrls": [
+        "https://www.amap.com/licenses/LICENSE-1.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://maven.aliyun.com/repository/public/com/amap/api/location/6.5.1/location-6.5.1.pom"
+      ],
+      "noticePaths": [],
+      "coordinates": [
+        "com.amap.api:location:6.5.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.baidu.mobstat:mtj-sdk:4.0.7.6",
+      "name": "mtj-sdk",
+      "group": "com.baidu.mobstat",
+      "version": "4.0.7.6",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": true,
+      "url": "https://mtj.baidu.com/web/welcome/login",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/baidu/mobstat/mtj-sdk/4.0.7.6/mtj-sdk-4.0.7.6.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.baidu.mobstat:mtj-sdk:4.0.7.6"
+      ],
+      "notes": "发布POM声明Apache-2.0，但SDK及统计服务还受百度条款约束；不能据POM断言整个SDK已开源，发行授权仍需核验。"
+    },
+    {
+      "id": "com.caverock:androidsvg-aar:1.4",
+      "name": "androidsvg-aar",
+      "group": "com.caverock",
+      "version": "1.4",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/BigBadaboom/androidsvg",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/caverock/androidsvg-aar/1.4/androidsvg-aar-1.4.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.caverock:androidsvg-aar:1.4"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.github.EudyContreras:Snap-Scaffold:1.0.3-beta",
+      "name": "Snap-Scaffold",
+      "group": "com.github.EudyContreras",
+      "version": "1.0.3-beta",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/EudyContreras/Snap-Scaffold",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/EudyContreras/Snap-Scaffold/master/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://jitpack.io/com/github/EudyContreras/Snap-Scaffold/1.0.3-beta/Snap-Scaffold-1.0.3-beta.pom",
+        "https://raw.githubusercontent.com/EudyContreras/Snap-Scaffold/master/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/c71d239df91726fc519c6eb7.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.github.EudyContreras:Snap-Scaffold:1.0.3-beta"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.github.KvColorPalette:KvColorPicker-Android:3.0.1",
+      "name": "KvColorPicker-Android",
+      "group": "com.github.KvColorPalette",
+      "version": "3.0.1",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/KvColorPalette/KvColorPicker-Android",
+      "licenseUrls": [
+        "https://api.github.com/licenses/mit"
+      ],
+      "evidenceUrls": [
+        "https://jitpack.io/com/github/KvColorPalette/KvColorPicker-Android/3.0.1/KvColorPicker-Android-3.0.1.pom",
+        "https://raw.githubusercontent.com/KvColorPalette/KvColorPicker-Android/master/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/614b1e0637e4b721bd573d7d.txt"
+      ],
+      "coordinates": [
+        "com.github.KvColorPalette:KvColorPicker-Android:3.0.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.android.gms:play-services-location:21.4.0",
+      "name": "play-services-location",
+      "group": "com.google.android.gms",
+      "version": "21.4.0",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": true,
+      "url": "https://developers.google.com/android/guides/setup",
+      "licenseUrls": [
+        "https://developer.android.com/studio/terms.html"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-location/21.4.0/play-services-location-21.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/46332479a393b0d2073ae449.txt"
+      ],
+      "coordinates": [
+        "com.google.android.gms:play-services-location:21.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.code.gson:gson:2.14.0",
+      "name": "gson",
+      "group": "com.google.code.gson",
+      "version": "2.14.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/google/gson",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.code.gson:gson:2.14.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.zxing:core:3.5.3",
+      "name": "core",
+      "group": "com.google.zxing",
+      "version": "3.5.3",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/zxing/zxing",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.pom",
+        "https://repo.maven.apache.org/maven2/com/google/zxing/zxing-parent/3.5.3/zxing-parent-3.5.3.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.zxing:core:3.5.3"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.materialkolor:material-kolor:5.0.0",
+      "name": "material-kolor",
+      "group": "com.materialkolor",
+      "version": "5.0.0",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/jordond/materialkolor",
+      "licenseUrls": [
+        "https://github.com/jordond/materialkolor/blob/master/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/jordond/materialkolor/master/LICENSE",
+        "https://repo.maven.apache.org/maven2/com/materialkolor/material-kolor/5.0.0/material-kolor-5.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/3a67e69687ccd8cfdb7f184d.txt"
+      ],
+      "coordinates": [
+        "com.materialkolor:material-kolor-android:5.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mocharealm.accompanist:lyrics-core:0.4.5",
+      "name": "lyrics-core",
+      "group": "com.mocharealm.accompanist",
+      "version": "0.4.5",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://mocharealm.com/open-source",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mocharealm/accompanist/lyrics-core-jvm/0.4.5/lyrics-core-jvm-0.4.5.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mocharealm.accompanist:lyrics-core-jvm:0.4.5"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mocharealm.accompanist:lyrics-ui:1.0.19",
+      "name": "lyrics-ui",
+      "group": "com.mocharealm.accompanist",
+      "version": "1.0.19",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://mocharealm.com/open-source",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mocharealm/accompanist/lyrics-ui-android/1.0.19/lyrics-ui-android-1.0.19.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mocharealm.accompanist:lyrics-ui-android:1.0.19"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mohamedrejeb.richeditor:richeditor-compose:1.1.0",
+      "name": "richeditor-compose",
+      "group": "com.mohamedrejeb.richeditor",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/MohamedRejeb/Compose-Rich-Editor",
+      "licenseUrls": [
+        "https://opensource.org/licenses/Apache-2.0"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mohamedrejeb/richeditor/richeditor-compose/1.1.0/richeditor-compose-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mohamedrejeb.richeditor:richeditor-compose-android:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.patrykandpatrick.vico:compose:3.3.0",
+      "name": "compose",
+      "group": "com.patrykandpatrick.vico",
+      "version": "3.3.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/patrykandpatrick/vico",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose/3.3.0/compose-3.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.patrykandpatrick.vico:compose-android:3.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.patrykandpatrick.vico:compose-m3:3.3.0",
+      "name": "compose-m3",
+      "group": "com.patrykandpatrick.vico",
+      "version": "3.3.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/patrykandpatrick/vico",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/patrykandpatrick/vico/compose-m3/3.3.0/compose-m3-3.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.patrykandpatrick.vico:compose-m3-android:3.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.squareup.okhttp3:okhttp:5.5.0",
+      "name": "okhttp",
+      "group": "com.squareup.okhttp3",
+      "version": "5.5.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://lysine.dev/okhttp/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/5.5.0/okhttp-5.5.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.squareup.okhttp3:okhttp-android:5.5.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-compose:3.4.0",
+      "name": "coil-compose",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-compose/3.4.0/coil-compose-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-compose-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-gif:3.4.0",
+      "name": "coil-gif",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-gif/3.4.0/coil-gif-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-gif:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-network-okhttp:3.4.0",
+      "name": "coil-network-okhttp",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-network-okhttp/3.4.0/coil-network-okhttp-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-network-okhttp-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-video:3.4.0",
+      "name": "coil-video",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-video/3.4.0/coil-video-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-video:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.github.densermeerkat:hyphen:0.6.0-alpha05",
+      "name": "hyphen",
+      "group": "io.github.densermeerkat",
+      "version": "0.6.0-alpha05",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/DenserMeerkat/hyphen",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/github/densermeerkat/hyphen/0.6.0-alpha05/hyphen-0.6.0-alpha05.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.github.densermeerkat:hyphen-android:0.6.0-alpha05"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.github.kyant0:capsule:2.1.3",
+      "name": "capsule",
+      "group": "io.github.kyant0",
+      "version": "2.1.3",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/Kyant0/Capsule",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/github/kyant0/capsule/2.1.3/capsule-2.1.3.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.github.kyant0:capsule:2.1.3"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.github.oikvpqya.compose.fastscroller:fastscroller-core:0.3.2",
+      "name": "fastscroller-core",
+      "group": "io.github.oikvpqya.compose.fastscroller",
+      "version": "0.3.2",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-core/0.3.2/fastscroller-core-0.3.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.github.oikvpqya.compose.fastscroller:fastscroller-core-android:0.3.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.github.oikvpqya.compose.fastscroller:fastscroller-material3:0.3.2",
+      "name": "fastscroller-material3",
+      "group": "io.github.oikvpqya.compose.fastscroller",
+      "version": "0.3.2",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/oikvpqya/fastscroller-compose-multiplatform/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/github/oikvpqya/compose/fastscroller/fastscroller-material3/0.3.2/fastscroller-material3-0.3.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.github.oikvpqya.compose.fastscroller:fastscroller-material3-android:0.3.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "javax.measure:unit-api:2.2",
+      "name": "unit-api",
+      "group": "javax.measure",
+      "version": "2.2",
+      "license": "BSD-3-Clause",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://unitsofmeasurement.github.io/unit-api/",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/unit-api/2.2/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/unit-api/2.2/LICENSE",
+        "https://repo.maven.apache.org/maven2/javax/measure/unit-api/2.2/unit-api-2.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/718849827d1a95e533b20e8f.txt"
+      ],
+      "coordinates": [
+        "javax.measure:unit-api:2.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "jp.co.cyberagent.android:gpuimage:2.1.0",
+      "name": "gpuimage",
+      "group": "jp.co.cyberagent.android",
+      "version": "2.1.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/cats-oss/android-gpuimage",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/jp/co/cyberagent/android/gpuimage/2.1.0/gpuimage-2.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "jp.co.cyberagent.android:gpuimage:2.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.apache.commons:commons-math3:3.6.1",
+      "name": "commons-math3",
+      "group": "org.apache.commons",
+      "version": "3.6.1",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://commons.apache.org/proper/commons-math/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.pom",
+        "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/39/commons-parent-39.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/5495442a32bfc2b93b4a8f2c.txt",
+        "open_source/notices/64f23963615950bad9ddd315.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.apache.commons:commons-math3:3.6.1"
+      ],
+      "notes": "许可依据实际发行包内的 LICENSE/NOTICE。"
+    },
+    {
+      "id": "org.jetbrains.kotlin:kotlin-stdlib:2.4.10",
+      "name": "kotlin-stdlib",
+      "group": "org.jetbrains.kotlin",
+      "version": "2.4.10",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://kotlinlang.org/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.kotlin:kotlin-stdlib:2.4.10"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0",
+      "name": "kotlinx-serialization-json",
+      "group": "org.jetbrains.kotlinx",
+      "version": "1.10.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/Kotlin/kotlinx.serialization",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.10.0/kotlinx-serialization-json-jvm-1.10.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.10.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jsoup:jsoup:1.23.1",
+      "name": "jsoup",
+      "group": "org.jsoup",
+      "version": "1.23.1",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://jsoup.org/",
+      "licenseUrls": [
+        "https://jsoup.org/license"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/jhy/jsoup/jsoup-1.23.1/LICENSE",
+        "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.23.1/jsoup-1.23.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/f5d724c5818010c61bff2e17.txt"
+      ],
+      "coordinates": [
+        "org.jsoup:jsoup:1.23.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tech.units:indriya:2.2",
+      "name": "indriya",
+      "group": "tech.units",
+      "version": "2.2",
+      "license": "BSD-3-Clause",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://units.tech",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/indriya/2.2/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/indriya/2.2/LICENSE",
+        "https://repo.maven.apache.org/maven2/tech/units/indriya/2.2/indriya-2.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/8be35eb414786de0a6b46278.txt"
+      ],
+      "coordinates": [
+        "tech.units:indriya:2.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.activity:activity:1.13.0",
+      "name": "activity",
+      "group": "androidx.activity",
+      "version": "1.13.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.13.0/activity-1.13.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.activity:activity:1.13.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.activity:activity-ktx:1.13.0",
+      "name": "activity-ktx",
+      "group": "androidx.activity",
+      "version": "1.13.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/activity/activity-ktx/1.13.0/activity-ktx-1.13.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.activity:activity-ktx:1.13.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.annotation:annotation-experimental:1.5.1",
+      "name": "annotation-experimental",
+      "group": "androidx.annotation",
+      "version": "1.5.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/annotation#1.5.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.5.1/annotation-experimental-1.5.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.annotation:annotation-experimental:1.5.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.annotation:annotation-jvm:1.10.0",
+      "name": "annotation-jvm",
+      "group": "androidx.annotation",
+      "version": "1.10.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/annotation#1.10.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.10.0/annotation-jvm-1.10.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.annotation:annotation-jvm:1.10.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.appcompat:appcompat:1.7.1",
+      "name": "appcompat",
+      "group": "androidx.appcompat",
+      "version": "1.7.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.7.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.1/appcompat-1.7.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.appcompat:appcompat:1.7.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.appcompat:appcompat-resources:1.7.1",
+      "name": "appcompat-resources",
+      "group": "androidx.appcompat",
+      "version": "1.7.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.7.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.1/appcompat-resources-1.7.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.appcompat:appcompat-resources:1.7.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.arch.core:core-common:2.2.0",
+      "name": "core-common",
+      "group": "androidx.arch.core",
+      "version": "2.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/arch-core#2.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.arch.core:core-common:2.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.arch.core:core-runtime:2.2.0",
+      "name": "core-runtime",
+      "group": "androidx.arch.core",
+      "version": "2.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/arch-core#2.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.arch.core:core-runtime:2.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.asynclayoutinflater:asynclayoutinflater:1.0.0",
+      "name": "asynclayoutinflater",
+      "group": "androidx.asynclayoutinflater",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/asynclayoutinflater/asynclayoutinflater/1.0.0/asynclayoutinflater-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.asynclayoutinflater:asynclayoutinflater:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.autofill:autofill:1.0.0",
+      "name": "autofill",
+      "group": "androidx.autofill",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/autofill/autofill/1.0.0/autofill-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.autofill:autofill:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.cardview:cardview:1.0.0",
+      "name": "cardview",
+      "group": "androidx.cardview",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/cardview/cardview/1.0.0/cardview-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.cardview:cardview:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.collection:collection-jvm:1.5.0",
+      "name": "collection-jvm",
+      "group": "androidx.collection",
+      "version": "1.5.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/collection#1.5.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.collection:collection-jvm:1.5.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.collection:collection-ktx:1.5.0",
+      "name": "collection-ktx",
+      "group": "androidx.collection",
+      "version": "1.5.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/collection#1.5.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.collection:collection-ktx:1.5.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.animation:animation-android:1.12.0",
+      "name": "animation-android",
+      "group": "androidx.compose.animation",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-animation#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/animation/animation-android/1.12.0/animation-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.animation:animation-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.animation:animation-core-android:1.12.0",
+      "name": "animation-core-android",
+      "group": "androidx.compose.animation",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-animation#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/animation/animation-core-android/1.12.0/animation-core-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.animation:animation-core-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.foundation:foundation-layout-android:1.12.0",
+      "name": "foundation-layout-android",
+      "group": "androidx.compose.foundation",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-layout-android/1.12.0/foundation-layout-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.foundation:foundation-layout-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material3:material3-ripple-android:1.5.0-alpha26",
+      "name": "material3-ripple-android",
+      "group": "androidx.compose.material3",
+      "version": "1.5.0-alpha26",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha26",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-ripple-android/1.5.0-alpha26/material3-ripple-android-1.5.0-alpha26.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material3:material3-ripple-android:1.5.0-alpha26"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material:material-android:1.12.0",
+      "name": "material-android",
+      "group": "androidx.compose.material",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-android/1.12.0/material-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material:material-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.material:material-ripple-android:1.12.0",
+      "name": "material-ripple-android",
+      "group": "androidx.compose.material",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/material/material-ripple-android/1.12.0/material-ripple-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.material:material-ripple-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.runtime:runtime-android:1.12.0",
+      "name": "runtime-android",
+      "group": "androidx.compose.runtime",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-android/1.12.0/runtime-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.runtime:runtime-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.runtime:runtime-annotation-android:1.12.0",
+      "name": "runtime-annotation-android",
+      "group": "androidx.compose.runtime",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-annotation-android/1.12.0/runtime-annotation-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.runtime:runtime-annotation-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.runtime:runtime-retain-android:1.12.0",
+      "name": "runtime-retain-android",
+      "group": "androidx.compose.runtime",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-retain-android/1.12.0/runtime-retain-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.runtime:runtime-retain-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.runtime:runtime-saveable-android:1.12.0",
+      "name": "runtime-saveable-android",
+      "group": "androidx.compose.runtime",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-saveable-android/1.12.0/runtime-saveable-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.runtime:runtime-saveable-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-geometry-android:1.12.0",
+      "name": "ui-geometry-android",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-geometry-android/1.12.0/ui-geometry-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-geometry-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-text-android:1.12.0",
+      "name": "ui-text-android",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-text-android/1.12.0/ui-text-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-text-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-unit-android:1.12.0",
+      "name": "ui-unit-android",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-unit-android/1.12.0/ui-unit-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-unit-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.compose.ui:ui-util-android:1.12.0",
+      "name": "ui-util-android",
+      "group": "androidx.compose.ui",
+      "version": "1.12.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-util-android/1.12.0/ui-util-android-1.12.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.compose.ui:ui-util-android:1.12.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.concurrent:concurrent-futures:1.2.0",
+      "name": "concurrent-futures",
+      "group": "androidx.concurrent",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/concurrent#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures/1.2.0/concurrent-futures-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.concurrent:concurrent-futures:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.constraintlayout:constraintlayout:2.1.0",
+      "name": "constraintlayout",
+      "group": "androidx.constraintlayout",
+      "version": "2.1.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://tools.android.com",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout/2.1.0/constraintlayout-2.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.constraintlayout:constraintlayout:2.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.constraintlayout:constraintlayout-core:1.0.0",
+      "name": "constraintlayout-core",
+      "group": "androidx.constraintlayout",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://tools.android.com",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout-core/1.0.0/constraintlayout-core-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.constraintlayout:constraintlayout-core:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.coordinatorlayout:coordinatorlayout:1.1.0",
+      "name": "coordinatorlayout",
+      "group": "androidx.coordinatorlayout",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/coordinatorlayout/coordinatorlayout/1.1.0/coordinatorlayout-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.coordinatorlayout:coordinatorlayout:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.core:core:1.19.0",
+      "name": "core",
+      "group": "androidx.core",
+      "version": "1.19.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/core#1.19.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/core/core/1.19.0/core-1.19.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.core:core:1.19.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.core:core-viewtree:1.0.0",
+      "name": "core-viewtree",
+      "group": "androidx.core",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/core#1.0.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.core:core-viewtree:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.cursoradapter:cursoradapter:1.0.0",
+      "name": "cursoradapter",
+      "group": "androidx.cursoradapter",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.cursoradapter:cursoradapter:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.customview:customview:1.1.0",
+      "name": "customview",
+      "group": "androidx.customview",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.1.0/customview-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.customview:customview:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.customview:customview-poolingcontainer:1.0.0",
+      "name": "customview-poolingcontainer",
+      "group": "androidx.customview",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/customview#1.0.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.customview:customview-poolingcontainer:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.documentfile:documentfile:1.0.0",
+      "name": "documentfile",
+      "group": "androidx.documentfile",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.0.0/documentfile-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.documentfile:documentfile:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.drawerlayout:drawerlayout:1.1.1",
+      "name": "drawerlayout",
+      "group": "androidx.drawerlayout",
+      "version": "1.1.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.1.1/drawerlayout-1.1.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.drawerlayout:drawerlayout:1.1.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.dynamicanimation:dynamicanimation:1.1.0",
+      "name": "dynamicanimation",
+      "group": "androidx.dynamicanimation",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/dynamicanimation#1.1.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.dynamicanimation:dynamicanimation:1.1.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.emoji2:emoji2:1.4.0",
+      "name": "emoji2",
+      "group": "androidx.emoji2",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.4.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.emoji2:emoji2:1.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.emoji2:emoji2-views-helper:1.4.0",
+      "name": "emoji2-views-helper",
+      "group": "androidx.emoji2",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.4.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.4.0/emoji2-views-helper-1.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.emoji2:emoji2-views-helper:1.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.fragment:fragment:1.5.4",
+      "name": "fragment",
+      "group": "androidx.fragment",
+      "version": "1.5.4",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/fragment#1.5.4",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.fragment:fragment:1.5.4"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.graphics:graphics-path:1.0.1",
+      "name": "graphics-path",
+      "group": "androidx.graphics",
+      "version": "1.0.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/graphics#1.0.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.graphics:graphics-path:1.0.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.interpolator:interpolator:1.0.0",
+      "name": "interpolator",
+      "group": "androidx.interpolator",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.interpolator:interpolator:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.legacy:legacy-support-core-ui:1.0.0",
+      "name": "legacy-support-core-ui",
+      "group": "androidx.legacy",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-ui/1.0.0/legacy-support-core-ui-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.legacy:legacy-support-core-ui:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.legacy:legacy-support-core-utils:1.0.0",
+      "name": "legacy-support-core-utils",
+      "group": "androidx.legacy",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-utils/1.0.0/legacy-support-core-utils-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.legacy:legacy-support-core-utils:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-common-java8:2.11.0",
+      "name": "lifecycle-common-java8",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common-java8/2.11.0/lifecycle-common-java8-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-common-java8:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-common-jvm:2.11.0",
+      "name": "lifecycle-common-jvm",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common-jvm/2.11.0/lifecycle-common-jvm-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-common-jvm:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-livedata:2.11.0",
+      "name": "lifecycle-livedata",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.11.0/lifecycle-livedata-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-livedata:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-livedata-core:2.11.0",
+      "name": "lifecycle-livedata-core",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.11.0/lifecycle-livedata-core-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-livedata-core:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0",
+      "name": "lifecycle-livedata-core-ktx",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core-ktx/2.11.0/lifecycle-livedata-core-ktx-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-runtime-android:2.11.0",
+      "name": "lifecycle-runtime-android",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-android/2.11.0/lifecycle-runtime-android-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-runtime-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-service:2.11.0",
+      "name": "lifecycle-service",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-service/2.11.0/lifecycle-service-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-service:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-viewmodel:2.11.0",
+      "name": "lifecycle-viewmodel",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.11.0/lifecycle-viewmodel-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-viewmodel:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-viewmodel-android:2.11.0",
+      "name": "lifecycle-viewmodel-android",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-android/2.11.0/lifecycle-viewmodel-android-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-viewmodel-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.0",
+      "name": "lifecycle-viewmodel-compose-android",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose-android/2.11.0/lifecycle-viewmodel-compose-android-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0",
+      "name": "lifecycle-viewmodel-ktx",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-ktx/2.11.0/lifecycle-viewmodel-ktx-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0",
+      "name": "lifecycle-viewmodel-savedstate-android",
+      "group": "androidx.lifecycle",
+      "version": "2.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate-android/2.11.0/lifecycle-viewmodel-savedstate-android-2.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.loader:loader:1.0.0",
+      "name": "loader",
+      "group": "androidx.loader",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/loader/loader/1.0.0/loader-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.loader:loader:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.localbroadcastmanager:localbroadcastmanager:1.0.0",
+      "name": "localbroadcastmanager",
+      "group": "androidx.localbroadcastmanager",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.0.0/localbroadcastmanager-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.localbroadcastmanager:localbroadcastmanager:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-common:1.11.0",
+      "name": "media3-common",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-common/1.11.0/media3-common-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-common:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-container:1.11.0",
+      "name": "media3-container",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-container/1.11.0/media3-container-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-container:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-database:1.11.0",
+      "name": "media3-database",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-database/1.11.0/media3-database-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-database:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-datasource:1.11.0",
+      "name": "media3-datasource",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource/1.11.0/media3-datasource-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-datasource:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-decoder:1.11.0",
+      "name": "media3-decoder",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-decoder/1.11.0/media3-decoder-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-decoder:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media3:media3-extractor:1.11.0",
+      "name": "media3-extractor",
+      "group": "androidx.media3",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.11.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media3/media3-extractor/1.11.0/media3-extractor-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media3:media3-extractor:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.media:media:1.7.0",
+      "name": "media",
+      "group": "androidx.media",
+      "version": "1.7.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/media#1.7.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/media/media/1.7.0/media-1.7.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.media:media:1.7.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.navigation:navigation-common-android:2.9.8",
+      "name": "navigation-common-android",
+      "group": "androidx.navigation",
+      "version": "2.9.8",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-common-android/2.9.8/navigation-common-android-2.9.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.navigation:navigation-common-android:2.9.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.navigation:navigation-runtime-android:2.9.8",
+      "name": "navigation-runtime-android",
+      "group": "androidx.navigation",
+      "version": "2.9.8",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/navigation#2.9.8",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/navigation/navigation-runtime-android/2.9.8/navigation-runtime-android-2.9.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.navigation:navigation-runtime-android:2.9.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.navigationevent:navigationevent-android:1.0.0",
+      "name": "navigationevent-android",
+      "group": "androidx.navigationevent",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.0.0/navigationevent-android-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.navigationevent:navigationevent-android:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.navigationevent:navigationevent-compose-android:1.0.0",
+      "name": "navigationevent-compose-android",
+      "group": "androidx.navigationevent",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.0.0/navigationevent-compose-android-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.navigationevent:navigationevent-compose-android:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.palette:palette:1.0.0",
+      "name": "palette",
+      "group": "androidx.palette",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/palette/palette/1.0.0/palette-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.palette:palette:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.print:print:1.0.0",
+      "name": "print",
+      "group": "androidx.print",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/print/print/1.0.0/print-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.print:print:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.profileinstaller:profileinstaller:1.4.1",
+      "name": "profileinstaller",
+      "group": "androidx.profileinstaller",
+      "version": "1.4.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/profileinstaller#1.4.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/1.4.1/profileinstaller-1.4.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.profileinstaller:profileinstaller:1.4.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.recyclerview:recyclerview:1.3.0",
+      "name": "recyclerview",
+      "group": "androidx.recyclerview",
+      "version": "1.3.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/recyclerview#1.3.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.3.0/recyclerview-1.3.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.recyclerview:recyclerview:1.3.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.resourceinspection:resourceinspection-annotation:1.0.1",
+      "name": "resourceinspection-annotation",
+      "group": "androidx.resourceinspection",
+      "version": "1.0.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/resourceinspection#1.0.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.resourceinspection:resourceinspection-annotation:1.0.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.savedstate:savedstate-android:1.4.0",
+      "name": "savedstate-android",
+      "group": "androidx.savedstate",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-android/1.4.0/savedstate-android-1.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.savedstate:savedstate-android:1.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.savedstate:savedstate-compose-android:1.4.0",
+      "name": "savedstate-compose-android",
+      "group": "androidx.savedstate",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-compose-android/1.4.0/savedstate-compose-android-1.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.savedstate:savedstate-compose-android:1.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.savedstate:savedstate-ktx:1.4.0",
+      "name": "savedstate-ktx",
+      "group": "androidx.savedstate",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-ktx/1.4.0/savedstate-ktx-1.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.savedstate:savedstate-ktx:1.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.slidingpanelayout:slidingpanelayout:1.0.0",
+      "name": "slidingpanelayout",
+      "group": "androidx.slidingpanelayout",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/slidingpanelayout/slidingpanelayout/1.0.0/slidingpanelayout-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.slidingpanelayout:slidingpanelayout:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.startup:startup-runtime:1.2.0",
+      "name": "startup-runtime",
+      "group": "androidx.startup",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/startup#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.2.0/startup-runtime-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.startup:startup-runtime:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0",
+      "name": "swiperefreshlayout",
+      "group": "androidx.swiperefreshlayout",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/swiperefreshlayout/swiperefreshlayout/1.0.0/swiperefreshlayout-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.tracing:tracing:1.2.0",
+      "name": "tracing",
+      "group": "androidx.tracing",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.2.0/tracing-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.tracing:tracing:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.transition:transition:1.5.0",
+      "name": "transition",
+      "group": "androidx.transition",
+      "version": "1.5.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/transition#1.5.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/transition/transition/1.5.0/transition-1.5.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.transition:transition:1.5.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.vectordrawable:vectordrawable:1.2.0",
+      "name": "vectordrawable",
+      "group": "androidx.vectordrawable",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/vectordrawable#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.2.0/vectordrawable-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.vectordrawable:vectordrawable:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.vectordrawable:vectordrawable-animated:1.2.0",
+      "name": "vectordrawable-animated",
+      "group": "androidx.vectordrawable",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/vectordrawable#1.2.0",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.2.0/vectordrawable-animated-1.2.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.vectordrawable:vectordrawable-animated:1.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.versionedparcelable:versionedparcelable:1.1.1",
+      "name": "versionedparcelable",
+      "group": "androidx.versionedparcelable",
+      "version": "1.1.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.versionedparcelable:versionedparcelable:1.1.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.viewpager2:viewpager2:1.0.0",
+      "name": "viewpager2",
+      "group": "androidx.viewpager2",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/viewpager2/viewpager2/1.0.0/viewpager2-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.viewpager2:viewpager2:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.viewpager:viewpager:1.0.0",
+      "name": "viewpager",
+      "group": "androidx.viewpager",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/tools/extras/support-library.html",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/viewpager/viewpager/1.0.0/viewpager-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.viewpager:viewpager:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "androidx.window:window-core-android:1.5.1",
+      "name": "window-core-android",
+      "group": "androidx.window",
+      "version": "1.5.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://developer.android.com/jetpack/androidx/releases/window#1.5.1",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/androidx/window/window-core-android/1.5.1/window-core-android-1.5.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/809fa1ed21450f59827d1e9a.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "androidx.window:window-core-android:1.5.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.github.KvColorPalette:KvColorPalette-Android:3.2.0",
+      "name": "KvColorPalette-Android",
+      "group": "com.github.KvColorPalette",
+      "version": "3.2.0",
+      "license": "MIT",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/KvColorPalette/KvColorPalette-Android",
+      "licenseUrls": [
+        "https://api.github.com/licenses/mit"
+      ],
+      "evidenceUrls": [
+        "https://jitpack.io/com/github/KvColorPalette/KvColorPalette-Android/3.2.0/KvColorPalette-Android-3.2.0.pom",
+        "https://raw.githubusercontent.com/KvColorPalette/KvColorPalette-Android/master/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/cf8ef39886cfb6440fc4f631.txt"
+      ],
+      "coordinates": [
+        "com.github.KvColorPalette:KvColorPalette-Android:3.2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.github.ajalt.colormath:colormath-jvm:3.6.1",
+      "name": "colormath-jvm",
+      "group": "com.github.ajalt.colormath",
+      "version": "3.6.1",
+      "license": "MIT",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/ajalt/colormath/",
+      "licenseUrls": [
+        "https://opensource.org/licenses/MIT"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/ajalt/colormath/master/LICENSE",
+        "https://repo.maven.apache.org/maven2/com/github/ajalt/colormath/colormath-jvm/3.6.1/colormath-jvm-3.6.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/ab1cd8a3d0e92e1f69e95e8c.txt"
+      ],
+      "coordinates": [
+        "com.github.ajalt.colormath:colormath-jvm:3.6.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.accompanist:accompanist-drawablepainter:0.37.3",
+      "name": "accompanist-drawablepainter",
+      "group": "com.google.accompanist",
+      "version": "0.37.3",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/google/accompanist/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/accompanist/accompanist-drawablepainter/0.37.3/accompanist-drawablepainter-0.37.3.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.accompanist:accompanist-drawablepainter:0.37.3"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.android.gms:play-services-base:18.9.0",
+      "name": "play-services-base",
+      "group": "com.google.android.gms",
+      "version": "18.9.0",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": false,
+      "url": "https://developers.google.com/android/guides/setup",
+      "licenseUrls": [
+        "https://developer.android.com/studio/terms.html"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.9.0/play-services-base-18.9.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/c24c8840650fb045069d5b9d.txt"
+      ],
+      "coordinates": [
+        "com.google.android.gms:play-services-base:18.9.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.android.gms:play-services-basement:18.9.0",
+      "name": "play-services-basement",
+      "group": "com.google.android.gms",
+      "version": "18.9.0",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": false,
+      "url": "https://developers.google.com/android/guides/setup",
+      "licenseUrls": [
+        "https://developer.android.com/studio/terms.html"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/c24c8840650fb045069d5b9d.txt"
+      ],
+      "coordinates": [
+        "com.google.android.gms:play-services-basement:18.9.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.android.gms:play-services-tasks:18.4.0",
+      "name": "play-services-tasks",
+      "group": "com.google.android.gms",
+      "version": "18.4.0",
+      "license": "SDK 服务条款",
+      "kind": "sdk",
+      "direct": false,
+      "url": "https://developers.google.com/android/guides/setup",
+      "licenseUrls": [
+        "https://developer.android.com/studio/terms.html"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.4.0/play-services-tasks-18.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/c24c8840650fb045069d5b9d.txt"
+      ],
+      "coordinates": [
+        "com.google.android.gms:play-services-tasks:18.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.android.material:material:1.13.0",
+      "name": "material",
+      "group": "com.google.android.material",
+      "version": "1.13.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/material-components/material-components-android",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.13.0/material-1.13.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.android.material:material:1.13.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.crypto.tink:tink-android:1.8.0",
+      "name": "tink-android",
+      "group": "com.google.crypto.tink",
+      "version": "1.8.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/tink-crypto/tink-java",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink-android/1.8.0/tink-android-1.8.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.crypto.tink:tink-android:1.8.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.errorprone:error_prone_annotations:2.48.0",
+      "name": "error_prone_annotations",
+      "group": "com.google.errorprone",
+      "version": "2.48.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/google/error-prone",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.errorprone:error_prone_annotations:2.48.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.guava:failureaccess:1.0.2",
+      "name": "failureaccess",
+      "group": "com.google.guava",
+      "version": "1.0.2",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/google/guava",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.pom",
+        "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.guava:failureaccess:1.0.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.guava:guava:33.3.1-android",
+      "name": "guava",
+      "group": "com.google.guava",
+      "version": "33.3.1-android",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/google/guava",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.3.1-android/guava-parent-33.3.1-android.pom",
+        "https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-android/guava-33.3.1-android.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.guava:guava:33.3.1-android"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+      "name": "listenablefuture",
+      "group": "com.google.guava",
+      "version": "9999.0-empty-to-avoid-conflict-with-guava",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/google/guava",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom",
+        "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.materialkolor:material-color-utilities-android:5.0.0",
+      "name": "material-color-utilities-android",
+      "group": "com.materialkolor",
+      "version": "5.0.0",
+      "license": "MIT",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/jordond/materialkolor",
+      "licenseUrls": [
+        "https://github.com/jordond/materialkolor/blob/master/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/jordond/materialkolor/master/LICENSE",
+        "https://repo.maven.apache.org/maven2/com/materialkolor/material-color-utilities-android/5.0.0/material-color-utilities-android-5.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/3a67e69687ccd8cfdb7f184d.txt"
+      ],
+      "coordinates": [
+        "com.materialkolor:material-color-utilities-android:5.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mocharealm.gaze:capsule-android:2.1.1-patch2",
+      "name": "capsule-android",
+      "group": "com.mocharealm.gaze",
+      "version": "2.1.1-patch2",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://mocharealm.com/open-source",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mocharealm/gaze/capsule-android/2.1.1-patch2/capsule-android-2.1.1-patch2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mocharealm.gaze:capsule-android:2.1.1-patch2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mohamedrejeb.ksoup:ksoup-entities-jvm:0.6.0",
+      "name": "ksoup-entities-jvm",
+      "group": "com.mohamedrejeb.ksoup",
+      "version": "0.6.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/MohamedRejeb/Ksoup",
+      "licenseUrls": [
+        "https://opensource.org/licenses/Apache-2.0"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mohamedrejeb/ksoup/ksoup-entities-jvm/0.6.0/ksoup-entities-jvm-0.6.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mohamedrejeb.ksoup:ksoup-entities-jvm:0.6.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.mohamedrejeb.ksoup:ksoup-html-jvm:0.6.0",
+      "name": "ksoup-html-jvm",
+      "group": "com.mohamedrejeb.ksoup",
+      "version": "0.6.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/MohamedRejeb/Ksoup",
+      "licenseUrls": [
+        "https://opensource.org/licenses/Apache-2.0"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/mohamedrejeb/ksoup/ksoup-html-jvm/0.6.0/ksoup-html-jvm-0.6.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.mohamedrejeb.ksoup:ksoup-html-jvm:0.6.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.squareup.okio:okio-jvm:3.18.1",
+      "name": "okio-jvm",
+      "group": "com.squareup.okio",
+      "version": "3.18.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/lysine-dev/okio/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.18.1/okio-jvm-3.18.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "com.squareup.okio:okio-jvm:3.18.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "dev.drewhamilton.poko:poko-annotations-jvm:0.23.1",
+      "name": "poko-annotations-jvm",
+      "group": "dev.drewhamilton.poko",
+      "version": "0.23.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/drewhamilton/Poko",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/dev/drewhamilton/poko/poko-annotations-jvm/0.23.1/poko-annotations-jvm-0.23.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "dev.drewhamilton.poko:poko-annotations-jvm:0.23.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-android:3.4.0",
+      "name": "coil-android",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-android/3.4.0/coil-android-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-compose-core-android:3.4.0",
+      "name": "coil-compose-core-android",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-compose-core-android/3.4.0/coil-compose-core-android-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-compose-core-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-core-android:3.4.0",
+      "name": "coil-core-android",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-core-android/3.4.0/coil-core-android-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-core-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "io.coil-kt.coil3:coil-network-core-android:3.4.0",
+      "name": "coil-network-core-android",
+      "group": "io.coil-kt.coil3",
+      "version": "3.4.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/coil-kt/coil",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/io/coil-kt/coil3/coil-network-core-android/3.4.0/coil-network-core-android-3.4.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "io.coil-kt.coil3:coil-network-core-android:3.4.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "jakarta.inject:jakarta.inject-api:2.0.1",
+      "name": "jakarta.inject-api",
+      "group": "jakarta.inject",
+      "version": "2.0.1",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/eclipse-ee4j/injection-api",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/992ed62dd3ee17d73ce6a4a5.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "jakarta.inject:jakarta.inject-api:2.0.1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.apiguardian:apiguardian-api:1.1.2",
+      "name": "apiguardian-api",
+      "group": "org.apiguardian",
+      "version": "1.1.2",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/apiguardian-team/apiguardian",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/b40930bbcf80744c86c46a12.txt",
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.apiguardian:apiguardian-api:1.1.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.compose.components:components-resources-android:1.10.2",
+      "name": "components-resources-android",
+      "group": "org.jetbrains.compose.components",
+      "version": "1.10.2",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/JetBrains/compose-jb",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/compose/components/components-resources-android/1.10.2/components-resources-android-1.10.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.compose.components:components-resources-android:1.10.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.compose.components:components-ui-tooling-preview-android:1.10.2",
+      "name": "components-ui-tooling-preview-android",
+      "group": "org.jetbrains.compose.components",
+      "version": "1.10.2",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/JetBrains/compose-jb",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/compose/components/components-ui-tooling-preview-android/1.10.2/components-ui-tooling-preview-android-1.10.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.compose.components:components-ui-tooling-preview-android:1.10.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+      "name": "kotlinx-coroutines-android",
+      "group": "org.jetbrains.kotlinx",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/Kotlin/kotlinx.coroutines",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+      "name": "kotlinx-coroutines-core-jvm",
+      "group": "org.jetbrains.kotlinx",
+      "version": "1.11.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/Kotlin/kotlinx.coroutines",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.10.0",
+      "name": "kotlinx-serialization-core-jvm",
+      "group": "org.jetbrains.kotlinx",
+      "version": "1.10.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/Kotlin/kotlinx.serialization",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.10.0/kotlinx-serialization-core-jvm-1.10.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.10.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains:annotations:23.0.0",
+      "name": "annotations",
+      "group": "org.jetbrains",
+      "version": "23.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/JetBrains/java-annotations",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains:annotations:23.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jetbrains:markdown-jvm:0.7.8",
+      "name": "markdown-jvm",
+      "group": "org.jetbrains",
+      "version": "0.7.8",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://github.com/JetBrains/markdown",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jetbrains/markdown-jvm/0.7.8/markdown-jvm-0.7.8.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jetbrains:markdown-jvm:0.7.8"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "org.jspecify:jspecify:1.0.0",
+      "name": "jspecify",
+      "group": "org.jspecify",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://jspecify.org/",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [
+        "org.jspecify:jspecify:1.0.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tech.uom.lib:uom-lib-common:2.2",
+      "name": "uom-lib-common",
+      "group": "tech.uom.lib",
+      "version": "2.2",
+      "license": "BSD-3-Clause",
+      "kind": "transitive",
+      "direct": false,
+      "url": "https://unitsofmeasurement.github.io/uom-lib",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/uom-lib/2.2/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/unitsofmeasurement/uom-lib/2.2/LICENSE",
+        "https://repo.maven.apache.org/maven2/tech/uom/lib/uom-lib-common/2.2/uom-lib-common-2.2.pom"
+      ],
+      "noticePaths": [
+        "open_source/notices/cdde424c3bbfadde709da3d2.txt"
+      ],
+      "coordinates": [
+        "tech.uom.lib:uom-lib-common:2.2"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "com.tom-roush:pdfbox-android:2.0.27.0",
+      "name": "pdfbox-android",
+      "group": "com.tom-roush",
+      "version": "2.0.27.0",
+      "license": "Apache-2.0",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://github.com/TomRoush/PdfBox-Android",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/TomRoush/PdfBox-Android/v2.0.27.0/LICENSE.txt"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.pom",
+        "https://repo.maven.apache.org/maven2/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.aar",
+        "https://raw.githubusercontent.com/TomRoush/PdfBox-Android/v2.0.27.0/NOTICE.txt",
+        "https://raw.githubusercontent.com/TomRoush/PdfBox-Android/v2.0.27.0/LICENSE.txt"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt",
+        "open_source/notices/pdfbox-android-2.0.27.0.txt"
+      ],
+      "coordinates": [
+        "com.tom-roush:pdfbox-android:2.0.27.0"
+      ],
+      "notes": "2026-11-15 增量核验：主库 Apache-2.0；AAR 内嵌 PDFBox/FontBox、Adobe 字形/CMap/AFM、Unicode 数据及 Liberation Sans 字体另有适用条款，随告示保留。AAR 与 classes.jar 未附独立 LICENSE/NOTICE，正文取精确版本上游及资源声明；此记录不是法律认证。"
+    },
+    {
+      "id": "org.bouncycastle:bcpkix-jdk15to18:1.87",
+      "name": "bcpkix-jdk15to18",
+      "group": "org.bouncycastle",
+      "version": "1.87",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+      "licenseUrls": [
+        "https://www.bouncycastle.org/licence.html",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk15to18/1.87/bcpkix-jdk15to18-1.87.pom",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html"
+      ],
+      "noticePaths": [
+        "open_source/notices/bouncycastle-1.87.txt"
+      ],
+      "coordinates": [
+        "org.bouncycastle:bcpkix-jdk15to18:1.87"
+      ],
+      "notes": "2026-11-15 核验 1.87 POM 与 r1rv87 许可；Bouncy Castle Licence 按上游说明以 MIT 解读。直接性依据本次 releaseRuntimeClasspath 清单中的显式版本约束，PDFBox 同时传递引用此组件。"
+    },
+    {
+      "id": "org.bouncycastle:bcprov-jdk15to18:1.87",
+      "name": "bcprov-jdk15to18",
+      "group": "org.bouncycastle",
+      "version": "1.87",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+      "licenseUrls": [
+        "https://www.bouncycastle.org/licence.html",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk15to18/1.87/bcprov-jdk15to18-1.87.pom",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/core/src/main/java/org/bouncycastle/LICENSE.java"
+      ],
+      "noticePaths": [
+        "open_source/notices/bouncycastle-1.87.txt"
+      ],
+      "coordinates": [
+        "org.bouncycastle:bcprov-jdk15to18:1.87"
+      ],
+      "notes": "2026-11-15 核验 1.87 POM、r1rv87 许可及 JAR 内 LICENSE 类；同时保留发行许可 2000-2026 与类内 2000-2023 版权。直接性依据显式版本约束；此记录不是法律认证。"
+    },
+    {
+      "id": "org.bouncycastle:bcutil-jdk15to18:1.87",
+      "name": "bcutil-jdk15to18",
+      "group": "org.bouncycastle",
+      "version": "1.87",
+      "license": "MIT",
+      "kind": "direct",
+      "direct": true,
+      "url": "https://www.bouncycastle.org/download/bouncy-castle-java/",
+      "licenseUrls": [
+        "https://www.bouncycastle.org/licence.html",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html"
+      ],
+      "evidenceUrls": [
+        "https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk15to18/1.87/bcutil-jdk15to18-1.87.pom",
+        "https://raw.githubusercontent.com/bcgit/bc-java/r1rv87/LICENSE.html"
+      ],
+      "noticePaths": [
+        "open_source/notices/bouncycastle-1.87.txt"
+      ],
+      "coordinates": [
+        "org.bouncycastle:bcutil-jdk15to18:1.87"
+      ],
+      "notes": "2026-11-15 核验 1.87 POM 与 r1rv87 许可；Bouncy Castle Licence 按上游说明以 MIT 解读。直接性依据本次 releaseRuntimeClasspath 清单中的显式版本约束，PDFBox 同时传递引用此组件。"
+    },
+    {
+      "id": "asset:Mermaid",
+      "name": "Mermaid",
+      "group": "随包资源",
+      "version": "10.9.1",
+      "license": "MIT",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/mermaid-js/mermaid",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/mermaid-js/mermaid/v10.9.1/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/mermaid-js/mermaid/v10.9.1/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/ec9fb67dcb25eccc416ed56e.txt",
+        "open_source/notices/a219edd6079982ab489f2dd7.txt"
+      ],
+      "coordinates": [],
+      "notes": "版本来自包内字面量。已保留可识别的打包版权注释；完整JS子依赖清单仍应随上游发行包复核。",
+      "files": {
+        "mark_render/mermaid.min.js": "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936d6"
+      }
+    },
+    {
+      "id": "asset:KaTeX",
+      "name": "KaTeX",
+      "group": "随包资源",
+      "version": "0.16.11",
+      "license": "MIT",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://katex.org/",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/KaTeX/KaTeX/v0.16.11/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/KaTeX/KaTeX/v0.16.11/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/766ccc1f306c885aa45542a9.txt"
+      ],
+      "coordinates": [],
+      "notes": "",
+      "files": {
+        "mark_render/katex.min.js": "e6bfe5deebd4c7ccd272055bab63bd3ab2c73b907b6e6a22d352740a81381fd4",
+        "mark_render/katex.min.css": "717bc9ae7853b61f0f76455dddf0ecd4f527a783f42de2ac24684899c1c46258"
+      }
+    },
+    {
+      "id": "asset:KaTeX fonts",
+      "name": "KaTeX fonts",
+      "group": "随包资源",
+      "version": "随包字体",
+      "license": "MIT",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/KaTeX/katex-fonts",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/KaTeX/katex-fonts/master/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/KaTeX/katex-fonts/master/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/a7bd44abd8419bf78185be51.txt"
+      ],
+      "coordinates": [],
+      "notes": "",
+      "files": {
+        "mark_render/fonts/KaTeX_AMS-Regular.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+        "mark_render/fonts/KaTeX_Main-Bold.woff2": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+        "mark_render/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+        "mark_render/fonts/KaTeX_Math-BoldItalic.woff2": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+        "mark_render/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+        "mark_render/fonts/KaTeX_Size1-Regular.woff2": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+        "mark_render/fonts/KaTeX_Size2-Regular.woff2": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+        "mark_render/fonts/KaTeX_Size3-Regular.woff2": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+        "mark_render/fonts/KaTeX_Size4-Regular.woff2": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0"
+      }
+    },
+    {
+      "id": "asset:Meteocons weather icons",
+      "name": "Meteocons weather icons",
+      "group": "随包资源",
+      "version": "随包SVG子集",
+      "license": "MIT",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/basmilius/weather-icons",
+      "licenseUrls": [
+        "https://raw.githubusercontent.com/basmilius/weather-icons/dev/LICENSE"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/basmilius/weather-icons/dev/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/0e32128207ca24b1eedb78d6.txt"
+      ],
+      "coordinates": [],
+      "notes": "",
+      "files": {
+        "meteocons/fill/clear-day.svg": "803e29e358480d78ba5b45103105d9b16f28c8156c349e20059e88d7ff275066",
+        "meteocons/fill/clear-night.svg": "1deb82eb809d09ebcde0fb0f0489572d4d5ba07c2e8b2ed0ea5c114fb66774e9",
+        "meteocons/fill/drizzle.svg": "a65278a35d44815472eac971991ed62c3f5c1cd57db3fcb20d5e46ceff793fa6",
+        "meteocons/fill/extreme-rain.svg": "23a51147e14377b4b1aa997da50437d23141b9343a39f7212a752a181269b7a7",
+        "meteocons/fill/extreme-snow.svg": "36e628e0407aafbfb93da694b2b0927c81be90c4376540ad41978c22de23a0dc",
+        "meteocons/fill/fog.svg": "b09c851b60bcc8f586d2773e0fb2a7762888fcffa94ca98f44cdd487151f99bb",
+        "meteocons/fill/haze.svg": "b63299334b59991b7c153b8000a10e6f076cf48b9974c1c1f9bdbf78c54ebf97",
+        "meteocons/fill/overcast.svg": "4561d351e331c5d6734b116c3033c5164b1d3948b237f5ed8584817fc8fa9ee9",
+        "meteocons/fill/partly-cloudy-day.svg": "8b8c77febd7f0c2db4f7faa48afc8c699cbfc328cefbfc7a8b12282bd6d1732a",
+        "meteocons/fill/partly-cloudy-night.svg": "bef16e8b522bea4f263b3a28b0d77a604aa63b9cca69118cc54332aa55cfa556",
+        "meteocons/fill/rain.svg": "427ca109b33ebb41e855bfac33dc3a101647a8044aa527876dcb4e0e231c43cc",
+        "meteocons/fill/snow.svg": "223f643cabc878c740a7bb39316a7b9ea2b5790021e62b2dc91eb2d0a8f1f89f",
+        "meteocons/fill/thunderstorms-rain.svg": "bbaff0b5cd5bb4f559ed2b41daa1f4cc5e571bc4b3b72c0632c1a693b5918db1",
+        "meteocons/fill/wind.svg": "1b19eccac02a4662e540f5884d1cd8739c57d716385e00e92b494e39dd19ccbb"
+      }
+    },
+    {
+      "id": "asset:元素周期表数据",
+      "name": "元素周期表数据",
+      "group": "随包资源",
+      "version": "随包数据",
+      "license": "CC BY-SA 3.0",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/SeanWong17/Future-Style-Periodic-Table",
+      "licenseUrls": [
+        "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt"
+      ],
+      "evidenceUrls": [
+        "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt"
+      ],
+      "noticePaths": [
+        "open_source/notices/3f941b3b89cf7b8370ceb83c.txt",
+        "periodic_table/NOTICE.txt"
+      ],
+      "coordinates": [],
+      "notes": "数据许可只适用于对应数据，不能据此推定整个应用的许可证。上游来源、中文整理和运行时单位归一说明见原NOTICE。",
+      "files": {
+        "periodic_table/elements.json": "c287b244111586a10a1621d2936344bedfda50109e841d2e086cd35a2a906bdc"
+      }
+    },
+    {
+      "id": "asset:ImageToolbox",
+      "name": "ImageToolbox (图像工具箱参考)",
+      "group": "开源参考与算法",
+      "version": "3.x",
+      "license": "Apache-2.0",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/T8RIN/ImageToolbox",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://raw.githubusercontent.com/T8RIN/ImageToolbox/master/LICENSE"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [],
+      "notes": "图像与媒体工具箱（长图拼接、滤镜调色、曲线调色、自由拼贴、图像直方图、PDF图片互转、像素转SVG等）交互与算法实现，上游采用 Apache-2.0 许可证。"
+    },
+    {
+      "id": "asset:一笔画离线关卡图谱",
+      "name": "一笔画离线关卡图谱",
+      "group": "随包资源",
+      "version": "120关离线包",
+      "license": "Apache-2.0",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/qisuhe/qisuhe.github.io",
+      "licenseUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "evidenceUrls": [
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ],
+      "noticePaths": [
+        "open_source/notices/cfc7749b96f63bd31c3c42b5.txt"
+      ],
+      "coordinates": [],
+      "notes": "内置 6 章共 120 关欧拉路径认证关卡图谱 JSON 数据（games/onestroke/levels.json）。",
+      "files": {
+        "games/onestroke/levels.json": "b2d1191f107cfd9925f878e9ca3612856304693e2f0ad257b8a4765cc4be7187"
+      }
+    },
+    {
+      "id": "asset:猫咪图鉴离线数据与示意图",
+      "name": "猫咪图鉴离线数据与示意图",
+      "group": "随包资源",
+      "version": "随包资源",
+      "license": "许可待核验",
+      "kind": "pending",
+      "direct": false,
+      "url": "",
+      "licenseUrls": [],
+      "evidenceUrls": [],
+      "noticePaths": [],
+      "coordinates": [],
+      "notes": "未找到足够的原始授权/版权材料；公开访问或已附来源不等同于允许再分发。需补来源与授权证明。",
+      "files": {
+        "catbreed/catalog.json": "0607816e5be37cddc163bc4b49dc06844712f7f569785724e0e890bb13f61148",
+        "catbreed/diagram/body.jpg": "7b2701029f9a707a91dc8343312c32fc1b9dcf15c9cae42e7a9d2d3d89414cfa",
+        "catbreed/diagram/face.jpg": "afee998b6df08c81a2bba086b6e928ee7650d413e0406ac3deefdc3cd3ed8f8c",
+        "catbreed/diagram/mouth.jpg": "07f7edb0fdbc5594a21b71e11680354e13b2aad7a5aee6725dff2260cc13834a",
+        "catbreed/diagram/pad.jpg": "d367295b5b9c3c0b60c3c2343588807f92324e6e84ac59213ffc4a9f0adac03a",
+        "catbreed/diagram/paw.jpg": "38d2fefa8eab3a45ed9eff1b9210d4c2f7bc2c4e8005bede7b2da8b0f1e35584",
+        "catbreed/food.json": "998e0a36e0f43a617ef440f3cb2a0bb491880bd983a19dea54fdd0fdbddccbce"
+      }
+    },
+    {
+      "id": "asset:SOCPK codec.wasm",
+      "name": "SOCPK codec.wasm",
+      "group": "随包资源",
+      "version": "随包资源",
+      "license": "许可待核验",
+      "kind": "pending",
+      "direct": false,
+      "url": "https://socpk.com/",
+      "licenseUrls": [],
+      "evidenceUrls": [],
+      "noticePaths": [],
+      "coordinates": [],
+      "notes": "未发现可确认该WASM再分发权限的许可文件；不标成MIT/Apache开源代码，需权利方授权依据。",
+      "files": {
+        "battery_rank/codec.wasm": "7c4d8ae715b8493f06f99db030d3c6806026a01af6b5cb87d17e48e0058f758d"
+      }
+    },
+    {
+      "id": "asset:鲸屋 3D 场景",
+      "name": "鲸屋 3D 场景 · 鲸鱼娘角色",
+      "group": "随包资源",
+      "version": "1.6.0",
+      "license": "CC BY-NC-SA 4.0",
+      "kind": "asset",
+      "direct": false,
+      "url": "https://github.com/PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model",
+      "licenseUrls": [
+        "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt"
+      ],
+      "evidenceUrls": [
+        "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      ],
+      "noticePaths": [
+        "open_source/notices/whale_house_cc_by_nc_sa.txt"
+      ],
+      "coordinates": [],
+      "notes": "角色 GLB 来自 Deepseek-Dafeiyu-Chibi-3D-Model v1.0.2（CC BY-NC-SA 4.0），本 APP 仅做动画裁剪与贴图降采样，未改几何与绑定；形象原型为上善无形、ZipZipPipe。非商业使用，商用须另行授权。场景（木屋/海面/灯光/铭牌/UI）为代码生成，未使用原仓库 AGPL-3.0 资产。",
+      "files": {
+        "whale_house/index.html": "56a916ce259fddf22c3108b57bf51b622652a8503811aa509202769a12947af7",
+        "whale_house/assets/whale_girl.glb": "7216da005ea95fde97def7f0d337d3f712cfed841ab562d220c886ac69249805",
+        "whale_house/assets/character_art.png": "94d58f15c93896d726be1c140de70cc06f3e33cd779bfdf3fe49355b30cce565",
+        "whale_house/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+        "whale_house/GLTFLoader.js": "b2edda923572c73e6b30b139756d182c87e2c34d022845c6e067a9a0a9544e01",
+        "whale_house/character.js": "d6976f9db0b10eedfc319b4b3d964a1193fd02bccc0ae5a2dced0067ace79ef9"
+      }
+    }
+  ],
+  "unresolved": [
+    "asset:SOCPK codec.wasm",
+    "asset:猫咪图鉴离线数据与示意图",
+    "com.baidu.mobstat:mtj-sdk:4.0.7.6"
+  ]
+}

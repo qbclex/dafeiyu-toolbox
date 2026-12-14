@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set android:ordering="sequentially"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <set android:ordering="together">
+        <objectAnimator android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="260" android:valueFrom="0.4784" android:valueTo="0.533" android:valueType="floatType" android:propertyName="scaleX" />
+        <objectAnimator android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="260" android:valueFrom="0.4784" android:valueTo="0.533" android:valueType="floatType" android:propertyName="scaleY" />
+    </set>
+    <set android:ordering="together">
+        <objectAnimator android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="140" android:valueFrom="0.533" android:valueTo="0.52" android:valueType="floatType" android:propertyName="scaleX" />
+        <objectAnimator android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="140" android:valueFrom="0.533" android:valueTo="0.52" android:valueType="floatType" android:propertyName="scaleY" />
+    </set>
+</set>

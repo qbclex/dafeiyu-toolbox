@@ -1,0 +1,3218 @@
+abandon	[əˈbændən]	n. 放任；狂热\nvt. 遗弃；放弃
+ability	[əˈbɪləti]	n. 能力，能耐；才能
+able	[ˈeɪbl]	adj. 能；[经管] 有能力的；能干的\n
+abolish	[əˈbɑːlɪʃ]	vt. 废除，废止；取消，革除
+abrupt	[əˈbrʌpt]	adj. 生硬的；突然的；唐突的；陡峭的
+absence	[ˈæbsəns]	n. 没有；缺乏；缺席；不注意
+absent	[ˈæbsənt]	adj. 缺席的；缺少的；心不在焉的；茫然的\nvt. 使缺席
+absolute	[ˈæbsəluːt]	n. 绝对；绝对事物\nadj. 绝对的；完全的；专制的
+absorb	[əbˈzɔːrb]	vt. 吸收；吸引；承受；理解；使…全神贯注
+abstract	[ˈæbstrækt]	n. 摘要；抽象；抽象的概念\nadj. 抽象的；深奥的\nvt. 摘要；提取；使……抽象化；转移(注意力、兴趣等)；使心不在焉\nvi. 做摘要；写梗概
+abundant	[əˈbʌndənt]	adj. 丰富的；充裕的；盛产
+plentiful	[ˈplentɪfl]	adj. 丰富的；许多的；丰饶的；众多的
+ample	[ˈæmp(ə)l]	adj. 丰富的；足够的；宽敞的\n
+abuse	[əˈbjuːs]	n. 滥用；虐待；辱骂；弊端；恶习，陋习\nvt. 滥用；虐待；辱骂\n
+academic	[ˌækəˈdemɪk]	n. 大学生，大学教师；学者\nadj. 学术的；理论的；学院的
+accept	[əkˈsept]	vi. 承认；同意；承兑\nvt. 接受；承认；承担；承兑；容纳
+receive	[rɪˈsiːv]	vt. 收到；接待；接纳\nvi. 接收
+admit	[ədˈmɪt]	vi. 承认；容许\nvt. 承认；准许进入；可容纳
+take	[teɪk]	vi. 拿；获得\nvt. 拿，取；采取；接受（礼物等）；买，花费；耗费（时间等）\nn. 捕获量；看法；利益，盈益；（入场券的）售得金额
+acceptable	[əkˈseptəbl]	adj. 可接受的；合意的；可忍受的
+access	[ˈækses]	n. 进入；使用权；通路\nvt. 使用；存取；接近
+accident	[ˈæksɪdənt]	n. 事故；意外；[法] 意外事件；机遇
+incident	[ˈɪnsɪdənt]	n. 事件，事变；插曲\nadj. [光] 入射的；附带的；易发生的，伴随而来的
+event	[ɪˈvent]	n. 事件，大事；项目；结果
+occurrence	[əˈkɜːrəns]	n. 发生；出现；事件；发现
+happening	[ˈhæpənɪŋ]	n. 事件；意外发生的事\nv. 发生；碰巧（happen的ing形式）
+accompany	[əˈkʌmpəni]	vt. 陪伴，伴随；伴奏\nvi. 伴奏，伴唱
+accomplish	[əˈkɑːmplɪʃ]	vt. 完成；实现；达到
+complete	[kəmˈpliːt]	adj. 完整的；完全的；彻底的\nvt. 完成
+finish	[ˈfɪnɪʃ]	n. 结束；完美；回味（葡萄酒）\nvt. 完成；结束；用完\nvi. 结束，终止；终结
+close	[kloʊz; kloʊs]	n. 结束\nadj. 紧密的；亲密的；亲近的\nvt. 关；结束；使靠近\nvi. 关；结束；关闭\nadv. 紧密地\n
+conclude	[kənˈkluːd]	vi. 推断；断定；决定\nvt. 推断；决定，作结论；结束
+terminate	[ˈtɜːrmɪneɪt]	vt. 使终止；使结束；解雇\nadj. 结束的\nvi. 结束，终止；结果
+accord	[əˈkɔːrd]	n. 符合；一致；协议；自愿\nvt. 使一致；给予\nvi. 符合；一致
+account	[əˈkaʊnt]	n. 账户；解释；账目，账单；理由；描述\nvt. 认为；把…视为\nvi. 解释；导致；报账
+report	[rɪˈpɔːrt]	n. 报告；报道；成绩单\nvt. 报告；报导；使报到\nvi. 报告；报到；写报导\n
+accumulate	[əˈkjuːmjəleɪt]	vt. 积攒\nvi. 累积；积聚
+accurate	[ˈækjərət]	adj. 精确的
+exact	[ɪɡˈzækt]	adj. 准确的，精密的；精确的\nvt. 要求；强求；急需\nvi. 勒索钱财
+precise	[prɪˈsaɪs]	adj. 精确的；明确的；严格的
+right	[raɪt]	n. 正确；右边；正义\nadj. 正确的；直接的；右方的\nvt. 纠正\nadv. 正确地；恰当地；彻底地\nvi. 复正；恢复平稳\n
+true	[truː]	n. 真实；准确\nadj. 真实的；正确的\nvt. 装准\nadv. 真实地；准确地\n
+correct	[kəˈrekt]	adj. 正确的；恰当的；端正的\nvt. 改正；告诫\nvi. 调整；纠正错误
+accuse	[əˈkjuːz]	vt. 控告，指控；谴责；归咎于\nvi. 指责；控告
+charge	[tʃɑːrdʒ]	n. 费用；电荷；掌管；控告；命令；负载\nvt. 使充电；使承担；指责；装载；对…索费；向…冲去\nvi. 充电；控告；索价；向前冲；记在账上\n
+accustom	[əˈkʌstəm]	vt. 使习惯于
+ache	[eɪk]	n. 疼痛\nvi. 疼痛；渴望\n
+pain	[peɪn]	n. 疼痛；努力\nvt. 使…痛苦；使…烦恼\nvi. 感到疼痛；引起疼痛\n
+sore	[sɔːr]	n. 溃疡，痛处；恨事，伤心事\nadj. 疼痛的，痛心的；剧烈的，极度的；恼火的，发怒的；厉害的，迫切的\n
+achieve	[əˈtʃiːv]	vt. 取得；获得；实现；成功\nvi. 达到预期的目的，实现预期的结果，如愿以偿
+attain	[əˈteɪn]	n. 成就\nvt. 达到，实现；获得；到达\nvi. 达到；获得；到达
+reach	[riːtʃ]	n. 范围；延伸；河段；横风行驶\nvi. 达到；延伸；伸出手；传开\nvt. 达到；影响；抵达；伸出\n
+arrive	[əˈraɪv]	vi. 到达；成功；达成；出生\n
+achievement	[əˈtʃiːvmənt]	n. 成就；完成；达到；成绩
+acknowledge	[əkˈnɑːlɪdʒ]	vt. 承认；答谢；报偿；告知已收到
+acquaint	[əˈkweɪnt]	vt. 使熟悉；使认识
+inform	[ɪnˈfɔːrm]	vi. 告发；告密\nvt. 通知；告诉；报告
+notify	[ˈnoʊtɪfaɪ]	vt. 通告，通知；公布
+advise	[ədˈvaɪz]	vt. 建议；劝告，忠告；通知；警告\nvi. 建议；与…商量
+acquaintance	[əˈkweɪntəns]	n. 熟人；相识；了解；知道
+acquire	[əˈkwaɪər]	vt. 获得；取得；学到；捕获
+obtain	[əbˈteɪn]	vi. 获得；流行\nvt. 获得
+gain	[ɡeɪn]	n. 增加；利润；收获\nvi. 增加；获利\nvt. 获得；增加；赚到\n
+get	[ɡet]	n. 生殖；幼兽\nvi. 成为；变得；到达\nvt. 使得；获得；受到；变成
+win	[wɪn]	n. 赢；胜利\nvt. 赢得；在…中获胜；劝诱\nvi. 赢；获胜；成功\n
+earn	[ɜːrn]	vt. 赚，赚得；获得，挣得；使得到；博得\n
+secure	[sɪˈkjʊr]	vt. 保护；弄到；招致；缚住\nadj. 安全的；无虑的；有把握的；稳当的\nvi. 获得安全；船抛锚；停止工作
+acquisition	[ˌækwɪˈzɪʃn]	n. 获得物，获得；收购
+across	[əˈkrɔːs]	prep. 穿过；横穿\nadv. 横过；在对面
+along	[əˈlɔːŋ]	prep. 沿着；顺着\nadv. 一起；向前；来到
+over	[ˈoʊvər]	adv. 结束；越过；从头到尾\nprep. 越过；在…之上；遍于…之上\nadj. 结束的；上面的\nvt. 越过\n
+through	[θruː]	prep. 通过；穿过；凭借\nadj. 直达的；过境的；完结的\nadv. 彻底；从头至尾
+act	[ækt]	n. 行为，行动；法令，法案；（戏剧，歌剧的）一幕，段；装腔作势\nvt. 扮演；装作，举动像\nvi. 行动；扮演，充当；表现，举止；假装，演戏；起作用，见效
+action	[ˈækʃ(ə)n]	n. 行动；活动；功能；战斗；情节\n
+deed	[diːd]	n. 行动；功绩；证书；[法] 契据\nvt. 立契转让
+operation	[ˌɑːpəˈreɪʃ(ə)n]	n. 操作；经营；[外科] 手术；[数][计] 运算
+performance	[pərˈfɔːrməns]	n. 性能；绩效；表演；执行；表现
+active	[ˈæktɪv]	n. 主动语态；积极分子\nadj. 积极的；活跃的；主动的；有效的；现役的
+actor	[ˈæktər]	n. 男演员；行动者；作用物
+actress	[ˈæktrəs]	n. 女演员
+actual	[ˈæktʃuəl]	adj. 真实的，实际的；现行的，目前的
+actually	[ˈæktʃuəli]	adv. 实际上；事实上
+indeed	[ɪnˈdiːd]	adv. 的确；实在；真正地；甚至\nint. 真的（表示惊讶、怀疑、讽刺等）
+really	[ˈriːəli]	adv. 实际上，事实上；真正地，真实地；真的吗？（表语气）
+truly	[ˈtruːli]	adv. 真实地，不假；真诚地\n
+adapt	[əˈdæpt]	vi. 适应\nvt. 使适应；改编
+adjust	[əˈdʒʌst]	vt. 调整，使…适合；校准\nvi. 调整，校准；适应
+conform	[kənˈfɔːrm]	adj. 一致的；顺从的\nvi. 符合；遵照；适应环境\nvt. 使遵守；使一致；使顺从
+accommodate	[əˈkɑːmədeɪt]	vi. 适应；调解\nvt. 容纳；使适应；供应；调解
+suit	[suːt]	n. 诉讼；恳求；套装，西装；一套外衣\nvt. 适合；使适应\nvi. 合适；相称
+fit	[fɪt]	n. 合身；发作；痉挛\nadj. 健康的；合适的；恰当的；准备好的\nvt. 安装；使……适应；使……合身；与……相符\nvi. 符合，配合；适合；合身\n
+add	[æd]	n. 加法，加法运算\nvi. 加；增加；加起来；做加法\nvt. 增加，添加；补充说；计算…总和
+addition	[əˈdɪʃn]	n. 添加；[数] 加法；增加物
+additional	[əˈdɪʃənl]	adj. 附加的，额外的
+address	[əˈdres; ˈædres]	n. 地址；演讲；致辞；说话的技巧；称呼\nvt. 演说；从事；忙于；写姓名地址；向…致辞；与…说话；提出；处理
+adequate	[ˈædɪkwət]	adj. 充足的；适当的；胜任的
+enough	[ɪˈnʌf]	n. 很多；充足\nadj. 充足的\nadv. 足够地，充足地\nint. 够了！
+sufficient	[səˈfɪʃnt]	adj. 足够的；充分的
+adhere	[ədˈhɪr]	vi. 坚持；依附；粘着；追随\nvt. 使粘附
+administration	[ədˌmɪnɪˈstreɪʃn]	n. 管理；行政；实施；行政机构
+administrative	[ədˈmɪnɪstreɪtɪv]	adj. 管理的，行政的
+admire	[ədˈmaɪər]	vt. 钦佩；赞美\nvi. 钦佩；称赞
+honour	[ˈɑːnər]	n. 荣誉；尊敬；勋章\nvt. 尊敬；[金融] 承兑；承兑远期票据\n
+respect	[rɪˈspekt]	n. 尊敬，尊重；方面；敬意\nvt. 尊敬，尊重；遵守
+regard	[rɪˈɡɑːrd]	n. 注意；尊重；问候；凝视\nvi. 注意，注重；注视\nvt. 注重，考虑；看待；尊敬；把…看作；与…有关\n
+esteem	[ɪˈstiːm]	n. 尊重；尊敬\nvt. 尊敬；认为；考虑；估价
+adopt	[əˈdɑːpt]	vi. 采取；过继\nvt. 采取；接受；收养；正式通过
+advance	[ədˈvæns]	n. 发展；前进；增长；预付款\nadj. 预先的；先行的\nvt. 提出；预付；使……前进；将……提前\nvi. 前进；进展；上涨
+progress	[ˈprɑːɡres; ˈprɑːɡrəs]	n. 进步，发展；前进\nvi. 前进，进步；进行\n
+proceed	[proʊˈsiːd]	vi. 开始；继续进行；发生；行进\nn. 收入，获利
+move on		na. 继续前进；(使)继续前进；〔交通警察命令〕向前!\n
+go	[ɡoʊ]	n. 去；进行；尝试\nvi. 走；达到；运转；趋于\nvt. 忍受；出产；以…打赌\n[复数 goes 第三人称单数 goes 过去式 went 过去分词 gone 现在分词 going]
+advanced	[ədˈvænst]	adj. 先进的；高级的；晚期的；年老的\nv. 前进；增加；上涨（advance的过去式和过去分词形式）
+advantage	[ədˈvæntɪdʒ]	n. 优势；利益；有利条件\nvt. 有利于；使处于优势\nvi. 获利
+adventure	[ədˈventʃər]	n. 冒险；冒险精神；投机活动\nvt. 冒险；大胆说出\nvi. 冒险
+advertise	[ˈædvərtaɪz]	vt. 通知；为…做广告；使突出\nvi. 做广告，登广告；作宣传
+advertisement	[ˌædvərˈtaɪzmənt]	n. 广告，宣传
+advice	[ədˈvaɪs]	n. 建议；忠告；劝告；通知
+opinion	[əˈpɪnjən]	n. 意见；主张
+proposal	[prəˈpoʊzl]	n. 提议，建议；求婚
+suggestion	[səˈdʒestʃən; səɡˈdʒestʃən]	n. 建议；示意；微量，细微的迹象
+view	[vjuː]	n. 观察；视野；意见；风景\nvt. 观察；考虑；查看
+recommendation	[ˌrekəmenˈdeɪʃn]	n. 推荐；建议；推荐信
+advisable	[ədˈvaɪzəbl]	adj. 明智的，可取的，适当的
+adviser	[ədˈvaɪzər]	n. 顾问；劝告者；指导教师（等于advisor）
+advocate	[ˈædvəkeɪt]	n. 提倡者；支持者；律师\nvt. 提倡，主张，拥护
+attorney	[əˈtɜːrni]	n. 律师；代理人；检查官
+lawyer	[ˈlɔɪər]	n. 律师；法学家\n
+counsel	[ˈkaʊnsl]	n. 法律顾问；忠告；商议；讨论；决策\nvt. 建议；劝告\nvi. 商讨；提出忠告
+affair	[əˈfer]	n. 事情；事务；私事；（尤指关系不长久的）风流韵事
+business	[ˈbɪznəs]	n. 商业；[贸易] 生意；[贸易] 交易；事情
+matter	[ˈmætər]	n. 物质；事件\nvi. 有关系；要紧\n
+concern	[kənˈsɜːrn]	n. 关系；关心；关心的事；忧虑\nvt. 涉及，关系到；使担心
+thing	[θɪŋ]	n. 事情；东西；事物；情况
+affect	[əˈfekt]	n. 情感；引起感情的因素\nvt. 影响；感染；感动；假装\nvi. 倾向；喜欢
+effect	[ɪˈfekt]	n. 影响；效果；作用\nvt. 产生；达到目的
+influence	[ˈɪnfluəns]	n. 影响；势力；感化；有影响的人或事\nvt. 影响；改变
+impress	[ɪmˈpres]	n. 印象，印记；特征，痕迹\nvi. 给人印象\nvt. 盖印；强征；传送；给予某人深刻印象
+affection	[əˈfekʃn]	n. 喜爱，感情；影响；感染
+affirmative	[əˈfɜːrmətɪv]	n. 肯定语；赞成的一方\nadj. 肯定的；积极的
+afford	[əˈfɔːrd]	vt. 给予，提供；买得起\n
+equip	[ɪˈkwɪp]	vt. 装备，配备
+furnish	[ˈfɜːrnɪʃ]	vt. 提供；供应；装备
+supply	[səˈplaɪ]	n. 供给，补给；供应品\nvt. 供给，提供；补充\nvi. 供给；替代
+provide	[prəˈvaɪd]	vt. 提供；规定；准备；装备\nvi. 规定；抚养；作准备
+after	[ˈæftər]	conj. 在……之后\nprep. 在……之后\nadj. 以后的\nadv. 后来，以后
+afterwards	[ˈæftərwərdz]	adv. 后来；然后
+again	[əˈɡen; əˈɡeɪn]	adv. 又，此外；再一次；再说；增加\nn. （英、保）阿盖恩
+agency	[ˈeɪdʒənsi]	n. 代理，中介；代理处，经销处
+agent	[ˈeɪdʒənt]	n. 代理人，代理商；药剂；特工\nadj. 代理的\nvt. 由…作中介；由…代理\n
+aggression	[əˈɡreʃn]	n. 侵略；进攻；侵犯；侵害
+aggressive	[əˈɡresɪv]	adj. 侵略性的；好斗的；有进取心的；有闯劲的
+ago	[əˈɡoʊ]	adj. 以前的；过去的\nadv. 以前，以往\n
+before	[bɪˈfɔːr]	prep. 在…之前，先于\nconj. 在…以前；在…之前\nadv. 以前；在前
+agony	[ˈæɡəni]	n. 苦恼；极大的痛苦；临死的挣扎
+agree	[əˈɡriː]	vi. vi. 同意，意见一致；约定，商定\nvt. 同意，赞成；承认；约定，商定
+consent	[kənˈsent]	n. 同意；（意见等的）一致；赞成\nvi. 同意；赞成；答应\n
+approve	[əˈpruːv]	vi. 批准；赞成；满意\nvt. 批准；赞成；为…提供证据
+comply	[kəmˈplaɪ]	vi. 遵守；顺从，遵从；答应
+subscribe	[səbˈskraɪb]	vt. 签署；赞成；捐助\nvi. 订阅；捐款；认购；赞成；签署
+agreement	[əˈɡriːmənt]	n. 协议；同意，一致
+agriculture	[ˈæɡrɪkʌltʃər]	n. 农业；农耕；农业生产；农艺，农学
+ahead	[əˈhed]	adj. 向前；在前的；领先\nadv. 向前地；领先地；在（某人或某事物的）前面；预先；在将来，为未来
+air	[er]	n. 空气，大气；天空；样子；曲调\nvt. 使通风，晾干；夸耀\nvi. 通风
+aircraft	[ˈerkræft]	n. 飞机，航空器
+airline	[ˈerlaɪn]	n. 航空公司；航线\nadj. 航线的
+alcohol	[ˈælkəhɔːl]	n. 酒精，乙醇
+alert	[əˈlɜːrt]	n. 警戒，警惕；警报\nadj. 警惕的，警觉的；留心的\nvt. 警告；使警觉，使意识到\n
+alien	[ˈeɪliən]	n. 外国人，外侨；外星人\nadj. 外国的；相异的，性质不同的；不相容的\nvt. 让渡，转让\n
+alike	[əˈlaɪk]	adj. 相似的；相同的\nadv. 以同样的方式；类似于
+alive	[əˈlaɪv]	adj. 活着的；活泼的；有生气的
+live	[lɪv; laɪv]	adj. 活的；生动的；实况转播的；精力充沛的\nvt. 经历；度过\nvi. 活；居住；生存\n
+living	[ˈlɪvɪŋ]	adj. 活的；现存的；活跃的；逼真的\nn. 生活；生存；生计\nv. 生活；居住（live的ing形式）；度过\n
+all	[ɔːl]	n. 全部\nadj. 全部的\nadv. 全然地；越发\npron. 全部\n
+allied	[ˈælaɪd]	adj. 联合的；同盟的；与…同属一系\nv. 联合（ally的过去分词）
+allow	[əˈlaʊ]	vi. 容许；考虑\nvt. 允许；给予；认可
+alone	[əˈloʊn]	adj. 独自的；单独的；孤独的\nadv. 独自地；单独地
+alongside	[əˌlɔːŋˈsaɪd]	prep. 在……旁边\nadv. 在旁边
+aloud	[əˈlaʊd]	adv. 大声地；出声地
+loud	[laʊd]	adj. 大声的，高声的；不断的；喧吵的\nadv. 大声地，高声地，响亮地\n
+loudly	[ˈlaʊdli]	adv. 大声地，响亮地
+also	[ˈɔːlsoʊ]	conj. 并且；另外\nadv. 也；而且；同样\n
+too	[tuː]	adv. 太；也；很；还；非常；过度
+as well	[æz wel]	na. 也；同样\n
+either	[ˈiːðər]	conj. 也（用于否定句或否定词组后）；根本\nprep. 任何一个\nadj. 两者之中任一的；两者之中每一的\npron. 任一，两方，随便哪一个；两者中的一个或另一个
+likewise	[ˈlaɪkwaɪz]	adv. 同样地；也
+alter	[ˈɔːltər]	vt. 改变，更改\nvi. 改变；修改\n
+change	[tʃeɪndʒ]	n. 变化；找回的零钱\nvt. 改变；交换\nvi. 改变；兑换
+vary	[ˈveri]	vi. 变化；变异；违反\nvt. 改变；使多样化；变奏\n
+convert	[kənˈvɜːrt]	n. 皈依者；改变宗教信仰者\nvt. 使转变；转换…；使…改变信仰\nvi. 转变，变换；皈依；改变信仰\n
+modify	[ˈmɑːdɪfaɪ]	vt. 修改，修饰；更改\nvi. 修改
+transform	[trænsˈfɔːrm]	vt. 改变，使…变形；转换\nvi. 变换，改变；转化
+turn	[tɜːrn]	n. 转弯；变化；(损害或有益于别人的)行为，举动，举止\nvi. 转向；转变；转动\nvt. 转动，使旋转；转弯；翻过来；兑换\n
+alternate	[ˈɔːltərnət]	n. 替换物\nadj. 交替的；轮流的\nvt. 使交替；使轮流\nvi. 交替；轮流
+although	[ɔːlˈðoʊ]	conj. 尽管；虽然；但是；然而
+though	[ðoʊ]	conj. 虽然；尽管\nprep. 但\nadv. 可是，虽然；不过；然而
+as	[æz; əz]	conj. 因为；随着；虽然；依照；当…时\nprep. 如同；当作；以…的身份\nadv. 同样地；和…一样的
+altogether	[ˌɔːltəˈɡeðər]	n. 整个；裸体\nadv. 完全地；总共；总而言之
+amaze	[əˈmeɪz]	vt. 使吃惊
+ambassador	[æmˈbæsədər]	n. 大使；代表；使节
+ambiguous	[æmˈbɪɡjuəs]	adj. 模糊不清的；引起歧义的
+ambition	[æmˈbɪʃ(ə)n]	n. 野心，雄心；抱负，志向\nvt. 追求；有…野心
+ambitious	[æmˈbɪʃəs]	adj. 野心勃勃的；有雄心的；热望的；炫耀的
+ambulance	[ˈæmbjələns]	n. [车辆][医] 救护车；战时流动医院
+amount	[əˈmaʊnt]	n. 数量；总额，总数\nvi. 总计，合计；相当于；共计；产生…结果
+quantity	[ˈkwɑːntəti]	n. 量，数量；大量；总量
+number	[ˈnʌmbər]	n. 数；（杂志等的）期；号码；数字；算术\nvi. 计入；总数达到\nvt. 编号；计入；数…的数目；使为数有限
+sum	[sʌm]	n. 金额；总数\nvt. 总结；合计\nvi. 概括\n
+amuse	[əˈmjuːz]	vt. 娱乐；消遣；使发笑；使愉快
+entertain	[ˌentərˈteɪn]	vt. 娱乐；招待；怀抱；容纳\nvi. 款待
+interest	[ˈɪntrəst]	n. 兴趣，爱好；利息；趣味；同行\nvt. 使……感兴趣；引起……的关心；使……参与
+please	[pliːz]	int. 请（礼貌用语）\nvt. 使喜欢；使高兴，使满意\nvi. 讨人喜欢；令人高兴
+analysis	[əˈnæləsɪs]	n. 分析；分解；验定
+analyze	[ˈænəlaɪz]	vt. 对…进行分析，分解（等于analyse）
+analyst	[ˈænəlɪst]	n. 分析者；精神分析医师；分解者
+ancient	[ˈeɪnʃənt]	n. 古代人；老人\nadj. 古代的；古老的，过时的；年老的
+old	[oʊld]	adj. 陈旧的，古老的；年老的\nn. 古时\n
+angry	[ˈæŋɡri]	adj. 生气的；愤怒的；狂暴的；（伤口等）发炎的
+indignant	[ɪnˈdɪɡnənt]	adj. 愤愤不平的；义愤的
+mad	[mæd]	adj. 疯狂的；发疯的；愚蠢的；着迷的\nn. 狂怒
+anniversary	[ˌænɪˈvɜːrsəri]	n. 周年纪念日
+announce	[əˈnaʊns]	vt. 宣布；述说；预示；播报\nvi. 宣布参加竞选；当播音员
+annoy	[əˈnɔɪ]	n. 烦恼（等于annoyance）\nvt. 骚扰；惹恼；打搅\nvi. 惹恼；令人讨厌；打搅
+bother	[ˈbɑːðər]	n. 麻烦；烦恼\nvt. 烦扰，打扰；使……不安；使……恼怒\nvi. 操心，麻烦；烦恼
+disturb	[dɪˈstɜːrb]	vt. 打扰；妨碍；使不安；弄乱；使恼怒\nvi. 打扰；妨碍
+trouble	[ˈtrʌbl]	n. 麻烦；烦恼；故障；动乱\nvt. 麻烦；使烦恼；折磨\nvi. 费心，烦恼
+irritate	[ˈɪrɪteɪt]	vt. 刺激，使兴奋；激怒\nvi. 引起恼怒，引起不愉快
+annual	[ˈænjuəl]	n. 年刊，年鉴；一年生植物\nadj. 年度的；每年的
+another	[əˈnʌðər]	prep. 另一个；另一个人\nadj. 又一，另一；另外的；不同的\npron. 另一个；又一个
+other	[ˈʌðər]	adj. 其他的，另外的\npron. 另外一个
+the other		他者；另一个；其他
+answer	[ˈænsər]	n. 回答；答案；答辩\nvt. 回答；符合\nvi. 回答；符合
+reply	[rɪˈplaɪ]	n. 回答；[法] 答辩\nvt. 回答；答复\nvi. 回答；[法] 答辩；回击
+respond	[rɪˈspɑːnd]	n. 应答；唱和\nvi. 回答；作出反应；承担责任\nvt. 以…回答
+retort	[rɪˈtɔːrt]	n. 反驳，顶嘴；曲颈瓶\nvi. 反驳，回嘴\nvt. 反驳，反击
+return	[rɪˈtɜːrn]	vi. 返回；报答\nadj. 报答的；回程的；返回的\nvt. 返回；报答\nn. 返回；归还；回球
+anxious	[ˈæŋkʃəs]	adj. 焦虑的；担忧的；渴望的；急切的
+eager	[ˈiːɡər]	adj. 渴望的；热切的；热心的\n
+keen	[kiːn]	adj. 敏锐的，敏捷的；渴望的；强烈的；热心的；锐利的\nn. 痛哭，挽歌\n
+anyhow	[ˈenihaʊ]	adv. 总之；无论如何；不管怎样
+anyone	[ˈeniwʌn]	pron. 任何人；任何一个
+anyway	[ˈeniweɪ]	adv. 无论如何，不管怎样；总之
+anywhere	[ˈeniwer]	n. 任何地方\nadv. 在任何地方；无论何处
+apartment	[əˈpɑːrtmənt]	n. 公寓；房间
+apologize	[əˈpɑːlədʒaɪz]	vi. 道歉；辩解；赔不是\nvt. 道歉；谢罪；辩白
+apology	[əˈpɑːlədʒi]	n. 道歉；谢罪；辩护；勉强的替代物
+apparent	[əˈpærənt]	adj. 显然的；表面上的
+appeal	[əˈpiːl]	n. 呼吁，请求；吸引力，感染力；上诉；诉诸裁判\nvt. 将…上诉，对…上诉\nvi. 呼吁，恳求；上诉；诉诸，求助；有吸引力，迎合爱好；（体育比赛中）诉诸裁判
+appear	[əˈpɪr]	vi. 出现；显得；似乎；出庭；登场
+look	[lʊk]	vt. 看；期待；注意；面向；看上去像\nvi. 看；看起来；注意；面向\nn. 看；样子；面容\n
+seem	[siːm]	vi. 似乎；像是；装作\n
+appearance	[əˈpɪrəns]	n. 外貌，外观；出现，露面
+appendix	[əˈpendɪks]	n. 附录；阑尾；附加物
+appetite	[ˈæpɪtaɪt]	n. 食欲；嗜好
+applaud	[əˈplɔːd]	vt. 赞同；称赞；向…喝彩\nvi. 喝彩；鼓掌欢迎
+applause	[əˈplɔːz]	n. 欢呼，喝采；鼓掌欢迎
+applicable	[ˈæplɪkəblˌəˈplɪkəbl]	adj. 可适用的；可应用的；合适的
+applicant	[ˈæplɪkənt]	n. 申请人，申请者；请求者
+application	[ˌæplɪˈkeɪʃn]	n. 应用；申请；应用程序；敷用
+request	[rɪˈkwest]	n. 请求；需要\nvt. 要求，请求
+apply	[əˈplaɪ]	vi. 申请；涂，敷；适用；请求\nvt. 申请；涂，敷；应用
+appoint	[əˈpɔɪnt]	vt. 任命；指定；约定\nvi. 任命；委派
+appointment	[əˈpɔɪntmənt]	n. 任命；约定；任命的职位
+engagement	[ɪnˈɡeɪdʒmənt]	n. 婚约；约会；交战；诺言\nn. 参与度（指用户点赞、转发、评论、下载文档、观看视频、咨询等交互行为）
+date	[deɪt]	n. 日期；约会；年代；枣椰子\nvt. 确定…年代；和…约会\nvi. 过时；注明日期；始于（某一历史时期）\n
+appreciate	[əˈpriːʃieɪt]	vi. 增值；涨价\nvt. 欣赏；感激；领会；鉴别
+enjoy	[ɪnˈdʒɔɪ]	vt. 欣赏，享受；喜爱；使过得快活
+appreciation	[əˌpriːʃiˈeɪʃn]	n. 欣赏，鉴别；增值；感谢
+approach	[əˈproʊtʃ]	n. 方法；途径；接近\nvt. 接近；着手处理\nvi. 靠近
+manner	[ˈmænər]	n. 方式；习惯；种类；规矩；风俗\n
+method	[ˈmeθəd]	n. 方法；条理；类函数\nadj. 使用体验派表演方法的
+way	[weɪ]	n. 方法；道路；方向；行业；习惯\nadj. 途中的\nadv. 大大地；远远地\n
+mode	[moʊd]	n. 模式；方式；风格；时尚\n
+fashion	[ˈfæʃn]	n. 时尚；时装；样式；时髦人物\nvt. 使用；改变；做成…的形状
+means	[miːnz]	n. 手段；方法；财产\nv. 意思是；打算（mean的第三人称单数） [ 复数means ]
+approval	[əˈpruːvl]	n. 批准；认可；赞成
+approximately	[əˈprɑːksɪmətli]	adv. 大约，近似地；近于
+almost	[ˈɔːlmoʊst]	adv. 差不多，几乎
+nearly	[ˈnɪrli]	adv. 差不多，几乎；密切地
+about	[əˈbaʊt]	prep. 关于；大约\nn. 大致；粗枝大叶；不拘小节的人\nadj. 在附近的；四处走动的；在起作用的\nadv. 大约；周围；到处\n
+around	[əˈraʊnd]	prep. 四处；在…周围\nadv. 大约；到处；在附近
+roughly	[ˈrʌfli]	adv. 粗糙地；概略地
+arbitrary	[ˈɑːrbɪtreri]	adj. [数] 任意的；武断的；专制的
+architect	[ˈɑːrkɪtekt]	n. 建筑师\n缔造者
+architecture	[ˈɑːrkɪtektʃər]	n. 建筑学；建筑风格；建筑式样；架构
+Arctic	[ˈɑːrktɪk]	n. 北极圈；御寒防水套鞋\nadj. 北极的；极寒的
+argue	[ˈɑːrɡjuː]	vi. 争论，辩论；提出理由\nvt. 辩论，争论；证明；说服\n
+quarrel	[ˈkwɑːrəl]	n. 吵架；反目；怨言；争吵的原因；方头凿\nvi. 吵架；争论；挑剔
+debate	[dɪˈbeɪt]	n. 辩论；辩论会\nvt. 辩论，争论，讨论\nvi. 辩论，争论，讨论
+dispute	[dɪˈspjuːt; ˈdɪspjuːt]	n. 辩论；争吵\nvt. 辩论；怀疑；阻止；抗拒\nvi. 争论
+discuss	[dɪˈskʌs]	vt. 讨论；论述，辩论
+reason	[ˈriːzn]	n. 理由；理性；动机\nvt. 说服；推论；辩论\nvi. 推论；劝说\n
+argument	[ˈɑːrɡjumənt]	n. 论证；论据；争吵；内容提要
+controversy	[ˈkɑːntrəvɜːrsi]	n. 争论；论战；辩论
+conflict	[ˈkɑːnflɪkt]	n. 冲突，矛盾；斗争；争执\nvi. 冲突，抵触；争执；战斗
+strife	[straɪf]	n. 冲突；争吵；不和
+arise	[əˈraɪz]	vi. 出现；上升；起立\n
+rise	[raɪz]	n. 上升；高地；增加；出现\nvt. 使…飞起；使…浮上水面\nvi. 上升；增强；起立；高耸
+raise	[reɪz]	n. 高地；上升；加薪\nvt. 提高；筹集；养育；升起\nvi. 上升\n
+lift	[lɪft]	vt. 举起；提升；鼓舞；空运；抄袭\nvi. 消散；升起；耸立\nn. 电梯；举起；起重机；搭车
+arm	[ɑːrm]	n. 手臂；武器；袖子；装备；部门\nvt. 武装；备战\nvi. 武装起来
+army	[ˈɑːrmi]	n. 陆军，军队
+arouse	[əˈraʊz]	vt. 引起；唤醒；鼓励\nvi. 激发；醒来；发奋
+arrange	[əˈreɪndʒ]	vi. 安排；排列；协商\nvt. 安排；排列；整理
+arrangement	[əˈreɪndʒmənt]	n. 布置；整理；准备
+arrest	[əˈrest]	n. 逮捕；监禁\nvt. 逮捕；阻止；吸引\n
+capture	[ˈkæptʃər]	n. 捕获；战利品，俘虏\nvt. 俘获；夺得；捕捉，拍摄,录制
+catch	[kætʃ]	n. 捕捉；捕获物；窗钩\nvt. 赶上；抓住；感染；了解\nvi. 赶上；抓住
+seize	[siːz]	vt. 抓住；夺取；理解；逮捕\nvi. 抓住；利用；（机器）卡住
+trap	[træp]	n. 陷阱；圈套；[建] 存水湾\nvt. 诱捕；使…受限制；使…陷入困境\nvi. 设陷阱\n
+arrival	[əˈraɪvl]	n. 到来；到达；到达者
+artificial	[ˌɑːrtɪˈfɪʃ(ə)l]	adj. 人造的；仿造的；虚伪的；非原产地的；武断的
+false	[fɔːls]	adj. 错误的；虚伪的；伪造的\nadv. 欺诈地
+synthetic	[sɪnˈθetɪk]	n. 合成物\nadj. 综合的；合成的，人造的
+man-made	[ˌmæn ˈmeɪd]	adj. 人造的；人工的；合成的
+because	[bɪˈkəz, bɪˈkɔːz]	conj. 因为
+for	[fɔːr; fər]	prep. 为，为了；因为；给；对于；至于；适合于\nconj. 因为
+since	[sɪns]	conj. 因为；由于；既然；自…以来；自…以后\nprep. 自…以来；自…以后\nadv. 后来
+ash	[æʃ]	n. 灰；灰烬\n
+ashamed	[əˈʃeɪmd]	adj. 惭愧的，感到难为情的；耻于……的
+shameful	[ˈʃeɪmfl]	adj. 可耻的；不体面的；不道德的；猥亵的
+aside	[əˈsaɪd]	prep. 在…旁边\nn. 旁白；私语，悄悄话；离题的话\nadv. 离开，撇开；在旁边
+asleep	[əˈsliːp]	adj. 睡着的；麻木的；长眠的\nadv. 熟睡地；进入睡眠状态
+aspect	[ˈæspekt]	n. 方面；方向；形势；外貌
+assemble	[əˈsembl]	vt. 集合，聚集；装配；收集\nvi. 集合，聚集
+assertion	[əˈsɜːrʃn]	n. 断言，声明；主张，要求；坚持；认定
+assess	[əˈses]	vt. 评定；估价；对…征税
+estimate	[ˈestɪmeɪt]	n. 估计，估价；判断，看法\nvt. 估计，估量；判断，评价\nvi. 估计，估价
+appraise	[əˈpreɪz]	vt. 评价，鉴定；估价
+evaluate	[ɪˈvæljueɪt]	vt. 评价；估价；求…的值\nvi. 评价；估价
+value	[ˈvæljuː]	n. 值；价值；价格；重要性；确切涵义\nvt. 评价；重视；估价
+rate	[reɪt]	n. 比率，率；速度；价格；等级\nvt. 认为；估价；责骂\nvi. 责骂；被评价\n
+assessment	[əˈsesmənt]	n. 评定；估价
+assign	[əˈsaɪn]	vt. 分配；指派；[计][数] 赋值\nvi. 将财产过户（尤指过户给债权人）
+designate	[ˈdezɪɡneɪt]	vt. 指定；指派；标出；把…定名为\nadj. 指定的；选定的
+name	[neɪm]	n. 名称，名字；姓名；名誉\nvt. 命名，任命；指定；称呼；提名；叫出\nadj. 姓名的；据以取名的\n
+nominate	[ˈnɑːmɪneɪt]	vt. 推荐；提名；任命；指定
+assignment	[əˈsaɪnmənt]	n. 分配；任务；作业；功课
+assistant	[əˈsɪstənt]	n. 助手，助理，助教\nadj. 辅助的，助理的；有帮助的
+associate	[əˈsoʊsieɪt; əˈsoʊʃieɪt]	n. 同事，伙伴；关联的事物\nadj. 副的；联合的\nvt. 联想；使联合；使发生联系\nvi. 交往；结交
+companion	[kəmˈpænjən]	n. 同伴；朋友；指南；手册\nvt. 陪伴\n
+comrade	[ˈkɑːmræd]	n. 同志；伙伴\n
+colleague	[ˈkɑːliːɡ]	n. 同事，同僚
+fellow	[ˈfeloʊ]	n. 家伙；朋友；同事；会员\nadj. 同伴的，同事的；同道的\nvt. 使…与另一个对等；使…与另一个匹敌\n
+partner	[ˈpɑːrtnər]	n. 伙伴；合伙人；配偶\nvt. 使合作；与…合伙\nvi. 合伙；合股；成为搭档\n
+association	[əˌsoʊsiˈeɪʃn; əˌsoʊʃiˈeɪʃn]	n. 协会，联盟，社团；联合；联想
+club	[klʌb]	n. 俱乐部，社团；夜总会；棍棒；（扑克牌中的）梅花\nadj. 俱乐部的\nvt. 用棍棒打；募集\nvi. 集资；组成俱乐部\n
+institute	[ˈɪnstɪtuːt]	n. 学会，协会；学院\nvt. 开始（调查）；制定；创立；提起（诉讼）
+league	[liːɡ]	n. 联盟；社团；范畴\nvt. 使…结盟；与…联合\nvi. 团结；结盟\n
+union	[ˈjuːniən]	n. 联盟，协会；工会；联合
+society	[səˈsaɪəti]	n. 社会；交往；社团；社交界
+assume	[əˈsuːm]	vt. 僭取；篡夺；夺取；擅用；侵占\nvi. 假定；设想；承担；采取
+assure	[əˈʃʊr]	vt. 保证；担保；使确信；弄清楚
+ensure	[ɪnˈʃʊr]	vt. 保证，确保；使安全
+insure	[ɪnˈʃʊr]	vt. 确保，保证；给…保险\nvi. 确保；投保
+guarantee	[ˌɡærənˈtiː]	n. 保证；担保；保证人；保证书；抵押品\nvt. 保证；担保
+pledge	[pledʒ]	n. 保证，誓言；抵押；抵押品，典当物\nvt. 保证，许诺；用……抵押；举杯祝……健康\n
+promise	[ˈprɑːmɪs]	n. 许诺，允诺；希望\nvt. 允诺，许诺；给人以…的指望或希望\nvi. 许诺；有指望，有前途
+astonish	[əˈstɑːnɪʃ]	vt. 使惊讶
+astronaut	[ˈæstrənɔːt]	n. 宇航员，航天员；太空旅行者
+pilot	[ˈpaɪlət]	n. 飞行员；领航员\nadj. 试点的\nv. 驾驶；领航；试用\n
+atmosphere	[ˈætməsfɪr]	n. 气氛；大气；空气
+gas	[ɡæs]	n. 气体；[矿业] 瓦斯；汽油；毒气\nvt. 加油；毒（死）\nvi. 加油；放出气体；空谈\n
+attach	[əˈtætʃ]	vi. 附加；附属；伴随\nvt. 使依附；贴上；系上；使依恋
+join	[dʒɔɪn]	vt. 参加；结合；连接\nvi. 加入；参加；结合\nn. 结合；连接；接合点\n
+combine	[kəmˈbaɪn]	n. 联合收割机；联合企业\nvt. 使化合；使联合，使结合\nvi. 联合，结合；化合
+unite	[juˈnaɪt]	vi. 团结；联合；混合\nvt. 使…混合；使…联合；使…团结
+connect	[kəˈnekt]	vt. 连接；联合；关连\nvi. 连接，连结；联合
+link	[lɪŋk]	n. [计] 链环，环节；联系，关系\nvt. 连接，连结；联合，结合\nvi. 连接起来；联系在一起；将人或物连接或联系起来\n
+couple	[ˈkʌpl]	n. 对；夫妇；数个\nvt. 结合；连接；连合\nvi. 结合；成婚\n
+relate	[rɪˈleɪt]	vt. 叙述；使…有联系\nvi. 涉及；认同；符合；与…有某种联系
+attack	[əˈtæk]	n. 攻击；抨击；疾病发作\nvt. 攻击；抨击；动手干\nvi. 攻击；腐蚀\n
+attainable	[əˈteɪnəb(ə)l]	adj. 可得到的；可达到的；可到达的
+attempt	[əˈtempt]	n. 企图，试图；攻击\nvt. 企图，试图；尝试
+try	[traɪ]	n. 尝试；努力；试验\nvt. 试图，努力；试验；审判；考验\nvi. 尝试；努力；试验\n
+endeavour	[ɪnˈdevər]	n. 尽力，竭力\nvi. 竭力；企图\nvt. 竭力做到，试图或力图（做某事）
+strive	[straɪv]	vi. 努力；奋斗；抗争
+attend	[əˈtend]	vi. 出席；致力于；照料；照顾\nvt. 出席；上（大学等）；照料；招待；陪伴
+attention	[əˈtenʃn]	n. 注意力；关心；立正！（口令）
+attitude	[ˈætɪtuːd]	n. 态度；看法；意见；姿势
+attract	[əˈtrækt]	vt. 吸引；引起\nvi. 吸引；有吸引力
+attraction	[əˈtrækʃn]	n. 吸引，吸引力；引力；吸引人的事物
+attractive	[əˈtræktɪv]	adj. 吸引人的；有魅力的；引人注目的
+attribute	[əˈtrɪbjuːt]	n. 属性；特质\nvt. 归属；把…归于
+auction	[ˈɔːkʃn]	n. 拍卖\nvt. 拍卖；竞卖
+auctioneer	[ˌɔːkʃəˈnɪr]	n. 拍卖商\nvt. 拍卖
+audience	[ˈɔːdiəns]	n. 观众；听众；读者；接见；正式会见；拜会
+author	[ˈɔːθər]	n. 作者；作家；创始人\nvt. 创作出版
+writer	[ˈraɪtər]	n. 作家；作者
+automatically	[ˌɔːtəˈmætɪkli]	adj. 不经思索的\nadv. 自动地；机械地；无意识地
+automobile	[ˈɔːtəməbiːl]	n. 汽车\nvt. 驾驶汽车\n[ 过去式 automobiled 过去分词 automobiled 现在分词 automobiling ]
+available	[əˈveɪləbl]	adj. 可获得的；可购得的；可找到的；有空的
+avenue	[ˈævənuː]	n. 大街；林荫大道；[比喻](达到某物的)途径，手段，方法，渠道
+average	[ˈævərɪdʒ]	n. 平均；平均数；海损\nadj. 平均的；普通的；通常的\nvt. 算出…的平均数；将…平均分配；使…平衡\nvi. 平均为；呈中间色
+medium	[ˈmiːdiəm]	adj. 中间的，中等的；半生熟的\nn. 方法；媒体；媒介；中间物
+median	[ˈmiːdiən]	n. n. 中值，中位数；三角形中线；梯形中位线\nadj. 中值的；中央的\n
+avoid	[əˈvɔɪd]	vt. 避免；避开，躲避；消除
+escape	[ɪˈskeɪp]	n. 逃跑；逃亡；逃走；逃跑工具或方法；野生种；泄漏\nvi. 逃脱；避开；溜走；（气体，液体等）漏出；（未受伤或只受了一点伤害而）逃脱；声音（不自觉地）由…发出\nvt. 逃避，避开，避免；被忘掉；被忽视
+awake	[əˈweɪk]	adj. 醒着的\nvt. 唤醒；使觉醒；激起，唤起\nvi. 觉醒，意识到；醒来；被唤起
+awkward	[ˈɔːkwərd]	adj. 尴尬的；笨拙的；棘手的；不合适的
+clumsy	[ˈklʌmzi]	adj. 笨拙的\n笨拙地\n不得当的\n不得当地
+bachelor	[ˈbætʃələr]	n. 学士；单身汉；（尚未交配的）小雄兽\n
+background	[ˈbækɡraʊnd]	n. 背景；隐蔽的位置\nadj. 背景的；发布背景材料的\nvt. 作…的背景
+bad	[bæd]	n. 坏事；坏人\nadj. 坏的；严重的；劣质的\nadv. 很，非常；坏地；邪恶地\n
+evil	[ˈiːvl]	n. 罪恶，邪恶；不幸\nadj. 邪恶的；不幸的；有害的；讨厌的
+ill	[ɪl]	n. 疾病；不幸\nadj. 生病的；坏的；邪恶的；不吉利的\nadv. 不利地；恶劣地；几乎不\n
+poor	[pʊr; pɔːr]	adj. 贫穷的；可怜的；贫乏的；卑鄙的\n
+wicked	[ˈwɪkɪd]	adj. 邪恶的；恶劣的；不道德的；顽皮的
+bake	[beɪk]	n. 烤；烘烤食品\nvi. 烘面包；被烤干；受热\nvt. 烤，烘焙\n
+balance	[ˈbæləns]	n. 平衡；余额；匀称\nvt. 使平衡；结算；使相称\nvi. 保持平衡；相称；抵销\n
+bald	[bɔːld]	adj. 秃顶的；光秃的；单调的；无装饰的\nvi. 变秃\n
+ban	[bæn]	n. 禁令，禁忌\nvt. 禁止，取缔\n
+band	[bænd]	n. 带，环；[物] 波段；(演奏流行音乐的) 乐队\nn. n.乐队；队；一群\nvi. 用带绑扎；给...镶边
+bank	[bæŋk]	n. 银行；岸；浅滩；储库\nvt. 将…存入银行；倾斜转弯\nvi. 堆积；倾斜转弯\n
+beach	[biːtʃ]	n. 海滩；湖滨\nvt. 将…拖上岸\nvi. 搁浅；定居\n
+coast	[koʊst]	n. 海岸；滑坡\nvt. 沿…岸航行\nvi. 滑行；沿岸航行\n
+shore	[ʃɔːr]	n. 海滨；支柱\nvt. 支撑，使稳住；用支柱撑住\n
+seaside	[ˈsiːsaɪd]	n. 海边；海滨\nadj. 海边的；海滨的
+bar	[bɑːr]	n. 条，棒；酒吧；障碍；法庭\nprep. 除……外\nvt. 禁止；阻拦\n
+barber	[ˈbɑːrbər]	n. 理发师\nvt. 为…理发；修整\nvi. 当理发师\n
+bare	[ber]	adj. 空的；赤裸的，无遮蔽的\nvt. 露出，使赤裸\n
+naked	[ˈneɪkɪd]	adj. 裸体的；无装饰的；无证据的；直率的
+barren	[ˈbærən]	n. 荒地\nadj. 贫瘠的；不生育的；无益的；沉闷无趣的；空洞的\n
+bargain	[ˈbɑːrɡən]	n. 交易；便宜货；契约\nv. 讨价还价；议价；(谈价钱后)卖
+barrier	[ˈbæriər]	n. 障碍物，屏障；界线\nvt. 把…关入栅栏\n
+base	[beɪs]	n. 基础；底部；垒\nadj. 卑鄙的；低劣的\nvt. 以…作基础\n
+basis	[ˈbeɪsɪs]	n. 基础；底部；主要成分；基本原则或原理
+foundation	[faʊnˈdeɪʃn]	n. 基础；地基；基金会；根据；创立
+ground	[ɡraʊnd]	n. 地面；土地；范围；战场;根据\nv. 研磨（grind的过去分词）；压迫\nadj. 土地的；地面上的；磨碎的；磨过的\nvt. 使接触地面；打基础；使搁浅\nvi. 着陆；搁浅
+basic	[ˈbeɪsɪk]	n. 基础；要素\nadj. 基本的；基础的
+bath	[bæθ]	n. 沐浴；浴室；浴盆\nvt. 洗澡\nvi. 洗澡
+bathe	[beɪð]	n. 洗澡；游泳\nvt. 沐浴；用水洗\nvi. 洗澡；沐浴\n
+bathroom	[ˈbæθruːm]	n. 浴室；厕所；盥洗室
+battery	[ˈbætəri]	n. [电] 电池，蓄电池\nn. [法]殴打\nn. [军]炮台，炮位
+battle	[ˈbætl]	n. 战役；斗争\nvt. 与…作战\nvi. 斗争；作战\n
+war	[wɔːr]	n. 战争，斗争；军事，战术；冲突，对抗，竞争\nvi. 打仗，作战；对抗
+campaign	[kæmˈpeɪn]	n. 运动；活动；战役\nvi. 作战；参加竞选；参加活动
+struggle	[ˈstrʌɡl]	n. 努力，奋斗；竞争\nvt. 使劲移动；尽力使得\nvi. 奋斗，努力；挣扎
+warfare	[ˈwɔːrfer]	n. 战争；冲突
+fight	[faɪt]	n. 打架；战斗，斗志\nvi. 打架；与…打仗，与…斗争；反对…提案
+combat	[ˈkɑːmbæt]	n. 战斗；争论\nadj. 战斗的；为…斗争的\nvi. 战斗；搏斗\nvt. 反对；与…战斗\n
+battlefield	[ˈbætlfiːld]	n. 战场；沙场
+be	[biː; bi]	vt. 是； 有，存在； 做，成为； 发生\n
+bear	[ber]	n. 熊\nvt. 结果实，开花（正式）\nvt. 忍受；承受；具有；支撑\n
+beat	[biːt]	n. 拍子；敲击；有规律的一连串敲打\nadj. 筋疲力尽的；疲惫不堪的\nvt. 打；打败\nvi. 打；打败；拍打；有节奏地舒张与收缩\n
+beautiful	[ˈbjuːtɪf(ə)l]	adj. 美丽的\n出色地\n出色的\n迷人的\n迷人地
+fair	[fer]	n. 展览会；市集；美人\nadj. 公平的；美丽的，白皙的；[气象] 晴朗的\nvi. 转晴\nadv. 公平地；直接地；清楚地\n
+handsome	[ˈhænsəm]	adj. （男子）英俊的；可观的；大方的，慷慨的；健美而端庄的
+lovely	[ˈlʌvli]	adj. 可爱的；令人愉快的；爱恋的；秀丽的，优美的\nn. 美女；可爱的东西
+pretty	[ˈprɪti]	n. 有吸引力的事物（尤指饰品）；漂亮的人\nadj. 漂亮的；可爱的；优美的\nadv. 相当地；颇\n
+fine	[faɪn]	n. 罚款\nadj. 好的；优良的；细小的，精美的；健康的；晴朗的\nvt. 罚款；澄清\nadv. 很好地；精巧地\n
+become	[bɪˈkʌm]	vt. 适合；相称\nvi. 成为；变得；变成
+grow	[ɡroʊ]	vi. 发展；生长；渐渐变得…\nvt. 使生长；种植；扩展\n
+come	[kʌm]	vi. 来；开始；出现；发生；变成；到达\nvt. 做；假装；将满（…岁）\nint. 嗨！\n
+beg	[beɡ]	vi. 乞讨；请求\nvt. 乞讨；恳求；回避正题\n
+beginning	[bɪˈɡɪnɪŋ]	n. 开始；起点\nv. 开始；创建（begin的ing形式）
+behave	[bɪˈheɪv]	vi. 表现；（机器等）运转；举止端正；（事物）起某种作用\nvt. 使守规矩；使表现得…
+behavior	[bɪˈheɪvjər]	n. 行为，举止；态度；反应
+conduct	[kənˈdʌkt; ˈkɑːndʌkt]	n. 进行；行为；实施\nvi. 导电；带领\nvt. 管理；引导；表现
+believe	[bɪˈliːv]	vi. 信任；料想；笃信宗教\nvt. 相信；认为；信任
+trust	[trʌst]	n. 信任，信赖；责任；托拉斯\nvt. 信任，信赖；盼望；赊卖给\nvi. 信任，信赖；依靠\n
+confide	[kənˈfaɪd]	vt. 吐露；委托\nvi. 信赖；吐露秘密
+rely	[rɪˈlaɪ]	vi. 依靠；信赖
+belong	[bɪˈlɔːŋ]	vi. 属于，应归入；居住；适宜；应被放置
+below	[bɪˈloʊ]	prep. 在…下面\nadv. 在下面，在较低处；在本页下面\n
+belt	[belt]	n. 带；腰带；地带\nvt. 用带子系住；用皮带抽打\nvi. 猛击\n
+bend	[bend]	n. 弯曲\nvt. 使弯曲；使屈服；使致力；使朝向\nvi. 弯曲，转弯；屈服；倾向；专心于\n
+beneath	[bɪˈniːθ]	prep. 在…之下\nadv. 在下方
+beneficial	[ˌbenɪˈfɪʃl]	adj. 有益的，有利的；可享利益的
+advantageous	[ˌædvənˈteɪdʒəs]	adj. 有利的；有益的
+profitable	[ˈprɑːfɪtəbl]	adj. 有利可图的；赚钱的；有益的
+benefit	[ˈbenɪfɪt]	n. 利益，好处；救济金\nvt. 有益于，对…有益\nvi. 受益，得益
+besides	[bɪˈsaɪdz]	prep. 除…之外\nadv. 此外；而且
+but	[bʌt; bət]	conj. 但是；而是；然而\nadv. 仅仅，只\nprep. 除…以外\n
+except	[ɪkˈsept]	conj. 除了；要不是\nprep. 除…之外\nvt. 不计；把…除外\nvi. 反对
+except for		na. 只有\n
+best	[best]	n. 最好的人，最好的事物；最佳状态\nadj. 最好的\nvt. 打败，胜过\nadv. 最好地\n
+better	[ˈbetər]	n. 长辈；较好者；打赌的人（等于bettor）\nadj. 较好的\nvt. 改善；胜过\nadv. 更好的；更多的；较大程度地\nvi. 变得较好\n
+improve	[ɪmˈpruːv]	vt. 改善，增进；提高…的价值\nvi. 增加；变得更好
+perfect	[ˈpɜːrfɪkt]	n. 完成式\nadj. 完美的；最好的；精通的\nvt. 使完美；使熟练\n
+refine	[rɪˈfaɪn]	vt. 精炼，提纯；改善；使…文雅
+between	[bɪˈtwiːn]	prep. 在…之间\nadv. 在中间
+among	[əˈmʌŋ]	prep. 在…中间；在…之中
+beyond	[bɪˈjɑːnd]	prep. 超过；越过；那一边；在...较远的一边\nn. 远处\nadv. 在远处；在更远处
+bicycle	[ˈbaɪsɪkl]	n. 自行车\nvt. 骑自行车运送\nvi. 骑脚踏车
+bid	[bɪd]	n. 出价；叫牌；努力争取\nvi. 投标；吩咐\nvt. 投标；出价；表示；吩咐\n
+billion	[ˈbɪljən]	num. 十亿\nn. 十亿；大量\nadj. 十亿的\n
+biography	[baɪˈɑːɡrəfi]	n. 传记；档案；个人简介
+biological	[ˌbaɪəˈlɑːdʒɪkl]	adj. 生物的；生物学的
+bit	[bɪt]	n. [计] 比特（二进位制信息单位）；少量；马嚼子；辅币；老一套；一点，一块\nadj. 很小的；微不足道的\nvt. 咬（bite的过去式和过去分词）\nvt. 控制\nadv. 有点儿；相当
+piece	[piːs]	n. 块；件；篇；硬币\nvt. 修补；接合；凑合
+sheet	[ʃiːt]	n. 薄片，纸张；薄板；床单\nadj. 片状的\nvt. 覆盖；盖上被单；使成大片\nvi. 成片流动；大片落下\n
+slice	[slaɪs]	n. 薄片；部分；菜刀，火铲\nvt. 切下；把…分成部分；将…切成薄片\nvi. 切开；割破
+fragment	[ˈfræɡmənt; fræɡˈment]	n. 碎片；片断或不完整部分\nvt. 使成碎片\nvi. 破碎或裂开
+scrap	[skræp]	n. 碎片；残余物；打架；少量\nvt. 废弃；使解体；拆毁\nadj. 废弃的；零碎的\nvi. 吵架
+bitter	[ˈbɪtər]	n. 苦味；苦啤酒\nadj. 苦的；痛苦的；尖刻的；充满仇恨的\nvt. 使变苦\nadv. 激烈地；严寒刺骨地\n
+blame	[bleɪm]	n. 责备；责任；过失\nvt. 责备；归咎于
+condemn	[kənˈdem]	vt. 谴责；判刑，定罪；声讨
+scold	[skoʊld]	n. 责骂；爱责骂的人\nvt. 骂；责骂\nvi. 责骂；叱责
+denounce	[dɪˈnaʊns]	vt. 谴责；告发；公然抨击；通告废除
+blank	[blæŋk]	n. 空白；空虚；空白表格\nadj. 空白的；空虚的；单调的\nvt. 使…无效；使…模糊；封锁\nvi. 消失；成为空白\n
+empty	[ˈempti]	n. 空车；空的东西\nadj. 空的；无意义的；无知的；徒劳的\nvt. 使失去；使…成为空的\nvi. 成为空的；流空
+vacant	[ˈveɪkənt]	adj. 空虚的；空的；空缺的；空闲的；茫然的\n
+hollow	[ˈhɑːloʊ]	n. 洞；山谷；窟窿\nadj. 空的；中空的，空腹的；凹的；虚伪的\nvt. 使成为空洞\nadv. 彻底地；无用地\nvi. 形成空洞\n
+open	[ˈoʊpən]	adj. 公开的；敞开的；空旷的；坦率的；营业着的\nvi. 开始；展现\nvt. 公开；打开\nn. 公开；空旷；户外
+bleed	[bliːd]	vt. 使出血；榨取\nvi. 流血；渗出；悲痛
+blind	[blaɪnd]	n. 掩饰，借口；百叶窗\nadj. 盲目的；瞎的\nvt. 使失明；使失去理智\nadv. 盲目地；看不见地\n
+block	[blɑːk]	n. 块；街区；大厦；障碍物\nadj. 成批的，大块的；交通堵塞的\nvt. 阻止；阻塞；限制；封盖\n
+blood	[blʌd]	n. 血，血液；血统\nvt. 从…抽血；使先取得经验\n
+bloom	[bluːm]	n. 花；青春；旺盛\nvt. 使开花；使茂盛\nvi. 开花；茂盛\n
+blow	[bloʊ]	n. 吹；打击；殴打\nvt. 风吹\nvi. 风吹；喘气\n
+blue	[bluː]	adj. 蓝色的；沮丧的，忧郁的；下流的\nn. 蓝色；[复数]（美国海、陆、空三军穿的）蓝色制服；蓝颜料；[the blue(s)][用作单数或复数]布鲁斯（歌曲）（一种伤感的美国黑人民歌\nvi. 变成蓝色，呈蓝色\nvt. 把…染成蓝色；使成蓝色；给…用上蓝剂；用上蓝剂于\n
+board	[bɔːrd]	n. 董事会；木板；甲板；膳食\nvt. 上（飞机、车、船等）；用板盖上；给提供膳宿\nvi. 寄宿\n
+boil	[bɔɪl]	n. 沸腾，煮沸；疖子\nvt. 煮沸，烧开；使…激动；使…蒸发\nvi. 煮沸，沸腾；激动，激昂\n
+bold	[boʊld]	adj. 大胆的，英勇的；黑体的；厚颜无耻的；险峻的\n
+bomb	[bɑːm]	n. 炸弹\nvt. 轰炸，投弹于\nvi. 轰炸，投弹；失败
+bombard	[bɑːmˈbɑːrd]	n. 射石炮\nvt. 轰炸；炮击\n
+book	[bʊk]	n. 书籍；卷；帐簿；名册；工作簿\nvt. 预订；登记\n
+boom	[buːm]	n. 繁荣；吊杆；隆隆声\nvt. 使兴旺；发隆隆声\nvi. 急速发展；发隆隆声\n
+boring	[ˈbɔːrɪŋ]	n. 钻孔\nadj. 无聊的；令人厌烦的\nv. 钻孔；使厌烦；挖空（bore的ing形式）\n
+born	[bɔːrn]	v. 出世（bear的过去分词）\nadj. 天生的\n
+both	[boʊθ]	conj. 既…且…\nadj. 两个的；两者的\npron. 双方都；两者都\nadv. 并；又；两者皆\n
+bottom	[ˈbɑːtəm]	n. 底部；末端；臀部；尽头\nadj. 底部的\nvt. 装底；测量深浅；查明真相\nvi. 到达底部；建立基础\n
+bracket	[ˈbrækɪt]	n. 支架；括号；墙上凸出的托架\nvt. 括在一起；把…归入同一类；排除
+branch	[bræntʃ]	n. 树枝，分枝；分部；支流\nvt. 分支；出现分歧\nvi. 分支；出现分歧\n
+brand	[brænd]	n. 商标，牌子；烙印\nvt. 铭刻于，铭记；打烙印于；印…商标于\n
+brave	[breɪv]	n. 勇士\nadj. 勇敢的；华丽的\nvt. 勇敢地面对\n
+bravery	[ˈbreɪvəri]	n. 勇敢；勇气\n
+break	[breɪk]	vi. 打破；折断；弄坏；削弱\nvt. （使）破；打破（纪录）；（常指好天气）突变；开始\nvi. （嗓音）突变；突破；破晓；（价格）突然下跌\nn. 破裂；间断；（持续一段时间的状况的）改变；间歇
+burst	[bɜːrst]	n. 爆发，突发；爆炸\nvt. 爆发，突发；爆炸\nvi. 爆发，突发；爆炸\n
+crack	[kræk]	n. 裂缝；声变；噼啪声\nadj. 最好的；高明的\nvi. 破裂；爆裂\nvt. 使破裂；打开；变声
+crush	[krʌʃ]	n. 粉碎；迷恋；压榨；拥挤的人群\nvt. 压碎；弄皱，变形；使…挤入\nvi. 挤；被压碎
+smash	[smæʃ]	n. 破碎；扣球；冲突；大败\nvt. 粉碎；使破产；溃裂\nadj. 了不起的；非常轰动的；出色的\nvi. 粉碎；打碎
+breath	[breθ]	n. 呼吸，气息；一口气，（呼吸的）一次；瞬间，瞬息；微风；迹象；无声音，气音
+breathe	[briːð]	vi. 呼吸；低语；松口气；（风）轻拂\nvt. 呼吸；使喘息；流露；低声说
+breed	[briːd]	n. [生物] 品种；种类，类型\nvt. 繁殖；饲养；养育，教育；引起\nvi. 繁殖；饲养；产生\n
+brief	[briːf]	n. 摘要，简报；概要，诉书\nadj. 简短的，简洁的；短暂的，草率的\nvt. 简报，摘要；作…的提要\n
+bright	[braɪt]	n. 车头灯光\nadj. 明亮的，鲜明的；聪明的；愉快的\nadv. 明亮地；光明地；欢快地\n
+brilliant	[ˈbrɪliənt]	adj. 灿烂的，闪耀的；杰出的；有才气的；精彩的，绝妙的
+clever	[ˈklevər]	adj. 聪明的；机灵的；熟练的\n[ 比较级cleverer 最高级 cleverest ]
+wise	[waɪz]	adj. 明智的；聪明的；博学的\nvt. 使知道；教导\nvi. 了解\n
+intelligent	[ɪnˈtelɪdʒənt]	adj. 智能的；聪明的；理解力强的
+smart	[smɑːrt]	adj. 聪明的；巧妙的；敏捷的；厉害的；潇洒的；剧烈的；时髦的\n
+bring	[brɪŋ]	vt. 带来；促使；引起；使某人处于某种情况或境地\n
+broadcast	[ˈbrɔːdkæst]	n. 广播；播音；广播节目\nadj. 广播的\nvt. 播送，播放；（无线电或电视）广播；播撒（种子）\nvi. 广播，播送；播放
+brush	[brʌʃ]	n. 刷子；画笔；毛笔；争吵；与某人有效冲突；灌木丛地带；矮树丛；狐狸尾巴\nvi. 刷；擦过；掠过；（经过时）轻触\nvt. 刷；画；
+brutal	[ˈbruːt(ə)l]	adj. 残忍的；野蛮的，不讲理的
+building	[ˈbɪldɪŋ]	n. 建筑；建筑物\nv. 建筑；建立；增加（build的ing形式）
+bumper	[ˈbʌmpər]	n. 缓冲器，保险杆，减震物\nadj. 丰盛的，丰富的\nvt. 装满；为…祝酒\nvi. 干杯
+bureau	[ˈbjʊroʊ]	n. 局，处；衣柜；办公桌\n
+burn	[bɜːrn]	n. 灼伤，烧伤；烙印\nvt. 燃烧；烧毁，灼伤；激起…的愤怒\nvi. 燃烧；烧毁；发热\n
+bury	[ˈberi]	vt. 埋葬；隐藏\n
+bush	[bʊʃ]	n. 灌木；矮树丛\nadj. 如灌木般长得低矮的；粗野的\nvt. 以灌木装饰；使…精疲力竭\nvi. 丛生；浓密地生长
+button	[ˈbʌt(ə)n]	n. 按钮；纽扣\nvt. 扣住；扣紧；在…上装纽扣\nvi. 扣住；装有纽扣；扣上纽扣\n
+by	[baɪ]	prep. 通过；被；依据；经由；在附近；在……之前\nadv. 通过；经过；附近；[互联网] 白俄罗斯的国家代码顶级域名
+cable	[ˈkeɪbl]	n. 缆绳；电缆；海底电报\nvt. 打电报\nvi. 打海底电报
+calculate	[ˈkælkjuleɪt]	vt. 计算；预测；认为；打算\nvi. 计算；以为；作打算
+calculator	[ˈkælkjuleɪtər]	n. 计算器；计算者
+call	[kɔːl]	n. 电话；呼叫；要求；访问\nvi. 呼叫；拜访；叫牌\nvt. 呼叫；称呼；召集\n
+calm	[kɑːm]	n. 风平浪静\nadj. 静的，平静的；沉着的\nvt. 使平静；使镇定\nvi. 平静下来；镇定下来\n
+camera	[ˈkæm(ə)rə]	n. 照相机；摄影机\n
+cameraman	[ˈkæmrəmæn]	n. 摄影师；照相师；摄影记者
+campus	[ˈkæmpəs]	n. （大学）校园；大学，大学生活；校园内的草地\n
+cancel	[ˈkænsl]	vi. 取消，撤销\nvt. 取消；删去\nvi. 取消；相互抵消\nn. 取消，撤销\n
+candidate	[ˈkændɪdət; ˈkændɪdeɪt]	n. 候选人，候补者；应试者
+capacity	[kəˈpæsəti]	n. 能力；容量；资格，地位；生产力
+capital	[ˈkæpɪt(ə)l]	n. 首都，省会；资金；大写字母；资本家\nadj. 首都的；重要的；大写的\n
+captain	[ˈkæptɪn]	n. 队长，首领；船长；上尉；海军上校\nvt. 指挥；率领
+care	[ker]	n. 关怀；照料；谨慎；忧虑\nvt. 在意；希望或喜欢\nvi. 照顾；关心；喜爱；顾虑\n
+career	[kəˈrɪr]	n. 生涯；职业；事业；速度，全速\nadj. 作为毕生职业的\nvi. 全速前进，猛冲
+careful	[ˈkerfl]	adj. 仔细的，小心的
+careless	[ˈkerləs]	adj. 粗心的；无忧无虑的；淡漠的\n
+carry	[ˈkæri]	n. 运载；[计] 进位；射程\nvi. 能达到；被携带；被搬运\nvt. 拿，扛；携带；支持；搬运\n
+cart	[kɑːrt]	n. 二轮运货马车\nvt. 用车装载\nvi. 驾运货马车；用运货车运送\n
+case	[keɪs]	n. 情况；实例；箱\nvt. 包围；把…装于容器中\n
+castle	[ˈkæsl]	n. 城堡；象棋中的车\nvt. 置…于城堡中；筑城堡防御\n
+cattle	[ˈkæt(ə)l]	n. 牛；牲畜（骂人的话）；家畜；无价值的人\n
+cause	[kɔːz]	n. 原因；事业；目标\nvt. 引起；使遭受
+cautious	[ˈkɔːʃəs]	adj. 谨慎的；十分小心的
+cease	[siːs]	n. 停止\nvi. 停止；终了\nvt. 停止；结束
+pause	[pɔːz]	n. 暂停；间歇\nvi. 暂停，停顿，中止；踌躇\n
+stop	[stɑːp]	n. 停止；车站；障碍；逗留\nvi. 停止；中止；逗留；被塞住\nvt. 停止；堵塞；断绝
+halt	[hɔːlt]	n. 停止；立定；休息\nvt. 使停止；使立定\nvi. 停止；立定；踌躇，犹豫\n
+quit	[kwɪt]	n. 离开；[计] 退出\nvt. 离开；放弃；停止；使…解除\nadj. 摆脱了…的；已经了结的\nvi. 离开；辞职；停止\n
+celebrate	[ˈselɪbreɪt]	vt. 庆祝；举行；赞美；祝贺；宣告\nvi. 庆祝；过节；举行宗教仪式
+cell	[sel]	n. 细胞；电池；蜂房的巢室；单人小室\nvi. 住在牢房或小室中\n
+census	[ˈsensəs]	n. 人口普查，人口调查\nvt. 实施统计调查
+centimeter	[ˈsentɪmiːtər]	n. [计量] 厘米；[计量] 公分
+central	[ˈsentrəl]	n. 电话总机\nadj. 中心的；主要的；中枢的
+ceremony	[ˈserəmoʊni]	n. 典礼，仪式；礼节，礼仪；客套，虚礼
+certificate	[sərˈtɪfɪkət]	n. 证书；执照，文凭\nvt. 发给证明书；以证书形式授权给…；用证书批准
+chain	[tʃeɪn]	n. 链；束缚；枷锁\nvt. 束缚；囚禁；用铁链锁住
+chair	[tʃer]	n. 椅子；讲座；（会议的）主席位；大学教授的职位\nvt. 担任（会议的）主席；使…入座；使就任要职\n
+challenge	[ˈtʃælɪndʒ]	n. 挑战；怀疑\nvt. 向…挑战；对…质疑
+chapter	[ˈtʃæptər]	n. 章，回；（俱乐部、协会等的）分会；人生或历史上的重要时期\nvt. 把…分成章节
+character	[ˈkærəktər]	n. 性格，品质；特性；角色；[计] 字符\nvt. 印，刻；使具有特征\n
+characteristic	[ˌkærəktəˈrɪstɪk]	n. 特征；特性；特色\nadj. 典型的；特有的；表示特性的
+charming	[ˈtʃɑːrmɪŋ]	adj. 迷人的；可爱的\nv. 使陶醉（charm的现在分词）
+chat	[tʃæt]	n. 聊天；闲谈\nvt. 与…搭讪；与…攀谈\nvi. 聊天；闲谈\n
+chatter	[ˈtʃætər]	n. 唠叨；饶舌；（动物的）啁啾声；潺潺流水声\nvt. 喋喋不休地说；使卡嗒卡嗒作声\nvi. 唠叨；喋喋不休；（动物等）吱吱叫
+cheat	[tʃiːt]	n. 欺骗，作弊；骗子\nvt. 欺骗；骗取\nvi. 欺骗；作弊
+check	[tʃek]	n. <美>支票；制止，抑制；检验，核对\nvi. 核实，查核；中止；打勾；[象棋]将一军\nvt. 检查，核对；制止，抑制；在…上打勾\n
+cheer	[tʃɪr]	n. 欢呼；愉快；心情；令人愉快的事\nvt. 欢呼；使高兴；为…加油\nvi. 欢呼；感到高兴
+cheque	[tʃek]	n. 支票
+chief	[tʃiːf]	n. 首领；酋长；主要部分\nadj. 首席的；主要的；主任的\nadv. 主要地；首要地
+childhood	[ˈtʃaɪldhʊd]	n. 童年时期；幼年时代
+childish	[ˈtʃaɪldɪʃ]	adj. 幼稚的，孩子气的
+chimney	[ˈtʃɪmni]	n. 烟囱
+choice	[tʃɔɪs]	n. 选择；选择权；精选品\nadj. 精选的；仔细推敲的
+cigarette	[ˈsɪɡəret]	n. 香烟；纸烟
+circle	[ˈsɜːrkl]	n. 循环，周期；圆；圈子；圆形物\nvt. 画圆圈；环绕…移动\nvi. 盘旋，旋转；环行
+circuit	[ˈsɜːrkɪt]	n. [电子] 电路，回路；巡回；一圈；环道\nvt. 绕回…环行\nvi. 环行
+circulate	[ˈsɜːrkjəleɪt]	vt. 使循环；使流通；使传播\nvi. 传播，流传；循环；流通
+circulation	[ˌsɜːrkjəˈleɪʃn]	n. 流通，传播；循环；发行量
+circumstance	[ˈsɜːrkəmstæns]	n. 环境，情况；事件；境遇
+citizen	[ˈsɪtɪzn]	n. 公民；市民；老百姓
+civilization	[ˌsɪvələˈzeɪʃn]	n. 文明；文化
+claim	[kleɪm]	n. 要求；声称；索赔；断言；值得\nvt. 要求；声称；需要；认领\nvi. 提出要求
+classical	[ˈklæsɪkl]	n. 古典音乐\nadj. 古典的；经典的；传统的；第一流的
+classify	[ˈklæsɪfaɪ]	vt. 分类；分等
+cleaner	[ˈkliːnər]	n. [化工] 清洁剂；清洁工；干洗店；干洗商；洗洁器
+clearly	[ˈklɪrli]	adv. 清晰地；明显地；无疑地；明净地
+clerk	[klɜːrk]	n. 职员，办事员；店员；书记；记账员；<古>牧师，教士\nvi. 当销售员，当店员；当职员\n
+climate	[ˈklaɪmət]	n. 气候；风气；思潮；风土
+cloth	[klɔːθ]	n. 布；织物；桌布\nadj. 布制的\n
+clothing	[ˈkloʊðɪŋ]	n. （总称）[服装] 服装；帆装\nv. 覆盖（clothe的ing形式）；给…穿衣
+clue	[kluː]	n. 线索；（故事等的）情节\nvt. 为…提供线索；为…提供情况
+coastal	[ˈkoʊstl]	adj. 沿海的；海岸的
+code	[koʊd]	n. 代码，密码；编码；法典\nvt. 编码；制成法典\nvi. 指定遗传密码\n
+cold	[kəʊld]	n. 寒冷；感冒\nadj. 寒冷的；冷淡的，不热情的；失去知觉的\nadv. 完全地
+collar	[ˈkɑːlər]	n. 衣领；颈圈\nvt. 抓住；给…上领子；给…套上颈圈\n
+column	[ˈkɑːləm]	n. 纵队，列；专栏；圆柱，柱形物
+combination	[ˌkɑːmbɪˈneɪʃn]	n. 结合；组合；联合；[化学] 化合
+comfort	[ˈkʌmfərt]	n. 安慰；舒适；安慰者\nvt. 安慰；使（痛苦等）缓和
+comfortable	[ˈkʌmftəbl; ˈkʌmfərtəbl]	n. 盖被\nadj. 舒适的，舒服的
+command	[kəˈmænd]	n. 指挥，控制；命令；司令部\nvt. 命令，指挥；控制；远望\nvi. 命令，指挥；控制\n
+order	[ˈɔːrdər]	n. 命令；顺序；规则；[贸易] 定单\nvt. 命令；整理；定购\nvi. 命令；定货
+direction	[dəˈrekʃn; daɪˈrekʃn]	n. 方向；指导；趋势；用法说明
+instruction	[ɪnˈstrʌkʃ(ə)n]	n. 指令，命令；指示；教导；用法说明
+commander	[kəˈmændər]	n. 指挥官；司令官
+comment	[ˈkɑːment]	n. 评论；意见；批评\nvi. 发表评论；发表意见\nvt. 为…作评语\n
+commentary	[ˈkɑːmənteri]	n. 评论；注释；评注；说明
+commerce	[ˈkɑːmɜːrs]	n. 贸易；商业；商务
+commit	[kəˈmɪt]	vt. 犯罪，做错事；把...交托给；指派…作战；使…承担义务
+committee	[kəˈmɪti]	n. 委员会
+common	[ˈkɑːmən]	n. 普通；平民；公有地\nadj. 共同的；普通的；一般的；通常的\n
+commonplace	[ˈkɑːmənpleɪs]	n. 老生常谈；司空见惯的事；普通的东西\nadj. 平凡的；陈腐的
+communist	[ˈkɑːmjənɪst]	n. 共产党员；共产主义者\nadj. 共产主义的
+community	[kəˈmjuːnəti]	n. 社区；[生态] 群落；共同体；团体
+comparative	[kəmˈpærətɪv]	n. 比较级；对手\nadj. 比较的；相当的
+compare	[kəmˈper]	vi. 相比，匹敌；比较，区别；比拟（常与to连用）\nvt. 比拟，喻为；[语]构成\nn. 比较\n
+comparison	[kəmˈpærɪsn]	n. 比较；对照；比喻；比较关系
+competition	[ˌkɑːmpəˈtɪʃn]	n. 竞争；比赛，竞赛
+complacent	[kəmˈpleɪsnt]	adj. 自满的；得意的；满足的
+complain	[kəmˈpleɪn]	vi. 投诉；发牢骚；诉说\nvt. 抱怨；控诉
+completely	[kəmˈpliːtli]	adv. 完全地，彻底地；完整地
+completion	[kəmˈpliːʃn]	n. 完成，结束；实现
+complex	[kəmˈpleks; ˈkɑːmpleks]	n. 复合体；综合设施\nadj. 复杂的；合成的
+complicate	[ˈkɑːmplɪkeɪt]	vt. 使复杂化；使恶化；使卷入
+component	[kəmˈpoʊnənt]	n. 成分；组件；[电子] 元件\nadj. 组成的，构成的
+compose	[kəmˈpoʊz]	vt. 构成；写作；使平静；排…的版\nvi. 组成；作曲；排字
+composition	[ˌkɑːmpəˈzɪʃn]	n. 作文，作曲，作品；[材] 构成；合成物；成分
+comprehension	[ˌkɑːmprɪˈhenʃn]	n. 理解；包含
+compress	[kəmˈpres]	vt. 压缩，压紧；精简\nvi. 受压缩小
+condense	[kənˈdens]	vt. 使浓缩；使压缩\nvi. 浓缩；凝结
+contract	[ˈkɑːntrækt; kənˈtrækt]	n. 合同；婚约\nvt. 感染；订约；使缩短\nvi. 收缩；感染；订约
+shrink	[ʃrɪŋk]	vi. 收缩；畏缩\nn. 收缩；畏缩；<俚>精神病学家\nvt. 使缩小，使收缩
+comprise	[kəmˈpraɪz]	vt. 包含；由…组成
+consist	[kənˈsɪst]	vi. 由…组成；在于；符合
+constitute	[ˈkɑːnstɪtuːt]	vt. 组成，构成；建立；任命
+computation	[ˌkɑːmpjuˈteɪʃn]	n. 估计，计算
+conceal	[kənˈsiːl]	vt. 隐藏；隐瞒
+concentration	[ˌkɑːnsnˈtreɪʃn]	n. 浓度；集中；浓缩；专心；集合
+concept	[ˈkɑːnsept]	n. 观念，概念
+conclusion	[kənˈkluːʒn]	n. 结论；结局；推论
+condition	[kənˈdɪʃn]	n. 条件；情况；环境；身份\nvt. 决定；使适应；使健康；以…为条件
+state	[steɪt]	n. 国家；州；情形\nadj. 国家的；州的；正式的\nvt. 规定；声明；陈述\n
+status	[ˈsteɪtəs; ˈstætəs]	n. 地位；状态；情形；重要身份
+situation	[ˌsɪtʃuˈeɪʃn]	n. 情况；形势；处境；位置
+conference	[ˈkɑːnfərəns]	n. 会议；讨论；协商；联盟；（正式）讨论会；[工会、工党用语]（每年的）大会\nvi. 举行或参加（系列）会议
+confess	[kənˈfes]	vi. 承认；坦白；忏悔；供认\nvt. 承认；坦白；忏悔；供认
+confidence	[ˈkɑːnfɪdəns]	n. 信心；信任；秘密\nadj. （美）诈骗的；骗得信任的
+confident	[ˈkɑːnfɪdənt]	adj. 自信的；确信的
+confine	[kənˈfaɪn]	n. 界限，边界;约束；限制\nvt. 限制；禁闭
+confirm	[kənˈfɜːrm]	vt. 确认；确定；证实；批准；使巩固
+confound	[kənˈfaʊnd]	vt. 使混淆；挫败；讨厌；使混乱
+confront	[kənˈfrʌnt]	vt. 面对；遭遇；比较
+confrontation	[ˌkɑːnfrənˈteɪʃn]	n. 对抗；面对；对质
+confuse	[kənˈfjuːz]	vt. 使混乱；使困惑
+congress	[ˈkɑːŋɡrəs]	n. 国会；代表大会；会议；社交
+conquer	[ˈkɑːŋkər]	vt. 战胜，征服；攻克，攻取\nvi. 胜利；得胜
+conscious	[ˈkɑːnʃəs]	adj. 意识到的；故意的；神志清醒的
+aware	[əˈwer]	adj. 意识到的；知道的；有…方面知识的；懂世故的\n
+sensible	[ˈsensəb(ə)l]	n. 可感觉到的东西; 敏感的人;\nadj. 明智的; 通情达理的; 合乎情理的; 意识到的，能感觉到的;
+consequence	[ˈkɑːnsɪkwens]	n. 结果；重要性；推论
+consequent	[ˈkɑːnsɪkwent]	n. 结果\nadj. 随之发生的；作为结果的
+conservative	[kənˈsɜːrvətɪv]	n. 保守派，守旧者\nadj. 保守的
+considerable	[kənˈsɪdərəbl]	adj. 相当大的；重要的，值得考虑的
+considerate	[kənˈsɪdərət]	adj. 体贴的；体谅的；考虑周到的
+thoughtful	[ˈθɔːtf(ə)l]	adj. 深思的；体贴的；关切的
+attentive	[əˈtentɪv]	adj. 留意的，注意的
+consideration	[kənˌsɪdəˈreɪʃn]	n. 考虑；原因；关心；报酬
+consistent	[kənˈsɪstənt]	adj. 始终如一的，一致的；坚持的
+constant	[ˈkɑːnstənt]	n. [数] 常数；恒量\nadj. 不变的；恒定的；经常的\n
+constitution	[ˌkɑːnstɪˈtuːʃn]	n. 宪法；体制；章程；构造；建立，组成；体格
+consult	[kənˈsʌlt]	vi. 请教；商议；当顾问\nvt. 查阅；商量；向…请教
+consume	[kənˈsuːm]	vt. 消耗，消费；使…着迷；挥霍\nvi. 耗尽，毁灭；耗尽生命
+consumer	[kənˈsuːmər]	n. 消费者；用户，顾客
+consumption	[kənˈsʌmpʃn]	n. 消费；消耗；肺痨
+container	[kənˈteɪnər]	n. 集装箱；容器
+content	[ˈkɑːntent; kənˈtent]	n. 内容，目录；满足；容量\nadj. 满意的\nvt. 使满足\n
+contest	[ˈkɑːntest]	n. 竞赛；争夺；争论\nvt. 争辩；质疑\nvi. 竞争；争辩
+context	[ˈkɑːntekst]	n. 环境；上下文；来龙去脉
+continent	[ˈkɑːntɪnənt]	n. 大陆，洲，陆地\nadj. 自制的，克制的
+continual	[kənˈtɪnjuəl]	adj. 持续不断的；频繁的
+continue	[kənˈtɪnjuː]	vt. 继续说…；使…继续；使…延长\nvi. 继续，延续；仍旧，连续
+continuous	[kənˈtɪnjuəs]	adj. 连续的，持续的；继续的；连绵不断的
+contrary	[ˈkɑːntreri]	n. 相反；反面\nadj. 相反的；对立的\nadv. 相反地
+contrast	[ˈkɑːntræst]	n. 对比；差别；对照物\nvt. 使对比；使与…对照\nvi. 对比；形成对照
+contribute	[kənˈtrɪbjuːt]	vt. 贡献，出力；投稿；捐献\nvi. 贡献，出力；投稿；捐献\n[ 过去式 contributed 过去分词 contributed 现在分词 contributing ]
+controller	[kənˈtroʊlər]	n. 控制器；管理员；主计长
+convenience	[kənˈviːniəns]	n. 便利；厕所；便利的事物
+convenient	[kənˈviːniənt]	adj. 方便的；[废语]适当的；[口语]近便的；实用的
+convention	[kənˈvenʃn]	n. 大会；[法] 惯例；[计] 约定；[法] 协定；习俗
+conversation	[ˌkɑːnvərˈseɪʃn]	n. 交谈，会话；社交；交往，交际；会谈；（人与计算机的）人机对话
+convey	[kənˈveɪ]	vt. 传达；运输；让与
+convince	[kənˈvɪns]	vt. 说服；使确信，使信服
+cook	[kʊk]	n. 厨师，厨子\nvt. 烹调，煮\nvi. 烹调，做菜\n
+cooperate	[koʊˈɑːpəreɪt]	vi. 合作，配合；协力
+coordinate	[koʊˈɔːrdɪneɪt]	n. 坐标；同等的人或物\nvt. 调整；整合\nadj. 并列的；同等的\nvi. 协调
+corporation	[ˌkɔːrpəˈreɪʃ(ə)n]	n. 公司；法人（团体）；社团；大腹便便；市政当局
+cosmetic	[kɑːzˈmetɪk]	n. 化妆品；装饰品\nadj. 美容的；化妆用的
+cost	[kɔːst]	n. 费用，代价，成本；损失\nvt. 花费；使付出；使花许多钱\nvi. 花费\n
+price	[praɪs]	n. 价格；价值；代价\nvt. 给……定价；问……的价格\n
+fee	[fiː]	n. 费用；酬金；小费\nvt. 付费给……\n
+fare	[fer]	n. 票价；费用；旅客；食物\nvi. 经营；进展；遭遇；过活\n
+expense	[ɪkˈspens]	n. 损失，代价；消费；开支\nvt. 向…收取费用\nvi. 被花掉
+counter	[ˈkaʊntər]	n. 柜台；对立面；计数器；（某些棋盘游戏的）筹码\nvi. 逆向移动，对着干；反驳\nadj. 相反的\nvt. 反击，还击；反向移动，对着干；反驳，回答\nadv. 反方向地；背道而驰地
+countless	[ˈkaʊntləs]	adj. 无数的；数不尽的
+courage	[ˈkɜːrɪdʒ]	n. 勇气；胆量\n
+course	[kɔːrs]	n. 科目；课程；过程；进程；道路；路线，航向；一道菜\nvt. 追赶；跑过\nvi. 指引航线；快跑
+cover	[ˈkʌvər]	n. 封面，封皮；盖子；掩蔽物;幌子，借口\nvt. 包括；采访，报导；涉及\nvi. 覆盖；代替\n
+craft	[kræft]	n. 工艺；手艺；太空船\nvt. 精巧地制作\n
+crash	[kræʃ]	n. 撞碎；坠毁；破产；轰隆声；睡觉\nvi. 摔碎；坠落；发出隆隆声；(金融企业等)破产\nvt. 打碎；使坠毁、撞坏；擅自闯入
+creativity	[ˌkriːeɪˈtɪvəti]	n. 创造力；创造性
+creature	[ˈkriːtʃər]	n. 动物，生物；人；创造物
+credit	[ˈkredɪt]	n. 信用，信誉；[金融] 贷款；学分；信任；声望\nvt. 相信，信任；把…归给，归功于；赞颂
+crime	[kraɪm]	n. 罪行，犯罪；罪恶；犯罪活动\nvt. 控告……违反纪律
+criminal	[ˈkrɪmɪnl]	n. 罪犯\nadj. 刑事的；犯罪的；罪恶的
+crisis	[ˈkraɪsɪs]	n. 危机；危险期；决定性时刻\nadj. 危机的；用于处理危机的
+emergency	[ɪˈmɜːrdʒənsi]	n. 紧急情况；突发事件；非常时刻\nadj. 紧急的；备用的
+critic	[ˈkrɪtɪk]	n. 批评家，评论家；爱挑剔的人
+critical	[ˈkrɪtɪkl]	adj. 鉴定的；[核] 临界的；批评的，爱挑剔的；危险的；决定性的；评论的
+criticism	[ˈkrɪtɪsɪzəm]	n. 批评；考证；苛求
+criticize	[ˈkrɪtɪsaɪz]	vi. 批评；评论；苛求\nvt. 批评；评论；非难\n
+cross	[krɔːs]	n. 交叉，十字；十字架，十字形物\nadj. 交叉的，相反的；乖戾的；生气的\nvt. 杂交；渡过；使相交\nvi. 交叉；杂交；横过
+crucial	[ˈkruːʃl]	adj. 重要的；决定性的；定局的；决断的
+crude	[kruːd]	n. 原油；天然的物质\nadj. 粗糙的；天然的，未加工的；粗鲁的
+cultivate	[ˈkʌltɪveɪt]	vt. 培养；陶冶；耕作
+cure	[kjʊr]	n. 治疗；治愈；[临床] 疗法\nvt. 治疗；治愈；使硫化；加工处理\nvi. 治病；痊愈；受治疗；被硫化；被加工处理\n
+curious	[ˈkjʊriəs]	adj. 好奇的，有求知欲的；古怪的；爱挑剔的
+currency	[ˈkɜːrənsi]	n. 货币；通货
+current	[ˈkɜːrənt]	n. （水，气，电）流；趋势；涌流\nadj. 现在的；流通的，通用的；最近的；草写的\n
+daily	[ˈdeɪli]	n. 日报；朝来夜去的女佣\nadj. 日常的；每日的\nadv. 日常地；每日；天天\n
+damage	[ˈdæmɪdʒ]	vi. 损害；损毁\nvt. 损害，毁坏\nn. 损害；损毁；赔偿金
+dangerous	[ˈdeɪndʒərəs]	adj. 危险的\n危险地
+dare	[der]	n. 挑战；挑动\nvt. 敢冒；不惧\nvi. 敢；胆敢\n
+data	[ˈdeɪtə; ˈdætə]	n. 数据（datum的复数）；资料\n
+database	[ˈdeɪtəbeɪs; ˈdætəbeɪs]	n. 数据库，资料库
+day	[deɪ]	n. 一天；时期；白昼\nadj. 日间的；逐日的\nadv. 每天；经常在白天地\n
+deal	[diːl]	n. 交易；（美）政策；待遇；份量\nvi. 处理；讨论；对待；做生意\nvt. 处理；给予；分配；发牌\n
+dealer	[ˈdiːlər]	n. 经销商；商人\nn. 发牌员\nn. [俚语]毒品贩子，贩毒者
+death	[deθ]	n. 死；死亡；死神；毁灭\n
+debt	[det]	n. 债务；借款；罪过
+decade	[ˈdekeɪdˌdɪˈkeɪd]	n. 十年，十年期；十
+decent	[ˈdiːsnt]	adj. 正派的；得体的；相当好的
+decidedly	[dɪˈsaɪdɪdli]	adv. 果断地；断然地；明显；毫无疑问
+decision	[dɪˈsɪʒn]	n. 决定，决心；决议
+decisive	[dɪˈsaɪsɪv]	adj. 决定性的；果断的，坚定的
+declare	[dɪˈkler]	vt. 宣布，声明；断言，宣称\nvi. 声明，宣布
+decline	[dɪˈklaɪn]	n. 下降；衰退；斜面\nvt. 谢绝；婉拒\nvi. 下降；衰落；谢绝
+decoration	[ˌdekəˈreɪʃn]	n. 装饰，装潢；装饰品；奖章
+decrease	[dɪˈkriːs; ˈdiːkriːs]	n. 减少，减小；减少量\nvt. 减少，减小\nvi. 减少，减小
+defeat	[dɪˈfiːt]	n. 失败的事实；击败的行为\nvt. 击败，战胜；挫败；使…失败
+defend	[dɪˈfend]	vi. 保卫；防守\nvt. 辩护；防护
+defense	[dɪˈfens]	n. 防卫，防护；防御措施；防守\nvt. 谋划抵御
+deficiency	[dɪˈfɪʃnsi]	n. 缺陷，缺点；缺乏；不足的数额
+definitely	[ˈdefɪnətli]	adv. 清楚地，当然；明确地，肯定地
+delegate	[ˈdelɪɡət, ˈdelɪɡeɪt]	n. 代表\nvt. 委派…为代表
+deliberately	[dɪˈlɪbərətli]	adv. 故意地；谨慎地；慎重地
+delicate	[ˈdelɪkət]	adj. 微妙的；精美的，雅致的；柔和的；易碎的；纤弱的；清淡可口的
+delight	[dɪˈlaɪt]	n. 高兴\nvt. 使高兴\nvi. 高兴\n
+deliver	[dɪˈlɪvər]	n. 投球\nvt. 交付；发表；递送；释放；给予（打击）；给…接生\nvi. 实现；传送；履行；投递
+delivery	[dɪˈlɪvəri]	n. [贸易] 交付；分娩；递送
+demand	[dɪˈmænd]	n. [经] 需求；要求；需要\nvt. 要求；需要；查询\nvi. 需要；请求；查问\n
+democracy	[dɪˈmɑːkrəsi]	n. 民主，民主主义；民主政治
+democratic	[ˌdeməˈkrætɪk]	adj. 民主的；民主政治的；大众的
+demonstrate	[ˈdemənstreɪt]	vt. 证明；展示；论证\nvi. 示威
+dense	[dens]	adj. 稠密的；浓厚的；愚钝的
+dentist	[ˈdentɪst]	n. 牙科医生\n牙医诊所
+deny	[dɪˈnaɪ]	vi. 否认；拒绝\nvt. 否定，否认；拒绝给予；拒绝…的要求
+department	[dɪˈpɑːrtmənt]	n. 部；部门；系；科；局
+departure	[dɪˈpɑːrtʃər]	n. 离开；出发；违背
+depend	[dɪˈpend]	vi. 依赖，依靠；取决于；相信，信赖
+dependent	[dɪˈpendənt]	n. 依赖他人者；受赡养者\nadj. 依靠的；从属的；取决于…的
+depress	[dɪˈpres]	vt. 压抑；使沮丧；使萧条
+depression	[dɪˈpreʃn]	n. 沮丧；洼地；不景气；忧愁；低气压区
+depth	[depθ]	n. [海洋] 深度；深奥
+desire	[dɪˈzaɪər]	n. 欲望；要求，心愿；性欲\nvt. 想要；要求；希望得到…\nvi. 渴望\n
+desperate	[ˈdespərət]	adj. 不顾一切的；令人绝望的；极度渴望的
+desperation	[ˌdespəˈreɪʃn]	n. 绝望的境地；不顾一切拼命
+destination	[ˌdestɪˈneɪʃn]	n. 目的地，终点
+destroy	[dɪˈstrɔɪ]	vt. 破坏；消灭；毁坏
+destruction	[dɪˈstrʌkʃn]	n. 破坏，毁灭；摧毁
+destructive	[dɪˈstrʌktɪv]	adj. 破坏的；毁灭性的；有害的，消极的
+detail	[ˈdiːteɪlˌdɪˈteɪl]	n. 细节，详情\nvt. 详述；选派\nvi. 画详图
+detect	[dɪˈtekt]	vt. 察觉；发现；探测
+determination	[dɪˌtɜːrmɪˈneɪʃn]	n. 决心；果断；测定
+determine	[dɪˈtɜːrmɪn]	v. （使）下决心，（使）做出决定\nvt. 决定，确定；判定，判决；限定\nvi. 确定；决定；判决，终止；[主用于法律]了结，终止，结束
+devote	[dɪˈvoʊt]	vt. 致力于；奉献
+devotion	[dɪˈvoʊʃn]	n. 献身，奉献；忠诚；热爱
+differ	[ˈdɪfər]	vi. 相异；意见分歧\nvt. 使…相异；使…不同\n
+difference	[ˈdɪfrəns]	n. 差异；不同；争执
+different	[ˈdɪfrənt]	adj. 不同的；个别的，与众不同的
+differentiate	[ˌdɪfəˈrenʃieɪt]	vt. 区分，区别\nvi. 区分，区别
+difficulty	[ˈdɪfɪkəlti]	n. 困难，困境
+diplomatic	[ˌdɪpləˈmætɪk]	adj. 外交的；外交上的；老练的
+directly	[dəˈrektli; daɪˈrektli]	conj. 一…就\nadv. 直接地；立即；马上；正好地；坦率地
+director	[dəˈrektər]	n. 主任，主管；导演；人事助理\n
+disadvantage	[ˌdɪsədˈvæntɪdʒ]	n. 缺点；不利条件；损失
+disappoint	[ˌdɪsəˈpɔɪnt]	vt. 使失望
+disastrous	[dɪˈzæstrəs]	adj. 灾难性的；损失惨重的；悲伤的
+discipline	[ˈdɪsəplɪn]	n. 学科；纪律；训练；惩罚\nvt. 训练，训导；惩戒
+discourage	[dɪsˈkɜːrɪdʒ]	vt. 阻止；使气馁
+discrimination	[dɪˌskrɪmɪˈneɪʃn]	n. 歧视；区别，辨别；识别力
+disease	[dɪˈziːz]	n. 病，[医] 疾病；弊病\nvt. 传染；使…有病
+dismiss	[dɪsˈmɪs]	vt. 解散；解雇；开除；让...离开；不予理会、不予考虑\nvi. 解散
+discharge	[dɪsˈtʃɑːrdʒ]	n. 排放；卸货；解雇\nvt. 解雇；卸下；放出；免除\nvi. 排放；卸货；流出
+fire	[ˈfaɪər]	n. 火；火灾；炮火；炉火；热情；激情；磨难\nvt. 点燃；解雇；开除；使发光；烧制；激动；放枪\nvi. 着火；射击；开枪；激动；烧火
+display	[dɪˈspleɪ]	n. 显示；炫耀\nvt. 显示；表现；陈列\nadj. 展览的；陈列用的\nvi. [动] 作炫耀行为
+dispose	[dɪˈspoʊz]	n. 处置；性情\nvi. 处理；安排；（能够）决定\nvt. 处理；处置；安排
+distance	[ˈdɪstəns]	n. 距离；远方；疏远；间隔\nvt. 疏远；把…远远甩在后面
+distant	[ˈdɪstənt]	adj. 遥远的；冷漠的；远隔的；不友好的，冷淡的
+distinction	[dɪˈstɪŋkʃn]	n. 区别；差别；特性；荣誉、勋章
+distort	[dɪˈstɔːrt]	vt. 扭曲；使失真；曲解\nvi. 扭曲；变形
+distribute	[dɪˈstrɪbjuːt]	vt. 分配；散布；分开；把…分类
+distribution	[ˌdɪstrɪˈbjuːʃn]	n. 分布；分配
+district	[ˈdɪstrɪkt]	n. 区域；地方；行政区
+divide	[dɪˈvaɪd]	n. [地理] 分水岭，分水线\nvt. 划分；除；分开；使产生分歧\nvi. 分开；意见分歧
+division	[dɪˈvɪʒn]	n. [数] 除法；部门；分配；分割；师（军队）；赛区
+domestic	[dəˈmestɪk]	n. 国货；佣人\nadj. 国内的；家庭的；驯养的；一心只管家务的
+double	[ˈdʌbl]	n. 两倍；双精度型\nadj. 双重的；两倍的\nvt. 使加倍\nadv. 双重地；两倍地；弓身地\nvi. 加倍，加倍努力；快步走\n
+doubt	[daʊt]	n. 怀疑；疑问；疑惑\nv. 怀疑；不信；恐怕；拿不准
+doubtful	[ˈdaʊtfl]	adj. 可疑的；令人生疑的；疑心的；不能确定的
+drain	[dreɪn]	n. 排水；下水道，排水管；消耗\nvt. 喝光，耗尽；使流出；排掉水\nvi. 排水；流干\n
+dramatist	[ˈdræmətɪst]	n. 剧作家，剧本作者
+drastic	[ˈdræstɪk]	n. 烈性泻药\nadj. 激烈的；猛烈的
+dread	[dred]	n. 恐惧；可怕的人（或物）\nvt. 惧怕；担心\nadj. 可怕的\nvi. 惧怕；担心
+drunk	[drʌŋk]	v. 喝酒（drink的过去分词）\nadj. 喝醉了的
+dry	[draɪ]	n. 干涸\nadj. 干的；口渴的；枯燥无味的；禁酒的\nvt. 把…弄干\nvi. 变干\n
+due	[duː]	n. 应付款；应得之物\nadj. 到期的；预期的；应付的；应得的\nadv. 正（置于方位词前）\n
+duplicate	[ˈduːplɪkeɪt]	n. 副本；复制品\nadj. 复制的；二重的\nvt. 复制；使加倍\nvi. 复制；重复
+dwarf	[dwɔːrf]	n. 侏儒，矮子\nadj. 矮小的\nvi. 变矮小\nvt. 使矮小
+earthquake	[ˈɜːrθkweɪk]	n. 地震；大动荡
+ease	[iːz]	n. 轻松，舒适；安逸，悠闲\nvt. 减轻，缓和；使安心\nvi. 减轻，缓和；放松；灵活地移动
+eastern	[ˈiːstərn]	n. 东方人；（美国）东部地区的人\nadj. 东方的；朝东的；东洋的
+ecology	[iˈkɑːlədʒi]	n. 生态学；社会生态学
+economic	[ˌiːkəˈnɑːmɪk; ˌekəˈnɑːmɪk]	adj. 经济的，经济上的；经济学的
+economy	[ɪˈkɑːnəmi]	n. 经济；节约；理财\n
+editor	[ˈedɪtər]	n. 编者，编辑；社论撰写人；编辑装置
+editorial	[ˌedɪˈtɔːriəl]	n. 社论\nadj. 编辑的；社论的
+educate	[ˈedʒukeɪt]	vt. 教育；培养；训练\nvi. 教育；训练
+effective	[ɪˈfektɪv]	adj. 有效的，起作用的；实际的，实在的；给人深刻印象
+efficient	[ɪˈfɪʃnt]	adj. 有效率的；有能力的；生效的
+effort	[ˈefərt]	n. 努力；成就
+election	[ɪˈlekʃn]	n. 选举；当选；选择权；上帝的选拔
+electric	[ɪˈlektrɪk]	n. 电；电气车辆；带电体\nadj. 电的；电动的；发电的；导电的；令人震惊的
+electronic	[ɪˌlekˈtrɑːnɪk]	adj. 电子的\nn. 电子电路；电子器件
+element	[ˈelɪmənt]	n. 元素；要素；原理；成分；自然环境\n
+eliminate	[ɪˈlɪmɪneɪt]	vt. 消除；排除
+embarrass	[ɪmˈbærəs]	vt. 使局促不安；使困窘；阻碍
+emerge	[ɪˈmɜːrdʒ]	vi. 浮现；摆脱；暴露
+emotion	[ɪˈmoʊʃn]	n. 情感；情绪
+emphasis	[ˈemfəsɪs]	n. 重点；强调；加强语气
+emphasize	[ˈemfəsaɪz]	vt. 强调，着重
+employee	[ɪmˈplɔɪiː]	n. 雇员；从业员工
+employment	[ɪmˈplɔɪmənt]	n. 使用；职业；雇用
+empower	[ɪmˈpaʊər]	vt. 授权，允许；使能够
+enable	[ɪˈneɪbl]	vt. 使能够，使成为可能；授予权利或方法
+encourage	[ɪnˈkɜːrɪdʒ]	vt. 鼓励，怂恿；激励；支持
+endanger	[ɪnˈdeɪndʒər]	vt. 危及；使遭到危险
+endurable	[ɪnˈdʊrəbl]	adj. 能忍耐的；可忍受的；能持久的
+endure	[ɪnˈdʊr]	vt. 忍耐；容忍\nvi. 忍耐；持续
+engage	[ɪnˈɡeɪdʒ]	vi. 从事；答应，保证；交战；啮合\nvt. 吸引，占用；使参加；雇佣；使订婚；预定
+enjoyment	[ɪnˈdʒɔɪmənt]	n. 享受；乐趣；享有
+enlightened	[ɪnˈlaɪt(ə)nd]	v. 启迪（enlighten的过去式）\nadj. 开明的；文明的；进步的；被启发的
+enormous	[ɪˈnɔːrməs]	adj. 庞大的，巨大的；凶暴的，极恶的
+enterprise	[ˈentərpraɪz]	n. 企业；事业；进取心；事业心
+entertainment	[ˌentərˈteɪnmənt]	n. 娱乐；消遣；款待
+entire	[ɪnˈtaɪər]	adj. 全部的，整个的；全体的\n
+entitle	[ɪnˈtaɪtl]	vt. 称做…；定名为…；给…称号；使…有权利
+entrance	[ˈentrəns; ɪnˈtræns]	n. 入口；进入\nvt. 使出神，使入迷
+entry	[ˈentri]	n. 进入；入口；条目；登记；报关手续；对土地的侵占
+admittance	[ədˈmɪtns]	n. 进入；入场权；通道
+admission	[ədˈmɪʃn]	n. 承认；入场费；进入许可；坦白；录用
+envelope	[ˈenvəloʊp; ˈɑːnvəloʊp]	n. 信封，封皮；包膜；[天] 包层；包迹
+environment	[ɪnˈvaɪrənmənt]	n. 环境，外界
+equal	[ˈiːkwəl]	n. 对手；匹敌；同辈；相等的事物\nadj. 平等的；相等的；胜任的\nvt. 等于；比得上
+equivalent	[ɪˈkwɪvələnt]	n. 等价物，相等物\nadj. 等价的，相等的；同意义的
+erect	[ɪˈrekt]	vt. 使竖立；建造；安装\nadj. 竖立的；笔直的；因性刺激而勃起的\nvi. 直立；勃起
+erode	[ɪˈroʊd]	vt. 腐蚀，侵蚀\nvi. 侵蚀；受腐蚀
+especially	[ɪˈspeʃəli]	adv. 特别；尤其；格外
+essential	[ɪˈsenʃl]	n. 本质；要素；要点；必需品\nadj. 基本的；必要的；本质的；精华的
+eventually	[ɪˈventʃuəli]	adv. 最后，终于
+ever	[ˈevər]	adv. 永远；曾经；究竟\n
+every	[ˈevri]	adj. 每一的，每个的；每隔…的\n
+each	[iːtʃ]	adj. 每；各自的\npron. 每个；各自\nadv. 每个；各自
+everywhere	[ˈevriwer]	n. 每个地方\nadv. 到处
+evidence	[ˈevɪdəns]	n. 证据，证明；迹象；明显\nvt. 证明
+evident	[ˈevɪdənt]	adj. 明显的；明白的
+evolution	[ˌevəˈluːʃn]	n. 演变；进化论；进展
+development	[dɪˈveləpmənt]	n. 发展；开发；发育；住宅小区（专指由同一开发商开发的）；[摄] 显影
+evolve	[ɪˈvɑːlv]	vi. 发展，进展；进化；逐步形成\nvt. 发展，进化；进化；使逐步形成；推断出
+exaggerate	[ɪɡˈzædʒəreɪt]	vt. 使扩大；使增大\nvi. 夸大；夸张
+examination	[ɪɡˌzæmɪˈneɪʃn]	n. 考试；检查；查问
+examine	[ɪɡˈzæmɪn]	vt. 检查；调查； 检测；考试\nvi. 检查；调查
+example	[ɪɡˈzæmpl]	n. 例子；榜样\nvt. 作为…的例子；为…做出榜样\nvi. 举例
+instance	[ˈɪnstəns]	n. 实例；情况；建议\nvt. 举...为例
+sample	[ˈsæmpl]	n. 样品；样本；例子\nadj. 试样的，样品的；作为例子的\nvt. 取样；尝试；抽样检查\n
+illustration	[ˌɪləˈstreɪʃn]	n. 说明；插图；例证；图解
+exception	[ɪkˈsepʃn]	n. 例外；异议
+excess	[ɪkˈses]	n. 超过，超额；过度，过量；无节制\nadj. 额外的，过量的；附加的
+surplus	[ˈsɜːrplʌs]	n. 剩余；[贸易] 顺差；盈余；过剩\nadj. 剩余的；过剩的
+excessive	[ɪkˈsesɪv]	adj. 过多的，极度的；过分的
+excite	[ɪkˈsaɪt]	vt. 激起；刺激…，使…兴奋\nvi. 激动
+excitement	[ɪkˈsaɪtmənt]	n. 兴奋；刺激；令人兴奋的事物
+exciting	[ɪkˈsaɪtɪŋ]	adj. 令人兴奋的；使人激动的\nv. 激动；刺激（excite的ing形式）；唤起
+exclusively	[ɪkˈskluːsɪvli]	adv. 唯一地；专有地；排外地
+exhaust	[ɪɡˈzɔːst]	n. 排气；废气；排气装置\nvt. 排出；耗尽；使精疲力尽；彻底探讨\nvi. 排气
+exhibit	[ɪɡˈzɪbɪt]	n. 展览品；证据；展示会\nvt. 展览；显示；提出（证据等）\nvi. 展出；开展览会
+expand	[ɪkˈspænd]	vt. 扩张；使膨胀；详述\nvi. 发展；张开，展开
+expansion	[ɪkˈspænʃn]	n. 膨胀；阐述；扩张物
+expansive	[ɪkˈspænsɪv]	adj. 广阔的；扩张的；豪爽的
+expect	[ɪkˈspekt]	vi. 期待；预期\nvt. 期望；指望；认为；预料
+expenditure	[ɪkˈspendɪtʃər]	n. 支出，花费；经费，消费额
+expensive	[ɪkˈspensɪv]	adj. 昂贵的；花钱的
+experience	[ɪkˈspɪriəns]	n. 经验；经历；体验\nvt. 经验；经历；体验
+experiment	[ɪkˈsperɪmənt]	n. 实验，试验；尝试\nvi. 尝试；进行实验
+expert	[ˈekspɜːrt]	n. 专家；行家；能手\nadj. 熟练的；内行的；老练的\nvt. 当专家；在…中当行家\n
+explanation	[ˌekspləˈneɪʃn]	n. 说明，解释；辩解
+explode	[ɪkˈsploʊd]	vi. 爆炸，爆发；激增\nvt. 使爆炸；爆炸；推翻
+exploration	[ˌekspləˈreɪʃn]	n. 探测；探究；踏勘
+explore	[ɪkˈsplɔːr]	vi. 探索；探测；探险\nvt. 探索；探测；探险
+expose	[ɪkˈspoʊz]	vt. 揭露，揭发；使曝光；显示
+exposure	[ɪkˈspoʊʒər]	n. 暴露；曝光；揭露；陈列
+express	[ɪkˈspres]	n. 快车，快递，专使；捷运公司\nvt. 表达；快递\nadj. 明确的；迅速的；专门的
+expression	[ɪkˈspreʃn]	n. 表现，表示，表达；表情，脸色，态度，腔调，声调；式，符号；词句，语句，措辞，说法
+extend	[ɪkˈstend]	vt. 延伸；扩大；推广；伸出；给予；使竭尽全力；对…估价\nvi. 延伸；扩大；伸展；使疏开
+extension	[ɪkˈstenʃn]	n. 延长；延期；扩大；伸展；电话分机
+extensive	[ɪkˈstensɪv]	adj. 广泛的；大量的；广阔的
+extent	[ɪkˈstent]	n. 程度；范围；长度
+extraordinary	[ɪkˈstrɔːrdəneri]	adj. 非凡的；特别的；离奇的；临时的；特派的
+extreme	[ɪkˈstriːm]	n. 极端；末端；最大程度；极端的事物\nadj. 极端的；极度的；偏激的；尽头的
+facility	[fəˈsɪləti]	n. 设施；设备；容易；灵巧
+factor	[ˈfæktər]	n. 因素；要素；[物] 因数；代理人\nvt. 把…作为因素计入；代理经营；把…分解成\nvi. 做代理商\n
+fail	[feɪl]	n. 不及格\nvi. 失败，不及格；破产；缺乏；衰退\nvt. 不及格；使失望；忘记；舍弃\n
+failure	[ˈfeɪljər]	n. 失败；故障；失败者；破产
+faith	[feɪθ]	n. 信仰；信念；信任；忠实\n
+fake	[feɪk]	n. 假货；骗子；假动作\nadj. 伪造的\nvt. 捏造；假装…的样子\nvi. 假装；做假动作\n
+fame	[feɪm]	n. 名声，名望；传闻，传说\nvt. 使闻名，使有名望
+familiar	[fəˈmɪliər]	n. 常客；密友\nadj. 熟悉的；常见的；亲近的\n
+famine	[ˈfæmɪn]	n. 饥荒；饥饿，奇缺
+famous	[ˈfeɪməs]	adj. 著名的；极好的，非常令人满意的
+fashionable	[ˈfæʃnəbl]	adj. 流行的；时髦的；上流社会的
+fatal	[ˈfeɪtl]	adj. 致命的；重大的；毁灭性的；命中注定的\n
+fault	[fɔːlt]	n. 故障；[地质] 断层；错误；缺点；毛病；（网球等）发球失误\nvt. （通常用于疑问句或否定句）挑剔\nvi. 弄错；产生断层
+favor	[ˈfeɪvər]	n. 喜爱；欢心；好感\nvt. 赞成；喜欢；像；赐予；证实
+favorite	[ˈfeɪvərɪt]	n. 幸运儿；喜欢的事物；特别喜欢的人\nadj. 最喜爱的；中意的；宠爱的
+feather	[ˈfeðər]	n. 羽毛\nvt. 用羽毛装饰\nvi. 长羽毛\n
+feature	[ˈfiːtʃər]	n. 特色，特征；容貌；特写或专题节目\nvt. 特写；以…为特色；由…主演\nvi. 起重要作用
+federal	[ˈfedərəl]	adv. 联邦政府地\nadj. 联邦的；同盟的；联邦政府的； 联邦制的\n
+feed	[fiːd]	n. 饲料；饲养；（动物或婴儿的）一餐\nvt. 喂养；供给；放牧；抚养（家庭等）；靠…为生\nvi. 吃东西；流入
+feel	[fiːl]	n. 感觉；触摸\nvi. 觉得；摸索\nvt. 感觉；认为；触摸；试探
+feeling	[ˈfiːlɪŋ]	n. 感觉，触觉；感情，情绪；同情\nv. 感觉；认为（feel的现在分词）；触摸\nadj. 有感觉的；有同情心的；富于感情的
+female	[ˈfiːmeɪl]	n. 女人；[动] 雌性动物\nadj. 女性的；雌性的；柔弱的，柔和的
+fertilizer	[ˈfɜːrtəlaɪzər]	n. [肥料] 肥料；受精媒介物；促进发展者
+few	[fjuː]	n. 很少数\nadj. 很少的；几乎没有的\npron. 很少\n
+fierce	[fɪrs]	adj. 凶猛的；猛烈的；暴躁的\n
+figure	[ˈfɪɡjər]	n. 数字；人物；图形；价格；（人的）体形；画像\nvt. 计算；认为；描绘；象征\nvi. 计算；出现；扮演角色
+final	[ˈfaɪnl]	n. 决赛；期末考试；当日报纸的末版\nadj. 最终的；决定性的；不可更改的
+financial	[faɪˈnænʃl; fəˈnænʃl]	adj. 金融的；财政的，财务的
+firm	[fɜːrm]	n. 公司；商号\nadj. 坚定的；牢固的；严格的；结实的\nvt. 使坚定；使牢固\nadv. 稳固地\nvi. 变坚实；变稳固
+firmly	[ˈfɜːrmli]	adv. 坚定地，坚决地；坚固地，稳固地
+flexible	[ˈfleksəbl]	adj. 灵活的；柔韧的；易弯曲的
+float	[floʊt]	n. 彩车，花车；漂流物；浮舟；浮萍\nvi. 浮动；飘动，散播；摇摆；付诸实施\nvt. 使漂浮；实行\n
+flow	[floʊ]	n. 流动；流量；涨潮，泛滥\nvt. 淹没，溢过\nvi. 流动，涌流；川流不息；飘扬\n
+fluent	[ˈfluːənt]	adj. 流畅的，流利的；液态的；畅流的
+fluid	[ˈfluːɪd]	n. 流体；液体\nadj. 流动的；流畅的；不固定的
+focus	[ˈfoʊkəs]	n. 焦点；中心；清晰；焦距\nvt. 使集中；使聚焦\nvi. 集中；聚焦；调节焦距\n
+follow	[ˈfɑːloʊ]	n. 跟随；追随\nvi. 跟随；接着\nvt. 跟随；遵循；追求；密切注意，注视；注意；倾听
+following	[ˈfɑːloʊɪŋ]	n. 下列事物；一批追随者\nv. 跟随；沿行（follow的ing形式）\nadj. 下面的；其次的，接着的
+forbid	[fərˈbɪd]	vt. 禁止；不准；不允许；〈正式〉严禁
+force	[fɔːrs]	n. 力量；武力；军队；魄力\nvt. 促使，推动；强迫；强加\n
+forecast	[ˈfɔːrkæst]	n. 预测，预报；预想\nvt. 预报，预测；预示\nvi. 进行预报，作预测
+forehead	[ˈfɔːrhed; ˈfɔːrəd]	n. 额，前额
+forgettable	[fərˈɡetəbl]	adj. 可忘记的；容易被忘的
+forgive	[fərˈɡɪv]	vt. 原谅；免除（债务、义务等）\nvi. 表示原谅
+formation	[fɔːrˈmeɪʃn]	n. 形成；构造；编队
+former	[ˈfɔːrmər]	n. 模型，样板；起形成作用的人\nadj. 从前的，前者的；前任的\n
+fortunate	[ˈfɔːrtʃənət]	adj. 幸运的；侥幸的；吉祥的；带来幸运的
+forward	[ˈfɔːrwərd]	n. 前锋\nadj. 向前的；早的；迅速的\nadv. 向前地；向将来\nvt. 促进；转寄；运送\n
+fossil	[ˈfɑːsl]	n. 化石；僵化的事物；顽固不化的人\nadj. 化石的；陈腐的，守旧的
+found	[faʊnd]	v. 找到（find的过去分词）\nvt. 创立，建立；创办
+frame	[freɪm]	n. 框架；结构；[电影] 画面\nadj. 有木架的；有构架的\nvt. 设计；建造；陷害；使…适合\nvi. 有成功希望\n
+frank	[fræŋk]	n. 免费邮寄特权\nadj. 坦白的，直率的；老实的\nvt. 免费邮寄
+free	[friː]	adj. 免费的；自由的，不受约束的；[化学] 游离的\nvt. 使自由，解放；释放\nadv. 自由地；免费\n
+freedom	[ˈfriːdəm]	n. 自由，自主；直率\n
+freeze	[friːz]	n. 冻结；凝固\nvt. 使…冻住；使…结冰\nvi. 冻结；冷冻；僵硬\n
+frequency	[ˈfriːkwənsi]	n. 频率；频繁
+frequent	[ˈfriːkwənt; friˈkwent]	adj. 频繁的；时常发生的；惯常的\nvt. 常到，常去；时常出入于
+fresh	[freʃ]	n. 开始；新生；泛滥\nadj. 新鲜的；清新的；淡水的；无经验的\nadv. 刚刚，才；最新地
+friendly	[ˈfrendli]	adj. 友好的；亲切的；支持的；融洽的，和睦的\nadv. 友善地；温和地\n
+frighten	[ˈfraɪtn]	vt. 使惊吓；吓唬…\nvi. 害怕，惊恐
+front	[frʌnt]	n. 前面；正面；前线\nadj. 前面的；正面的\nvt. 面对；朝向；对付\nvi. 朝向\nadv. 在前面；向前\n
+fuel	[ˈfjuːəl]	n. 燃料；刺激因素\nvt. 供以燃料，加燃料\nvi. 得到燃料
+fulfill	[fʊlˈfɪl]	vt. 履行；实现；满足；使结束（等于fulfil）
+full	[fʊl]	n. 全部；完整\nadj. 完全的，完整的；满的，充满的；丰富的；完美的；丰满的；详尽的\nvt. 把衣服缝得宽大\nadv. 十分，非常；完全地；整整
+fully	[ˈfʊli]	adv. 充分地；完全地；彻底地\n
+function	[ˈfʌŋkʃn]	n. 功能；[数] 函数；职责；盛大的集会\nvi. 运行；活动；行使职责
+fundamental	[ˌfʌndəˈmentl]	n. 基本原理；基本原则\nadj. 基本的，根本的
+funny	[ˈfʌni]	n. 滑稽人物；笑话，有趣的故事；滑稽连环漫画栏；（英）（比赛用）单人双桨小艇\nadj. 有趣的，好笑的，滑稽的；（口）稀奇的，古怪的，奇异的；有病的，不舒服的；狡猾的，欺骗（性）的，可疑的，不光明
+fur	[fɜːr]	n. 皮，皮子；毛皮；软毛\nn. 水垢\nvt. 用毛皮覆盖；使穿毛皮服装\n
+furniture	[ˈfɜːrnɪtʃər]	n. 家具；设备；储藏物
+further	[ˈfɜːrðər]	adj. 更远的；深一层的\nvt. 促进，助长；增进\nadv. 进一步地；而且；更远地
+furthermore	[ˌfɜːrðərˈmɔːr]	adv. 此外；而且
+fuse	[fjuːz]	n. 保险丝，熔线；导火线，雷管\nvt. 使融合；使熔化，使熔融\nvi. 融合；熔化，熔融\n
+future	[ˈfjuːtʃər]	n. 未来；前途；期货；将来时\nadj. 将来的，未来的
+gasoline	[ˈɡæsəliːn; ˌɡæsəˈliːn]	n. 汽油
+gather	[ˈɡæðər]	n. 聚集；衣褶；收获量\nvt. 收集；收割；使…聚集；使…皱起\nvi. 聚集；化脓；皱起\n
+gene	[dʒiːn]	n. [遗] 基因，遗传因子
+general	[ˈdʒen(ə)rəl]	n. 一般；将军，上将；常规\nadj. 一般的，普通的；综合的；大体的\n
+generally	[ˈdʒenrəli]	adv. 通常；普遍地，一般地
+generate	[ˈdʒenəreɪt]	vt. 使形成；发生；生殖；产生物理反应
+generation	[ˌdʒenəˈreɪʃn]	n. 一代；产生；一代人；生殖
+generous	[ˈdʒenərəs]	adj. 慷慨的，大方的；宽宏大量的；有雅量的
+genius	[ˈdʒiːniəs]	n. 天才，天赋；精神
+genuine	[ˈdʒenjuɪn]	adj. 真实的，真正的；诚恳的
+geographical	[ˌdʒiːəˈɡræfɪkl]	adj. 地理的；地理学的
+giant	[ˈdʒaɪənt]	n. 巨人；伟人；[动] 巨大的动物\nadj. 巨大的；巨人般的
+give	[ɡɪv]	n. 弹性；弯曲；伸展性\nvi. 捐赠；面向；有弹性；气候转暖\nvt. 给；产生；让步；举办；授予\n
+glance	[ɡlæns]	n. 一瞥；一滑；闪光\nvt. 扫视；瞥见；擦过\nvi. 扫视，匆匆一看；反光；瞥闪，瞥见\n
+glimpse	[ɡlɪmps]	n. 一瞥，一看\nvt. 瞥见\nvi. 瞥见
+gold	[ɡoʊld]	n. 金，黄金；金色；金币\nadj. 金的，金制的；金色的\n
+golden	[ˈɡoʊldən]	adj. 金色的，黄金般的；珍贵的；金制的\n
+goods	[ɡʊdz]	n. 商品；动产；合意的人；真本领
+govern	[ˈɡʌvərn]	vt. 管理；支配；统治；控制\nvi. 居支配地位；进行统治\n
+government	[ˈɡʌvərnmənt]	n. 政府；政体；管辖
+governor	[ˈɡʌvərnər]	n. 主管人员；统治者，管理者；[自] 调节器；地方长官
+gradually	[ˈɡrædʒuəli]	adv. 逐步地；渐渐地
+graduate	[ˈɡrædʒuət]	n. 研究生；毕业生\nadj. 毕业的；研究生的\nvt. 授予…学位；分等级；标上刻度\nvi. 毕业；渐变
+grand	[ɡrænd]	n. 大钢琴；一千美元\nadj. 宏伟的；豪华的；极重要的\n
+grant	[ɡrænt]	n. 拨款；[法] 授予物\nvt. 授予；允许；承认\nvi. 同意\n
+grasp	[ɡræsp]	n. 抓住；理解；控制\nvi. 抓\nvt. 抓住；领会
+greenhouse	[ˈɡriːnhaʊs]	n. 温室\n造成温室效应的
+greet	[ɡriːt]	vt. 欢迎，迎接；致敬，致意；映入眼帘\n
+greeting	[ˈɡriːtɪŋ]	n. 问候，招呼；祝贺\nv. 致敬，欢迎（greet的现在分词）
+group	[ɡruːp]	n. 组；团体\nadj. 群的；团体的\nvt. 把…聚集；把…分组\nvi. 聚合
+growth	[ɡroʊθ]	n. 增长；发展；生长；种植
+guidance	[ˈɡaɪdns]	n. 指导，引导；领导
+guide	[ɡaɪd]	n. 指南；向导；入门书\nvt. 引导；带领；操纵\nvi. 担任向导\n
+guilt	[ɡɪlt]	n. 犯罪，过失；内疚
+guilty	[ˈɡɪlti]	adj. 有罪的；内疚的
+gunfire	[ˈɡʌnfaɪər]	n. 炮火；炮火声
+habit	[ˈhæbɪt]	n. 习惯，习性；嗜好\nvt. 使穿衣
+half	[hæf]	n. 一半；半场；半学年\nadj. 一半的；不完全的；半途的\nadv. 一半地；部分地\n
+hall	[hɔːl]	n. 过道，门厅，走廊；会堂；食堂；学生宿舍；大厅，前厅；娱乐中心，会所\n
+hammer	[ˈhæmər]	n. 铁锤；链球；[解剖] 锤骨；音锤\nvi. 锤击；敲打；重复\nvt. 锤击；锤打\n
+hand	[hænd]	n. 手，手艺；帮助；指针；插手\nvt. 传递，交给；支持；搀扶\n
+handkerchief	[ˈhæŋkərtʃɪf; ˈhæŋkərtʃiːf]	n. 手帕；头巾，围巾
+handle	[ˈhændl]	n. [建] 把手；柄；手感；口实\nvt. 处理；操作；运用；买卖；触摸\nvi. 搬运；易于操纵
+hang	[hæŋ]	n. 悬挂；暂停，中止\nvt. 悬挂，垂下；装饰；绞死；使悬而未决\nvi. 悬着，垂下；被绞死；悬而不决\n
+happen	[ˈhæpən]	vi. 发生；碰巧；偶然遇到
+hard	[hɑːrd]	adj. 努力的；硬的；困难的；辛苦的；确实的；严厉的；猛烈的；冷酷无情的\nadv. 努力地；困难地；辛苦地；接近地；猛烈地；牢固地\n
+hardly	[ˈhɑːrdli]	adv. 几乎不，简直不；刚刚
+harmonious	[hɑːrˈmoʊniəs]	adj. 和谐的，和睦的；协调的；悦耳的
+harsh	[hɑːrʃ]	adj. 严厉的；严酷的；刺耳的；粗糙的；刺目的\n
+harvest	[ˈhɑːrvɪst]	n. 收获；产量；结果\nvt. 收割；得到\nvi. 收割庄稼
+headline	[ˈhedlaɪn]	n. 大标题；内容提要；栏外标题；头版头条新闻\nvt. 给…加标题；使成为注意中心；大力宣传
+headmaster	[ˌhedˈmæstər]	n. 校长
+health	[helθ]	n. 健康；卫生；保健；兴旺
+healthy	[ˈhelθi]	adj. 健康的，健全的；有益于健康的\n
+hear	[hɪr]	vi. 听；听见\nvt. 听到，听；听说；审理
+heartbeat	[ˈhɑːrtbiːt]	n. 心跳；情感
+heat	[hiːt]	n. 高温；压力；热度；热烈\nvt. 使激动；把…加热
+heaven	[ˈhevn]	n. 天堂；天空；极乐\n
+height	[haɪt]	n. 高地；高度；身高；顶点
+heighten	[ˈhaɪtn]	vt. 提高；增高；加强；使更显著\nvi. 升高；变强
+help	[help]	n. 帮助；补救办法；帮忙者；有益的东西\nvt. 帮助；促进；治疗；补救\nvi. 帮助；有用；招待\n
+helpful	[ˈhelpfl]	adj. 有帮助的；有益的
+hesitate	[ˈhezɪteɪt]	vt. 踌躇，犹豫；有疑虑，不愿意\nvi. 踌躇，犹豫；不愿
+hide	[haɪd]	n. 躲藏；兽皮；躲藏处\nvt. 隐藏；隐瞒；鞭打\nvi. 隐藏
+high	[haɪ]	n. 高水平；天空；由麻醉品引起的快感；高压地带\nadj. 高的；高级的；崇高的；高音调的\nadv. 高；奢侈地\n
+higher	[ˈhaɪər]	adj. 更高的，较高的（high的比较级）
+hinder	[ˈhɪndər]	vt. 阻碍；打扰\nadj. 后面的\nvi. 成为阻碍\n
+hire	[ˈhaɪər]	n. 雇用，租用；租金，工钱\nvt. 雇用；出租\nvi. 雇用，租用；受雇
+historic	[hɪˈstɔːrɪk]	adj. 有历史意义的；历史上著名的
+hobby	[ˈhɑːbi]	n. 嗜好；业余爱好\n
+hold	[hoʊld]	n. 控制；保留\nvi. 支持；有效；持续\nvt. 持有；拥有；保存；拘留；约束或控制\n又作“Hold住”使用，中英混用词汇，表示轻松掌控全局。\n[ 过去式 held 过去分词 held或holden 现在分词 holding ]
+homework	[ˈhoʊmwɜːrk]	n. 家庭作业，课外作业
+honest	[ˈɑːnɪst]	adj. 诚实的，实在的；可靠的；坦率的
+honor	[ˈɑːnər]	n. 荣誉；信用；头衔\nvt. 尊敬（等于honour）；给…以荣誉
+hope	[hoʊp]	n. 希望；期望；信心\nvi. 希望；期待；信赖\nvt. 希望；期望\n
+hopeless	[ˈhoʊpləs]	adj. 绝望的；不可救药的
+horizon	[həˈraɪzn]	n. [天] 地平线；视野；眼界；范围
+horrible	[ˈhɔːrəbl]	adj. 可怕的；极讨厌的
+host	[hoʊst]	n. [计] 主机；主人；主持人；许多\nvt. 主持；当主人招待\nvi. 群集；做主人
+hot	[hɑːt]	adj. 热的；辣的；热情的；激动的；紧迫的\nvt. 增加；给…加温\nadv. 热；紧迫地\nvi. 变热\n
+hostile	[ˈhɑːstlˌˈhɑːstaɪl]	n. 敌对\nadj. 敌对的，敌方的；怀敌意的
+how	[haʊ]	adv. 如何；多少；多么\nn. 方法；方式\nconj. 如何\n
+however	[haʊˈevər]	conj. 无论以何种方式; 不管怎样\nadv. 无论如何；不管怎样（接副词或形容词）；然而；可是
+human	[ˈhjuːmən]	n. 人；人类\nadj. 人的；人类的\n
+humankind	[ˌhjuːmənˈkaɪnd]	n. 人类（总称）
+humor	[ˈhjuːmər]	n. 幽默，诙谐；心情\nvt. 迎合，迁就；顺应
+hunt	[hʌnt]	n. 狩猎；搜寻\nvt. 打猎；搜索\nvi. 打猎；搜寻\n
+hurry	[ˈhɜːri]	n. 匆忙，急忙\nv. 仓促（做某事）；催促；（朝某方向）迅速移动；迅速处理\n
+hurt	[hɜːrt]	n. 痛苦；危害；痛苦的原因\nvt. 使受伤；损害；使疼痛；使痛心\nadj. 受伤的；痛苦的；受损的\nvi. 感到疼痛；有坏处；带来痛苦\n
+hut	[hʌt]	n. 小屋；临时营房\nvt. 使住在小屋中；驻扎\nvi. 住在小屋中；驻扎\n
+hydrogen	[ˈhaɪdrədʒən]	n. [化学] 氢
+ideal	[aɪˈdiːəl]	n. 理想；典范\nadj. 理想的；完美的；想象的；不切实际的
+identical	[aɪˈdentɪk(ə)l]	n. 完全相同的事物\nadj. 同一的；完全相同的
+identify	[aɪˈdentɪfaɪ]	vt. 确定；鉴定；识别，辨认出；使参与；把…看成一样 vi. 确定；认同；一致
+idle	[ˈaɪd(ə)l]	adj. 闲置的；懒惰的；停顿的\nvt. 虚度；使空转\nvi. 无所事事；虚度；空转
+ignorant	[ˈɪɡnərənt]	adj. 无知的；愚昧的
+illiterate	[ɪˈlɪtərət]	n. 文盲\nadj. 文盲的；不识字的；没受教育的
+uneducated	[ʌnˈedʒukeɪtɪd]	adj. 无知的；未受教育的\nv. 未受教育（uneducate的过去分词）
+ignore	[ɪɡˈnɔːr]	vt. 驳回诉讼；忽视；不理睬
+illegal	[ɪˈliːɡl]	n. 非法移民，非法劳工\nadj. [法] 非法的；违法的；违反规则的
+illustrate	[ˈɪləstreɪt]	vi. 举例\nvt. 阐明，举例说明；图解
+image	[ˈɪmɪdʒ]	n. 影像；想象；肖像；偶像\nvt. 想象；反映；象征；作…的像\n
+imaginary	[ɪˈmædʒɪneri]	adj. 虚构的，假想的；想像的；虚数的
+imagination	[ɪˌmædʒɪˈneɪʃn]	n. [心理] 想象力；空想；幻想物
+fancy	[ˈfænsi]	n. 幻想；想象力；爱好\nadj. 想象的；奇特的；昂贵的；精选的\nvt. 想象；喜爱；设想；自负\nvi. 幻想；想象\n
+fantasy	[ˈfæntəsi]	n. 幻想；白日梦；幻觉\nadj. 虚幻的\nvt. 空想；想像\nvi. 耽于幻想；奏幻想曲（等于phantasy）
+illusion	[ɪˈluːʒn]	n. 幻觉，错觉；错误的观念或信仰
+imitate	[ˈɪmɪteɪt]	vt. 模仿，仿效；仿造，仿制
+imitation	[ˌɪmɪˈteɪʃn]	n. 模仿，仿造；仿制品\nadj. 人造的，仿制的
+immediate	[ɪˈmiːdiət]	adj. 立即的；直接的；最接近的
+immense	[ɪˈmens]	adj. 巨大的，广大的；无边无际的；非常好的
+huge	[hjuːdʒ]	adj. 巨大的；庞大的；无限的\n
+gigantic	[dʒaɪˈɡæntɪk]	adj. 巨大的，庞大的
+vast	[væst]	n. 浩瀚；广阔无垠的空间\nadj. 广阔的；巨大的；大量的；巨额的\n
+immigrant	[ˈɪmɪɡrənt]	n. 移民，侨民\nadj. 移民的；迁入的
+emigrant	[ˈemɪɡrənt]	n. 移民；侨民\nadj. 移民的；移居的
+migrant	[ˈmaɪɡrənt]	n. 候鸟；移居者；随季节迁移的民工\nadj. 移居的；流浪的
+impact	[ˈɪmpækt]	vi. 影响；撞击；冲突；压紧（on，upon，with）\nn. 影响；效果；碰撞；冲击力\nvt. 挤入，压紧；撞击；对…产生影响
+impatient	[ɪmˈpeɪʃnt]	adj. 焦躁的；不耐心的
+implication	[ˌɪmplɪˈkeɪʃn]	n. 含义；暗示；牵连，卷入；可能的结果，影响
+imply	[ɪmˈplaɪ]	vt. 意味；暗示；隐含
+hint	[hɪnt]	n. 暗示；线索\nvt. 暗示；示意\nvi. 示意\n
+suggest	[səˈdʒestˌsəɡˈdʒest]	vt. 提议，建议；启发；使人想起；显示；暗示
+import	[ˈɪmpɔːrt]	n. 进口，进口货；输入；意思，含义；重要性\nvt. 输入，进口；含…的意思\nvi. 输入，进口
+impose	[ɪmˈpoʊz]	vt. 强加；征税；以…欺骗\nvi. 利用；欺骗；施加影响
+impression	[ɪmˈpreʃn]	n. 印象；效果，影响；压痕，印记；感想；曝光（衡量广告被显示的次数。打开一个带有该广告的网页，则该广告的impression 次数增加一次）
+impressive	[ɪmˈpresɪv]	adj. 感人的；令人钦佩的；给人以深刻印象的
+improvement	[ɪmˈpruːvmənt]	n. 改进，改善；提高
+incline	[ɪnˈklaɪn]	n. 倾斜；斜面；斜坡\nvt. 使倾斜；使倾向于\nvi. 倾斜；倾向；易于
+include	[ɪnˈkluːd]	vt. 包含，包括
+contain	[kənˈteɪn]	vi. 含有；自制\nvt. 包含；控制；容纳；牵制（敌军）
+income	[ˈɪnkʌm; ˈɪnkəm]	n. 收入，收益；所得
+increasingly	[ɪnˈkriːsɪŋli]	adv. 越来越多地；渐增地
+independence	[ˌɪndɪˈpendəns]	n. 独立性，自立性；自主
+independent	[ˌɪndɪˈpendənt]	n. 独立自主者；无党派者\nadj. 独立的；单独的；无党派的；不受约束的
+index	[ˈɪndeks]	n. 指标；指数；索引；指针\nvt. 指出；编入索引中\nvi. 做索引
+indicate	[ˈɪndɪkeɪt]	vt. 表明；指出；预示；象征
+indication	[ˌɪndɪˈkeɪʃn]	n. 指示，指出；迹象；象征
+indifferent	[ɪnˈdɪfrənt]	adj. 漠不关心的；无关紧要的；中性的，中立的
+indirect	[ˌɪndəˈrektˌˌɪndaɪˈrekt]	adj. 间接的；迂回的；非直截了当的
+indispensable	[ˌɪndɪˈspensəbl]	n. 不可缺少之物；必不可少的人\nadj. 不可缺少的；绝对必要的；责无旁贷的
+individual	[ˌɪndɪˈvɪdʒuəl]	n. 个人，个体\nadj. 个人的；个别的；独特的
+person	[ˈpɜːrsn]	n. 人；身体；容貌，外表；人称\n
+people	[ˈpiːpl]	n. 人；人类；民族；公民\nvt. 居住于；使住满人
+indoors	[ˌɪnˈdɔːrz]	adv. 在室内，在户内
+industrial	[ɪnˈdʌstriəl]	n. 工业股票；工业工人\nadj. 工业的，产业的；从事工业的；供工业用的；来自勤劳的
+industrialize	[ɪnˈdʌstriəlaɪz]	vt. 使工业化\nvi. 实现工业化
+inevitable	[ɪnˈevɪtəbl]	adj. 必然的，不可避免的
+infant	[ˈɪnfənt]	n. 婴儿；幼儿；未成年人\nadj. 婴儿的；幼稚的；初期的；未成年的\n
+infect	[ɪnˈfekt]	vt. 感染，传染
+inferior	[ɪnˈfɪriər]	n. 下级；次品\nadj. 差的；自卑的；下级的，下等的
+infinite	[ˈɪnfɪnət]	n. 无限；[数] 无穷大；无限的东西（如空间，时间）\nadj. 无限的，无穷的；无数的；极大的
+influential	[ˌɪnfluˈenʃl]	adj. 有影响的；有势力的\nn. 有影响力的人物
+inhabitant	[ɪnˈhæbɪtənt]	n. 居民；居住者
+inherit	[ɪnˈherɪt]	vt. 继承；遗传而得\nvi. 成为继承人
+initial	[ɪˈnɪʃl]	n. 词首大写字母\nadj. 最初的；字首的\nvt. 用姓名的首字母签名
+injection	[ɪnˈdʒekʃn]	n. 注射；注射剂；充血；射入轨道
+injure	[ˈɪndʒər]	vt. 伤害，损害
+injury	[ˈɪndʒəri]	n. 伤害，损害；受伤处
+harm	[hɑːrm]	n. 伤害；损害\nvt. 伤害；危害；损害\n
+inn	[ɪn]	n. 客栈；旅馆\nvi. 住旅馆\n
+inner	[ˈɪnər]	n. 内部\nadj. 内部的；内心的；精神的
+innocent	[ˈɪnəsnt]	n. 天真的人；笨蛋\nadj. 无辜的；无罪的；无知的\n
+input	[ˈɪnpʊt]	n. 投入；输入电路\nvt. [自][电子] 输入；将…输入电脑
+inquire	[ɪnˈkwaɪər]	vi. 询问；查究；询价\nvt. 询问；查究；问明
+inquiry	[ˈɪnkwəri; ɪnˈkwaɪəri]	n. 探究；调查；质询
+insect	[ˈɪnsekt]	n. 昆虫；卑鄙的人
+insert	[ɪnˈsɜːrt]	n. 插入物；管芯；镶块；[机械]刀片\nvt. 插入；嵌入
+insist	[ɪnˈsɪst]	vi. 坚持，强调\nvt. 坚持，强调
+inspect	[ɪnˈspekt]	vt. 检查；视察；检阅\nvi. 进行检查；进行视察
+inspire	[ɪnˈspaɪər]	vt. 激发；鼓舞；启示；产生；使生灵感
+install	[ɪnˈstɔːl]	vt. 安装；任命；安顿
+installation	[ˌɪnstəˈleɪʃn]	n. 安装，装置；就职
+instant	[ˈɪnstənt]	n. 瞬间；立即；片刻\nadj. 立即的；紧急的；紧迫的
+instead	[ɪnˈsted]	adv. 代替；反而；相反
+instinct	[ˈɪnstɪŋkt]	n. 本能，直觉；天性\nadj. 充满着的
+institution	[ˌɪnstɪˈtuːʃn]	n. 制度；建立；（社会或宗教等）公共机构；习俗
+instruct	[ɪnˈstrʌkt]	vt. 指导；通知；命令；教授
+instrument	[ˈɪnstrəmənt]	n. 仪器；工具；乐器；手段；器械
+insult	[ɪnˈsʌlt]	n. 侮辱；凌辱；无礼\nvt. 侮辱；辱骂；损害
+insurance	[ɪnˈʃʊrəns]	n. 保险；保险费；保险契约；赔偿金
+intellectual	[ˌɪntəˈlektʃuəl]	n. 知识分子；凭理智做事者\nadj. 智力的；聪明的；理智的
+intelligence	[ɪnˈtelɪdʒəns]	n. 智力；情报工作；情报机关；理解力；才智，智慧；天分
+intend	[ɪnˈtend]	vi. 有打算\nvt. 打算；想要；意指
+intense	[ɪnˈtens]	adj. 强烈的；紧张的；非常的；热情的
+intensity	[ɪnˈtensəti]	n. 强度；强烈；[电子] 亮度；紧张
+intensive	[ɪnˈtensɪv]	n. 加强器\nadj. 加强的；集中的；透彻的；加强语气的
+intention	[ɪnˈtenʃn]	n. 意图；目的；意向；愈合
+interaction	[ˌɪntərˈækʃn]	n. 相互作用；[数] 交互作用\nn. 互动
+interfere	[ˌɪntərˈfɪr]	vi. 干涉；妨碍；打扰\nvt. 冲突；介入
+interference	[ˌɪntərˈfɪrəns]	n. 干扰，冲突；干涉
+interior	[ɪnˈtɪriər]	n. 内部；本质\nadj. 内部的；国内的；本质的
+intermediate	[ˌɪntərˈmiːdiət]	n. [化学] 中间物；媒介\nadj. 中间的，中级的\nvi. 起媒介作用
+internal	[ɪnˈtɜːrn(ə)l]	n. 内脏；本质\nadj. 内部的；里面的；体内的；（机构）内部的
+international	[ˌɪntərˈnæʃnəl]	n. 国际组织；国际体育比赛；外国居留者；国际股票\nadj. 国际的；两国（或以上）国家的；超越国界的；国际关系的；世界的
+interpret	[ɪnˈtɜːrprət]	vi. 解释；翻译\nvt. 说明；口译
+interpretation	[ɪnˌtɜːrprəˈteɪʃn]	n. 解释；翻译；演出
+interrupt	[ˌɪntəˈrʌpt]	n. 中断\nvt. 中断；打断；插嘴；妨碍\nvi. 打断；打扰
+interval	[ˈɪntərv(ə)l]	n. 间隔；间距；幕间休息
+interview	[ˈɪntərvjuː]	n. 接见，采访；面试，面谈\nvt. 采访；接见；对…进行面谈；对某人进行面试
+intimate	[ˈɪntɪmət; ˈɪntəmət; ˈɪntɪmeɪt]	n. 知己；至交\nadj. 亲密的；私人的；精通的；有性关系的\nvt. 暗示；通知；宣布
+introduction	[ˌɪntrəˈdʌkʃ(ə)n]	n. 介绍；引进；采用；入门；传入
+invade	[ɪnˈveɪd]	vt. 侵略；侵袭；侵扰；涌入\nvi. 侵略；侵入；侵袭；侵犯
+invasion	[ɪnˈveɪʒn]	n. 入侵，侵略；侵袭；侵犯
+invent	[ɪnˈvent]	vt. 发明；创造；虚构
+invention	[ɪnˈvenʃ(ə)n]	n. 发明；发明物；虚构；发明才能
+inventor	[ɪnˈventər]	n. 发明家；[专利] 发明人；创造者
+invest	[ɪnˈvest]	vi. 投资，入股；花钱买\nvt. 投资；覆盖；耗费；授予；包围
+investigate	[ɪnˈvestɪɡeɪt]	v. 调查；研究
+investigation	[ɪnˌvestɪˈɡeɪʃn]	n. 调查；调查研究
+investment	[ɪnˈvestmənt]	n. 投资；投入；封锁
+invisible	[ɪnˈvɪzəbl]	adj. 无形的，看不见的；无形的；不显眼的，暗藏的
+invitation	[ˌɪnvɪˈteɪʃn]	n. 邀请；引诱；请帖；邀请函
+invite	[ɪnˈvaɪt]	n. 邀请\nvt. 邀请，招待；招致
+involve	[ɪnˈvɑːlv]	vt. 包含；牵涉；使陷于；潜心于
+inward	[ˈɪnwərd]	n. 内部；内脏；密友\nadj. 向内的；内部的；精神的；本质上的；熟悉的\nadv. 向内；内心里\n
+isolate	[ˈaɪsəleɪt]	n. [生物] 隔离种群\nvt. 使隔离；使孤立；使绝缘\nadj. 隔离的；孤立的\nvi. 隔离；孤立
+issue	[ˈɪʃuː]	n. 问题；流出；期号；发行物\nvt. 发行，发布；发给；放出，排出\nvi. 发行；流出；造成…结果；传下
+Italian	[ɪˈtæliən]	n. 意大利人；意大利语\nadj. 意大利的；意大利文化的；意大利语的
+item	[ˈaɪtəm]	n. 条款，项目；一则；一件商品（或物品）\nadj. 又，同上\nv. 记下；逐条列出
+jam	[dʒæm]	n. 果酱；拥挤；困境；扣篮\nvt. 使堵塞；挤进，使塞满；混杂；压碎\nvi. 堵塞；轧住\n
+jaw	[dʒɔː]	n. 颌；下巴；狭窄入口；唠叨\nvt. 教训；对…唠叨\nvi. 教训；唠叨\n
+jealous	[ˈdʒeləs]	adj. 妒忌的；猜疑的；唯恐失去的；戒备的
+jet	[dʒet]	n. 喷射，喷嘴；喷气式飞机；黑玉\nadj. 墨黑的\nvt. 射出\nvi. 射出；[航] 乘喷气式飞机
+jewel	[ˈdʒuːəl]	n. 宝石；珠宝\nvt. 镶以宝石；饰以珠宝
+joint	[dʒɔɪnt]	n. 关节；接缝；接合处，接合点；（牛，羊等的腿）大块肉\nadj. 共同的；连接的；联合的，合办的\nvt. 连接，贴合；接合；使有接头\nvi. 贴合；生节\n
+joke	[dʒoʊk]	n. 玩笑，笑话；笑柄\nvt. 开…的玩笑\nvi. 开玩笑\n
+journal	[ˈdʒɜːrnl]	n. 日报，杂志；日记；分类账
+judgement	[ˈdʒʌdʒmənt]	n. 意见；判断力；[法] 审判；评价
+juice	[dʒuːs]	n. （水果）汁，液；果汁
+jungle	[ˈdʒʌŋɡl]	n. 丛林，密林；危险地带\nadj. 丛林的；蛮荒的
+junior	[ˈdʒuːniər]	adj. 年少的；后进的；下级的\nn. 年少者，晚辈；地位较低者；大学三年级学生\n
+justice	[ˈdʒʌstɪs]	n. 司法，法律制裁；正义；法官，审判员\n
+justify	[ˈdʒʌstɪfaɪ]	vi. 证明合法；整理版面\nvt. 证明…是正当的；替…辩护
+kettle	[ˈketl]	n. 壶；[化工] 釜；罐；鼓\n
+key	[kiː]	n. （打字机等的）键；关键；钥匙\nvt. 键入；锁上；调节…的音调；提供线索\nvi. 使用钥匙\nadj. 关键的\n
+important	[ɪmˈpɔːrtnt]	adj. 重要的，重大的；有地位的；有权力的
+keyboard	[ˈkiːbɔːrd]	n. 键盘\nvt. 键入；用键盘式排字机排字\nvi. 用键盘进行操作；作键盘式排字机排字
+kill	[kɪl]	vt. 杀死；扼杀；使终止；抵消\nvi. 杀死\nn. 杀戮；屠杀\nadj. 致命的；致死的\n
+kilogram	[ˈkɪləɡræm]	n. 公斤；千克
+kindness	[ˈkaɪndnəs]	n. 仁慈；好意；友好的行为\n
+kingdom	[ˈkɪŋdəm]	n. 王国；界；领域\n
+knee	[niː]	n. 膝盖，膝\nvt. 用膝盖碰\n
+kneel	[niːl]	vi. 跪下，跪
+knot	[nɑːt]	n. （绳等的）结；节瘤，疙瘩；海里/小时（航速单位）\nvt. 打结\nvi. 打结\n
+know	[noʊ]	vt. 知道；认识；懂得\nvi. 了解；熟悉；确信
+label	[ˈleɪbl]	vt. 标注；贴标签于\nn. 标签；商标；签条\n
+lack	[læk]	vt. 缺乏；不足；没有；需要\nvi. 缺乏；不足；没有\nn. 缺乏；不足\n
+lag	[læɡ]	n. 落后；迟延；防护套；囚犯；桶板\nvt. 落后于；押往监狱；加上外套\nvi. 滞后；缓缓而行；蹒跚\nadj. 最后的\n
+landlord	[ˈlændlɔːrd]	n. 房东，老板；地主
+lane	[leɪn]	n. 小巷；[航][水运] 航线；车道；罚球区\n
+lap	[læp]	n. 一圈；膝盖；下摆；山坳\nvt. 使重叠；拍打；包围\nvi. 重叠；轻拍；围住\n
+largely	[ˈlɑːrdʒli]	adv. 主要地；大部分；大量地
+laser	[ˈleɪzər]	n. 激光\n
+last	[læst]	n. 末尾，最后；上个；鞋楦（做鞋的模型）\nadj. 最后的；最近的，最新的；仅剩的；最不可能…的\nvi. 持续；维持，够用；持久\nvt. 度过，拖过；使维持\nadv. 最后地；上次，最近；最后一点\n
+lately	[ˈleɪtli]	adv. 近来，不久前
+later	[ˈleɪtər]	adv. 后来；稍后；随后\nadj. 更迟的；更后的\n
+latter	[ˈlætər]	adj. 后者的；近来的；后面的；较后的\n
+laughter	[ˈlæftər]	n. 笑；笑声
+launch	[lɔːntʃ]	vt. 发射（导弹、火箭等）；发起，发动；使…下水\nvi. 开始；下水；起飞\nn. 发射；发行，投放市场；下水；汽艇
+laundry	[ˈlɔːndri]	n. 洗衣店，洗衣房；要洗的衣服；洗熨；洗好的衣服
+lavatory	[ˈlævətɔːri]	n. 厕所，盥洗室
+lawn	[lɔːn]	n. 草地；草坪\n
+lay	[leɪ]	vt. 躺下；产卵；搁放；放置；铺放；涂，敷\nadj. 世俗的；外行的；没有经验的\nn. 位置；短诗；花纹方向；叙事诗；性伙伴\nvi. 下蛋；打赌\nv. 躺；位于（lie的过去式）
+layer	[ˈleɪər]	n. 层，层次；膜；[植]压条；放置者，计划者\nvt. 把…分层堆放；借助压条法；生根繁殖；将（头发）剪成不同层次\nvi. 形成或分成层次；[植]通过压条法而生根
+layout	[ˈleɪaʊt]	n. 布局；设计；安排；陈列
+leadership	[ˈliːdərʃɪp]	n. 领导能力；领导阶层
+leading	[ˈliːdɪŋ; ˈledɪŋ]	adj. 领导的；主要的\nn. 领导；铅板；行距\nv. 领导（lead的ing形式）
+leak	[liːk]	n. 泄漏；漏洞，裂缝\nvt. 使渗漏，泄露\nvi. 漏，渗；泄漏出去\n
+lean	[liːn]	vi. 倾斜；倚靠；倾向；依赖\nadj. 瘦的；贫乏的，歉收的\nvt. 使倾斜\nn. 瘦肉；倾斜；倾斜度\n
+leap	[liːp]	vi. 跳，跳跃\nn. 飞跃；跳跃\nvt. 跳跃，跳过；使跃过\n
+learned	[ˈlɜːrnɪd]	adj. 博学的；有学问的；学术上的\n
+learning	[ˈlɜːrnɪŋ]	n. 学习；学问\nv. 学习（learn的现在分词）
+leather	[ˈleðər]	n. 皮革；皮革制品\nvt. 用皮革包盖；抽打\nadj. 皮的；皮革制的\n
+leave	[liːv]	vt. 离开；留下；遗忘；委托\nvi. 离开，出发；留下\nn. 许可，同意；休假
+lecture	[ˈlektʃər]	n. 演讲；讲稿；教训\nvt. 演讲；训诫\nvi. 讲课；讲演
+legal	[ˈliːɡl]	adj. 法律的；合法的；法定的；依照法律的\n
+leisure	[ˈliːʒər]	n. 闲暇；空闲；安逸\nadj. 空闲的；有闲的；业余的\n
+lens	[lenz]	n. 透镜，镜头；眼睛中的水晶体；晶状体；隐形眼镜；汽车的灯玻璃\nvt. 给……摄影
+lest	[lest]	conj. 唯恐，以免；担心
+let	[let]	vt. 允许，让；出租；假设；妨碍\nvi. 出租；被承包\nn. 障碍；出租屋\n
+lever	[ˈlevər]	n. 杠杆；控制杆\nvt. 用杠杆撬动；把…作为杠杆\nvi. 用杠杆撬\n
+liable	[ˈlaɪəbl]	adj. 有责任的，有义务的；应受罚的；有…倾向的；易…的
+liberal	[ˈlɪbərəl]	adj. 自由主义的；慷慨的；不拘泥的；宽大的\nn. 自由主义者\n
+liberate	[ˈlɪbəreɪt]	vt. 解放；放出；释放
+liberty	[ˈlɪbərti]	n. 自由；许可；冒失\n
+librarian	[laɪˈbreriən]	n. 图书馆员；图书管理员
+licence	[ˈlaɪsns]	n. 许可证，执照；特许\nvt. 特许，许可；发给执照
+lie	[laɪ]	vi. 躺；说谎；位于；展现\nvt. 谎骗\nn. 谎言；位置\n
+lightning	[ˈlaɪtnɪŋ]	adj. 闪电的；快速的\nn. 闪电\nvi. 闪电
+likely	[ˈlaɪkli]	adj. 很可能的；合适的；有希望的\nadv. 很可能；或许
+limb	[lɪm]	n. 肢，臂；分支；枝干\nvt. 切断…的手足；从…上截下树枝\n
+lime	[laɪm]	n. 石灰；酸橙；绿黄色\nvt. 撒石灰于；涂粘鸟胶于\nadj. 绿黄色的\n
+limit	[ˈlɪmɪt]	n. 限制；限度；界线\nvt. 限制；限定
+limitation	[ˌlɪmɪˈteɪʃn]	n. 限制；限度；极限；追诉时效；有效期限；缺陷
+limited	[ˈlɪmɪtɪd]	adj. 有限的\nn. 高级快车
+liquid	[ˈlɪkwɪd]	adj. 液体的；清澈的；明亮的；易变的\nn. 液体，流体；流音
+liquor	[ˈlɪkər]	n. 酒，含酒精饮料；溶液；液体；烈酒\nvi. 喝酒，灌酒\nvt. 使喝醉
+literary	[ˈlɪtəreri]	adj. 文学的；书面的；精通文学的
+literature	[ˈlɪtrətʃər; ˈlɪtrətʃʊr; ˈlɪtərətʃʊr]	n. 文学；文献；文艺；著作
+little	[ˈlɪtl]	adj. 小的；很少的；短暂的；小巧可爱的\nadv. 完全不\nn. 少许；没有多少；短时间\n
+litre	[ˈliːtər]	n. [计量] 公升（米制容量单位）\n
+liver	[ˈlɪvər]	n. 肝脏；生活者，居民
+load	[loʊd]	n. 负载，负荷；工作量；装载量\nvi. [力] 加载；装载；装货\nvt. 使担负；装填
+loaf	[loʊf]	n. 条，一条面包；块；游荡\nvt. 游荡；游手好闲；虚度光阴\nvi. 游荡；游手好闲；虚度光阴
+loan	[loʊn]	n. 贷款；借款\nvi. 借出\nvt. 借；借给
+local	[ˈloʊkl]	n. [计] 局部；当地居民；本地新闻\nadj. 当地的；局部的；地方性的；乡土的
+locate	[ˈloʊkeɪt]	vt. 位于；查找…的地点\nvi. 定位；定居
+location	[loʊˈkeɪʃn]	n. 位置（形容词locational）；地点；外景拍摄场地
+place	[pleɪs]	n. 地方；住所；座位\nvt. 放置；任命；寄予\nvi. 名列前茅；取得名次\n
+position	[pəˈzɪʃn]	n. 位置，方位；职位，工作；姿态；站位\nvt. 安置；把……放在适当位置
+spot	[spɑːt]	n. 地点；斑点\nadj. 现场的；现货买卖的\nvt. 认出；弄脏；用灯光照射\nvi. 沾上污渍；满是斑点\nadv. 准确地；恰好
+lodge	[lɑːdʒ]	n. 旅馆；门房；集会处；山林小屋\nvt. 提出；寄存；借住；嵌入\nvi. 寄宿；临时住宿\n
+log	[lɔːɡ]	vi. 伐木\nvt. 切；伐木；航行\nn. 记录；航行日志；原木
+logic	[ˈlɑːdʒɪk]	n. 逻辑；逻辑学；逻辑性\nadj. 逻辑的
+logical	[ˈlɑːdʒɪkl]	adj. 合逻辑的，合理的；逻辑学的
+long	[lɔːŋ]	n. 长时间；[语] 长音节；（服装的）长尺寸；长裤\nadj. 长的；过长的；做多头的；长时间的；冗长的，长音\nvi. 渴望；热望\nadv. 长期地；始终\n
+loose	[luːs]	adj. 宽松的；散漫的；不牢固的；不精确的\nvt. 释放；开船；放枪\nvi. 变松；开火\nadv. 松散地\nn. 放纵；放任；发射\n
+lord	[lɔːrd]	n. 主；上帝\nint. 主，天啊\nvt. 使成贵族\nvi. 作威作福，称王称霸\n
+lorry	[ˈlɔːri]	n. （英）卡车；[车辆] 货车；运料车\n
+lose	[luːz]	vt. 浪费；使沉溺于；使迷路；遗失；错过\nvi. 失败；受损失\n
+loss	[lɔːs]	n. 减少；亏损；失败；遗失\n
+lower	[ˈloʊər]	vt. 减弱，减少；放下，降下；贬低\nvi. 降低；减弱；跌落\nadj. 下游的；下级的；下等的\n
+loyal	[ˈlɔɪəl]	adj. 忠诚的，忠心的；忠贞的\nn. 效忠的臣民；忠实信徒\n
+faithful	[ˈfeɪθfl]	adj. 忠实的，忠诚的；如实的；准确可靠的\n
+resolute	[ˈrezəluːt]	adj. 坚决的；果断的
+loyalty	[ˈlɔɪəlti]	n. 忠诚；忠心；忠实；忠于…感情
+lucky	[ˈlʌki]	adj. 幸运的；侥幸的
+luggage	[ˈlʌɡɪdʒ]	n. 行李；皮箱
+lump	[lʌmp]	n. 块，块状；肿块；瘤；很多；笨人\nvt. 混在一起；使成块状；忍耐；笨重地移动\nvi. 结块\nadj. 成团的；总共的\nadv. 很；非常
+lung	[lʌŋ]	n. 肺；呼吸器\n
+luxury	[ˈlʌkʃəri]	n. 奢侈，奢华；奢侈品；享受\nadj. 奢侈的
+machinery	[məˈʃiːnəri]	n. 机械；机器；机构；机械装置
+machine	[məˈʃiːn]	n. 机械，机器；机构；机械般工作的人\nvt. 用机器制造\n
+magic	[ˈmædʒɪk]	n. 巫术；魔法；戏法\nadj. 不可思议的；有魔力的；魔术的\n
+magnet	[ˈmæɡnət]	n. 磁铁；[电磁] 磁体；磁石\n
+magnetic	[mæɡˈnetɪk]	adj. 地磁的；有磁性的；有吸引力的
+magnificent	[mæɡˈnɪfɪsnt]	adj. 高尚的；壮丽的；华丽的；宏伟的
+maid	[meɪd]	n. 女仆；少女\nvt. 侍候；做新娘的女傧相\nvi. 当女仆
+mail	[meɪl]	n. 邮件；邮政，邮递；盔甲\nvt. 邮寄；给…穿盔甲\nvi. 邮寄；寄出\n
+mainland	[ˈmeɪnlənd; ˈmeɪnlænd]	n. 大陆；本土\nadj. 大陆的；本土的\n
+maintain	[meɪnˈteɪn]	vt. 维持；继续；维修；主张；供养
+maintenance	[ˈmeɪntənəns]	n. 维护，维修；保持；生活费用
+major	[ˈmeɪdʒər]	adj. 主要的；重要的；主修的；较多的\nn. [人类] 成年人；主修科目；陆军少校\nvi. 主修\n
+make	[meɪk]	vt. 使得；进行；布置，准备，整理；制造；认为；获得；形成；安排；引起；构成\nvi. 开始；前进；增大；被制造\nn. 制造；构造；性情\n
+be made of		na. …制的\n
+be made from		na. 由…制成的\n
+be made up of		由…构成；组成；由…组成
+male	[meɪl]	adj. 男性的；雄性的；有力的\nn. 男人；雄性动物\n
+management	[ˈmænɪdʒmənt]	n. 管理；管理人员；管理部门；操纵；经营手段
+manager	[ˈmænɪdʒər]	n. 经理；管理人员
+mankind	[mænˈkaɪnd]	n. 人类；男性
+manual	[ˈmænjuəl]	adj. 手工的；体力的\nn. 手册，指南
+manufacture	[ˌmænjuˈfæktʃər]	n. 制造；产品；制造业\nvt. 制造；加工；捏造\nvi. 制造
+manufacturer	[ˌmænjuˈfæktʃərər]	n. 制造商；[经] 厂商
+margin	[ˈmɑːrdʒɪn]	n. 边缘；利润，余裕；页边的空白\nvt. 加边于；加旁注于\n
+marine	[məˈriːn]	adj. 船舶的；海生的；海产的；航海的，海运的\nn. 海运业；舰队；水兵；（海军）士兵或军官\n
+married	[ˈmærid]	adj. 已婚的，有配偶的；婚姻的，夫妇的；密切结合的\nn. 已婚者\nv. 结婚，与…结婚（marry的过去式）
+marvellous	[ˈmɑːrvələs]	adj. 不可思议的；惊人的
+Marxist	[ˈmɑːrksɪst]	n. 马克思主义者\nadj. 马克思主义的
+mask	[mæsk]	n. 面具；口罩；掩饰\nvi. 掩饰；戴面具；化装\nvt. 掩饰；戴面具；使模糊
+mat	[mæt]	n. 垫；垫子；衬边\nvt. 缠结；铺席于……上\nvi. 纠缠在一起\nadj. 无光泽的\n
+mate	[meɪt]	n. 助手，大副；配偶；同事；配对物\nvt. 使配对；使一致；结伴\nvi. 交配；成配偶；紧密配合\n
+mathematical	[ˌmæθəˈmætɪkl]	adj. 数学的，数学上的；精确的
+mature	[məˈtʃʊr; məˈtʊr]	adj. 成熟的；充分考虑的；到期的；成年人的\nvi. 成熟；到期\nvt. 使…成熟；使…长成；慎重作出
+maximum	[ˈmæksɪməm]	n. [数] 极大，最大限度；最大量\nadj. 最高的；最多的；最大极限的
+mayor	[ˈmeɪər]	n. 市长\n
+mean	[miːn]	adj. 平均的；卑鄙的；低劣的；吝啬的\nvt. 意味；想要；意欲\nn. 平均值\nvi. 用意\n
+meantime	[ˈmiːntaɪm]	n. 其时，其间\nadv. 同时；其间
+measurement	[ˈmeʒərmənt]	n. 测量；[计量] 度量；尺寸；量度制
+mechanic	[məˈkænɪk]	n. 技工，机修工\nadj. 手工的\n
+mechanical	[məˈkænɪkl]	adj. 机械的；力学的；呆板的；无意识的；手工操作的
+mechanics	[məˈkænɪks]	n. 力学（用作单数）；结构；技术；机械学（用作单数）
+melt	[melt]	vi. 熔化，溶解；渐混\nvt. 使融化；使熔化；使软化；使感动\nn. 熔化；熔化物
+memorial	[məˈmɔːriəl]	n. 纪念碑，纪念馆；纪念仪式；纪念物\nadj. 记忆的；纪念的，追悼的
+mend	[mend]	vt. 修理，修补；改善；修改\nvi. 改善，好转\nn. 好转，改进；修补处
+repair	[rɪˈper]	n. 修理，修补；修补部位\nvt. 修理；恢复；补救，纠正\nvi. 修理；修复
+fix	[fɪks]	n. 困境；方位；贿赂\nvt. 使固定；修理；安装；准备\nvi. 固定；注视\n
+mental	[ˈmentl]	adj. 精神的；脑力的；疯的\nn. 精神病患者
+mention	[ˈmenʃn]	vt. 提到，谈到；提及，论及；说起\nn. 提及，说起\n
+menu	[ˈmenjuː]	n. 菜单\n饭菜
+merchant	[ˈmɜːrtʃənt]	n. 商人，批发商；店主\nadj. 商业的，商人的\n
+mercy	[ˈmɜːrsi]	n. 仁慈，宽容；怜悯；幸运；善行\n
+mere	[mɪr]	adj. 仅仅的；只不过的\nn. 小湖；池塘\n
+merely	[ˈmɪrli]	adv. 仅仅，只不过；只是
+merit	[ˈmerɪt]	n. 优点，价值；功绩；功过\nvt. 值得\nvi. 应受报答
+merry	[ˈmeri]	adj. 愉快的；微醉的；嬉戏作乐的\nn. 甜樱桃\n
+mess	[mes]	n. 混乱；食堂，伙食团；困境；脏乱的东西\nvt. 弄乱，弄脏；毁坏；使就餐\nvi. 把事情弄糟；制造脏乱；玩弄\n
+message	[ˈmesɪdʒ]	n. 消息；差使；启示；预言；广告词\nvi. 报信，报告；[通信] 报文\nvt. 通知
+information	[ˌɪnfərˈmeɪʃn]	n. 信息，资料；知识；情报；通知
+news	[nuːz]	n. 新闻，消息；新闻报导
+meter	[ˈmiːtər]	n. 米；仪表；[计量] 公尺；韵律\nvt. 用仪表测量\nvi. 用表计量\n
+metric	[ˈmetrɪk]	adj. 公制的；米制的；公尺的\nn. 度量标准
+microphone	[ˈmaɪkrəfoʊn]	n. 扩音器，麦克风
+microscope	[ˈmaɪkrəskoʊp]	n. 显微镜
+midnight	[ˈmɪdnaɪt]	n. 午夜，半夜12点钟\nadj. 半夜的；漆黑的
+might	[maɪt]	n. 力量；威力；势力\nv. 可以；或许（may的过去式）；应该\naux. 可能；也许\n
+mild	[maɪld]	adj. 温和的；轻微的；淡味的；文雅的；不含有害物质的的\nn. （英国的一种）淡味麦芽啤酒\n
+military	[ˈmɪləteri]	adj. 军事的；军人的；适于战争的\nn. 军队；军人
+mill	[mɪl]	vi. 乱转；被碾磨\nn. 工厂；磨坊；磨粉机；制造厂；压榨机\nvt. 搅拌；碾磨；磨细；使乱转\n
+millimeter	[ˈmɪlimiːtər]	n. [计量] 毫米
+mind	[maɪnd]	n. 理智，精神；意见；智力；记忆力\nvt. 介意；专心于；照料\nvi. 介意；注意
+mineral	[ˈmɪnərəl]	n. 矿物；（英）矿泉水；无机物；苏打水（常用复数表示）\nadj. 矿物的；矿质的
+minimum	[ˈmɪnɪməm]	n. 最小值；最低限度；最小化；最小量\nadj. 最小的；最低的
+ministry	[ˈmɪnɪstri]	n. （政府的）部门
+minor	[ˈmaɪnər]	adj. 未成年的；次要的；较小的；小调的；二流的\nn. 未成年人；小调；副修科目\nvi. 副修\n
+minority	[maɪˈnɔːrəti]	n. 少数民族；少数派；未成年\nadj. 少数的；属于少数派的
+minus	[ˈmaɪnəs]	prep. 减，减去\nn. 负号，减号；不足；负数\nadj. 减的；负的\n
+minute	[ˈmɪnɪt]	n. 分，分钟；片刻，一会儿；备忘录，笔记；会议记录\nvt. 将…记录下来\nadj. 微小的，详细的 [maɪˈnjuːt; US -ˈnuːt; maɪˋnut]
+miracle	[ˈmɪrəkl]	n. 奇迹，奇迹般的人或物；惊人的事例\n
+miserable	[ˈmɪzrəbl]	adj. 悲惨的；痛苦的；卑鄙的
+mislead	[ˌmɪsˈliːd]	vt. 误导；带错
+missile	[ˈmɪsl]	n. 导弹；投射物\nadj. 导弹的；可投掷的；用以发射导弹的
+missing	[ˈmɪsɪŋ]	adj. 失踪的；缺少的\nv. 错过（miss的ing形式）；想念；漏掉\n
+mission	[ˈmɪʃn]	n. 使命，任务；代表团；布道\nvt. 派遣；向……传教
+mist	[mɪst]	n. 薄雾；视线模糊不清；模糊不清之物\nvi. 下雾；变模糊\nvt. 使模糊；使蒙上薄雾
+mistake	[mɪˈsteɪk]	n. 错误；误会；过失\nvt. 弄错；误解\nvi. 弄错；误解
+error	[ˈerər]	n. 误差；错误；过失
+shortcoming	[ˈʃɔːrtkʌmɪŋ]	n. 缺点；短处
+misunderstand	[ˌmɪsʌndərˈstænd]	vt. 误解；误会
+mixture	[ˈmɪkstʃər]	n. 混合；混合物；混合剂
+mobile	[ˈmoʊbl]	adj. 可移动的；机动的；易变的；非固定的\nn. 运动物体
+moderate	[ˈmɑːdərət]	adj. 稳健的，温和的；适度的，中等的；有节制的\nvi. 变缓和，变弱\nvt. 节制；减轻
+modest	[ˈmɑːdɪst]	adj. 谦虚的，谦逊的；适度的；端庄的；羞怯的\n
+moist	[mɔɪst]	adj. 潮湿的；多雨的；含泪的\nn. 潮湿
+moisture	[ˈmɔɪstʃər]	n. 水分；湿度；潮湿；降雨量
+molecule	[ˈmɑːlɪkjuːl]	n. [化学] 分子；微小颗粒，微粒
+monitor	[ˈmɑːnɪtər]	n. 监视器；监听器；监控器；显示屏；班长\nvt. 监控
+monthly	[ˈmʌnθli]	adj. 每月的，每月一次的；有效期为一个月的\nn. 月刊\nadv. 每月，每月一次
+monument	[ˈmɑːnjumənt]	n. 纪念碑；历史遗迹；不朽的作品\nvt. 为…树碑
+mood	[muːd]	n. 情绪，语气；心境；气氛\n
+moral	[ˈmɔːrəl]	adj. 道德的；精神上的；品性端正的\nn. 道德；寓意\n
+ethical	[ˈeθɪkl]	n. 处方药\nadj. 伦理的；道德的；凭处方出售的
+virtuous	[ˈvɜːrtʃuəs]	adj. 善良的；有道德的；贞洁的；正直的；有效力的
+noble	[ˈnoʊbl]	adj. 高尚的；贵族的；惰性的；宏伟的\nn. 贵族\nvt. 抓住；逮捕\n
+more	[mɔːr]	adv. 更多；此外；更大程度地\nadj. 更多的；附加的\npron. 更多的数量\nn. 更多\n
+moreover	[mɔːrˈoʊvər]	adv. 而且；此外
+mosquito	[məˈskiːtoʊ]	n. 蚊子
+mostly	[ˈmoʊstli]	adv. 主要地；通常；多半地
+motion	[ˈmoʊʃn]	n. 动作；移动；手势；请求；意向；议案\nvi. 运动；打手势\nvt. 运动；向…打手势
+motivate	[ˈmoʊtɪveɪt]	vt. 刺激；使有动机；激发…的积极性
+motive	[ˈməʊtɪv]	n. 动机，目的；主题\nadj. 发动的；成为动机的\nvt. 使产生动机，激起
+mount	[maʊnt]	vt. 增加；爬上；使骑上马；安装，架置；镶嵌，嵌入；准备上演；成立（军队等）\nvi. 爬；增加；上升\nn. 山峰；底座；乘骑用马；攀，登；运载工具；底座\nv. 登上；骑上
+mouse	[maʊs]	n. 鼠标；老鼠；胆小羞怯的人\nvt. 探出\nvi. 捕鼠；窥探
+movie	[ˈmuːvi]	n. 电影；电影院；电影业\nadj. 电影的
+much	[mʌtʃ]	adv. 非常，很\nadj. 大量的\nn. 许多，大量\npron. 许多，大量\n
+mud	[mʌd]	vt. 弄脏；用泥涂\nvi. 钻入泥中\nn. 泥；诽谤的话；无价值的东西
+multiple	[ˈmʌltɪpl]	adj. 多重的；多样的；许多的\nn. 倍数；[电] 并联
+multiply	[ˈmʌltɪplaɪ]	vt. 乘；使增加；使繁殖；使相乘\nvi. 乘；繁殖；增加\nadv. 多样地；复合地\nadj. 多层的；多样的
+muscle	[ˈmʌsl]	n. 肌肉；力量\nvt. 加强；使劲搬动；使劲挤出\nvi. 使劲行进
+musical	[ˈmjuːzɪkl]	adj. 音乐的；悦耳的\nn. 音乐片
+musician	[mjuˈzɪʃn]	n. 音乐家
+mutual	[ˈmjuːtʃuəl]	adj. 共同的；相互的，彼此的
+reciprocal	[rɪˈsɪprəkl]	n. [数] 倒数；互相起作用的事物\nadj. 互惠的；相互的；倒数的，彼此相反的
+mysterious	[mɪˈstɪriəs]	adj. 神秘的；不可思议的；难解的
+mystery	[ˈmɪstəri]	n. 秘密，谜；神秘，神秘的事物；推理小说，推理剧；常作 mysteries 秘技，秘诀
+namely	[ˈneɪmli]	adv. 也就是；即是；换句话说
+nationality	[ˌnæʃəˈnæləti]	n. 国籍，国家；民族；部落
+naturally	[ˈnætʃ(ə)rəli]	adv. 自然地\n自然而然地\n轻而易举\n天生地\n大方地
+naval	[ˈneɪvl]	adj. 海军的；军舰的\n
+navigation	[ˌnævɪˈɡeɪʃn]	n. 航行；航海
+navy	[ˈneɪvi]	n. 海军\n深蓝色的
+nearby	[ˌnɪrˈbaɪ]	adj. 附近的，邻近的\nadv. 在附近\nprep. 在…附近
+neat	[niːt]	adj. 灵巧的；整洁的；优雅的；齐整的；未搀水的；平滑的
+necessarily	[ˌnesəˈserəli]	adv. 必要地；必定地，必然地
+necessary	[ˈnesəseri]	adj. 必要的；必需的；必然的\nn. 必需品\n
+necessity	[nəˈsesəti]	n. 需要；必然性；必需品
+need	[niːd]	n. 需要，要求；缺乏；必要之物\nvt. 需要\nvi. 需要
+needle	[ˈniːdl]	n. 针；指针；刺激；针状物\nvi. 缝纫；做针线\nvt. 刺激；用针缝\n
+negative	[ˈneɡətɪv]	adj. [数] 负的；消极的；否定的；阴性的\nn. 否定；负数；[摄] 底片\nvt. 否定；拒绝
+neglect	[nɪˈɡlekt]	vt. 疏忽，忽视；忽略\nn. 疏忽，忽视；怠慢
+overlook	[ˌoʊvərˈlʊk]	vt. 忽略；俯瞰；远眺；检查；高耸于…之上\nn. 忽视；眺望
+Negro	[ˈniːɡroʊ]	n. 黑人\nadj. 黑人的
+neighborhood	[ˈneɪbərhʊd]	n. 附近；街坊；接近；街区
+neither	[ˈniːðər]	conj. 也不；既不\nadv. 两个都不；既不……也不\nadj. 两者都不的\npron. 两者都不
+nephew	[ˈnefjuː; ˈnevjuː]	n. 侄子；外甥
+nerve	[nɜːrv]	n. 神经；勇气；[植] 叶脉\nvt. 鼓起勇气
+nervous	[ˈnɜːrvəs]	adj. 神经的；紧张不安的；强健有力的
+nest	[nest]	n. 巢，窝；安乐窝；温床\nvt. 筑巢；嵌套\nvi. 筑巢；找鸟巢\n
+network	[ˈnetwɜːrk]	n. 网络；广播网；网状物
+neutral	[ˈnuːtrəl]	adj. 中立的，中性的；中立国的；非彩色的\nn. 中立国；中立者；非彩色；齿轮的空档
+nevertheless	[ˌnevərðəˈles]	adv. 然而，不过；虽然如此\nconj. 然而，不过
+niece	[niːs]	n. 外甥女，侄女\n
+nitrogen	[ˈnaɪtrədʒən]	n. [化学] 氮
+noise	[nɔɪz]	n. [环境] 噪音；响声；杂音\nvt. 谣传\nvi. 发出声音；大声议论\n
+sound	[saʊnd]	n. 声音，语音；噪音；海峡；吵闹；听力范围；[医] 探条\nadj. 健全的，健康的；合理的；可靠的；有效彻底的\nvt. 听（诊）；测量，测…深；使发声；试探；宣告\nvi. 听起来；发出声音；回响；测深\nadv. 彻底地，充分地
+voice	[vɔɪs]	n. 声音；嗓音；发言权；愿望\nvt. 表达；吐露
+nonsense	[ˈnɑːnsens; ˈnɑːnsns]	n. 胡说；废话\nadj. 荒谬的\nint. 胡说！
+noon	[nuːn]	n. 中午；正午；全盛期\n
+normal	[ˈnɔːrm(ə)l]	adj. 正常的；正规的，标准的\nn. 正常；标准；常态\n
+normally	[ˈnɔːrməli]	adv. 正常地；通常地，一般地
+northeast	[ˌnɔːrθˈiːst]	adj. 东北的；向东北的；来自东北的\nn. 东北\nadv. 向东北；来自东北
+northwest	[ˌnɔːrθˈwest]	adj. 西北的；向西北的；来自西北的\nn. 西北\nadv. 在西北；向西北；来自西北
+notebook	[ˈnoʊtbʊk]	n. 笔记本，笔记簿；手册
+nothing	[ˈnʌθɪŋ]	neg. 没什么；毫不\nn. 无；零；不关紧要之事\nadv. 毫不；决不\npron. 无事；无物\nint. 什么也没有
+notice	[ˈnoʊtɪs]	n. 通知，布告；注意；公告\nvt. 通知；注意到；留心\nvi. 引起注意
+noticeable	[ˈnoʊtɪsəbl]	adj. 显而易见的，显著的；值得注意的
+novel	[ˈnɑːv(ə)l]	adj. 新奇的；异常的\nn. 小说\n
+nowadays	[ˈnaʊədeɪz]	adv. 现今；时下\nn. 当今
+nowhere	[ˈnoʊwer]	adv. 无处；任何地方都不；毫无结果\nn. 无处；任何地方；无名之地\nadj. 不存在的；毫无结果的；不知名的
+nuclear	[ˈnuːkliər]	adj. 原子能的；[细胞] 细胞核的；中心的；原子核的
+nucleus	[ˈnuːkliəs]	n. 核，核心；原子核
+nuisance	[ˈnuːsns]	n. 讨厌的人；损害；麻烦事；讨厌的东西
+numerous	[ˈnuːmərəs]	adj. 许多的，很多的
+nursery	[ˈnɜːrsəri]	n. 苗圃；托儿所；温床
+nylon	[ˈnaɪlɑːn]	n. 尼龙，[纺] 聚酰胺纤维；尼龙袜
+object	[ˈɑːbdʒɪkt; əbˈdʒekt]	n. 目标；物体；客体；宾语\nvt. 提出…作为反对的理由\nvi. 反对；拒绝
+objection	[əbˈdʒekʃ(ə)n]	n. 异议，反对；缺陷，缺点；妨碍；拒绝的理由
+objective	[əbˈdʒektɪv]	adj. 客观的；目标的；宾格的\nn. 目的；目标；[光] 物镜；宾格
+oblige	[əˈblaɪdʒ]	vt. 迫使；强制；赐，施恩惠；责成；义务\nvi. 帮忙；施恩惠
+observation	[ˌɑːbzərˈveɪʃ(ə)n]	n. 观察；监视；观察报告
+observe	[əbˈzɜːrv]	vt. 庆祝\nvt. 观察；遵守；说；注意到；评论\nvi. 观察；说；注意到；评论
+observer	[əbˈzɜːrvər]	n. 观察者；[天] 观测者；遵守者
+obstacle	[ˈɑːbstək(ə)l]	n. 障碍，干扰；妨害物
+obvious	[ˈɑːbviəs]	adj. 明显的；显著的；平淡无奇的
+occasion	[əˈkeɪʒn]	n. 时机，机会；场合；理由\nvt. 引起，惹起
+occasional	[əˈkeɪʒənl]	adj. 偶然的；临时的；特殊场合的
+occupation	[ˌɑːkjuˈpeɪʃn]	n. 职业；占有；消遣；占有期
+occupy	[ˈɑːkjupaɪ]	vt. 占据，占领；居住；使忙碌
+occur	[əˈkɜːr]	vi. 发生；出现；存在
+odd	[ɑːd]	adj. 奇数的；古怪的；剩余的；临时的；零散的\nn. 奇数；怪人；奇特的事物\n
+offend	[əˈfend]	vt. 冒犯；使…不愉快\nvi. 违反；进攻；引起不舒服
+omit	[əˈmɪt]	vt. 省略；遗漏；删除；疏忽
+once	[wʌns]	adv. 一次；曾经\nconj. 一旦\nn. 一次，一回
+onion	[ˈʌnjən]	n. 洋葱；洋葱头
+opening	[ˈoʊpənɪŋ]	n. 开始；机会；通路；空缺的职位\nadj. 开始的\nv. 开放（open的ing形式）；打开；公开
+opera	[ˈɑːprə]	n. 歌剧；歌剧院；歌剧团\n
+operate	[ˈɑːpəreɪt]	vi. 运转；动手术；起作用\nvt. 操作；经营；引起；对…开刀
+operational	[ˌɑːpəˈreɪʃən(ə)l]	adj. 操作的；运作的
+operator	[ˈɑːpəreɪtər]	n. 经营者；操作员；话务员；行家
+idea	[aɪˈdiːə]	n. 想法；主意；概念
+opponent	[əˈpoʊnənt]	n. 对手；反对者；敌手\nadj. 对立的；敌对的
+opportunity	[ˌɑːpərˈtuːnəti]	n. 时机，机会
+chance	[tʃæns]	n. 机会，际遇；运气，侥幸；可能性\nvt. 偶然发生；冒……的险\nvi. 碰巧；偶然被发现\n
+oppose	[əˈpoʊz]	vt. 反对；对抗，抗争\nvi. 反对
+opposite	[ˈɑːpəzɪt]	adj. 相反的；对面的；对立的\nn. 对立面；反义词\nprep. 在…的对面\nadv. 在对面
+optical	[ˈɑːptɪk(ə)l]	adj. 光学的；眼睛的，视觉的
+optimistic	[ˌɑːptɪˈmɪstɪk]	adj. 乐观的；乐观主义的
+optional	[ˈɑːpʃən(ə)l]	adj. 可选择的，随意的\nn. 选修科目
+oral	[ˈɔːrəl]	n. 口试\nadj. 口头的，口述的\n
+orchestra	[ˈɔːrkɪstrə]	n. 管弦乐队；乐队演奏处
+orderly	[ˈɔːrdərli]	adj. 有秩序的；整齐的；值班的\nn. 勤务兵；传令兵；护理员\nadv. 顺序地；依次地
+organ	[ˈɔːrɡən]	n. [生物] 器官；机构；风琴；管风琴；嗓音\n
+organic	[ɔːrˈɡænɪk]	adj. [有化] 有机的；组织的；器官的；根本的
+organism	[ˈɔːrɡənɪzəm]	n. 有机体；生物体；微生物
+organization	[ˌɔːrɡənəˈzeɪʃn]	n. 组织；机构；体制；团体
+organize	[ˈɔːrɡənaɪz]	vt. 组织；使有系统化；给予生机；组织成立工会等\nvi. 组织起来；成立组织
+origin	[ˈɔːrɪdʒɪn]	n. 起源；原点；出身；开端
+original	[əˈrɪdʒənl]	n. 原件；原作；原物；原型\nadj. 原始的；最初的；独创的；新颖的
+outbreak	[ˈaʊtbreɪk]	n. （战争的）爆发；（疾病的）发作\nvi. 爆发
+outcome	[ˈaʊtkʌm]	n. 结果，结局；成果
+outdoors	[ˌaʊtˈdɔːrz]	adv. 在户外\nn. 户外\nadj. 户外的（等于outdoor）
+outer	[ˈaʊtər]	adj. 外面的，外部的；远离中心的\nn. 环外命中
+outline	[ˈaʊtlaɪn]	n. 轮廓；大纲；概要；略图\nvt. 概述；略述；描画…轮廓
+outlook	[ˈaʊtlʊk]	n. 展望；观点；景色\nvt. 比……好看；用目光压倒\nvi. 朝外看
+output	[ˈaʊtpʊt]	n. 输出，输出量；产量；出产\nvt. 输出
+outset	[ˈaʊtset]	n. 开始；开端
+outstanding	[aʊtˈstændɪŋ]	adj. 杰出的；显著的；未解决的；未偿付的\nn. 未偿贷款
+outwards	[ˈaʊtwərdz]	adv. 向外地
+oven	[ˈʌvn]	n. 炉，灶；烤炉，烤箱\n
+overall	[ˌoʊvərˈɔːl; ˈoʊvərɔːl]	adj. 全部的；全体的；一切在内的\nadv. 全部地；总的说来\nn. 工装裤；罩衫
+overcome	[ˌoʊvərˈkʌm]	vt. 克服；胜过\nvi. 克服；得胜
+vanquish	[ˈvæŋkwɪʃ]	vt. 征服；击败；克服；抑制（感情等）
+overhead	[ˌoʊvərˈhed; ˈoʊvərˌhed]	adv. 在头顶上；在空中；在高处\nadj. 高架的；在头上的；在头顶上的\nn. 天花板；[会计] 经常费用；间接费用；吊脚架空层
+overnight	[ˌoʊvərˈnaɪt]	adv. 通宵；突然；昨晚\nadj. 晚上的；通宵的；前夜的\nn. 头天晚上；一夜的逗留\nvt. 连夜快递\nvi. 过一夜
+overseas	[ˌoʊvərˈsiːz]	adv. 在海外，海外\nadj. 海外的，国外的
+overtake	[ˌoʊvərˈteɪk]	vt. 赶上；压倒；突然来袭\nvi. 超车
+owe	[oʊ]	vt. 欠；感激；应给予；应该把……归功于\nvi. 欠钱\n
+ownership	[ˈoʊnərʃɪp]	n. 所有权；物主身份
+oxygen	[ˈɑːksɪdʒən]	n. [化学] 氧气，[化学] 氧
+pace	[peɪs]	n. 一步；步速；步伐；速度\nvi. 踱步；缓慢而行\nvt. 踱步于；用步测\n
+pacific	[pəˈsɪfɪk]	adj. 和平的；温和的；平静的\nn. 太平洋\nadj. 太平洋的
+pack	[pæk]	n. 包装；一群；背包；包裹；一副\nvt. 包装；压紧；捆扎；挑选；塞满\nvi. 挤；包装货物；被包装；群集\n
+package	[ˈpækɪdʒ]	n. 包，包裹；套装软件，[计] 程序包\nadj. 一揽子的\nvt. 打包；将…包装
+packet	[ˈpækɪt]	n. 数据包，信息包；小包，小捆\nvt. 包装，打包
+pad	[pæd]	n. 衬垫；护具；便笺簿；填补\nvi. 步行；放轻脚步走\nvt. 填补；走\n
+painful	[ˈpeɪnfl]	adj. 痛苦的；疼痛的；令人不快的
+paint	[peɪnt]	vt. 油漆；绘画；装饰；涂色于；描绘；（用语言，文字等）描写；擦脂粉等\nvi. 油漆；描绘；绘画；化妆\nn. 油漆；颜料，涂料；绘画作品；胭脂等化妆品；色彩，装饰\n
+painter	[ˈpeɪntər]	n. 画家；油漆匠\n
+painting	[ˈpeɪntɪŋ]	n. 绘画；油画；着色\nv. 绘画（paint的ing形式）；涂色于\n
+palm	[pɑːm]	n. 手掌；棕榈树；掌状物\nvt. 将…藏于掌中\n
+pan	[pæn]	n. 平底锅；盘状的器皿；淘盘子，金盘，秤盘\nvi. 淘金；在淘洗中收获金子\nvt. 淘金；在浅锅中烹调（食物）；[非正式用语]严厉的批评
+panel	[ˈpænl]	n. 仪表板；嵌板；座谈小组，全体陪审员\nvt. 嵌镶板\n
+parade	[pəˈreɪd]	n. 游行；阅兵；炫耀；行进；阅兵场\nvt. 游行；炫耀；列队行进\nvi. 游行；炫耀；列队行进\n
+paragraph	[ˈpærəɡræf]	n. 段落；短评；段落符号\nvt. 将…分段
+parallel	[ˈpærəlel]	n. 平行线；对比\nadj. 平行的；类似的，相同的\nvt. 使…与…平行
+parcel	[ˈpɑːrsl]	n. 包裹，小包\nvt. 打包；捆扎\n
+parliament	[ˈpɑːrləmənt]	n. 议会，国会
+partial	[ˈpɑːrʃl]	adj. 局部的；偏爱的；不公平的
+participate	[pɑːrˈtɪsɪpeɪt]	vi. 参与，参加；分享\nvt. 分享；分担\n[ 过去式participated 过去分词participated 现在分词participating ]
+particle	[ˈpɑːrtɪkl]	n. 颗粒；[物] 质点；极小量；小品词
+particular	[pərˈtɪkjələr]	n. 详细说明；个别项目\nadj. 特别的；详细的；独有的；挑剔的
+special	[ˈspeʃl]	n. 特使，特派人员；特刊；特色菜；专车；特价商品\nadj. 特别的；专门的，专用的
+specific	[spəˈsɪfɪk]	n. 特性；细节；特效药\nadj. 特殊的，特定的；明确的；详细的；[药] 具有特效的
+peculiar	[pɪˈkjuːliər]	n. 特权；特有财产\nadj. 特殊的；独特的；奇怪的；罕见的
+partly	[ˈpɑːrtli]	adv. 部分地；在一定程度上
+pass	[pæs]	n. 及格；经过；护照；途径；传球\nvt. 通过；经过；传递\nvi. 经过；传递；变化；终止\n
+passage	[ˈpæsɪdʒ]	n. 一段（文章）；走廊；通路\n
+passenger	[ˈpæsɪndʒər]	n. 旅客；乘客；过路人；碍手碍脚的人
+passerby	[ˌpæsərˈbaɪ]	n. 行人，过路人
+passion	[ˈpæʃ(ə)n]	n. 激情；热情；酷爱；盛怒
+passive	[ˈpæsɪv]	n. 被动语态\nadj. 被动的，消极的；被动语态的
+passport	[ˈpæspɔːrt]	n. 护照，通行证；手段
+paste	[peɪst]	n. 面团，膏；糊状物，[胶粘] 浆糊\nvt. 张贴，裱糊；用浆糊粘\n
+pat	[pæt]	n. 轻拍；小块；轻拍声\nadj. 恰好的；熟练的；合适的\nvt. 轻拍\nadv. 恰好；熟记地\nvi. 轻拍\n
+path	[pæθ]	n. 道路；小路；轨道
+patience	[ˈpeɪʃns]	n. 耐性，耐心；忍耐，容忍
+pattern	[ˈpætərn]	n. 模式；图案；样品\nvt. 模仿；以图案装饰\nvi. 形成图案
+pay	[peɪ]	n. 工资，薪水；付款；报答\nvt. 支付，付；偿还，补偿；给予\nvi. 付款；偿还\nadj. 收费的；需付费的
+wages	[ˈweɪdʒɪz]	n. [劳经] 工资；报酬（wage的复数形式）\nv. 开展（运动等）（wage的第三人称单数形式）
+salary	[ˈsæləri]	n. 薪水\nvt. 给...加薪；给...薪水
+payment	[ˈpeɪmənt]	n. 付款，支付；报酬，报答；偿还；惩罚，报应
+pea	[piː]	n. 豌豆\n
+peaceful	[ˈpiːsfl]	adj. 和平的，爱好和平的；平静的
+peach	[piːtʃ]	n. 桃子；桃树；桃红色；受人喜欢的人（或物）\nadj. 桃色的；用桃子制成的\nvt. 告发\nvi. 告密\n
+peak	[piːk]	n. 山峰；最高点；顶点；帽舌\nadj. 最高的；最大值的\nvt. 使达到最高点；使竖起\nvi. 消瘦；到达最高点；变憔悴\n
+pear	[per]	n. [园艺] 梨树；梨子\n
+penetrate	[ˈpenətreɪt]	vi. 渗透；刺入；看透\nvt. 渗透；穿透；洞察
+perceive	[pərˈsiːv]	vt. 察觉，感觉；理解；认知\nvi. 感到，感知；认识到
+percentage	[pərˈsentɪdʒ]	n. 百分比；百分率，百分数
+perform	[pərˈfɔːrm]	vt. 执行；完成；演奏\nvi. 执行，机器运转；表演
+permanent	[ˈpɜːrmənənt]	n. 烫发（等于permanent wave）\nadj. 永久的，永恒的；不变的
+permission	[pərˈmɪʃn]	n. 允许，许可
+persist	[pərˈsɪst]	vi. 存留，坚持；持续，固执\nvt. 坚持说，反复说
+personal	[ˈpɜːrsənl]	n. 人事消息栏；人称代名词\nadj. 个人的；身体的；亲自的
+personnel	[ˌpɜːrsəˈnel]	n. 人事部门；全体人员\nadj. 人员的；有关人事的
+perspective	[pərˈspektɪv]	n. 观点；远景；透视图\nadj. 透视的
+persuade	[pərˈsweɪd]	vt. 说服，劝说；使某人相信；劝某人做（不做）某事\nadj. 空闲的，有闲的\nvi. 说服；被说服
+pessimistic	[ˌpesɪˈmɪstɪk]	adj. 悲观的，厌世的；悲观主义的
+pet	[pet]	n. 宠物；生气；受宠爱的人\nadj. 宠爱的\nvt. 宠爱\nvi. 生气；爱抚\n
+petrol	[ˈpetrəl]	n. （英）汽油
+petroleum	[pəˈtroʊliəm]	n. 石油
+phase	[feɪz]	n. 月相\nn. （月亮的）盈亏\nn. 时期
+phenomenon	[fəˈnɑːmɪnən]	n. 现象；奇迹；杰出的人才
+philosopher	[fəˈlɑːsəfər]	n. 哲学家；哲人
+philosophy	[fəˈlɑːsəfi]	n. 哲学；哲理；人生观
+phrase	[freɪz]	n. 短语, 习语, 措辞, 乐句\nvt. 措词, 将(乐曲)分成乐句
+physical	[ˈfɪzɪkl]	n. 体格检查\nadj. [物] 物理的；身体的；物质的；根据自然规律的，符合自然法则的
+physician	[fɪˈzɪʃn]	n. [医] 医师；内科医师
+physicist	[ˈfɪzɪsɪst]	n. 物理学家；唯物论者
+pick	[pɪk]	n. 选择；鹤嘴锄；挖；掩护\nvi. 挑选；采摘；挖\nvt. 拾取；精选；采摘；掘\n
+picnic	[ˈpɪknɪk]	n. 野餐\nvi. 去野餐
+pie	[paɪ]	n. 馅饼；饼图；爱说话的人\nvt. 使杂乱
+pigeon	[ˈpɪdʒɪn]	n. 鸽子\n
+pill	[pɪl]	n. 药丸；弹丸，子弹；口服避孕药\nvt. 把…制成丸剂；使服用药丸；抢劫，掠夺（古语）\nvi. 做成药丸；服药丸\n
+pillar	[ˈpɪlər]	n. 柱子，柱形物；栋梁；墩\nvt. 用柱支持\n
+pillow	[ˈpɪloʊ]	n. 枕头\nvt. 垫；枕于…；使…靠在\nvi. 枕着头；靠在枕上\n
+pin	[pɪn]	n. 大头针，别针，针；栓；琐碎物\nvt. 钉住；压住；将……用针别住
+pinch	[pɪntʃ]	n. 匮乏；少量；夹痛\nvt. 捏；勒索；使苦恼；掐掉某物，修剪\nvi. 夹痛；节省\n
+pine	[paɪn]	n. [林] 松树；凤梨，菠萝\nadj. 松木的；似松的\nvt. 为…悲哀；哀悼\nvi. 渴望，痛苦；憔悴\n
+pink	[pɪŋk]	n. 粉红色；化身，典范；石竹花；头面人物\nadj. 粉红的；比较激进的；石竹科的；脸色发红的\nvt. 扎，刺，戳；使…变粉红色；使…面红耳赤\nvi. 变粉红色\n
+pipe	[paɪp]	n. 管；烟斗；笛\nvt. 用管道输送；尖声唱；用管乐器演奏\nvi. 吹笛；尖叫\n
+pitch	[pɪtʃ]	n. 沥青；音高；程度；树脂；倾斜；投掷；球场\nvt. 投；掷；定位于；用沥青涂；扎营；向前倾跌\nvi. 倾斜；投掷；搭帐篷；坠落
+plastic	[ˈplæstɪk]	n. 塑料制品；整形；可塑体\nadj. 塑料的；（外科）造型的；可塑的
+platform	[ˈplætfɔːrm]	n. 平台；月台，站台；坛；讲台
+plot	[plɑːt]	n. 情节；图；阴谋\nvt. 密谋；绘图；划分；标绘\nvi. 密谋；策划；绘制\n
+plug	[plʌɡ]	n. 插头；塞子；栓\nvt. 插入；塞住；接插头\nvi. 塞住；用插头将与电源接通
+plunge	[plʌndʒ]	n. 投入；跳进\nvt. 使陷入；使投入；使插入\nvi. 突然地下降；投入；陷入；跳进
+plural	[ˈplʊrəl]	n. 复数\nadj. 复数的
+plus	[plʌs]	prep. 加，加上\nn. 正号，加号；好处；附加额\nadj. 正的；附加的\n
+point	[pɔɪnt]	n. 要点；得分；标点；[机] 尖端\nvt. 指向；弄尖；加标点于\nvi. 表明；指向\n
+poison	[ˈpɔɪzn]	n. 毒药，毒物；酒；有毒害的事物；[助剂] 抑制剂\nadj. 有毒的\nvt. 污染；使中毒，放毒于；败坏；阻碍\nvi. 放毒，下毒\n
+poisonous	[ˈpɔɪzənəs]	adj. 有毒的；恶毒的；讨厌的
+policy	[ˈpɑːləsi]	n. 政策，方针；保险单
+polish	[ˈpoʊlɪʃ]	n. 磨光，擦亮；上光剂，擦亮剂；优雅，精良\nvi. 擦亮，变光滑\nvt. 磨光，使发亮\nadj. 波兰的
+politician	[ˌpɑːləˈtɪʃn]	n. 政治家，政客
+pollute	[pəˈluːt]	vt. 污染；玷污；败坏
+pollution	[pəˈluːʃn]	n. 污染\n污染物
+pond	[pɑːnd]	n. 池塘\nvt. 筑成池塘\nvi. 筑成池塘\n
+pop	[pɑːp]	abbr. 卖点广告（Point of Purchase）
+popular	[ˈpɑːpjələr]	adj. 流行的，通俗的；受欢迎的；大众的；普及的
+pork	[pɔːrk]	n. 猪肉\nvt. 与女子性交\n
+port	[pɔːrt]	n. 港口，口岸；（计算机的）端口；左舷；舱门\nvt. 持（枪）；左转舵\nvi. 转向左舷\n
+portable	[ˈpɔːrtəbl]	n. 手提式打字机\nadj. 手提的，便携式的；轻便的
+portion	[ˈpɔːrʃn]	n. 部分；一份；命运\nvt. 分配；给…嫁妆
+portrait	[ˈpɔːrtrət]	n. 肖像；描写；半身雕塑像\n
+positive	[ˈpɑːzətɪv]	n. 正数；[摄] 正片\nadj. 积极的；[数] 正的，[医][化学] 阳性的；确定的，肯定的；实际的，真实的；绝对的
+possess	[pəˈzes]	vt. 控制；使掌握；持有；迷住；拥有，具备
+possession	[pəˈzeʃn]	n. 拥有；财产；领地；自制；着迷
+possibility	[ˌpɑːsəˈbɪləti]	n. 可能性；可能发生的事物
+post	[poʊst]	n. 岗位；邮件；标杆\nvt. 张贴；公布；邮递；布置\nvi. 快速行进\n
+postage	[ˈpoʊstɪdʒ]	n. 邮资，邮费
+postman	[ˈpoʊstmən]	n. 邮递员；邮差
+postpone	[poʊˈspoʊn]	vt. 使…延期；把…放在次要地位；把…放在后面\nvi. 延缓，延迟；延缓发作
+potential	[pəˈtenʃl]	n. 潜能；可能性；[电] 电势\nadj. 潜在的；可能的；势的
+pound	[paʊnd]	n. 英镑；重击，重击声；兽栏；拘留所\nvt. 捣烂；敲打；监禁，拘留\nvi. 连续重击，猛击\n
+poverty	[ˈpɑːvərti]	n. 贫困；困难；缺少；低劣
+powder	[ˈpaʊdər]	n. 粉；粉末；[化工][军] 火药；尘土\nvt. 使成粉末；撒粉；搽粉于\nvi. 搽粉；变成粉末
+power	[ˈpaʊər]	n. 力量，能力；电力，功率；政权，势力；[数] 幂\nadj. 借影响有权势人物以操纵权力的\nvt. 激励；供以动力；使…有力量\nvi. 快速前进\n
+energy	[ˈenərdʒi]	n. [物] 能量；精力；活力；精神
+strength	[streŋθ]	n. 力量；力气；兵力；长处
+practically	[ˈpræktɪkli]	adv. 实际地；几乎；事实上
+pray	[preɪ]	vi. 祈祷；请；恳求\nvt. 祈祷；恳求；央求\n
+preceding	[prɪˈsiːdɪŋ]	v. 在...之前（precede的ing形式）\nadj. 在前的；前述的
+precious	[ˈpreʃəs]	adj. 宝贵的；珍贵的；矫揉造作的\n
+precision	[prɪˈsɪʒn]	n. 精度，[数] 精密度；精确\nadj. 精密的，精确的
+predict	[prɪˈdɪkt]	vi. 作出预言；作预料，作预报\nvt. 预报，预言；预知
+preface	[ˈprefəs]	n. 前言；引语\nvt. 为…加序言；以…开始\nvi. 作序
+prefer	[prɪˈfɜːr]	vt. 更喜欢；宁愿；提出；提升\nvi. 喜欢；愿意
+preferable	[ˈprefrəbl]	adj. 更好的，更可取的；更合意的
+preference	[ˈprefrəns]	n. 偏爱，倾向；优先权
+prejudice	[ˈpredʒudɪs]	n. 偏见；侵害\nvt. 损害；使有偏见
+preliminary	[prɪˈlɪmɪneri]	n. 准备；预赛；初步措施\nadj. 初步的；开始的；预备的
+preparation	[ˌprepəˈreɪʃn]	n. 预备；准备
+preposition	[ˌprepəˈzɪʃn]	n. 介词；前置词
+prescribe	[prɪˈskraɪb]	vt. 规定；开处方\nvi. 规定；开药方
+presence	[ˈprezns]	n. 存在；出席；参加；风度；仪态
+present	[ˈpreznt]	n. 现在；礼物；瞄准\nadj. 现在的；出席的\nvt. 提出；介绍；呈现；赠送\nvi. 举枪瞄准
+presently	[ˈprezntli]	adv. （美）目前；不久
+preserve	[prɪˈzɜːrv]	n. 保护区；禁猎地；加工成的食品\nvt. 保存；保护；维持；腌；禁猎
+pressure	[ˈpreʃər]	n. 压力；压迫，[物] 压强\nvt. 迫使；密封；使……增压
+pretend	[prɪˈtend]	vt. 假装，伪装，模拟\nadj. 假装的\nvi. 假装，伪装，佯装
+prevail	[prɪˈveɪl]	vi. 盛行，流行；战胜，获胜
+prevent	[prɪˈvent]	vt. 预防，防止；阻止\nvi. 妨碍，阻止
+previous	[ˈpriːviəs]	adj. 以前的；早先的；过早的\nadv. 在先；在…以前
+primarily	[praɪˈmerəli]	adv. 首先；主要地，根本上
+primary	[ˈpraɪmeri]	n. 原色；最主要者\nadj. 主要的；初级的；基本的
+prime	[praɪm]	n. 初期；青年；精华；全盛时期\nadj. 主要的；最好的；基本的\nvt. 使准备好；填装\nvi. 作准备\nadv. 极好地\n
+primitive	[ˈprɪmətɪv]	n. 原始人\nadj. 原始的，远古的；简单的，粗糙的
+prince	[prɪns]	n. 王子，国君；亲王；贵族\n
+princess	[ˈprɪnses]	n. 公主；王妃；女巨头\n
+principal	[ˈprɪnsəpl]	adj. 主要的；资本的\nn. 首长；校长；资本；当事人
+principle	[ˈprɪnsəpl]	n. 原理，原则；主义，道义；本质，本义；根源，源泉
+prior	[ˈpraɪər]	adj. 优先的；在先的，在前的\nadv. 在前，居先\n
+private	[ˈpraɪvət]	n. 列兵；二等兵\nadj. 私人的；私有的；私下的
+privilege	[ˈprɪvəlɪdʒ]	n. 特权；优待\nvt. 给与…特权；特免
+prize	[praɪz]	n. 奖品；奖赏；战利品\nadj. 获奖的\nvt. 珍视；捕获；估价
+award	[əˈwɔːrd]	n. 奖品；判决\nvt. 授予；判定
+reward	[rɪˈwɔːrd]	n. [劳经] 报酬；报答；酬谢\nvt. [劳经] 奖励；奖赏
+probability	[ˌprɑːbəˈbɪləti]	n. 可能性；机率；[数] 或然率
+probable	[ˈprɑːbəbl]	n. 很可能的事；大有希望的候选者\nadj. 很可能的；可信的
+probably	[ˈprɑːbəbli]	adv. 大概；或许；很可能
+procedure	[prəˈsiːdʒər]	n. 程序，手续；步骤
+process	[prəˈses；ˈprɑːses]	n. 过程，进行；方法，步骤；作用；程序；推移\nadj. 经过特殊加工（或处理）的\nvt. 处理；加工\nvi. 列队前进
+procession	[prəˈseʃn]	n. 队伍，行列；一列，一排；列队行进\nvt. 沿著……行进\nvi. 列队行进
+produce	[prəˈduːs]	n. 农产品，产品\nvt. 生产；引起；创作；生育，繁殖\nvi. 生产，创作
+product	[ˈprɑːdʌkt]	n. 产品；结果；[数] 乘积；作品
+profession	[prəˈfeʃn]	n. 职业，专业；声明，宣布，表白
+professional	[prəˈfeʃənl]	n. 专业人员；职业运动员\nadj. 专业的；职业的；职业性的
+profit	[ˈprɑːfɪt]	n. 利润；利益\nvt. 有益于\nvi. 获利；有益\n
+program	[ˈproʊɡræm]	n. 程序；计划；大纲\nvt. 用程序指令；为…制订计划；为…安排节目\nvi. 编程序；安排节目；设计电脑程式
+progressive	[prəˈɡresɪv]	n. 改革论者；进步分子\nadj. 进步的；先进的
+prohibit	[prəˈhɪbɪtˌproʊˈhɪbɪt]	vt. 阻止，禁止
+project	[ˈprɑːdʒekt]	n. 工程；计划；事业\nvt. 设计；计划；发射；放映\nvi. 设计；计划；表达；投射
+prominent	[ˈprɑːmɪnənt]	adj. 突出的，显著的；杰出的；卓越的
+promote	[prəˈmoʊt]	vi. 成为王后或其他大于卒的子\nvt. 促进；提升；推销；发扬
+prompt	[prɑːmpt]	n. 提示；付款期限；DOS命令：改变DOS系统提示符的风格\nadj. 敏捷的，迅速的；立刻的\nvt. 提示；促进；激起；（给演员）提白\nadv. 准时地
+pronoun	[ˈproʊnaʊn]	n. 代词
+proof	[pruːf]	n. 证明；证据；校样；考验；验证；试验\nadj. 防…的；不能透入的；证明用的；耐…的\nvt. 试验；校对；使不被穿透
+property	[ˈprɑːpərti]	n. 性质，性能；财产；所有权
+proportion	[prəˈpɔːrʃn]	n. 比例，占比；部分；面积；均衡\nvt. 使成比例；使均衡；分摊
+proportional	[prəˈpɔːrʃənl]	n. [数] 比例项\nadj. 比例的，成比例的；相称的，均衡的
+propose	[prəˈpoʊz]	vi. 建议；求婚；打算\nvt. 建议；打算，计划；求婚
+prospect	[ˈprɑːspekt]	n. 前途；预期；景色\nvt. 勘探，勘察\nvi. 勘探，找矿
+prosperity	[prɑːˈsperəti]	n. 繁荣，成功
+prosperous	[ˈprɑːspərəs]	adj. 繁荣的；兴旺的
+protection	[prəˈtekʃn]	n. 保护；防卫；护照
+protective	[prəˈtektɪv]	adj. 防护的；关切保护的；保护贸易的
+protein	[ˈproʊtiːn]	n. 蛋白质；朊\nadj. 蛋白质的
+protest	[ˈproʊtest; prəˈtest]	n. 抗议\nadj. 表示抗议的；抗议性的\nvt. 抗议；断言\nvi. 抗议；断言
+province	[ˈprɑːvɪns]	n. 省；领域；职权
+provision	[prəˈvɪʒn]	n. 规定；条款；准备；[经] 供应品\nvt. 供给…食物及必需品
+psychological	[ˌsaɪkəˈlɑːdʒɪkl]	adj. 心理的；心理学的；精神上的
+publication	[ˌpʌblɪˈkeɪʃn]	n. 出版；出版物；发表
+publish	[ˈpʌblɪʃ]	vi. 出版；发行；刊印\nvt. 出版；发表；公布
+pull	[pʊl]	n. 拉，拉绳；拉力，牵引力；拖\nvt. 拉；拔；拖\nvi. 拉，拖；拔\n
+pulse	[pʌls]	n. [电子] 脉冲；脉搏\nvt. 使跳动\nvi. 跳动，脉跳
+pump	[pʌmp]	n. 泵，抽水机；打气筒\nvt. 打气；用抽水机抽…\nvi. 抽水\n
+punch	[pʌntʃ]	n. 冲压机；打洞器；钻孔机\nvt. 开洞；以拳重击\nvi. 用拳猛击\n
+punctual	[ˈpʌŋktʃuəl]	adj. 准时的，守时的；精确的
+purchase	[ˈpɜːrtʃəs]	n. 购买；紧握；起重装置\nvt. 购买；赢得\nvi. 购买东西
+purple	[ˈpɜːrpl]	n. 紫色；紫袍\nadj. 紫色的；帝王的；华而不实的\nvt. 使成紫色\nvi. 变成紫色
+purpose	[ˈpɜːrpəs]	n. 目的；用途；意志\nvt. 决心；企图；打算
+purse	[pɜːrs]	n. (女士)手提袋；(国家、家庭、团体等的) 财力\nvt. （嘴巴）皱起，使缩拢；撅嘴
+pursue	[pərˈsuː]	vi. 追赶；继续进行\nvt. 继续；从事；追赶；纠缠
+puzzle	[ˈpʌzl]	n. 谜；难题；迷惑\nvt. 使…困惑；使…为难；苦思而得出\nvi. 迷惑；冥思苦想
+qualify	[ˈkwɑːlɪfaɪ]	vi. 取得资格，有资格\nvt. 限制；使具有资格；证明…合格
+quality	[ˈkwɑːləti]	n. 质量，[统计] 品质；特性；才能\nadj. 优质的；高品质的；<英俚>棒极了
+queue	[kjuː]	n. 队列；长队；辫子\nvt. 将…梳成辫子；使…排队\nvi. 排队；排队等候
+quotation	[kwoʊˈteɪʃn]	n. [贸易] 报价单；引用语；引证
+quote	[kwoʊt]	n. 引用\nvi. 报价；引用；引证\nvt. 报价；引述；举证
+race	[reɪs]	n. 属，种；种族，人种；家庭，门第\nvt. 使参加比赛；和…竞赛；使急走，使全速行进\nvi. 比速度，参加竞赛；全速行进\n
+racial	[ˈreɪʃl]	adj. 种族的；人种的
+racism	[ˈreɪsɪzəm]	n. 种族主义，种族歧视；人种偏见
+rack	[ræk]	n. [机] 齿条；架子；拷问台\nvt. 折磨；榨取\nvi. 变形；随风飘；小步跑\n
+radar	[ˈreɪdɑːr]	n. [雷达] 雷达，无线电探测器\n
+radial	[ˈreɪdiəl]	n. 射线，光线\nadj. 半径的；放射状的；光线的；光线状的
+radiant	[ˈreɪdiənt]	n. 光点；发光的物体\nadj. 辐射的；容光焕发的；光芒四射的
+radiation	[ˌreɪdiˈeɪʃn]	n. 辐射；发光；放射物
+radical	[ˈrædɪkl]	n. 基础；激进分子；[物化] 原子团；[数] 根数\nadj. 激进的；根本的；彻底的
+radioactive	[ˌreɪdioʊˈæktɪv]	adj. [核] 放射性的；有辐射的
+radius	[ˈreɪdiəs]	n. 半径，半径范围；[解剖] 桡骨；辐射光线；有效航程\n
+rag	[ræɡ]	n. 破布；碎屑\nvt. 戏弄；责骂\nvi. 变破碎；穿着讲究
+rage	[reɪdʒ]	n. 愤怒；狂暴，肆虐；情绪激动\nvi. 大怒，发怒；流行，风行\n
+rail	[reɪl]	n. 铁轨；扶手；横杆；围栏\nvt. 铺铁轨；以横木围栏\nvi. 抱怨；责骂
+railway	[ˈreɪlweɪ]	n. （英）铁路；轨道；铁道部门\nvi. 乘火车旅行
+rain	[reɪn]	n. 雨；下雨；雨天；雨季\nvt. 大量地给；使大量落下\nvi. 下雨；降雨\n
+rainbow	[ˈreɪnboʊ]	n. 彩虹；五彩缤纷的排列；幻想\nadj. 五彩缤纷的；彩虹状的\nvt. 使呈彩虹状；如彩虹般装饰\nvi. 呈彩虹状\n
+rainy	[ˈreɪni]	adj. 下雨的；多雨的\n
+random	[ˈrændəm]	n. 随意\nadj. [数] 随机的；任意的；胡乱的\nadv. 胡乱地
+range	[reɪndʒ]	n. 范围；幅度；排；山脉\nvt. 漫游；放牧；使并列；归类于；来回走动\nvi. （在...内）变动；平行，列为一行；延伸；漫游；射程达到
+rank	[ræŋk]	n. 排；等级；军衔；队列\nadj. 讨厌的；恶臭的；繁茂的\nvt. 排列；把…分等\nvi. 列为；列队\n
+rapid	[ˈræpɪd]	n. 急流；高速交通工具，高速交通网\nadj. 迅速的，急促的；飞快的；险峻的
+rare	[rer]	adj. 稀有的；稀薄的；半熟的\nadj. 杰出的；极度的；非常好的\nadv. 非常；极其\nvi. 用后腿站起；渴望
+rarely	[ˈrerli]	adv. 很少地；难得；罕有地
+rat	[ræt]	n. 鼠；卑鄙小人，叛徒\nvi. 捕鼠；背叛，告密\n
+rather	[ˈræðər]	adv. 宁可，宁愿；相当\nint. 当然啦（回答问题时用）\n
+ratio	[ˈreɪʃioʊ]	n. 比率，比例
+rational	[ˈræʃ(ə)nəl]	n. 有理数\nadj. 合理的；理性的
+reasonable	[ˈriːz(ə)nəb(ə)l]	adj. 合理的，公道的；通情达理的
+raw	[rɔː]	n. 擦伤处\nadj. 生的；未加工的；阴冷的；刺痛的；擦掉皮的；无经验的；（在艺术等方面）不成熟的\nvt. 擦伤\n
+ray	[reɪ]	n. 射线；光线；【鱼类】鳐形目(Rajiformes)鱼\nvt. 放射；显出\nvi. 放射光线；浮现
+react	[riˈækt]	vi. 反应；影响；反抗；起反作用\nvt. 使发生相互作用；使起化学反应
+reaction	[riˈækʃn]	n. 反应，感应；反动，复古；反作用
+reactor	[riˈæktər]	n. [化工] 反应器；[核] 反应堆；起反应的人
+read	[riːd]	n. 阅读；读物\nadj. 有学问的\nvi. 读；读起来\nvt. 阅读；读懂，理解\n
+reader	[ˈriːdər]	n. 读者；阅读器；读物\n
+reading	[ˈriːdɪŋ]	n. 阅读，朗读；读物；读数\nv. 阅读（read的ing形式）\nadj. 阅读的
+devour	[dɪˈvaʊər]	v. 吞食；毁灭
+scan	[skæn]	n. 扫描；浏览；审视；细看\nvt. 扫描；浏览；细看；详细调查；标出格律\nvi. 扫描；扫掠
+skim	[skɪm]	n. 撇；撇去的东西；表层物；瞒报所得的收入\nadj. 脱脂的；撇去浮沫的；表层的\nvt. 略读；撇去…的浮物；从…表面飞掠而过；去除；（为逃税而）隐瞒（部分收入）\nvi. 浏览；掠过
+ready	[ˈredi]	n. 现款；预备好的状态\nadj. 准备好；现成的；迅速的；情愿的；快要…的\nvt. 使准备好\nadv. 迅速地；预先\n
+real	[ˈriːəl]	n. 现实；实数\nadj. 实际的；真实的；实在的\nadv. 真正地；确实地\n
+realistic	[ˌriːəˈlɪstɪk]	adj. 现实的；现实主义的；逼真的；实在论的
+reality	[riˈæləti]	n. 现实；实际；真实
+truth	[truːθ]	n. 真理；事实；诚实；实质
+realize	[ˈriːəlaɪz]	vt. 实现；认识到；了解；将某物卖得，把(证券等)变成现钱；变卖
+realization	[ˌriːələˈzeɪʃn]	n. 实现；领悟
+rear	[rɪr]	n. 后面；屁股；后方部队\nadj. 后方的；后面的；背面的\nvt. 培养；树立；栽种\nadv. 向后；在后面\nvi. 暴跳；高耸
+rebel	[ˈrebl]	n. 反叛者；叛徒\nadj. 反抗的；造反的\nvi. 反叛；反抗；造反\n
+rebellion	[rɪˈbeljən]	n. 叛乱；反抗；谋反；不服从
+recall	[rɪˈkɔːl]	n. 召回；回忆；撤消\nvt. 召回；回想起，记起；取消
+receipt	[rɪˈsiːt]	n. 收到；收据；收入\nvt. 收到
+receiver	[rɪˈsiːvər]	n. 接收器；接受者；收信机；收款员，接待者
+recent	[ˈriːsnt]	adj. 最近的；近代的
+recently	[ˈriːsntli]	adv. 最近；新近
+reception	[rɪˈsepʃn]	n. 接待；接收；招待会；感受；反应
+recognition	[ˌrekəɡˈnɪʃn]	n. 识别；承认，认出；重视；赞誉；公认
+recognize	[ˈrekəɡnaɪz]	vt. 认出，识别；承认\nvi. 确认，承认；具结
+recommend	[ˌrekəˈmend]	vt. 推荐，介绍；劝告；使受欢迎；托付\nvi. 推荐；建议
+reconcile	[ˈrekənsaɪl]	vt. 使一致；使和解；调停，调解；使顺从
+reconsider	[ˌriːkənˈsɪdər]	vt. 重新考虑；重新审议\nvi. 重新考虑
+record	[ˈrekərd; rɪˈkɔːrd]	n. 档案，履历；唱片；最高纪录\nadj. 创纪录的\nvt. 记录，记载；标明；将...录音\nvi. 记录；录音\n
+recorder	[rɪˈkɔːrdər]	n. 录音机；记录器；记录员；八孔直笛
+recover	[rɪˈkʌvər]	n. 还原至预备姿势\nvt. 恢复；弥补；重新获得\nvi. 恢复；胜诉；重新得球\n
+recovery	[rɪˈkʌvəri]	n. 恢复，复原；痊愈；重获
+recruit	[rɪˈkruːt]	n. 招聘；新兵；新成员\nvi. 复原；征募新兵；得到补充；恢复健康\nvt. 补充；聘用；征募；使…恢复健康
+reduce	[rɪˈduːs]	vi. 减少；缩小；归纳为\nvt. 减少；降低；使处于；把…分解
+reduction	[rɪˈdʌkʃn]	n. 减少；下降；缩小；还原反应
+refer	[rɪˈfɜːr]	vt. 涉及；委托；归诸于；使…求助于\nvi. 参考；涉及；提到；查阅
+referee	[ˌrefəˈriː]	n. 裁判员；调解人；介绍人\nvt. 为…当裁判；调停\nvi. 仲裁；担任裁判
+reference	[ˈrefrəns]	n. 参考，参照；涉及，提及；参考书目；介绍信；证明书\nvt. 引用\nvi. 引用
+reflect	[rɪˈflekt]	vt. 反映；反射，照出；表达；显示;反省\nvi. 反射，映现；深思
+reflection	[rɪˈflekʃn]	n. 反射；沉思；映象
+reform	[rɪˈfɔːrm]	n. 改革，改良；改正\nadj. 改革的；改革教会的\nvt. 改革，革新；重新组成\nvi. 重组；改过
+refresh	[rɪˈfreʃ]	vt. 更新；使……恢复；使……清新；消除……的疲劳\nvi. 恢复精神；喝饮料，吃点心；补充给养
+refreshment	[rɪˈfreʃmənt]	n. 点心；起提神作用的东西；精力恢复
+refrigerator	[rɪˈfrɪdʒəreɪtər]	n. 冰箱，冷藏库
+refuge	[ˈrefjuːdʒ]	n. 避难；避难所；庇护\nvt. 给予…庇护；接纳…避难\nvi. 避难；逃避
+refugee	[ˌrefjuˈdʒiː]	n. 难民，避难者；流亡者，逃亡者
+refusal	[rɪˈfjuːzl]	n. 拒绝；优先取舍权；推却；取舍权
+refuse	[rɪˈfjuːz; ˈrefjuːs]	n. 垃圾；废物\nvi. 拒绝\nvt. 拒绝；不愿；抵制
+reject	[rɪˈdʒekt]	n. 被弃之物或人；次品\nvt. 拒绝；排斥；抵制；丢弃
+repel	[rɪˈpel]	vt. 击退；抵制；使厌恶；使不愉快
+regarding	[rɪˈɡɑːrdɪŋ]	prep. 关于，至于
+regardless	[rɪˈɡɑːrdləs]	adj. 不管的；不顾的；不注意的\nadv. 不顾后果地；不管怎样，无论如何；不惜费用地
+region	[ˈriːdʒən]	n. 地区；范围；部位
+register	[ˈredʒɪstər]	n. 登记；注册；记录；寄存器；登记簿\nvt. 登记；注册；记录；挂号邮寄；把…挂号；正式提出\nvi. 登记；注册；挂号\n
+regret	[rɪˈɡret]	n. 遗憾；抱歉；悲叹\nvi. 感到后悔；感到抱歉\nvt. 后悔；惋惜；哀悼
+regular	[ˈreɡjələr]	n. 常客；正式队员；中坚分子\nadj. 定期的；有规律的；合格的；整齐的；普通的\nadv. 定期地；经常地\n
+regularly	[ˈreɡjələrli]	adv. 定期地；有规律地；整齐地；匀称地
+regulate	[ˈreɡjuleɪt]	vt. 调节，规定；控制；校准；有系统的管理
+regulation	[ˌreɡjuˈleɪʃn]	n. 管理；规则；校准\nadj. 规定的；平常的
+reinforce	[ˌriːɪnˈfɔːrs]	n. 加强；加固物；加固材料\nvt. 加强，加固；强化；补充\nvi. 求援；得到增援；给予更多的支持
+related	[rɪˈleɪtɪd]	v. 叙述（relate过去式）\nadj. 有关系的，有关联的；讲述的，叙述的
+relation	[rɪˈleɪʃn]	n. 关系；叙述；故事；亲属关系
+relative	[ˈrelətɪv]	n. 亲戚；相关物；[语] 关系词；亲缘植物\nadj. 相对的；有关系的；成比例的
+relationship	[rɪˈleɪʃnʃɪp]	n. 关系；关联
+relativity	[ˌreləˈtɪvəti]	n. 相对论；相关性；相对性
+relax	[rɪˈlæks]	vi. 放松，休息；松懈，松弛；变从容；休养\nvt. 放松；使休息；使松弛；缓和；使松懈
+release	[rɪˈliːs]	n. 释放；发布；让与\nvt. 释放；发射；让与；允许发表
+relevant	[ˈreləvənt]	adj. 相关的；切题的；中肯的；有重大关系的；有意义的，目的明确的
+reliability	[rɪˌlaɪəˈbɪləti]	n. 可靠性
+reliable	[rɪˈlaɪəbl]	n. 可靠的人\nadj. 可靠的；可信赖的
+relief	[rɪˈliːf]	n. 救济；减轻，解除；安慰；浮雕
+relieve	[rɪˈliːv]	vt. 解除，减轻；使不单调乏味；换…的班；解围；使放心
+religion	[rɪˈlɪdʒən]	n. 宗教；宗教信仰
+religious	[rɪˈlɪdʒəs]	n. 修道士；尼姑\nadj. 宗教的；虔诚的；严谨的；修道的
+reluctant	[rɪˈlʌktənt]	adj. 不情愿的；勉强的；顽抗的
+remain	[rɪˈmeɪn]	n. 遗迹；剩余物，残骸\nvi. 保持；依然；留下；剩余；逗留；残存
+remains	[rɪˈmeɪnz]	n. 残余；遗骸
+linger	[ˈlɪŋɡər]	vi. 徘徊；苟延残喘；磨蹭\nvt. 消磨；缓慢度过\n
+stay	[steɪ]	n. 逗留；停止；支柱\nvi. 停留；坚持；暂住；停下\nvt. 坚持；暂住；抑制
+remark	[rɪˈmɑːrk]	n. 注意；言辞\nvt. 评论；觉察\nvi. 谈论
+remarkable	[rɪˈmɑːrkəbl]	adj. 卓越的；非凡的；值得注意的
+remember	[rɪˈmembər]	vi. 记得，记起\nvt. 记得；牢记；纪念；代…问好
+remind	[rɪˈmaɪnd]	vt. 提醒；使想起
+remote	[rɪˈmoʊt]	n. 远程\nadj. 遥远的；偏僻的；疏远的
+removal	[rɪˈmuːvl]	n. 免职；移动；排除；搬迁
+remove	[rɪˈmuːv]	n. 移动；距离；搬家\nvt. 移动，迁移；开除；调动\nvi. 移动，迁移；搬家
+expel	[ɪkˈspel]	vt. 驱逐；开除
+renew	[rɪˈnuː]	vt. 使更新；续借；续费；复兴；重申\nvi. 更新；重新开始
+renovate	[ˈrenəveɪt]	vt. 更新；修复；革新；刷新
+renovation	[ˌrenəˈveɪʃn]	n. 革新；修理；恢复活力
+rent	[rent]	n. 租金\nvt. 出租；租用；租借\nvi. 租；出租\n
+repay	[rɪˈpeɪ]	vt. 回报；报复；付还\nvi. 偿还；报答；报复
+repeat	[rɪˈpiːt]	n. 重复；副本\nvi. 重做；重复发生\nvt. 重复；复制；背诵
+repeatedly	[rɪˈpiːtɪdli]	adv. 反复地；再三地；屡次地
+repetition	[ˌrepəˈtɪʃn]	n. 重复；背诵；副本
+repetitive	[rɪˈpetətɪv]	adj. 重复的
+replace	[rɪˈpleɪs]	vt. 取代，代替；替换，更换；归还，偿还；把…放回原处
+substitute	[ˈsʌbstɪtuːt]	n. 代用品；代替者\nvi. 替代\nvt. 代替
+displace	[dɪsˈpleɪs]	vt. 取代；置换；转移；把…免职；排水
+reporter	[rɪˈpɔːrtər]	n. 记者
+represent	[ˌreprɪˈzent]	vt. 代表；表现；描绘；回忆；再赠送\nvi. 代表；提出异议
+representation	[ˌreprɪzenˈteɪʃn]	n. 代表；表现；表示法；陈述
+representative	[ˌreprɪˈzentətɪv]	n. 代表；典型；众议员\nadj. 典型的，有代表性的；代议制的
+reproduce	[ˌriːprəˈduːs]	vt. 复制；再生；生殖；使…在脑海中重现\nvi. 复制；繁殖
+reproduction	[ˌriːprəˈdʌkʃn]	n. 繁殖，生殖；复制；复制品
+republic	[rɪˈpʌblɪk]	n. 共和国；共和政体
+reputation	[ˌrepjuˈteɪʃn]	n. 名声，名誉；声望
+require	[rɪˈkwaɪər]	vt. 需要；要求；命令
+rescue	[ˈreskjuː]	n. 营救；援救；解救\nvt. 营救；援救
+save	[seɪv]	prep. 除...之外\nn. 救援\nvi. 节省；挽救\nvt. 节省；保存；储蓄；解救\n
+research	[ˈriːsɜːrtʃ; rɪˈsɜːrtʃ; rɪˈsərtʃ; ˈriːsərtʃ]	n. 研究；调查\nvt. 研究；调查\nvi. 研究；调查\n[ 过去式 researched 过去分词 researched 现在分词 researching ]
+resemblance	[rɪˈzembləns]	n. 相似；相似之处；相似物；肖像
+resemble	[rɪˈzembl]	vt. 类似，像
+resent	[rɪˈzent]	vt. 怨恨；愤恨；厌恶
+reserve	[rɪˈzɜːrv]	n. 储备，储存；自然保护区；预备队；缄默；[金融] 储备金\nvt. 储备；保留；预约\nvi. 预订\n
+reside	[rɪˈzaɪd]	vi. 住，居住；属于
+residence	[ˈrezɪdəns]	n. 住宅，住处；居住
+resident	[ˈrezɪdənt]	n. 居民；住院医生\nadj. 居住的；定居的
+resign	[rɪˈzaɪn]	n. 辞去职务\nvi. 辞职\nvt. 辞职；放弃；委托；使听从
+resist	[rɪˈzɪst]	n. [助剂] 抗蚀剂；防染剂\nvt. 抵抗；忍耐，忍住\nvi. 抵抗，抗拒；忍耐
+resistance	[rɪˈzɪstəns]	n. 阻力；电阻；抵抗；反抗；抵抗力
+resolution	[ˌrezəˈluːʃn]	n. [物] 分辨率；决议；解决；决心
+resolve	[rɪˈzɑːlv]	n. 坚决；决定要做的事\nvt. 决定；溶解；使…分解；决心要做…\nvi. 解决；决心；分解
+resort	[rɪˈzɔːrt]	n. 凭借，手段；度假胜地；常去之地\nvi. 求助，诉诸；常去；采取某手段或方法
+resource	[ˈriːsɔːrs; rɪˈsɔːrs]	n. 资源，财力；办法；智谋
+respectable	[rɪˈspektəbl]	n. 可敬的人\nadj. 值得尊敬的；人格高尚的；相当数量的
+respectful	[rɪˈspektfl]	adj. 恭敬的；有礼貌的
+respective	[rɪˈspektɪv]	adj. 分别的，各自的
+respectively	[rɪˈspektɪvli]	adv. 分别地；各自地，独自地
+response	[rɪˈspɑːns]	n. 响应；反应；回答
+responsibility	[rɪˌspɑːnsəˈbɪləti]	n. 责任，职责；义务
+responsible	[rɪˈspɑːnsəbl]	adj. 负责的，可靠的；有责任的
+rest	[rest]	n. 休息，静止；休息时间；剩余部分；支架\nvt. 使休息，使轻松；把…寄托于\nvi. 休息；静止；依赖；安置\n
+restaurant	[ˈrestrɑːnt; ˈrestərɑːnt]	n. 餐馆；[经] 饭店
+restless	[ˈrestləs]	adj. 焦躁不安的；不安宁的；得不到满足的
+restore	[rɪˈstɔːr]	vi. 恢复；还原\nvt. 恢复；修复；归还
+restrain	[rɪˈstreɪn]	vt. 抑制，控制；约束；制止
+restraint	[rɪˈstreɪnt]	n. 抑制，克制；约束
+restrict	[rɪˈstrɪkt]	vt. 限制；约束；限定
+result	[rɪˈzʌlt]	n. 结果；成绩；答案；比赛结果\nvi. 结果；导致；产生
+resume	[rɪˈzuːm]	n. 摘要；[管理] 履历，简历\nvi. 重新开始，继续\nvt. 重新开始，继续；恢复，重新占用
+retail	[ˈriːteɪl]	n. 零售\nadj. 零售的\nvt. 零售；转述\nadv. 以零售方式\nvi. 零售\n
+retailer	[ˈriːteɪlər]	n. 零售商；传播的人
+retain	[rɪˈteɪn]	vt. 保持；雇；记住
+retire	[rɪˈtaɪər]	n. 退休；退隐；退兵信号\nvi. 退休；撤退；退却\nvt. 退休；离开；收回
+retirement	[rɪˈtaɪərmənt]	n. 退休，退役
+reveal	[rɪˈviːl]	n. 揭露；暴露；门侧，窗侧\nvt. 显示；透露；揭露；泄露
+revenue	[ˈrevənuː]	n. 税收，国家的收入；收益
+reverse	[rɪˈvɜːrs]	n. 背面；相反；倒退；失败\nadj. 反面的；颠倒的；反身的\nvt. 颠倒；倒转\nvi. 倒退；逆叫
+review	[rɪˈvjuː]	n. 回顾；复习；评论；检讨；检阅\nvt. 回顾；检查；复审\nvi. 回顾；复习功课；写评论
+revise	[rɪˈvaɪz]	n. 修订；校订\nvi. 修订；校订；复习功课\nvt. 修正；复习；校订\n
+revision	[rɪˈvɪʒn]	n. [印刷] 修正；复习；修订本
+revolt	[rɪˈvoʊlt]	n. 反抗；叛乱；反感\nvt. 使反感；使恶心\nvi. 反抗；反叛；反感，厌恶
+revolution	[ˌrevəˈluːʃn]	n. 革命；旋转；运行；循环
+revolutionary	[ˌrevəˈluːʃəneri]	n. 革命者\nadj. 革命的；旋转的；大变革的
+revolve	[rɪˈvɑːlv]	n. 旋转；循环；旋转舞台\nvt. 使…旋转；使…循环；反复考虑\nvi. 旋转；循环出现；反复考虑
+rewrite	[ˈriːraɪt]	n. 重写或改写的文稿；改写的作品\nvt. 改写；重写\nvi. 改写；重写
+rhythm	[ˈrɪðəm]	n. 节奏；韵律
+rib	[rɪb]	n. 肋骨；排骨；肋状物\nvt. 戏弄；装肋于
+ribbon	[ˈrɪbən]	n. 带；缎带；（勋章等的）绶带；带状物；勋表\nvt. 把…撕成条带；用缎带装饰\nvi. 形成带状
+rich	[rɪtʃ]	adj. 富有的；肥沃的；昂贵的\nadj. 油腻的，含有很多脂肪\n
+wealthy	[ˈwelθi]	n. 富人\nadj. 富有的；充分的；丰裕的
+rid	[rɪd]	vt. 使摆脱；使去掉\n
+ride	[raɪd]	n. 骑；乘坐；交通工具；可供骑行的路；（乘坐汽车等的）旅行；乘骑；（乘车或骑车的）短途旅程；供乘骑的游乐设施\nvi. 骑马；乘车；依靠；漂浮\nvt. 骑；乘；控制；（骑马、自行车等）穿越；搭乘；飘浮\n
+ridiculous	[rɪˈdɪkjələs]	adj. 可笑的；荒谬的
+rigid	[ˈrɪdʒɪd]	adj. 严格的；僵硬的，死板的；坚硬的；精确的
+strict	[strɪkt]	adj. 严格的；绝对的；精确的；详细的
+rigorous	[ˈrɪɡərəs]	adj. 严格的，严厉的；严密的；严酷的
+ring	[rɪŋ]	n. 戒指；铃声，钟声；拳击场；环形物\nvi. 按铃；敲钟；回响；成环形\nvt. 按铃；包围；敲钟；套住\n
+ripe	[raɪp]	adj. 熟的，成熟的；时机成熟的\nvt. 搜查；调查\nvi. 进行搜查\n
+risk	[rɪsk]	n. 风险；危险；冒险\nvt. 冒…的危险\n
+rival	[ˈraɪvl]	n. 对手；竞争者\nadj. 竞争的\nvt. 与…竞争；比得上某人\nvi. 竞争\n
+roar	[rɔːr]	n. 咆哮；吼；轰鸣\nvi. 咆哮；吼叫；喧闹\nvt. 咆哮；呼喊；使……轰鸣\n
+roast	[roʊst]	n. 烤肉；烘烤\nadj. 烘烤的；烤过的\nvt. 烤，焙；烘，烘烤；暴露于某种热力下以得温暖\nvi. 烤；烘
+rob	[rɑːb]	vt. 抢劫；使…丧失；非法剥夺\nvi. 抢劫；掠夺
+robbery	[ˈrɑːbəri]	n. 抢劫，盗窃；抢掠
+robot	[ˈroʊbɑːt]	n. 机器人；遥控设备，自动机械；机械般工作的人
+rock	[rɑːk]	n. 岩石；摇滚乐；暗礁\nvt. 摇动；使摇晃\nvi. 摇动；摇晃\n
+rocket	[ˈrɑːkɪt]	n. 火箭\nvt. 用火箭运载\nvi. 飞驰，飞快地移动；迅速增加
+role	[roʊl]	n. 角色；任务\n
+roll	[roʊl]	n. 卷，卷形物；名单；摇晃\nvt. 卷；滚动，转动；辗\nvi. 卷；滚动；转动；起伏，摇晃\n
+roller	[ˈroʊlər]	n. [机] 滚筒；[机] 滚轴；辊子；滚转机\n
+Roman	[ˈroʊmən]	n. 罗马人；古罗马语\nadj. 罗马的；罗马人的
+romantic	[roʊˈmæntɪk]	n. 浪漫的人\nadj. 浪漫的；多情的；空想的\nvt. 使…浪漫化
+roof	[ruːf]	n. 屋顶；最高处，顶部；最高限度\nvt. 给…盖屋顶，覆盖\n
+room	[ruːm; rʊm]	n. 房间；空间；余地；机会；房间里所有的人\nvt. 为…提供住处；租房，合住；投宿，住宿；留…住宿\nvi. 居住；住宿\n
+root	[ruːt]	n. 根；根源；词根；祖先\nvt. 生根，固定；根源在于\nvi. 生根；根除\n
+rotary	[ˈroʊtəri]	n. 旋转式机器；[动力] 转缸式发动机\nadj. 旋转的，转动的；轮流的
+rotate	[ˈroʊteɪt]	vt. 使旋转；使转动；使轮流\nadj. [植] 辐状的\nvi. 旋转；循环
+spin	[spɪn]	n. 旋转；疾驰\nvi. 旋转；纺纱；吐丝；晕眩\nvt. 使旋转；纺纱；编造；结网
+rotation	[roʊˈteɪʃ(ə)n]	n. 旋转；循环，轮流
+rough	[rʌf]	n. 艰苦；高低不平的地面；未经加工的材料；粗糙的部分\nadj. 粗糙的；粗略的；粗野的；艰苦的；未经加工的\nvt. 使粗糙；粗暴对待；草拟\nadv. 粗糙地；粗略地；粗暴地\nvi. 举止粗野\n
+round	[raʊnd]	n. 圆；循环；一回合；圆形物\nprep. 附近；绕过；大约；在…周围\nadj. 圆的；完全的；大概的；肥胖的\nvt. 完成；围捕；绕行；弄圆\nadv. 在周围；迂回地；朝反方向；挨个\nvi. 进展；变圆；环行；发胖\n
+rouse	[raʊz]	n. 觉醒；奋起\nvt. 唤醒；激起，使振奋；惊起\nvi. 醒来；奋起\n
+wake	[weɪk]	n. 尾迹；守夜；守丧\nvt. 叫醒；激发\nvi. 醒来；唤醒；警觉\n
+waken	[ˈweɪkən]	vt. 唤醒；使觉醒\nvi. 醒来；觉醒
+route	[ruːt; raʊt]	n. 路线；航线；通道\nvt. 按某路线发送
+routine	[ruːˈtiːn]	n. [计] 程序；日常工作；例行公事\nadj. 日常的；例行的
+row	[roʊ; raʊ]	n. 行，排；划船；街道；吵闹\nvt. 划船；使……成排\nvi. 划船；争吵\n
+royal	[ˈrɔɪəl]	n. 王室；王室成员\nadj. 皇家的；盛大的；女王的；高贵的；第一流的
+rub	[rʌb]	n. 摩擦；障碍；磨损处\nvt. 擦；摩擦；惹怒\nvi. 擦；摩擦；擦破\n
+rubbish	[ˈrʌbɪʃ]	n. 垃圾，废物；废话\nadj. 毫无价值的
+rude	[ruːd]	adj. 粗鲁的；无礼的；狂暴的；未开化的\n
+ruin	[ˈruːɪn]	n. 废墟；毁坏；灭亡\nvt. 毁灭；使破产\nvi. 破产；堕落；被毁灭\n
+rule	[ruːl]	n. 统治；规则\nvt. 统治；规定；管理；裁决；支配\nvi. 统治；管辖；裁定\n
+run	[rʌn]	n. 奔跑；赛跑；趋向；奔跑的路程\nvt. 管理，经营；运行；参赛\nvi. 经营；奔跑；运转\n
+rural	[ˈrʊrəl]	adj. 农村的，乡下的；田园的，有乡村风味的
+rush	[rʌʃ]	n. 冲进；匆促；急流；灯心草\nadj. 急需的\nvt. 使冲；突袭；匆忙地做；飞跃\nvi. 冲；奔；闯；赶紧；涌现\n
+rust	[rʌst]	n. 锈；生锈；[植保] 锈病\nvt. 使生锈；腐蚀\nvi. 生锈；成铁锈色；变迟钝\n
+sack	[sæk]	n. 麻布袋；洗劫\nvt. 解雇；把……装入袋；劫掠\n
+sacrifice	[ˈsækrɪfaɪs]	n. 牺牲；祭品；供奉\nvt. 牺牲；献祭；亏本出售\nvi. 献祭；奉献
+sad	[sæd]	adj. 难过的；悲哀的，令人悲痛的；凄惨的，阴郁的（形容颜色）
+sadness	[ˈsædnəs]	n. 悲哀
+safe	[seɪf]	n. 保险箱；冷藏室；纱橱\nadj. 安全的；可靠的；平安的\n
+safeguard	[ˈseɪfɡɑːrd]	n. [安全] 保护；保卫；保护措施\nvt. [安全] 保护，护卫
+safety	[ˈseɪfti]	n. 安全；保险；安全设备；保险装置；安打
+sail	[seɪl]	n. 帆，篷；航行\nvi. 航行；启航，开船\nvt. 航行
+sake	[seɪk; ˈsɑːki]	n. 目的；利益；理由；日本米酒\n
+salad	[ˈsæləd]	n. 色拉；尤指莴苣\n
+sale	[seɪl]	n. 销售；出售；拍卖；销售额；廉价出售\n
+salt	[sɔːlt]	n. 盐；风趣，刺激性\nadj. 咸水的；含盐的，咸味的；盐腌的；猥亵的\nvt. 用盐腌；给…加盐；将盐撒在道路上使冰或雪融化
+same	[seɪm]	adj. 相同的；同一的；上述的（通常与the连用）；无变化的\nadv. 同样地（通常与the连用）\npron. 同样的事物或人（通常与the连用）\n
+very	[ˈveri]	adv. 非常，很；完全\nadj. 恰好是，正是；甚至；十足的；特有的\n
+satellite	[ˈsætəlaɪt]	n. 卫星；人造卫星；随从；卫星国家
+satisfaction	[ˌsætɪsˈfækʃn]	n. 满意，满足；赔偿；乐事；赎罪
+satisfied	[ˈsætɪsfaɪd]	v. 使满意（satisfy的过去式）\nadj. 感到满意的
+satisfy	[ˈsætɪsfaɪ]	vi. 令人满意；令人满足\nvt. 满足；说服，使相信；使满意，使高兴
+meet	[miːt]	vt. 满足；遇见；对付\nvi. 相遇；接触\nn. 集会\nadj. 合适的；适宜的\n
+fulfil	[fʊlˈfɪl]	vt. 履行；完成；实践；满足
+saw	[sɔː]	n. 锯子；谚语\nv. see的过去式\nvi. 锯；用锯；将某物锯成小块\nvt. 看见；明白，了解；锯；锯成；锯开
+say	[seɪ]	vt. 讲；说明；例如；声称；假设；指明\nvi. 讲；表示；念；假定；背诵\n
+speak	[spiːk]	vi. 说话；演讲；表明；陈述\nvt. 讲话；发言；讲演
+talk	[tɔːk]	n. 谈话；演讲；空谈\nvi. 谈话；说闲话\nvt. 说；谈话；讨论
+tell	[tel]	vt. 告诉，说；辨别；吩咐；断定\nvi. 讲述；告发，泄密；识别\n
+utter	[ˈʌtər]	adj. 完全的；彻底的；无条件的\nvt. 发出，表达；发射\n
+saying	[ˈseɪɪŋ]	n. 话；谚语；言论\nv. 说（say的ing形式）
+scale	[skeɪl]	n. 规模；比例；鳞；刻度；天平；数值范围\nvt. 测量；攀登；刮鳞；依比例决定\nvi. 衡量；攀登；剥落；生水垢\n
+scarce	[skers]	adj. 缺乏的，不足的；稀有的\nadv. 仅仅；几乎不；几乎没有
+scarcely	[ˈskersli]	adv. 几乎不，简直不；简直没有
+scene	[siːn]	n. 场面；情景；景象；事件
+sight	[saɪt]	n. 视力；景象；眼界；见解\nadj. 见票即付的；即席的\nvt. 看见；瞄准\nvi. 瞄准；观看
+scenery	[ˈsiːnəri]	n. 风景；景色；舞台布景
+landscape	[ˈlændskeɪp]	n. 风景；风景画；景色；山水画；乡村风景画；地形；（文件的）横向打印格式\nvt. 对…做景观美化，给…做园林美化；从事庭园设计\nvi. 美化（环境等），使景色宜人；从事景观美化工作，做庭园设计师
+scent	[sent]	n. 气味；嗅觉；痕迹；察觉能力\nvt. 闻到；发觉；使充满…的气味；循着遗臭追踪\nvi. 发出…的气味；有…的迹象；嗅着气味追赶\n
+schedule	[ˈskedʒuːl]	n. 时间表；计划表；一览表\nvt. 安排，计划；编制目录；将……列入计划表
+scheme	[skiːm]	n. 计划；组合；体制；诡计\nvt. 计划；策划\nvi. 搞阴谋；拟订计划\n
+scholar	[ˈskɑːlər]	n. 学者；奖学金获得者
+school	[skuːl]	n. 学校；学院；学派；鱼群\nvt. 教育
+science	[ˈsaɪəns]	n. 科学；技术；学科；理科\n
+scientific	[ˌsaɪənˈtɪfɪk]	adj. 科学的，系统的
+scientist	[ˈsaɪəntɪst]	n. 科学家
+scissors	[ˈsɪzərz]	n. 剪刀；剪式跳法\nv. 剪开；删除（scissor的第三人称单数）
+scope	[skoʊp]	n. 范围；余地；视野；眼界；导弹射程\nvt. 审视
+score	[skɔːr]	n. 分数；二十；配乐；刻痕\nvt. 获得；评价；划线，刻划；把…记下\nvi. 得分；记分；刻痕\n
+scratch	[skrætʃ]	n. 擦伤；抓痕；刮擦声；乱写\nadj. 打草稿用的；凑合的；碰巧的\nvt. 抓；刮；挖出；乱涂\nvi. 抓；搔；发刮擦声；勉强糊口；退出比赛
+scream	[skriːm]	n. 尖叫声；尖锐刺耳的声音；极其滑稽可笑的人\nvi. 尖叫；呼啸；发出尖锐刺耳的声音；令人触目惊心\nvt. 尖声喊叫；大叫大嚷着要求
+screen	[skriːn]	n. 屏，幕；屏风\nvt. 筛；拍摄；放映；掩蔽\nvi. 拍电影\n
+screw	[skruː]	n. 螺旋；螺丝钉；吝啬鬼\nvt. 旋，拧；压榨；强迫\nvi. 转动，拧
+seal	[siːl]	n. 密封；印章；海豹；封条；标志\nvt. 密封；盖章\nvi. 猎海豹\n
+search	[sɜːrtʃ]	n. 搜寻；探究，查究\nvt. 搜索；搜寻；调查；搜查；探求\nvi. 搜寻；调查；探求\n
+secondary	[ˈsekənderi]	n. 副手；代理人\nadj. 第二的；中等的；次要的；中级的
+secret	[ˈsiːkrət]	n. 秘密；秘诀；机密\nadj. 秘密的；机密的\n
+secretary	[ˈsekrəteri]	n. 秘书；书记；部长；大臣
+section	[ˈsekʃn]	n. 截面；部分；部门；地区；章节\nvt. 把…分段；将…切片；对…进行划分\nvi. 被切割成片；被分成部分
+sector	[ˈsektər]	n. 部门；扇形，扇区；象限仪；函数尺\nvt. 把…分成扇形
+security	[sɪˈkjʊrəti]	n. 安全；保证；证券；抵押品\nadj. 安全的；保安的；保密的
+seed	[siːd]	n. 种子；根据；精液；萌芽；子孙；原由\nvt. 播种；结实；成熟；去…籽\nvi. 播种；（植物）结实\n
+seek	[siːk]	vt. 寻求；寻找；探索；搜索\nvi. 寻找；探索；搜索
+seldom	[ˈseldəm]	adv. 很少，不常
+select	[sɪˈlekt]	n. 被挑选者；精萃\nadj. 精选的；挑选出来的；极好的\nvt. 挑选；选拔\nvi. 挑选
+selfish	[ˈselfɪʃ]	adj. 自私的；利己主义的
+sell	[sel]	n. 销售；失望；推销术\nvt. 销售；推销；出卖；欺骗\nvi. 卖；出售；受欢迎；有销路\n
+semiconductor	[ˈsemikəndʌktər]	n. [电子][物] 半导体
+send	[send]	n. 上升运动\nvi. 派人；寄信\nvt. 发送，寄；派遣；使进入；发射\n
+senior	[ˈsiːniər]	n. 上司；较年长者；毕业班学生\nadj. 高级的；年长的；地位较高的；年资较深的，资格较老的\n
+sensation	[senˈseɪʃ(ə)n]	n. 感觉；轰动；感动
+sense	[sens]	n. 感觉，功能；观念；道理；理智\nvt. 感觉到；检测\n
+sensitive	[ˈsensətɪv]	adj. 敏感的；感觉的；[仪] 灵敏的；感光的；易受伤害的；易受影响的\nn. 敏感的人；有灵异能力的人
+sentence	[ˈsentəns]	n. [语][计] 句子，命题；宣判，判决\nvt. 判决，宣判
+judge	[dʒʌdʒ]	vt. 判断；审判\nn. 法官；裁判员\nvi. 审判；判决\n
+convict	[kənˈvɪkt; ˈkɑnvɪkt]	n. 罪犯\nvt. 证明…有罪；宣告…有罪
+separate	[ˈseprət]	n. .分开；抽印本\nadj. 单独的；分开的；不同的；各自的；\nvt. 使分离；使分开；使分居\nvi. 分开；隔开；分居
+sequence	[ˈsiːkwəns]	n. [数][计] 序列；顺序；续发事件\nvt. 按顺序排好
+progression	[prəˈɡreʃn]	n. 前进；连续
+series	[ˈsɪriːz]	n. 系列，连续；[电] 串联；级数；丛书
+succession	[səkˈseʃn]	n. 连续；继位；继承权；[生态] 演替
+serious	[ˈsɪriəs]	adj. 严肃的，严重的；认真的；庄重的；危急的
+servant	[ˈsɜːrvənt]	n. 仆人，佣人；公务员；雇工\n
+waiter	[ˈweɪtər]	n. 服务员，侍者
+attendant	[əˈtendənt]	n. 服务员，侍者；随员，陪从\nadj. 伴随的；侍候的
+serve	[sɜːrv]	n. 发球，轮到发球\nvi. 服役，服务；适合，足够；发球；招待，侍候\nvt. 招待，供应；为…服务；对…有用；可作…用\n
+service	[ˈsɜːrvɪs]	n. 服务，服侍；服役；仪式\nadj. 服务性的；耐用的；服现役的\nvt. 维修，检修；保养\n
+session	[ˈseʃn]	n. 会议；（法庭的）开庭；（议会等的）开会；学期；讲习会
+set	[set]	n. [数] 集合；一套；布景；[机] 装置\nadj. 固定的；规定的；固执的\nvi. (日,月)落沉；凝固；结果\nvt. 树立；点燃；点缀；\n
+settle	[ˈset(ə)l]	n. 有背长椅\nvi. 解决；定居；沉淀；下陷\nvt. 解决；安排；使…定居\n
+settlement	[ˈsetlmənt]	n. 解决，处理；[会计] 结算；沉降；殖民
+severe	[səˈvɪr]	adj. 严峻的；严厉的；剧烈的；苛刻的
+sew	[soʊ]	vt. 缝合，缝上；缝纫\nvi. 缝纫，缝
+shade	[ʃeɪd]	n. 树荫；阴影；阴凉处；遮阳物；（照片等的）明暗度；少量、些微；细微的差别\nvt. 使阴暗；使渐变；为…遮阳；使阴郁；掩盖\nvi. （颜色、色彩等）渐变\n
+shadow	[ˈʃædoʊ]	n. 阴影；影子；幽灵；庇护；隐蔽处\nadj. 影子内阁的\nvt. 遮蔽；使朦胧；尾随；预示\nvi. 渐变；变阴暗
+shake	[ʃeɪk]	n. 摇动；哆嗦\nvt. 动摇；摇动；震动；握手\nvi. 动摇；摇动；发抖
+tremble	[ˈtrembl]	n. 颤抖；战栗；摇晃\nvi. 发抖；战栗；焦虑；摇晃\nvt. 使挥动；用颤抖的声音说出
+shiver	[ˈʃɪvər]	n. 颤抖，战栗；碎片\nvi. 颤抖；哆嗦；打碎\nvt. 颤抖；打碎\n
+quiver	[ˈkwɪvər]	n. 颤抖；箭袋；震动\nvi. 颤抖；振动\nvt. 使…颤动；抖动
+vibrate	[ˈvaɪbreɪt]	vt. 使振动；使颤动\nvi. 振动；颤动；摇摆；踌躇
+shudder	[ˈʃʌdər]	n. 发抖；战栗；震动\nvi. 发抖；战栗
+shallow	[ˈʃæloʊ]	n. [地理] 浅滩\nadj. 浅的；肤浅的\nvt. 使变浅\nvi. 变浅\n
+shame	[ʃeɪm]	n. 羞耻，羞愧；憾事，带来耻辱的人\nvt. 使丢脸，使羞愧\n
+disgrace	[dɪsˈɡreɪs]	n. 耻辱；丢脸的人或事；失宠\nvt. 使……失宠；给……丢脸；使……蒙受耻辱；贬黜
+embarrassment	[ɪmˈbærəsmənt]	n. 窘迫，难堪；使人为难的人或事物；拮据
+dishonor	[dɪsˈɑːnər]	n. 拒付；不名誉；丢脸\nvt. 使蒙羞；玷辱
+share	[ʃer]	n. 份额；股份\nvt. 分享，分担；分配\nvi. 共享；分担\n
+sharp	[ʃɑːrp]	n. 尖头；骗子；内行\nadj. 急剧的；锋利的；强烈的；敏捷的；刺耳的\nvt. 磨快；把音调升高\nadv. 急剧地；锐利地；突然地\nvi. 打扮；升音演奏\n
+shave	[ʃeɪv]	vi. 剃须，剃毛\nvt. 剃，削去；修剪；切成薄片；掠\nn. 刮脸，剃胡子；修面；<口>侥幸逃过，幸免；剃刀，刮刀
+shelf	[ʃelf]	n. 架子；搁板；搁板状物；暗礁
+shell	[ʃel]	n. 壳，贝壳；炮弹；外形\nvt. 剥皮；炮轰\nvi. 剥落；设定命令行解释器的位置
+shelter	[ˈʃeltər]	n. 庇护；避难所；遮盖物\nvt. 保护；使掩蔽\nvi. 躲避，避难\n
+shield	[ʃiːld]	n. 盾；防护物；保护者\nvt. 遮蔽；包庇；避开；保卫\nvi. 防御；起保护作用\n
+shift	[ʃɪft]	n. 移动；变化；手段；轮班\nvt. 转移；改变；替换\nvi. 移动；转变；转换
+shine	[ʃaɪn]	vt. 照射，擦亮；把…的光投向；（口）通过擦拭使…变得有光泽或光\nvi. 发出光；反射光，闪耀；出类拔萃，表现突出；露出；照耀；显露；出众\nn. 光亮，光泽；好天气；擦亮；晴天；擦皮鞋；鬼把戏或诡计\n
+shoot	[ʃuːt]	n. 射击；摄影；狩猎；急流\nvt. 射击，射中；拍摄；发芽；使爆炸；给…注射\nvi. 射击；发芽；拍电影
+shortage	[ˈʃɔːrtɪdʒ]	n. 缺乏，缺少；不足
+shortly	[ˈʃɔːrtli]	adv. 立刻；简短地；唐突地
+shot	[ʃɑːt]	n. 发射；炮弹；射手；镜头\nv. 射击（shoot的过去式和过去分词）\nadj. 用尽的；破旧的；杂色的，闪光的
+should	[ʃʊd; ʃəd]	aux. 应该；就；可能；将要
+shoulder	[ˈʃoʊldər]	n. 肩，肩膀；肩部\nvi. 用肩推挤，用肩顶\nvt. 肩负，承担
+shout	[ʃaʊt]	n. 呼喊；呼叫\nvi. 呼喊；喊叫；大声说\nvt. 呼喊；大声说
+show	[ʃoʊ]	n. 显示；表演；炫耀\nvt. 显示；说明；演出；展出\nvi. 显示；说明；指示\n
+manifest	[ˈmænɪfest]	vt. 证明，表明；显示\nvi. 显示，出现\nn. 载货单，货单；旅客名单\nadj. 显然的，明显的；明白的
+shower	[ˈʃaʊər]	n. 淋浴；（倾泻般出现的）一阵，一大批；阵雨\nvt. 大量地给予；把……弄湿\nvi. 淋浴；下阵雨
+shriek	[ʃriːk]	vt. 尖声发出\nvi. 尖叫；促人注意\nn. 尖声；尖锐的响声
+shut	[ʃʌt]	n. 关闭\nadj. 关闭的；围绕的\nvi. 关上；停止营业\nvt. 关闭；停业；幽禁\n
+shy	[ʃaɪ]	n. 投掷；惊跳\nadj. 害羞的；畏缩的，胆怯的\nvi. 投；畏缩；惊退；厌恶\nvt. 投；乱掷\n
+sick	[sɪk]	adj. 厌恶的；病态的；不舒服；渴望的；恶心的 ；生病的\nn. 病人\nvt. 使狗去咬；呕吐；追击
+sideways	[ˈsaɪdweɪz]	adj. 向侧面的；一旁的\nadv. 向侧面地；向一旁
+sightseeing	[ˈsaɪtsiːɪŋ]	n. 观光；游览\nv. 观光（sightsee的ing形式）；游览\nadj. 观光的；游览的
+sign	[saɪn]	n. 迹象；符号；记号；手势；指示牌\nvt. 签署；示意\nvi. 签署；签名
+signal	[ˈsɪɡnəl]	n. 信号；暗号；导火线\nadj. 显著的；作为信号的\nvt. 标志；用信号通知；表示\nvi. 发信号\n
+signature	[ˈsɪɡnətʃər]	n. 署名；签名；信号
+significant	[sɪɡˈnɪfɪkənt]	n. 象征；有意义的事物\nadj. 重大的；有效的；有意义的；值得注意的；意味深长的
+momentous	[moʊˈmentəs]	adj. 重要的；重大的
+silence	[ˈsaɪləns]	n. 沉默；寂静；缄默；不谈；无声状态\nvt. 使沉默；使安静；压制；消除噪音\nint. 安静！；别作声！
+silent	[ˈsaɪlənt]	n. 无声电影\nadj. 沉默的；寂静的；无记载的
+silk	[sɪlk]	n. 丝绸；蚕丝；丝织物\nadj. 丝的；丝绸的；丝制的\nvi. （玉米）处于长须的阶段中\n
+silly	[ˈsɪli]	n. 傻瓜\nadj. 愚蠢的；不明事理的；没头脑的\n
+silver	[ˈsɪlvər]	n. 银；银器；银币；银质奖章；餐具；银灰色\nadj. 银的；含银的；有银色光泽的；口才流利的；第二十五周年的婚姻\nvt. 镀银；使有银色光泽\nvi. 变成银色\n
+similar	[ˈsɪmələr]	n. 类似物\nadj. 相似的
+similarity	[ˌsɪməˈlærəti]	n. 类似；相似点
+likeness	[ˈlaɪknəs]	n. 相似，相像；样子，肖像；照片，画像；相似物
+similarly	[ˈsɪmələrli]	adv. 同样地；类似于
+simple	[ˈsɪmpl]	n. 笨蛋；愚蠢的行为；出身低微者\nadj. 简单的；单纯的；天真的\n
+easy	[ˈiːzi]	adj. 容易的；舒适的\nvt. 发出停划命令\nadv. 不费力地，从容地\nvi. 停止划桨
+simplify	[ˈsɪmplɪfaɪ]	vt. 简化；使单纯；使简易
+simulate	[ˈsɪmjuleɪt]	adj. 模仿的；假装的\nvt. 模仿；假装；冒充
+sincere	[sɪnˈsɪr]	adj. 真诚的；诚挚的；真实的
+single	[ˈsɪŋɡl]	n. 一个；单打；单程票\nadj. 单一的；单身的；单程的\nvt. 选出\nvi. 击出一垒安打
+singular	[ˈsɪŋɡjələr]	n. 单数\nadj. 单数的；单一的；非凡的；异常的
+sink	[sɪŋk]	n. 水槽；洗涤槽；污水坑\nvi. 下沉；消沉；渗透\nvt. 使下沉；挖掘；使低落\n
+site	[saɪt]	n. 地点；位置；场所\nvt. 设置；为…选址
+size	[saɪz]	n. 大小；尺寸\nadj. 一定尺寸的\nvt. 依大小排列\nvi. 可比拟
+sketch	[sketʃ]	n. 素描；略图；梗概\nvt. 画素描或速写\nvi. 画素描或速写\n
+skill	[skɪl]	n. 技能，技巧；本领，技术\n
+skilled	[skɪld]	adj. 熟练的；有技能的；需要技能的
+skillful	[ˈskɪlfl]	adj. 熟练的；巧妙的
+slam	[slæm]	n. 猛击；砰然声\nvi. 砰地关上；猛力抨击\nvt. 砰地关上；猛力抨击\n
+slave	[sleɪv]	n. 奴隶；从动装置\nvi. 苦干；拼命工作\n
+slavery	[ˈsleɪvəri]	n. 奴役；奴隶制度；奴隶身份
+sleeve	[sliːv]	n. [机] 套筒，[机] 套管；袖子，[服装] 袖套\nvt. 给……装袖子；给……装套筒
+slender	[ˈslendər]	adj. 细长的；苗条的；微薄的
+slide	[slaɪd]	n. 滑动；幻灯片；滑梯；雪崩\nvt. 滑动；使滑动；悄悄地迅速放置\nvi. 滑动；滑落；不知不觉陷入
+slight	[slaɪt]	n. 怠慢；轻蔑\nadj. 轻微的，少量的；脆弱的；细长的；不重要的\nvt. 轻视，忽略；怠慢
+slip	[slɪp]	n. 滑，滑倒；片，纸片；错误；下跌；事故\nabbr. 串行线路接口协议，是旧式的协议（Serial Line Interface Protocol）\nadj. 滑动的；有活结的；活络的\nvt. 使滑动；滑过；摆脱；塞入；闪开\nvi. 滑动；滑倒；犯错；失足；减退\n
+slippery	[ˈslɪpəri]	adj. 滑的；狡猾的；不稳定的
+slit	[slɪt]	n. 裂缝；投币口\nvt. 撕裂；使有狭缝\nvi. 纵裂
+slope	[sloʊp]	n. 斜坡；倾斜；斜率；扛枪姿势\nvt. 倾斜；使倾斜；扛\nvi. 倾斜；逃走
+smell	[smel]	n. 气味，嗅觉；臭味\nvt. 嗅，闻；察觉到；发出…的气味\nvi. 嗅，闻；有…气味
+smooth	[smuːð]	n. 平滑部分；一块平地\nadj. 顺利的；光滑的；平稳的\nvt. 使光滑；消除（障碍等）；使优雅；缓和\nadv. 光滑地；平稳地；流畅地\nvi. 变平静；变平滑
+so	[soʊ]	conj. 所以；因此\nadv. 如此，这么；确是如此\npron. 这样\n
+soak	[soʊk]	n. 浸；湿透；大雨\nvi. 浸泡；渗透\nvt. 吸收，吸入；沉浸在（工作或学习中）；使……上下湿透
+soar	[sɔːr]	n. 高飞；高涨\nvi. 高飞；高耸；往上飞舞\n
+so-called	[ˌsoʊ ˈkɔːld]	adj. 所谓的；号称的
+sociologist	[ˌsoʊsiˈɑːlədʒɪst]	n. 社会学家
+sock	[sɑːk]	vt. 重击；给……穿袜\nn. 短袜；一击\nadv. 正着地；不偏不倚地\nadj. 非常成功的\n
+socks	[sɑːks]	n. 袜子（sock的复数）
+stocking	[ˈstɑːkɪŋ]	n. 长袜\n
+soda	[ˈsoʊdə]	n. 苏打；碳酸水\n
+soft	[sɔːft]	n. 柔性；柔软的东西；柔软部分\nadj. 软的，柔软的；温柔的，温和的；软弱的；笨的\nadv. 柔软地；温和地
+sole	[soʊl]	n. 鞋底；脚底；基础；鳎目鱼\nadj. 唯一的；单独的；仅有的\nvt. 触底；上鞋底\n
+solemn	[ˈsɑːləm]	adj. 庄严的，严肃的；隆重的，郑重的
+solid	[ˈsɑːlɪd]	n. 固体；立方体\nadj. 固体的；可靠的；立体的；结实的；一致的\n
+solution	[səˈluːʃn]	n. 解决方案；溶液；溶解；解答
+solve	[sɑːlv]	vt. 解决；解答；溶解\nvi. 作解答
+some	[sʌm; səm]	adj. 一些；某个；大约；相当多的\npron. 一些；若干；其中的一部分；（数量不确切时用）有些人\nadv. 非常；相当；<美>稍微
+somebody	[ˈsʌmbədi]	n. 大人物；重要人物\npron. 有人；某人
+somehow	[ˈsʌmhaʊ]	adv. 以某种方法；莫名其妙地
+sometime	[ˈsʌmtaɪm]	adj. 以前的；某一时间的\nadv. 改天；来日；在某一时候
+somewhat	[ˈsʌmwʌt]	n. 几分；某物\nadv. 有点；多少；几分；稍微
+somewhere	[ˈsʌmwer]	n. 某个地方\nadv. 在某处；到某处
+soon	[suːn]	adv. 快；不久，一会儿；立刻；宁愿
+sophisticated	[səˈfɪstɪkeɪtɪd]	adj. 复杂的；精致的；久经世故的；富有经验的\nv. 使变得世故；使迷惑；篡改（sophisticate的过去分词形式）
+sorrow	[ˈsɑːroʊ]	n. 悲伤；懊悔；伤心事\nvt. 为…悲痛\nvi. 懊悔；遗憾；感到悲伤
+sort	[sɔːrt]	n. 种类；方式；品质\nvt. 将…分类；将…排序；挑选出某物\nvi. 分类；协调；交往
+soul	[soʊl]	n. 灵魂；心灵；精神；鬼魂\nadj. 美国黑人文化的\n
+ghost	[ɡoʊst]	n. 鬼，幽灵\nvt. 作祟于；替…捉刀；为人代笔\nvi. 替人代笔
+spirit	[ˈspɪrɪt]	n. 精神；心灵；情绪；志气；烈酒\nvt. 鼓励；鼓舞；诱拐
+sour	[ˈsaʊər]	n. 酸味；苦事\nadj. 酸的；发酵的；刺耳的；酸臭的；讨厌的\nvt. 使变酸；使失望\nvi. 发酵；变酸；厌烦\n
+source	[sɔːrs]	n. 来源；水源；原始资料\n
+sow	[soʊ]	n. 母猪\nvt. 播种；散布；使密布\nvi. 播种\n
+space	[speɪs]	n. 空间；太空；距离\nvt. 隔开\nvi. 留间隔
+spacecraft	[ˈspeɪskræft]	n. [航] 宇宙飞船，航天器
+spade	[speɪd]	n. 铁锹，铲子\nvt. 铲；把……弄实抹平\nvi. 铲\n
+span	[spæn]	n. 跨度，跨距；范围\nvt. 跨越；持续；以手指测量\n
+spare	[sper]	n. 剩余；备用零件\nvt. 节约，吝惜；饶恕；分出，分让\nadj. 多余的；瘦的；少量的\nvi. 饶恕，宽恕；节约
+spark	[spɑːrk]	n. 火花；朝气；闪光\nvt. 发动；鼓舞；求婚\nvi. 闪烁；发火花；求婚\n
+especial	[ɪˈspeʃl]	adj. 特殊的，特别的\n
+exceptional	[ɪkˈsepʃənl]	n. 超常的学生\nadj. 异常的，例外的
+specially	[ˈspeʃəli]	adv. 特别地；专门地
+specialist	[ˈspeʃəlɪst]	n. 专家；专门医师\nadj. 专家的；专业的
+specialize	[ˈspeʃəlaɪz]	vi. 专门从事；详细说明；特化\nvt. 使专门化；使适应特殊情况；详细说明
+specify	[ˈspesɪfaɪ]	vt. 指定；详细说明；列举；把…列入说明书
+specimen	[ˈspesɪmən]	n. 样品，样本；标本
+speech	[spiːtʃ]	n. 演讲；讲话；[语] 语音；演说
+speed	[spiːd]	n. 速度，速率；迅速，快速；昌盛，繁荣\nvt. 加快…的速度；使成功，使繁荣\nvi. 超速，加速；加速，迅速前行；兴隆\n
+spend	[spend]	n. 预算\nvt. 度过，消磨（时光）；花费；浪费；用尽\nvi. 花钱；用尽，耗尽
+sphere	[sfɪr]	n. 范围；球体\nadj. 球体的\nvt. 包围；放入球内；使…成球形
+spill	[spɪl]	n. 溢出，溅出；溢出量；摔下；小塞子\nvi. 溢出，流出；摔下；涌流\nvt. 使溢出，使流出；使摔下\n
+spit	[spɪt]	n. 唾液\nvi. 吐痰；吐口水；发出劈啪声\nvt. 吐，吐出；发出；发射
+splendid	[ˈsplendɪd]	adj. 辉煌的；灿烂的；极好的；杰出的
+gorgeous	[ˈɡɔːrdʒəs]	adj. 华丽的，灿烂的；极好的
+glorious	[ˈɡlɔːriəs]	adj. 光荣的；辉煌的；极好的
+superb	[suːˈpɜːrb]	adj. 极好的；华丽的；宏伟的\n
+split	[splɪt]	n. 劈开；裂缝\nadj. 劈开的\nvt. 分离；使分离；劈开；离开；分解\nvi. 离开；被劈开；断绝关系\n
+spoil	[spɔɪl]	n. 次品；奖品\nvt. 溺爱；糟蹋；破坏；掠夺\nvi. 掠夺；变坏；腐败
+indulge	[ɪnˈdʌldʒ]	vi. 沉溺；满足；放任\nvt. 满足；纵容；使高兴；使沉迷于…
+sponsor	[ˈspɑːnsər]	n. 赞助者；主办者；保证人\nvt. 赞助；发起
+sportsman	[ˈspɔːrtsmən]	n. 运动员；运动家；冒险家\n
+spray	[spreɪ]	n. 喷雾；喷雾器；水沫\nvt. 喷射\nvi. 喷\n
+spread	[spred]	n. 传播；伸展\nadj. 伸展的\nvt. 传播，散布；展开；伸展；铺开\nvi. 传播；伸展
+spring	[sprɪŋ]	n. 春天；弹簧；泉水；活力；跳跃\nadj. 春天的\nvt. 使跳起；使爆炸；突然提出；使弹开\nvi. 生长；涌出；跃出；裂开\n
+spur	[spɜːr]	n. 鼓舞，刺激；马刺；山坡\nvt. 激励，鞭策；给…装踢马刺\nvi. 骑马疾驰；给予刺激\n
+square	[skwer]	n. 平方；广场；正方形\nadj. 平方的；正方形的；直角的；正直的\nvt. 使成方形；与…一致\nvi. 一致；成方形\nadv. 成直角地
+squeeze	[skwiːz]	n. 压榨；紧握；拥挤；佣金\nvt. 挤；紧握；勒索\nvi. 压榨
+stability	[stəˈbɪləti]	n. 稳定性；坚定，恒心
+stabilize	[ˈsteɪbəlaɪz]	vt. 使稳固，使安定\nvi. 稳定，安定
+stabilise	[ˈsteɪbəlaɪz]	vt. 使…坚固；使…安定；装稳定器（等于stablize）\nvi. 稳定；安定
+stable	[ˈsteɪbl]	n. 马厩；牛棚\nadj. 稳定的；牢固的；坚定的\nvt. 赶入马房\nvi. 被关在马厩\n
+staff	[stæf]	n. 职员；参谋；棒；支撑\nadj. 职员的；行政工作的\nvt. 供给人员；给…配备职员\nvi. 雇用工作人员\n
+stage	[steɪdʒ]	n. 阶段；舞台；戏剧；驿站\nvt. 举行；上演；筹划\nvi. 举行；适于上演；乘驿车旅行\n
+stagger	[ˈstæɡər]	n. 蹒跚；交错安排\nvt. 蹒跚；使交错；使犹豫\nadj. 交错的；错开的\nvi. 蹒跚；犹豫
+stain	[steɪn]	n. 污点；瑕疵；着色剂\nvt. 沾污；败坏；给…着色\nvi. 污染；被沾污；被染污\n
+stale	[steɪl]	n. 尿\nadj. 陈腐的；不新鲜的\nvt. 使变旧；变得不新鲜\nvi. 变陈旧；撒尿；变得不新鲜\n
+stamp	[stæmp]	n. 邮票；印记；标志；跺脚\nvt. 铭记；标出；盖章于…；贴邮票于…；用脚踩踏\nvi. 跺脚；捣碎；毁掉\n
+stand	[stænd]	n. 站立；立场；看台；停止\nvi. 站立；位于；停滞\nvt. 使站立；忍受；抵抗
+tolerate	[ˈtɑːləreɪt]	vt. 忍受；默许；宽恕
+suffer	[ˈsʌfər]	vi. 遭受，忍受；受痛苦；经验；受损害\nvt. 遭受；忍受；经历\n
+standard	[ˈstændərd]	n. 标准；水准；旗；度量衡标准\nadj. 标准的；合规格的；公认为优秀的\n
+criterion	[kraɪˈtɪriən]	n. （批评判断的）标准；准则；规范；准据
+measure	[ˈmeʒər]	n. 测量；措施；程度；尺寸\nvt. 测量；估量；权衡\nvi. 测量；估量
+standardization	[ˌstændərdəˈzeɪʃn]	n. 标准化；[数] 规格化；校准
+standpoint	[ˈstændpɔɪnt]	n. 立场；观点
+starvation	[stɑːrˈveɪʃn]	n. 饿死；挨饿；绝食
+starve	[stɑːrv]	vi. 饿死；挨饿；渴望\nvt. 使饿死；使挨饿
+static	[ˈstætɪk]	n. 静电；静电干扰\nadj. 静态的；静电的；静力的
+station	[ˈsteɪʃn]	n. 车站；驻地；地位；身份\nvt. 配置；安置；驻扎
+terminal	[ˈtɜːrmɪn(ə)l]	n. 末端；终点；终端机；极限\nadj. 末端的；终点的；晚期的
+statistical	[stəˈtɪstɪkl]	adj. 统计的；统计学的
+statistics	[stəˈtɪstɪks]	n. 统计；统计学；[统计] 统计资料
+statue	[ˈstætʃuː]	n. 雕像，塑像\nvt. 以雕像装饰
+steady	[ˈstedi]	n. 关系固定的情侣；固定支架\nadj. 稳定的；不变的；沉着的\nvt. 使稳定；稳固；使坚定\nadv. 稳定地；稳固地\nvi. 稳固
+steal	[stiːl]	n. 偷窃；便宜货；偷垒；断球\nvt. 剽窃；偷偷地做；偷窃\nvi. 窃取；偷偷地行动；偷垒
+steam	[stiːm]	n. 蒸汽；精力\nadj. 蒸汽的\nvt. 蒸，散发；用蒸汽处理\nvi. 蒸，冒水汽
+vapour	[ˈveɪpər]	n. 蒸气（等于vapor）；水蒸气
+steamer	[ˈstiːmər]	n. 轮船；蒸汽机；蒸笼
+steel	[stiːl]	n. 钢铁；钢制品；坚固\nadj. 钢制的；钢铁业的；坚强的\nvt. 钢化；使冷酷\n
+steep	[stiːp]	n. 峭壁；浸渍\nadj. 陡峭的；不合理的；夸大的；急剧升降的\nvt. 泡；浸；使…充满\nvi. 泡；沉浸
+steer	[stɪr]	vt. 控制，引导；驾驶\nvi. 驾驶，掌舵；行驶\nn. 阉牛\n
+stem	[stem]	n. 干；茎；船首；血统\nvt. 阻止；除去…的茎；给…装柄\nvi. 阻止；起源于某事物；逆行
+step	[step]	n. 步，脚步；步骤；步伐；梯级\nvt. 走，迈步\nvi. 踏，踩；走
+stick	[stɪk]	n. 棍；手杖；呆头呆脑的人\nvi. 坚持；伸出；粘住\nvt. 刺，戳；伸出；粘贴\n
+glue	[ɡluː]	n. 胶；各种胶合物\nvt. 粘合；似胶般固着于
+cling	[klɪŋ]	vi. 坚持，墨守；紧贴；附着
+cohere	[koʊˈhɪr]	vi. 凝聚；连贯；粘着；一致
+sticky	[ˈstɪki]	adj. 粘的；粘性的
+stiff	[stɪf]	adj. 呆板的；坚硬的；严厉的；拘谨的\nadv. 僵硬地；彻底地\nn. 死尸；令人讨厌者；流通票据；劳动者\nvt. 诈骗；失信
+still	[stɪl]	conj. 仍然；但是；尽管如此\nn. 寂静；剧照；蒸馏室\nadj. 静止的，不动的；寂静的，平静的；不起泡的\nadv. 仍然；更；静止地\nvt. 蒸馏；使…静止；使…平静下来\nvi. 静止；平静；蒸馏\n
+yet	[jet]	conj. 但是；然而\nadv. 还；但是；已经\n
+stimulate	[ˈstɪmjuleɪt]	vi. 起刺激作用；起促进作用\nvt. 刺激；鼓舞，激励
+sting	[stɪŋ]	n. 刺痛；讽刺，刺激；刺毛\nvt. 刺；驱使；使…苦恼；使…疼痛\nvi. 刺痛；被刺痛；感到剧痛\n
+stir	[stɜːr]	n. 搅拌；轰动\nvi. 搅动；传播；走动\nvt. 搅拌；激起；惹起
+stitch	[stɪtʃ]	n. 针脚，线迹；一针\nvt. 缝，缝合\nvi. 缝，缝合
+stock	[stɑːk]	n. 股份，股票；库存；血统；树干；家畜\nadj. 存货的，常备的；平凡的\nvt. 进货；备有；装把手于…\nvi. 囤积；办货；出新芽\n
+stomach	[ˈstʌmək]	n. 胃；腹部；胃口\nvt. 忍受；吃下\nvi. 忍受
+storage	[ˈstɔːrɪdʒ]	n. 存储；仓库；贮藏所
+store	[stɔːr]	n. 商店；储备，贮藏；仓库\nvt. 贮藏，储存\n
+storey	[ˈstɔːri]	n. [建] 楼层；叠架的一层\n
+storm	[stɔːrm]	n. 暴风雨；大动荡\nvt. 猛攻；怒骂\nvi. 起风暴；横冲直撞；狂怒咆哮\n
+hurricane	[ˈhɜːrəkeɪn]	n. 飓风，暴风
+typhoon	[taɪˈfuːn]	n. [气象] 台风
+stove	[stoʊv]	n. 火炉；窑；温室\nvt. 用火炉烤\n
+straight	[streɪt]	n. 直；直线；直男，直女，异性恋者\nadj. 直的；连续的；笔直的；正直的；整齐的；异性恋的\nadv. 直接地；不断地；立即；坦率地\n
+strain	[streɪn]	n. 张力；拉紧；负担；扭伤；血缘\nvt. 拉紧；滥用；滤去；竭力\nvi. 拉紧；尽力\nn. （植物、动物的）品种；种类
+stress	[stres]	n. 压力；强调；紧张；重要性；重读\nvt. 强调；使紧张；加压力于；用重音读\n
+tension	[ˈtenʃn]	n. 张力，拉力；紧张，不安；电压\nvt. 使紧张；使拉紧
+strange	[streɪndʒ]	adj. 奇怪的；陌生的；外行的\nadv. 奇怪地；陌生地，冷淡地\n
+stranger	[ˈstreɪndʒər]	n. 陌生人；外地人；局外人\n
+strategic	[strəˈtiːdʒɪk]	adj. 战略上的，战略的
+strategy	[ˈstrætədʒi]	n. 战略，策略
+straw	[strɔː]	n. 稻草；吸管；一文不值的东西\nadj. 稻草的；无价值的\n
+stream	[striːm]	n. 溪流；流动；潮流；光线\nvt. 流出；涌出；使飘动\nvi. 流；涌进；飘扬
+strengthen	[ˈstreŋθn]	vt. 加强；巩固\nvi. 变强；变坚挺
+stretch	[stretʃ]	vt. 伸展,张开；（大量地）使用，消耗（金钱，时间）；使竭尽所能；使全力以赴；\nn. 伸展，延伸\nvi. 伸展；足够买（或支付）
+strike	[straɪk]	n. 罢工；打击；殴打\nvi. 打，打击；罢工；敲，敲击；抓；打动；穿透\nvt. 打，击；罢工；撞击，冲击；侵袭；打动；到达\n
+striking	[ˈstraɪkɪŋ]	v. 打（strike的ing形式）\nadj. 显著的，突出的，惊人的；打击的；罢工的
+string	[strɪŋ]	n. 线，弦，细绳；一串，一行
+rope	[roʊp]	n. 绳，绳索\nvt. 捆，绑\nvi. 拧成绳状\n
+line	[laɪn]	n. 路线，航线；排；绳\nvt. 排成一行；划线于；以线条标示；使…起皱纹\nvi. 排队；站成一排\n
+cord	[kɔːrd]	n. 绳索；束缚\nvt. 用绳子捆绑\n
+thread	[θred]	n. 线；螺纹；思路；衣服；线状物；玻璃纤维；路线\nvt. 穿过；穿线于；使交织\nvi. 通过；穿透过
+wire	[ˈwaɪər]	n. 电线；金属丝；电报\nvt. 拍电报；给…装电线\nvi. 打电报\n
+strip	[strɪp]	n. 带；条状；脱衣舞\nvt. 剥夺；剥去；脱去衣服\nvi. 脱去衣服
+stripe	[straɪp]	n. 条纹，斑纹；种类\nvt. 加条纹于…
+stroke	[stroʊk]	n. （游泳或划船的）划；中风；（打、击等的）一下；冲程；（成功的）举动；尝试；轻抚\nvt. （用笔等）画；轻抚；轻挪；敲击；划尾桨；划掉；（打字时）击打键盘\nvi. 击球；作尾桨手，指挥划桨；（打字时）击打键盘
+stubborn	[ˈstʌbərn]	adj. 顽固的；顽强的；难处理的
+study	[ˈstʌdi]	n. 学习，研究；课题；书房；学问\nvt. 学习；考虑；攻读；细察\nvi. 研究；用功\n
+consider	[kənˈsɪdər]	vi. 考虑；认为；细想\nvt. 考虑；认为；考虑到；细想
+ponder	[ˈpɑːndər]	vi. 考虑；沉思\nvt. 仔细考虑；衡量\n
+weigh	[weɪ]	n. 权衡；称重量\nvt. 权衡；考虑；称…重量\nvi. 重量为…；具有重要性；成为…的重荷；起锚
+stuff	[stʌf]	n. 东西；材料；填充物；素材资料\nvt. 塞满；填塞；让吃饱\nvi. 吃得过多
+stupid	[ˈstuːpɪd]	n. 傻瓜，笨蛋\nadj. 愚蠢的；麻木的；乏味的
+style	[staɪl]	n. 风格；时尚；类型；字体\nvt. 设计；称呼；使合潮流\nvi. 设计式样；用刻刀作装饰画\n
+subject	[ˈsʌbdʒɪkt; ˈsʌbdʒekt]	n. 主题；科目；[语] 主语；国民\nadj. 服从的；易患…的；受制于…的\nvt. 使…隶属；使屈从于…
+submarine	[ˌsʌbməˈriːn; ˈsʌbməriːn]	n. 潜水艇；海底生物\nadj. 海底的；水下的\nvt. 用潜水艇攻击\nvi. 在下疾行；在下滑动
+submerge	[səbˈmɜːrdʒ]	vt. 淹没；把…浸入；沉浸\nvi. 淹没；潜入水中；湮没
+submit	[səbˈmɪt]	vi. 提交；服从\nvt. 使服从；主张；呈递
+yield	[jiːld]	n. 产量；收益\nvt. 屈服；出产，产生；放弃\nvi. 屈服，投降
+surrender	[səˈrendər]	n. 投降；放弃；交出；屈服\nvt. 使投降；放弃；交出；听任\nvi. 投降；屈服；自首
+subordinate	[səˈbɔːrdɪnət; səˈbɔːrdɪneɪt]	n. 下属，下级；部属，属下\nadj. 从属的；次要的\nvt. 使……居下位；使……服从
+subsequent	[ˈsʌbsɪkwənt]	adj. 后来的，随后的
+substance	[ˈsʌbstəns]	n. 物质；实质；资产；主旨
+substantial	[səbˈstænʃl]	n. 本质；重要材料\nadj. 大量的；实质的；内容充实的
+subtract	[səbˈtrækt]	vt. 减去；扣掉
+suburb	[ˈsʌbɜːrb]	n. 郊区；边缘
+subway	[ˈsʌbweɪ]	n. 地铁；地道\nvi. 乘地铁
+succeed	[səkˈsiːd]	vi. 成功；继承；继任；兴旺\nvt. 继承；接替；继…之后
+such	[sʌtʃ]	adj. 这样的，如此的\n
+suck	[sʌk]	n. 吮吸\nvt. 吸吮；吸取\nvi. 吸吮；糟糕；巴结
+sudden	[ˈsʌdn]	n. 突然发生的事\nadj. 突然的，意外的；快速的
+suffering	[ˈsʌfərɪŋ]	n. 受难；苦楚\nv. 受苦；蒙受（suffer的ing形式）\nadj. 受苦的；患病的
+suicide	[ˈsuːɪsaɪd]	n. 自杀；自杀行为；自杀者\nadj. 自杀的\nvt. 自杀\nvi. 自杀
+summarize	[ˈsʌməraɪz]	vt. 总结；概述\nvi. 作总结；作概括
+summary	[ˈsʌməri]	n. 概要，摘要，总结\nadj. 简易的；扼要的
+summit	[ˈsʌmɪt]	n. 顶点；最高级会议；最高阶层\nadj. 最高级的；政府首脑的
+climax	[ˈklaɪmæks]	n. 高潮；顶点；层进法；极点
+top	[tɑːp]	n. 顶部，顶端；上部；首席；陀螺\nadj. 最高的，顶上的；头等的\nvt. 超越，超过；给…加盖；达到…的顶端\nvi. 高出，超越；结束；达到顶点\n
+super	[ˈsuːpər]	n. 特级品，特大号；临时雇员\nadj. 特级的；极好的\n
+superficial	[ˌsuːpərˈfɪʃl]	adj. 表面的；肤浅的 ；表面文章的；外表的；（人）浅薄的
+superior	[suːˈpɪriər]	n. 上级，长官；优胜者，高手；长者\nadj. 上级的；优秀的，出众的；高傲的
+supplement	[ˈsʌplɪmənt]	vt. 增补，补充\nn. 增补，补充；补充物；增刊，副刊
+support	[səˈpɔːrt]	n. 支持，维持；支援，供养；支持者，支撑物\nvt. 支持，支撑，支援；扶持，帮助；赡养，供养
+suppose	[səˈpoʊz]	conj. 假使…结果会怎样\nvt. 假设；认为；让（虚拟语气）；推想\nvi. 猜想；料想
+supreme	[suːˈpriːm]	n. 至高；霸权\nadj. 最高的；至高的；最重要的
+sure	[ʃʊr]	adj. 确信的；可靠的；必定的\nadv. 当然；的确\n
+certain	[ˈsɜːrtn]	adj. 某一；必然的；确信；无疑的；有把握的\npron. 某些；某几个\n
+definite	[ˈdefɪnət]	adj. 一定的；确切的
+surface	[ˈsɜːrfɪs]	n. 表面；表层；外观\nadj. 表面的，肤浅的\nvt. 使浮出水面；使成平面\nvi. 浮出水面\n
+surgeon	[ˈsɜːrdʒən]	n. 外科医生\n
+surgery	[ˈsɜːrdʒəri]	n. 外科；外科手术；手术室；诊疗室
+surpass	[sərˈpæs]	vt. 超越；胜过，优于；非…所能办到或理解
+excel	[ɪkˈsel]	vt. 超过；擅长\nvi. (在某方面)胜过(或超过)别人
+exceed	[ɪkˈsiːd]	vt. 超过；胜过\nvi. 超过其他
+surprise	[sərˈpraɪz]	n. 惊奇，诧异；突然袭击\nadj. 令人惊讶的\nvt. 使惊奇；奇袭
+surround	[səˈraʊnd]	n. 围绕物\nvt. 围绕；包围\nadj. 环绕立体声的
+surroundings	[səˈraʊndɪŋz]	n. 环境；周围的事物
+survey	[ˈsɜːrveɪ]	n. 调查；测量；审视；纵览\nvt. 调查；勘测；俯瞰\nvi. 测量土地
+survival	[sərˈvaɪvl]	n. 幸存，残存；幸存者，残存物
+survive	[sərˈvaɪv]	vi. 幸存；活下来\nvt. 幸存；生还；幸免于；比...活得长
+suspect	[səˈspekt]	n. 嫌疑犯\nadj. 可疑的；不可信的\nvi. 怀疑；猜想\nvt. 怀疑；猜想
+suspend	[səˈspend]	vt. 延缓，推迟；使暂停；使悬浮\nvi. 悬浮；禁赛
+suspicion	[səˈspɪʃn]	n. 怀疑；嫌疑；疑心；一点儿\nvt. 怀疑
+suspicious	[səˈspɪʃəs]	adj. 可疑的；怀疑的；多疑的
+sustain	[səˈsteɪn]	vt. 维持；支撑，承担；忍受；供养；证实
+sustainable	[səˈsteɪnəb(ə)l]	adj. 可以忍受的；足可支撑的；养得起的；可持续的
+swallow	[ˈswɑːloʊ]	n. 燕子；一次吞咽的量\nvt. 忍受；吞没\nvi. 吞下；咽下\n
+swear	[swer]	n. 宣誓；诅咒\nvt. 发誓；咒骂\nvi. 发誓，宣誓；诅咒
+sweep	[swiːp]	n. 打扫，扫除；范围；全胜\nvt. 扫除；猛拉；掸去\nvi. 扫，打扫；席卷；扫视；袭击
+sweet	[swiːt]	n. 糖果；乐趣；芳香；宝贝\nadj. 甜的；悦耳的；芳香的；亲切的\n（俚）酷毙了\n
+swift	[swɪft]	n. 褐雨燕\nadj. 快的；迅速的；敏捷的；立刻的\nadv. 迅速地\nn. 苹果公司开创的新款编程语言，应用于iOS 8及以上的应用程序
+swing	[swɪŋ]	n. 摇摆；摆动；秋千；音律；涨落\nadj. 旋转的；悬挂的；强节奏爵士音乐的\nvt. 使旋转；挥舞；悬挂\nvi. 摇摆；转向；悬挂；大摇大摆地行走\n
+switch	[swɪtʃ]	n. 开关；转换；鞭子\nvi. 转换；抽打；换防\nvt. 转换；用鞭子等抽打
+sword	[sɔːrd]	n. 刀，剑；武力，战争\n
+symbol	[ˈsɪmbl]	n. 象征；符号；标志
+mark	[mɑːrk]	n. 标志；马克；符号；痕迹；分数\nvi. 作记号\nvt. .标志；做标记于；打分数\nn. . 标志；做标记于；打分数
+token	[ˈtoʊkən]	n. 表征；代币；记号\nadj. 象征的；表意的；作为对某事的保证的\nvt. 象征；代表
+sympathetic	[ˌsɪmpəˈθetɪk]	n. 交感神经；容易感受的人\nadj. 同情的；交感神经的；共鸣的；赞同的；和谐的；合意的
+sympathize	[ˈsɪmpəθaɪz]	vi. 同情，怜悯；支持
+sympathy	[ˈsɪmpəθi]	n. 同情；慰问；赞同
+systematic	[ˌsɪstəˈmætɪk]	adj. 系统的；体系的；有系统的；[图情] 分类的；一贯的，惯常的
+tackle	[ˈtækl]	n. 滑车；装备；用具；扭倒\nvi. 扭倒；拦截抢球\nvt. 处理；抓住；固定；与…交涉
+tail	[teɪl]	n. 尾巴；踪迹；辫子；燕尾服\nadj. 从后面而来的；尾部的\nvt. 尾随；装上尾巴\nvi. 跟踪；变少或缩小
+tailor	[ˈteɪlər]	n. 裁缝\nvt. 剪裁；使合适\nvi. 做裁缝\n
+grab	[ɡræb]	n. 攫取；霸占；夺取之物\nvt. 攫取；霸占；将…深深吸引\nvi. 攫取；夺取
+grip	[ɡrɪp]	n. 紧握；柄；支配；握拍方式；拍柄绷带\nvt. 紧握；夹紧\nvi. 抓住\n
+tale	[teɪl]	n. 故事；传说；叙述；流言蜚语\n
+talent	[ˈtælənt]	n. 才能；天才；天资
+tame	[teɪm]	adj. 驯服的；平淡的；乏味的；顺从的\nvt. 驯养；使变得平淡；制服\nvi. 变得驯服\n
+tank	[tæŋk]	n. 坦克；水槽；池塘\nvt. 把…贮放在柜内；打败\nvi. 乘坦克行进\n
+tap	[tæp]	n. 水龙头；轻打\nvt. 轻敲；轻打；装上嘴子\nvi. 轻拍；轻击；轻叩\nvt. 采用，利用
+target	[ˈtɑːrɡɪt]	n. 目标；靶子\nvt. 把……作为目标；规定……的指标；瞄准某物\n
+taste	[teɪst]	n. 味道；品味；审美\nvt. 尝；体验\nvi. 尝起来；有…的味道\n
+tax	[tæks]	n. 税金；重负\nvt. 向…课税；使负重担\n
+tax-payer		纳税人
+teach	[tiːtʃ]	vt. 教；教授；教导\nvi. 教授；讲授；当老师\n
+tear	[ter]	vi. 流泪, 撕破\nn. 眼泪, （撕破的）洞或裂缝, 撕扯\nvt. 撕掉, 扯下, 扰乱\n
+technical	[ˈteknɪkl]	adj. 工艺的，科技的；技术上的；专门的
+technician	[tekˈnɪʃn]	n. 技师，技术员；技巧纯熟的人
+technique	[tekˈniːk]	n. 技巧，技术；手法
+technology	[tekˈnɑːlədʒi]	n. 技术；工艺；术语
+teenage	[ˈtiːneɪdʒ]	n. 青少年时期\nadj. 青少年的；十几岁的
+teenager	[ˈtiːneɪdʒər]	n. 十几岁的青少年；十三岁到十九岁的少年
+tedious	[ˈtiːdiəs]	adj. 沉闷的；冗长乏味的
+telegram	[ˈtelɪɡræm]	n. 电报\nvt. 用电报发送\nvi. 发电报
+telescope	[ˈtelɪskoʊp]	n. 望远镜；缩叠式旅行袋\nvi. 套叠；变短\nvt. 压缩；使套叠
+temper	[ˈtempər]	n. 脾气；（钢等）回火；性情；倾向\nvt. 使回火；锻炼；调和；使缓和\nvi. 回火；调和
+nature	[ˈneɪtʃər]	n. 自然；性质；本性；种类\n
+personality	[ˌpɜːrsəˈnæləti]	n. 个性；品格；名人
+temple	[ˈtempl]	n. 庙宇；寺院；神殿；太阳穴\n
+temperature	[ˈtemprətʃər; ˈtemprətʃʊr]	n. 温度；体温；气温；发烧
+temporary	[ˈtempəreri]	n. 临时工，临时雇员\nadj. 暂时的，临时的
+tempt	[tempt]	vt. 诱惑；引起；冒…的风险；使感兴趣
+tend	[tend]	vt. 照料，照管\nvi. 趋向，倾向；照料，照顾
+tendency	[ˈtendənsi]	n. 倾向，趋势；癖好
+tender	[ˈtendər]	n. 偿付，清偿；看管人；小船\nadj. 温柔的；柔软的；脆弱的；幼稚的；难对付的\nvt. 提供，偿还；使…变嫩；使…变柔软\nvi. 投标；变柔软
+tense	[tens]	n. 时态\nadj. 紧张的；拉紧的\nvt. 变得紧张；使拉紧\nvi. 拉紧，变得紧张
+tent	[tent]	n. 帐篷；住处；帷幕\nvt. 用帐篷遮盖；使在帐篷里住宿\nvi. 住帐蓬；暂时居住\n
+term	[tɜːrm]	n. 术语；学期；期限；条款；(代数式等的)项\nvt. 把…叫做\n
+semester	[sɪˈmestər]	n. 学期；半年
+territory	[ˈterətɔːri]	n. 领土，领域；范围；地域；版图
+terror	[ˈterər]	n. 恐怖；恐怖行动；恐怖时期；可怕的人\n
+than	[ðæn; ðən]	conj. 比（用于形容词、副词的比较级之后）；除…外（用于other等之后）；与其…（用于 rather等之后）；一…就（用于 no sooner等之后）\nprep. 比；超过\n
+thank	[θæŋk]	n. 感谢\nvt. 感谢\nint. 谢谢
+then	[ðen]	conj. 然后，当时\nn. 那时\nadv. 然后；那么；于是；当时；此外\n
+theory	[ˈθiːəri]	n. 理论；原理；学说；推测
+thereby	[ˌðerˈbaɪ]	adv. 从而，因此；在那附近；在那方面
+therefore	[ˈðerfɔːr]	adv. 因此；所以
+thermometer	[θərˈmɑːmɪtər]	n. 温度计；体温计
+thick	[θɪk]	n. 最拥挤部分；活动最多部分；事物的粗大浓密部分\nadj. 厚的；浓的；粗大的\nadv. 密集地；浓浓地，厚厚地\n
+thickness	[ˈθɪknəs]	n. 厚度；层；浓度；含混不清
+thief	[θiːf]	n. 小偷，贼
+thin	[θɪn]	n. 细小部分\nadj. 薄的；瘦的；稀薄的；微弱的\nvt. 使瘦；使淡；使稀疏\nvi. 变薄；变瘦；变淡\nadv. 稀疏地；微弱地\n
+think	[θɪŋk]	n. 想；想法\nadj. 思想的\nvi. 想；认为\nvt. 想；认为；想起；想像；打算
+conceive	[kənˈsiːv]	vi. 怀孕；设想；考虑\nvt. 怀孕；构思；以为；持有
+imagine	[ɪˈmædʒɪn]	vi. 想像；猜想；想像起来\nvt. 想像；猜想；臆断
+third	[θɜːrd]	num. 第三；三分之一\nadj. 第三的；三分之一的
+thirst	[θɜːrst]	n. 渴望；口渴；热望\nvi. 渴望；口渴
+thirsty	[ˈθɜːrsti]	adj. 口渴的，口干的；渴望的，热望的
+thorough	[ˈθɜːroʊ]	adj. 彻底的；十分的；周密的
+thought	[θɔːt]	n. 思想；思考；想法；关心\nv. 想，思考；认为（think的过去式和过去分词）
+thousand	[ˈθaʊz(ə)nd]	n. 一千；一千个；许许多多\nadj. 成千的；无数的
+threat	[θret]	n. 威胁，恐吓；凶兆
+threaten	[ˈθret(ə)n]	vt. 威胁；恐吓；预示\nvi. 威胁；可能来临
+menace	[ˈmenəs]	n. 威胁；恐吓\nvi. 恐吓；进行威胁\nvt. 威胁；恐吓
+thrill	[θrɪl]	n. 激动；震颤；紧张\nvt. 使…颤动；使…紧张；使…感到兴奋或激动\nvi. 颤抖；感到兴奋；感到紧张
+thrive	[θraɪv]	vi. 繁荣，兴旺；茁壮成长
+throat	[θroʊt]	n. 喉咙；嗓子，嗓音；窄路\nvt. 开沟于；用喉音说
+throne	[θroʊn]	n. 王座；君主；王权\nvt. 使登王位\nvi. 登上王座\n
+throughout	[θruːˈaʊt]	prep. 贯穿，遍及\nadv. 自始至终，到处；全部
+throw	[θroʊ]	n. 投掷；冒险\nvt. 投；抛；掷\nvi. 抛；投掷
+thumb	[θʌm]	n. 拇指\nvt. 翻阅；以拇指拨弄；作搭车手势；笨拙地摆弄\nvi. 用拇指翻书页；竖起拇指要求搭车
+thunder	[ˈθʌndər]	n. 雷；轰隆声；恐吓\nvt. 轰隆地发出；大声喊出\nvi. 打雷；怒喝
+thus	[ðʌs]	conj. 因此\nn. 乳香\nadv. 因此；从而；这样；如此
+ticket	[ˈtɪkɪt]	vt. 加标签于；指派；对…开出交通违规罚单
+tide	[taɪd]	n. 趋势，潮流；潮汐\nvt. 随潮漂流
+tidy	[ˈtaɪdi]	n. 椅子的背罩\nadj. 整齐的；相当大的\nvi. 整理；收拾\nvt. 整理；收拾；弄整齐\n
+tie	[taɪ]	n. 领带；平局；鞋带；领结；不分胜负\nvi. 打结；不分胜负；被用带（或绳子等）系住\nvt. 系；约束；打结；与…成平局\n
+tight	[taɪt]	adj. 紧的；密封的；绷紧的；麻烦的；严厉的；没空的；吝啬的\nadv. 紧紧地；彻底地\n
+till	[tɪl]	prep. 直到\nconj. 直到...为止\nn. [地理][水文] 冰碛；放钱的抽屉；备用现金\nvt. 耕种；犁\nvi. 耕种；耕耘\n
+time	[taɪm]	n. 时间；时代；次数；节拍；倍数\nadj. 定时的；定期的；分期的\nvt. 计时；测定…的时间；安排…的速度\n
+tin	[tɪn]	n. 锡；罐头，罐；马口铁\nadj. 锡制的\nvt. 涂锡于；给…包马口铁\n
+tiny	[ˈtaɪni]	adj. 微小的；很少的\n
+tip	[tɪp]	n. 小费；尖端；小建议，小窍门；轻拍\nvt. 给小费；倾斜；翻倒；装顶端\nvi. 给小费；翻倒；倾覆
+tired	[ˈtaɪərd]	v. 疲倦；对…腻烦（tire的过去分词形式）\nadj. 疲倦的；厌倦的，厌烦的
+title	[ˈtaɪt(ə)l]	n. 冠军；标题；头衔；权利；字幕\nadj. 冠军的；标题的；头衔的\nvt. 加标题于；赋予头衔；把…称为
+toast	[toʊst]	n. 干杯；烤面包；接受敬酒的人；（在某领域）广受赞誉的人\nvt. 向…祝酒，为…干杯\nvi. 烤火，取暖；使暖和；烘烤（面包片等）
+tobacco	[təˈbækoʊ]	n. 烟草，烟叶；烟草制品；抽烟
+toe	[toʊ]	n. 脚趾；足尖\nvt. 用脚尖走；以趾踏触\nvi. 动脚尖；用足尖跳舞\n
+tolerance	[ˈtɑːlərəns]	n. 公差；宽容；容忍；公差
+tolerant	[ˈtɑːlərənt]	adj. 宽容的；容忍的；有耐药力的
+tone	[toʊn]	n. 语气；色调；音调；音色\nvt. 增强；用某种调子说\nvi. 颜色调和；呈现悦目色调\n
+tongue	[tʌŋ]	n. 舌头；语言\nvt. 舔；斥责；用舌吹\nvi. 说话；吹管乐器\n
+tool	[tuːl]	n. 工具，用具；器械，机床；手段\nvt. 用工具给……加工\nvi. 使用工具；用机床装备工厂
+tooth	[tuːθ]	n. 牙齿\nvt. 给……装齿\nvi. 啮合\n
+topic	[ˈtɑːpɪk]	n. 主题（等于theme）；题目；一般规则；总论
+torch	[tɔːrtʃ]	n. 火把，火炬；手电筒；启发之物\nvt. 用火炬点燃\nvi. 像火炬一样燃烧
+torture	[ˈtɔːrtʃər]	n. 折磨；拷问；歪曲\nvt. 折磨；拷问；歪曲
+total	[ˈtoʊtl]	n. 总数，合计\nadj. 全部的；完全的；整个的\nvt. 总数达\nvi. 合计\n
+totally	[ˈtoʊtəli]	adv. 完全地
+touch	[tʌtʃ]	n. 接触；触觉；格调；少许\nvt. 接触；触动；使轻度受害\nvi. 触摸；涉及；接近；提到\n
+tough	[tʌf]	n. 恶棍\nadj. 艰苦的，困难的；坚强的，不屈不挠的；坚韧的，牢固的；强壮的，结实的\nvt. 坚持；忍受，忍耐\nadv. 强硬地，顽强地\n
+tour	[tʊr]	n. 旅游，旅行；巡回演出\nvt. 旅行，在……旅游；在……作巡回演出\nvi. 旅行，旅游；作巡回演出\n
+tourism	[ˈtʊrɪzəm]	n. 旅游业；游览
+tourist	[ˈtʊrɪst]	n. 旅行者，观光客\nadj. 旅游的\nvt. 在旅行参观\nvi. 旅游；观光\nadv. 坐旅游车厢；坐经济舱
+towards	[tɔːrdz]	prep. 朝，向；对于；有助于
+towel	[ˈtaʊəl]	n. 毛巾，手巾；[纸] 纸巾\nvi. 用毛巾擦干身体\nvt. 用毛巾擦
+tower	[ˈtaʊər]	n. 塔；高楼；堡垒\nvi. 高耸；超越\n
+trace	[treɪs]	n. 痕迹，踪迹；微量；[仪] 迹线；缰绳\nvt. 追踪，查探；描绘；回溯\nvi. 追溯；沿路走
+track	[træk]	n. 轨道；足迹，踪迹；小道\nvt. 追踪；通过；循路而行；用纤拉\nvi. 追踪；走；留下足迹
+tractor	[ˈtræktər]	n. 拖拉机；牵引机
+trade	[treɪd]	n. 贸易，交易；行业；职业\nvt. 用…进行交换\nvi. 交易，买卖；以物易物
+trademark	[ˈtreɪdmɑːrk]	n. 商标\n标志
+tradition	[trəˈdɪʃn]	n. 惯例，传统；传说
+tragedy	[ˈtrædʒədi]	n. 悲剧；灾难；惨案
+trail	[treɪl]	n. 小径；痕迹；尾部；踪迹；一串，一系列\nvt. 追踪；拖；蔓延；落后于\nvi. 飘出；蔓生；垂下；拖曳\n
+training	[ˈtreɪnɪŋ]	n. 训练；培养；瞄准；整枝\nv. 训练；教养（train的ing形式）
+traitor	[ˈtreɪtər]	n. 叛徒；卖国贼；背信弃义的人
+transfer	[trænsˈfɜːr]	n. 转让；转移；传递；过户\nvt. 使转移；调任\nvi. 转让；转学；换车
+transformation	[ˌtrænsfərˈmeɪʃn]	n. [遗] 转化；转换；改革；变形
+transformer	[trænsˈfɔːrmər]	n. [电] 变压器；促使变化的人
+transistor	[trænˈzɪstərˌtrænˈsɪstər]	n. 晶体管（收音机）
+transit	[ˈtrænzɪtˌˈtrænsɪt]	n. 运输；经过\nvt. 运送\nvi. 经过
+translate	[trænzˈleɪt; trænsˈleɪt]	vt. 翻译；转化；解释；转变为；调动\nvi. 翻译
+translation	[trænzˈleɪʃn; trænsˈleɪʃn]	n. 翻译；译文；转化；调任
+transmit	[trænzˈmɪtˌtrænsˈmɪt]	vt. 传输；传播；发射；传达；遗传\nvi. 传输；发射信号
+transparent	[trænsˈpærənt]	adj. 透明的；显然的；坦率的；易懂的
+clear	[klɪr]	n. 清除；空隙\nadj. 清楚的；清澈的；晴朗的；无罪的\nvt. 通过；清除；使干净；跳过\nvi. 放晴；变清澈\nadv. 清晰地；完全地\n
+transplant	[trænsˈplæntˌtrænzˈplænt]	n. 移植；移植器官；被移植物；移居者\nvt. 移植；迁移；使移居\nvi. 移植；迁移；移居
+transport	[ˈtrænspɔːrt]	n. 运输；运输机；狂喜；流放犯\nvt. 运输；流放；使狂喜
+tray	[treɪ]	n. 托盘；文件盒；隔底匣；（无线电的）发射箱
+treasure	[ˈtreʒər]	n. 财富，财产；财宝；珍品\nvt. 珍爱；珍藏\n
+treat	[triːt]	n. 请客；款待\nvi. 探讨；请客；协商\nvt. 治疗；对待；探讨；视为\n
+treatment	[ˈtriːtmənt]	n. 治疗，疗法；处理；对待
+treaty	[ˈtriːti]	n. 条约，协议；谈判
+tremendous	[trəˈmendəs]	adj. 极大的，巨大的；惊人的；极好的
+trend	[trend]	n. 趋势，倾向；走向\nvt. 使…趋向\nvi. 趋向，伸向\n
+trial	[ˈtraɪəl]	n. 试验；审讯；努力；磨炼\nadj. 试验的；审讯的\n
+test	[test]	n. 试验；检验\nvt. 试验；测试\nvi. 试验；测试\n
+triangle	[ˈtraɪæŋɡl]	n. 三角（形）；三角关系；三角形之物；三人一组
+tribe	[traɪb]	n. 部落；族；宗族；一伙\n
+trick	[trɪk]	n. 诡计；恶作剧；窍门；花招；骗局；欺诈\nadj. 特技的；欺诈的；有决窍的\nvt. 欺骗；哄骗；装饰；打扮\nvi. 哄骗；戏弄\n
+trigger	[ˈtrɪɡər]	n. 扳机；[电子] 触发器；制滑机\nvt. 引发，引起；触发\nvi. 松开扳柄\n
+trim	[trɪm]	n. 修剪；整齐；情形\nvt. 修剪；整理；装点\nadj. 整齐的\nvi. 削减\n
+trip	[trɪp]	n. 旅行；绊倒；差错\nvt. 绊倒；使犯错\nvi. 绊倒；远足；犯错误；轻快地走\n
+triumph	[ˈtraɪʌmf]	n. 胜利，凯旋；欢欣\nvi. 获得胜利，成功
+troop	[truːp]	vt. 把（骑兵）编成骑兵连\nvi. 群集；成群而行；结队\nn. 军队；组；群；多数
+tropical	[ˈtrɑːpɪkl]	adj. 热带的；热情的；酷热的
+troublesome	[ˈtrʌblsəm]	adj. 麻烦的；讨厌的；使人苦恼的
+trumpet	[ˈtrʌmpɪt]	n. 喇叭；喇叭声\nvt. 吹喇叭；吹嘘\nvi. 吹喇叭；发出喇叭般的声音
+trunk	[trʌŋk]	n. 树干；躯干；象鼻；汽车车尾的行李箱\nadj. 干线的；躯干的；箱子的\nvt. 把…放入旅行箱内\n
+tube	[tuːb]	n. 管；电子管；隧道；电视机\nvt. 使成管状；把…装管；用管输送\nvi. 乘地铁；不及格
+tune	[tuːn]	n. 曲调；和谐；心情\nvt. 调整；使一致；为…调音\nvi. [电子][通信] 调谐；协调\n
+tunnel	[ˈtʌnl]	n. 隧道；坑道；洞穴通道\nvt. 挖；在…打开通道；在…挖掘隧道\nvi. 挖掘隧道；打开通道
+turkey	[ˈtɜːrki]	n. 土耳其（横跨欧亚两洲的国家）
+tutor	[ˈtuːtər]	n. 导师；家庭教师；助教\nvt. 辅导；约束\nvi. 当家庭教师；（美）在家庭教师指导下学习
+twin	[twɪn]	n. 双胞胎中一人\nadj. 双胞胎的\nvt. 使成对\nvi. 成对；生双胞胎\n
+twist	[twɪst]	n. 扭曲；拧；扭伤\nvt. 捻；拧；扭伤；编织；使苦恼\nvi. 扭动；弯曲\n
+type	[taɪp]	n. 类型，品种；模范；样式\nvt. 打字；测定（血等）类型\nvi. 打字\n
+typewriter	[ˈtaɪpraɪtər]	n. 打字机
+typical	[ˈtɪpɪkl]	adj. 典型的；特有的；象征性的
+typist	[ˈtaɪpɪst]	n. 打字员，打字者
+tyre	[ˈtaɪər]	n. [橡胶] 轮胎；轮箍\nvt. 装轮胎于\n
+ugly	[ˈʌɡli]	adj. 丑陋的；邪恶的；令人厌恶的
+ultimate	[ˈʌltɪmət]	n. 终极；根本；基本原则\nadj. 最终的；极限的；根本的
+umbrella	[ʌmˈbrelə]	n. 雨伞；保护伞；庇护；伞形结构
+unable	[ʌnˈeɪb(ə)l]	adj. 不会的，不能的；[劳经] 无能力的；不能胜任的
+uncertain	[ʌnˈsɜːrtn]	adj. 无常的；含糊的；靠不住的；迟疑不决的
+uncle	[ˈʌŋkl]	n. 叔叔；伯父；伯伯；舅父；姨丈；姑父
+unconscious	[ʌnˈkɑːnʃəs]	adj. 无意识的；失去知觉的；不省人事的；未发觉的
+uncover	[ʌnˈkʌvər]	vt. 发现；揭开；揭露\nvi. 发现；揭示；揭去盖子
+under	[ˈʌndər]	prep. 低于，少于；在...之下\nadj. 下面的；从属的\nadv. 在下面；在下方
+undergo	[ˌʌndərˈɡoʊ]	vt. 经历，经受；忍受\n
+undergraduate	[ˌʌndərˈɡrædʒuət]	n. 大学生；大学肄业生\nadj. 大学生的
+underground	[ˌʌndərˈɡraʊnd]	n. 地下；地铁；地道；地下组织；秘密活动；先锋派团体\nadj. 地下的；秘密的；先锋派的\nadv. 在地下；秘密地
+underline	[ˌʌndərˈlaɪn]	n. 下划线；下期节目预告\nvt. 强调；在…下面划线；预告
+underneath	[ˌʌndərˈniːθ]	prep. 在…的下面；在…的形式下；在…的支配下\nn. 下面；底部\nadj. 下面的；底层的\nadv. 在下面；在底下
+understand	[ˌʌndərˈstænd]	vi. 理解；懂得；熟悉\nvt. 理解；懂；获悉；推断；省略
+comprehend	[ˌkɑːmprɪˈhend]	vt. 理解；包含；由…组成
+apprehend	[ˌæprɪˈhend]	vt. 理解；逮捕；忧虑\nvi. 理解；担心
+undertake	[ˌʌndərˈteɪk]	vt. 承担，保证；从事；同意；试图
+undo	[ʌnˈduː]	vt. 取消；解开；破坏；扰乱\nvi. 撤消
+undoubtedly	[ʌnˈdaʊtɪdli]	adv. 确实地，毋庸置疑的
+uneasy	[ʌnˈiːzi]	adj. 不舒服的；心神不安的；不稳定的
+unexpected	[ˌʌnɪkˈspektɪd]	adj. 意外的，想不到的
+unfair	[ˌʌnˈfer]	adj. 不公平的，不公正的
+unfold	[ʌnˈfoʊld]	vi. 展开；显露\nvt. 打开；呈现
+uniform	[ˈjuːnɪfɔːrm]	n. 制服\nadj. 统一的；一致的；相同的；均衡的；始终如一的\nvt. 使穿制服；使成一样
+unify	[ˈjuːnɪfaɪ]	vt. 统一；使相同，使一致
+unique	[juˈniːk]	n. 独一无二的人或物\nadj. 独特的，稀罕的；[数] 唯一的，独一无二的\n
+unit	[ˈjuːnɪt]	n. 单位，单元；装置；[军] 部队；部件
+universal	[ˌjuːnɪˈvɜːrsl]	n. 一般概念；普通性\nadj. 普遍的；通用的；宇宙的；全世界的；全体的
+unless	[ənˈles]	conj. 除非，如果不\nprep. 除…之外
+unlike	[ˌʌnˈlaɪk]	prep. 和…不同，不像\nadj. 不同的，不相似的
+unlikely	[ʌnˈlaɪkli]	adj. 不太可能的；没希望的\nadv. 未必
+unload	[ˌʌnˈloʊd]	vt. 卸；摆脱…之负担；倾销\nvi. 卸货；退子弹
+until	[ənˈtɪl]	prep. 在…以前；到…为止\nconj. 在…以前；直到…时
+unusual	[ʌnˈjuːʒuəl]	adj. 不寻常的；与众不同的；不平常的
+unwilling	[ʌnˈwɪlɪŋ]	adj. 不愿意的；不情愿的；勉强的
+up	[ʌp]	prep. 在…之上；向…的较高处\nn. 上升；繁荣\nadj. 涨的；起床的；向上的\nadv. 起来；上涨；向上
+upgrade	[ˈʌpɡreɪd]	n. 升级；上升；上坡\nvt. 使升级；提升；改良品种\nadj. 向上的\nadv. 往上
+upright	[ˈʌpraɪt]	n. 垂直；竖立\nadj. 正直的，诚实的；垂直的，直立的；笔直的；合乎正道的
+upset	[ˌʌpˈset]	n. 混乱；翻倒；颠覆\nadj. 心烦的；混乱的；弄翻的\nvt. 使心烦；颠覆；扰乱\nvi. 翻倒
+upward	[ˈʌpwərd]	adj. 向上的；上升的\nadv. 向上
+urban	[ˈɜːrbən]	adj. 城市的；住在都市的\n
+urbanization	[ˌɜːrbənəˈzeɪʃn]	n. 都市化；文雅化
+urge	[ɜːrdʒ]	n. 强烈的欲望，迫切要求；推动力\nvi. 强烈要求\nvt. 力劝，催促；驱策，推进
+urgent	[ˈɜːrdʒənt]	adj. 紧急的；急迫的
+usage	[ˈjuːsɪdʒˌˈjuːzɪdʒ]	n. 使用；用法；惯例
+use	[juːz]	n. 使用；用途；发挥\nvt. 利用；耗费\nvi. 使用，运用\n
+used	[juːst; juːzd]	v. 用（use的过去式）；（used to）过去常做\nadj. 习惯的；二手的，使用过的
+useful	[ˈjuːsfl]	adj. 有用的，有益的；有帮助的
+usual	[ˈjuːʒuəl]	adj. 通常的，惯例的；平常的
+customary	[ˈkʌstəmeri]	n. 习惯法汇编\nadj. 习惯的；通常的
+habitual	[həˈbɪtʃuəl]	adj. 习惯的；惯常的；习以为常的
+conventional	[kənˈvenʃənl]	adj. 符合习俗的，传统的；常见的；惯例的
+usually	[ˈjuːʒuəli; ˈjuːʒəli]	adv. 通常，经常
+utility	[juːˈtɪləti]	n. 实用；效用；公共设施；功用\nadj. 实用的；通用的；有多种用途的
+utilize	[ˈjuːtəlaɪz]	vt. 利用
+utmost	[ˈʌtmoʊst]	n. 极限；最大可能\nadj. 极度的；最远的
+vacation	[veɪˈkeɪʃn; vəˈkeɪʃn]	n. 假期；（房屋）搬出\nvi. 休假，度假
+vague	[veɪɡ]	adj. 模糊的；含糊的；不明确的；暧昧的\n
+vain	[veɪn]	adj. 徒劳的；自负的；无结果的；无用的
+valid	[ˈvælɪd]	adj. 有效的；有根据的；合法的；正当的
+valley	[ˈvæli]	n. 山谷；流域；溪谷\n
+valuable	[ˈvæljuəbl]	n. 贵重物品\nadj. 有价值的；贵重的；可估价的
+van	[væn]	n. 先锋；厢式货车；增值网\nvt. 用车搬运\n
+vanish	[ˈvænɪʃ]	n. 弱化音\nvi. 消失；突然不见；成为零\nvt. 使不见，使消失
+disappear	[ˌdɪsəˈpɪr]	vi. 消失；失踪；不复存在\nvt. 使…不存在；使…消失
+fade	[feɪd]	n. [电影][电视] 淡出；[电影][电视] 淡入\nadj. 平淡的；乏味的\nvi. 褪色；凋谢；逐渐消失\nvt. 使褪色\n
+evaporate	[ɪˈvæpəreɪt]	vt. 使……蒸发；使……脱水；使……消失\nvi. 蒸发，挥发；消失，失踪
+variety	[vəˈraɪəti]	n. 多样；种类；杂耍；变化，多样化
+various	[ˈveriəs; ˈværiəs]	adj. 各种各样的；多方面的
+vegetable	[ˈvedʒtəbl]	n. 蔬菜；植物；植物人\nadj. 蔬菜的；植物的
+vehicle	[ˈviːəkl; ˈviːhɪkl]	n. [车辆] 车辆；工具；交通工具；运载工具；传播媒介；媒介物
+velocity	[vəˈlɑːsəti]	n. 【物】速度
+venture	[ˈventʃər]	n. 企业；风险；冒险\nvt. 敢于\nvi. 冒险；投机\n
+verbal	[ˈvɜːrbl]	n. 动词的非谓语形式\nadj. 口头的；言语的；动词的；照字面的
+verge	[vɜːrdʒ]	n. 边缘\nvi. 濒临，接近；处在边缘\n
+verify	[ˈverɪfaɪ]	vt. 核实；查证
+verse	[vɜːrs]	n. 诗，诗篇；韵文；诗节\nvi. 作诗\nvt. 使熟练，使精通\n
+version	[ˈvɜːrʒn]	n. 版本；译文；倒转术
+vertical	[ˈvɜːrtɪkl]	n. 垂直线，垂直面\nadj. 垂直的，直立的；[解剖] 头顶的，顶点的
+vessel	[ˈvesl]	n. 船，舰；[组织] 脉管，血管；容器，器皿\n
+veteran	[ˈvetərən]	n. 老兵；老手；富有经验的人；老运动员\nadj. 经验丰富的；老兵的
+via	[ˈvaɪə; ˈviːə]	prep. 渠道，通过；经由
+vice	[vaɪs]	prep. 代替\nn. 恶习；缺点；[机] 老虎钳；卖淫\nadj. 副的；代替的\nvt. 钳住\n
+victim	[ˈvɪktɪm]	n. 受害人；牺牲品；牺牲者
+victory	[ˈvɪktəri]	n. 胜利；成功；克服\n
+video	[ˈvɪdioʊ]	n. [电子] 视频；录像，录像机；电视\nadj. 视频的；录像的；电视的\nv. 录制
+viewpoint	[ˈvjuːpɔɪnt]	n. 观点，看法；视角
+vigor	[ˈvɪɡər]	n. [生物] 活力，精力\n
+vigorous	[ˈvɪɡərəs]	adj. 有力的；精力充沛的
+vinegar	[ˈvɪnɪɡər]	n. 醋
+violate	[ˈvaɪəleɪt]	vt. 违反；侵犯，妨碍；亵渎
+violence	[ˈvaɪələns]	n. 暴力；侵犯；激烈；歪曲
+violet	[ˈvaɪələt]	n. 紫罗兰；堇菜；羞怯的人\nadj. 紫色的；紫罗兰色的\n
+violin	[ˌvaɪəˈlɪn]	n. 小提琴；小提琴手\n
+violinist	[ˌvaɪəˈlɪnɪst]	n. 小提琴演奏者，小提琴家
+virtual	[ˈvɜːrtʃuəl]	adj. [计] 虚拟的；实质上的，事实上的（但未在名义上或正式获承认）
+virtually	[ˈvɜːrtʃuəli]	adv. 事实上，几乎；实质上
+virtue	[ˈvɜːrtʃuː]	n. 美德；优点；贞操；功效\n
+visible	[ˈvɪzəb(ə)l]	n. 可见物；进出口贸易中的有形项目\nadj. 明显的；看得见的；现有的；可得到的
+vision	[ˈvɪʒn]	n. 视力；美景；眼力；幻象；想象力；幻视（漫威漫画旗下超级英雄）\nvt. 想象；显现；梦见
+eyesight	[ˈaɪsaɪt]	n. 视力；目力
+perception	[pərˈsepʃn]	n. 知觉；[生理] 感觉；看法；洞察力；获取
+visualize	[ˈvɪʒuəlaɪz]	vt. 形象，形象化；想像，设想\nvi. 显现
+visualise	[ˈvɪʒʊəˌlaɪz; -zjʊ-]	vt. 使…可见；使…具体化（等于visualize）\nvi. 想象；显现
+vital	[ˈvaɪtl]	adj. 至关重要的；生死攸关的；有活力的\n
+vitamin	[ˈvaɪtəmɪn]	n. [生化] 维生素；[生化] 维他命
+vivid	[ˈvɪvɪd]	adj. 生动的；鲜明的；鲜艳的
+vocabulary	[vəˈkæbjəleri]	n. 词汇；词表；词汇量
+vocation	[voʊˈkeɪʃn]	n. 职业；天职；天命；神召
+volcano	[vɑːlˈkeɪnoʊ]	n. 火山
+volleyball	[ˈvɑːlibɔːl]	n. 排球
+volt	[voʊlt]	n. 伏特（电压单位）；环骑；闪避\n
+volume	[ˈvɑːljuːmˌˈvɑːljəm]	n. 量；体积；卷；音量；大量；册\nadj. 大量的\nvt. 把…收集成卷\nvi. 成团卷起
+volunteer	[ˌvɑːlənˈtɪr]	n. 志愿者；志愿兵\nadj. 志愿的\nvt. 自愿\nvi. 自愿
+voluntary	[ˈvɑːlənteri]	n. 志愿者；自愿行动\nadj. 自愿的；志愿的；自发的；故意的
+vote	[voʊt]	n. 投票，选举；选票；得票数\nvi. 选举，投票\nvt. 提议，使投票；投票决定；公认\n
+voyage	[ˈvɔɪɪdʒ]	n. 航行；航程；旅行记\nvt. 飞过；渡过\nvi. 航行；航海
+wage	[weɪdʒ]	n. 工资；代价；报偿\nvt. 进行；开展\nvi. 进行；发动；从事
+waist	[weɪst]	n. 腰，腰部
+wait	[weɪt]	n. 等待；等候\nvi. 等待；耽搁；伺候用餐\nvt. 等候；推迟；延缓\n
+waitress	[ˈweɪtrəs]	n. 女服务员；女侍者\nvi. 做女服务生
+walk	[wɔːk]	n. 步行，走；散步\nvi. 走，步行；散步\nvt. 散步；走过\n
+wander	[ˈwɑːndər]	vi. 徘徊；漫步；迷路；离题\nvt. 游荡，漫游\n
+want	[wɑːnt]	n. 需要；缺乏；贫困；必需品\nvt. 需要；希望；应该；缺少\nvi. 需要；缺少
+warm	[wɔːrm]	n. 取暖；加热\nadj. 温暖的；热情的\nvt. 使…兴奋；使…温暖；使…感兴趣\nvi. 同情；激动；变温暖\n
+warn	[wɔːrn]	vt. 警告，提醒；通知\nvi. 发出警告，发出预告\n
+warning	[ˈwɔːrnɪŋ]	n. 警告；预兆；预告\nv. 警告（warn的ing形式）\nadj. 警告的；引以为戒的\n
+wash	[wɑːʃ]	n. 洗涤；洗的衣服；化妆水；冲积物\nvt. 洗涤；洗刷；冲走；拍打\nvi. 洗澡；被冲蚀\n
+waste	[weɪst]	n. 浪费；废物；荒地；损耗；地面风化物\nadj. 废弃的；多余的；荒芜的\nvt. 浪费；消耗；使荒芜\nvi. 浪费；变消瘦；挥霍钱财
+watch	[wɑːtʃ]	n. 手表；监视；守护；值班人\nvt. 观察；注视；看守；警戒\nvi. 观看，注视；守侯，看守
+water	[ˈwɔːtər]	n. 水；海水；雨水；海域，大片的水\nvt. 使湿；供以水；给…浇水\nvi. 加水；流泪；流口水\n
+waterproof	[ˈwɔːtərpruːf]	n. 防水材料\nvt. 使防水\nadj. 防水的，不透水的
+wave	[weɪv]	n. 波动；波浪；高潮；挥手示意；卷曲\nvt. 卷（烫）发；向…挥手示意；使成波浪形\nvi. 波动；起伏；挥手示意；摇动；呈波形
+weak	[wiːk]	adj. [经] 疲软的；虚弱的；无力的；不牢固的
+weaken	[ˈwiːkən]	vt. 减少；使变弱；使变淡\nvi. 变弱；畏缩；变软弱
+weakness	[ˈwiːknəs]	n. 弱点；软弱；嗜好
+wealth	[welθ]	n. 财富；大量；富有
+weapon	[ˈwepən]	n. 武器，兵器
+wear	[wer]	n. 衣物；磨损；耐久性\nv. 穿着；用旧；耗损；面露
+dress	[dres]	n. 连衣裙；女装\nvt. 给…穿衣\nvi. 穿衣\n
+put on	[pʊt ɑːn]	na. 假话\n
+weary	[ˈwɪri]	adj. 疲倦的；厌烦的；令人厌烦的\nvt. 使疲倦；使厌烦\nvi. 疲倦；厌烦
+weather	[ˈweðər]	n. 天气；气象；气候；处境\nvt. 经受住；使风化；侵蚀；使受风吹雨打\nadj. 露天的；迎风的\nvi. 风化；受侵蚀；经受风雨\n
+weave	[wiːv]	vi. 纺织；编成；迂回行进\nvt. 编织；编排；使迂回前进\nn. 织物；织法；编织式样
+wedding	[ˈwedɪŋ]	n. 婚礼，婚宴；结婚；结合\nv. 与…结婚（wed的ing形式）\n
+weekend	[ˈwiːkend]	n. 周末，周末休假；周末聚会\nadj. 周末的，周末用的\nvi. 度周末
+weekly	[ˈwiːkli]	n. 周刊\nadj. 每周的；周刊的；一周一次的\nadv. 每周一次；逐周
+weep	[wiːp]	n. 哭泣；眼泪；滴下\nvt. 哭泣；流泪；悲叹；流出或渗出液体\nvi. 哭泣；流泪；哀悼；滴落；渗出液体
+weight	[weɪt]	n. 重量，重力；负担；砝码；重要性\nvt. 加重量于，使变重\n
+welcome	[ˈwelkəm]	n. 欢迎\nvt. 欢迎\nadj. 受欢迎的\nint. 欢迎\n
+welfare	[ˈwelfer]	n. 福利；幸福；福利事业；安宁\nadj. 福利的；接受社会救济的
+west	[west]	n. 西；西方；西部\nadj. 西方的；朝西的\nadv. 在西方；向西方；自西方\n
+western	[ˈwestərn]	n. 西方人；西部片，西部小说\nadj. 西方的，西部的；有西方特征的\n
+wet	[wet]	n. 雨天；湿气\nadj. [气象][物] 潮湿的；有雨的\nvt. 弄湿\nvi. 变湿\n
+what	[wʌt]	pron. 什么；多么；多少\nadv. 到什么程度，在哪一方面\nadj. 什么；多么；何等\nint. 什么；多么
+whatever	[wətˈevər]	conj. 无论什么\nadj. 不管什么样的\npron. 无论什么；诸如此类
+wheat	[wiːt]	n. 小麦；小麦色\n
+wheel	[wiːl]	n. 车轮；方向盘；转动\nvt. 转动；使变换方向；给…装轮子\nvi. 旋转；突然转变方向；盘旋飞行
+when	[wen]	conj. 考虑到；既然；当…时；在…时；如果\nn. 时间，时候；日期；场合\nadv. 什么时候，何时；（用于时间的表达方式之后）在那时；其时；当时\npron. 那时；什么时侯
+while	[waɪl]	conj. 虽然；然而；当……的时候\nn. 一会儿；一段时间\nvt. 消磨；轻松地度过
+whenever	[wenˈevər]	conj. 每当；无论何时\nadv. 不论何时；随便什么时候
+where	[wer]	conj. 在…的地方\nn. 地点\nadv. 在哪里\npron. 哪里
+whereas	[ˌwerˈæz]	conj. 然而；鉴于；反之
+whether	[ˈweðər]	conj. 是否；不论\npron. 两个中的哪一个
+which	[wɪtʃ]	adj. 哪一个；哪一些\npron. 哪/那一个；哪/那一些
+whichever	[wɪtʃˈevər]	adj. 无论哪个；无论哪些\npron. 任何一个；无论哪个
+whip	[wɪp]	n. 鞭子；抽打；车夫；[机] 搅拌器\nvt. 抽打；煽动；搅打（蛋，奶油）；彻底击败\nvi. 抽打；急走；拍击
+whisper	[ˈwɪspər]	n. 私语；谣传；飒飒的声音\nvi. 耳语；密谈；飒飒地响\nvt. 低声说出
+whistle	[ˈwɪs(ə)l]	n. 口哨；汽笛；呼啸声\nvt. 吹口哨；鸣汽笛
+who	[huː]	pron. 谁；什么人
+whoever	[huːˈevər]	pron. 无论谁；任何人\nn. 《爱谁谁》（电影名）
+whole	[hoʊl]	n. 整体；全部\nadj. 完整的；纯粹的
+widen	[ˈwaɪdn]	vt. 放宽\nvi. 变宽\n
+widow	[ˈwɪdoʊ]	n. 寡妇；孀妇\nvt. 使成寡妇
+widespread	[ˈwaɪdspred]	adj. 普遍的，广泛的；分布广的
+wild	[waɪld]	n. 荒野\nadj. 野生的；野蛮的；狂热的；荒凉的\nadv. 疯狂地；胡乱地\n
+will	[wɪl]	n. 意志；决心；情感；遗嘱；意图；心愿\nvt. 决心要；遗赠；用意志力使\nvi. 愿意；下决心\naux. 将；愿意；必须
+willing	[ˈwɪlɪŋ]	adj. 乐意的；自愿的；心甘情愿的\nv. 决心；用意志力驱使；将（财产等）遗赠某人（will的现在分词）\n
+wind	[wɪnd]	vi. 缠绕；上发条；吹响号角\nn. 风；呼吸；气味；卷绕\nvt. 缠绕；上发条；使弯曲；吹号角；绕住或缠住某人\n
+breeze	[briːz]	n. 微风；轻而易举的事；煤屑；焦炭渣；小风波\nvi. 吹微风；逃走\n
+window	[ˈwɪndoʊ]	n. 窗；窗口；窗户
+wine	[waɪn]	n. 酒，葡萄酒；紫红色\nvt. 请…喝酒\nvi. 喝酒\n
+winner	[ˈwɪnər]	n. 胜利者\n
+conqueror	[ˈkɑːŋkərər]	n. 征服者；胜利者
+wing	[wɪŋ]	n. 翼；翅膀；飞翔；派别；侧厅，耳房，厢房\nvt. 使飞；飞过；空运；增加…速度；装以翼\nvi. 飞行\n
+winter	[ˈwɪntər]	n. 冬季；年岁；萧条期\nadj. 冬天的；越冬的\nvi. 过冬\n
+wipe	[waɪp]	n. 擦拭；用力打\nvi. 擦；打\nvt. 擦；消除；涂上
+wisdom	[ˈwɪzdəm]	n. 智慧，才智；明智；学识；至理名言\n
+wish	[wɪʃ]	n. 希望；祝福；心愿\nvt. 祝愿；渴望；向…致问候语\nvi. 愿望；需要\n
+wit	[wɪt]	n. 智慧；才智；智力\nv. <古>知道；即
+with	[wɪð; wɪθ]	prep. 用；随着；支持；和…在一起\n
+withdraw	[wɪðˈdrɔː]	vt. 撤退；收回；撤消；拉开\nvi. 撤退；离开
+within	[wɪˈðɪn]	prep. 在…之内\nn. 里面\nadv. 在内部
+without	[wɪˈðaʊt]	prep. 没有；超过；在…外面\nn. 外部；外面\nadv. 户外；在外面；没有或不显示某事物
+withstand	[wɪðˈstænd]	vt. 抵挡；禁得起；反抗\nvi. 反抗
+witness	[ˈwɪtnəs]	n. 证人；目击者；证据\nvt. 目击；证明；为…作证\nvi. 作证人\n
+woman	[ˈwʊmən]	n. 妇女；女性；成年女子
+wonder	[ˈwʌndər]	n. 惊奇；奇迹；惊愕\nadj. 奇妙的；非凡的\nvi. 怀疑；想知道；惊讶\nvt. 怀疑；惊奇；对…感到惊讶\n
+wood	[wʊd]	n. 木材；木制品；树林\nvt. 植林于；给…添加木柴\nvi. 收集木材\n
+wooden	[ˈwʊd(ə)n]	adj. 木制的；僵硬的，呆板的
+wool	[wʊl]	n. 羊毛；毛线；绒线；毛织品；毛料衣物\n
+woolen	[ˈwʊlən]	n. 毛织品\nadj. 羊毛的；羊毛制的
+word	[wɜːrd]	n. [语] 单词；话语；消息；诺言；命令\nvt. 用言辞表达\n
+language	[ˈlæŋɡwɪdʒ]	n. 语言；语言文字；表达能力
+lexicon	[ˈleksɪkɑːn]	n. 词典，辞典
+work	[wɜːrk]	n. 工作；[物] 功；产品；操作；职业；行为；事业；工厂；著作；文学、音乐或艺术作品\nvt. 使工作；操作；经营；使缓慢前进\nvi. 工作；运作；起作用\n
+task	[tæsk]	n. 工作，作业；任务\nvt. 分派任务
+job	[dʒɑːb]	n. 工作；职业\nvt. 承包；代客买卖\nvi. 做零工\n
+workshop	[ˈwɜːrkʃɑːp]	n. 车间；研讨会；工场；讲习班
+world-wide	[ˈwɜːrldˌwaɪd]	adj. 遍及全世界的
+worm	[wɜːrm]	n. 虫，蠕虫；蜗杆；螺纹；小人物\nvt. 使蠕动；给除虫；使缓慢前进\nvi. 慢慢前进；蠕行\n
+worried	[ˈwɜːrid]	adj. 担心的
+worry	[ˈwɜːri]	n. 担心；烦恼；撕咬\nvi. 担心；烦恼；撕咬\nvt. 担心；发愁；折磨
+worship	[ˈwɜːrʃɪp]	n. 崇拜；礼拜；尊敬\nvt. 崇拜；尊敬；爱慕\nvi. 拜神；做礼拜
+worth	[wɜːrθ]	n. 价值；财产\nadj. 值…的\n
+worthless	[ˈwɜːrθləs]	adj. 无价值的；不值钱的；卑微的
+worthwhile	[ˌwɜːrθˈwaɪl]	adj. 值得做的，值得花时间的
+worthy	[ˈwɜːrði]	n. 杰出人物；知名人士\nadj. 值得的；有价值的；配得上的，相称的；可尊敬的；应…的\n
+wound	[wuːnd]	n. 创伤，伤口\nvt. 使受伤\nvi. 受伤，伤害
+bruise	[bruːz]	n. 擦伤；挫伤；青肿\nvt. 使受瘀伤；使受挫伤\nvi. 擦伤；受伤
+cut	[kʌt]	n. 伤口；切口；削减；（服装等的）式样；削球；切入\nadj. 割下的；雕过的；缩减的\nvt. [机] 切割；削减；缩短；刺痛\nvi. [机] 切割；相交；切牌；停拍；不出席
+scar	[skɑːr]	n. 创伤；伤痕\nvt. 伤害；给留下伤痕\nvi. 结疤；痊愈
+wrap	[ræp]	n. 外套；围巾\nvt. 包；缠绕；隐藏；掩护\nvi. 包起来；缠绕；穿外衣
+wreck	[rek]	n. 破坏；失事；残骸；失去健康的人\nvt. 破坏；使失事；拆毁\nvi. 失事；营救失事船只
+wrist	[rɪst]	n. 手腕；腕关节\nvt. 用腕力移动
+wrong	[rɔːŋ]	n. 坏事；不公正\nadj. 错误的；失常的；不适当的\nvt. 委屈；无理地对待；诽谤\nadv. 错误地；邪恶地，不正当地\n
+X-ray	[ˈeks reɪ]	n. 伦琴射线；X光；X光照片\nadj. 伦琴线的\nv. 用X线检查[摄影,处理,治疗]\n
+yard	[jɑːrd]	n. 院子；码（英制中丈量长度单位，1码=3英尺）；庭院；帆桁\nvt. 把…关进或围在畜栏里\n
+yawn	[jɔːn]	n. 哈欠；裂口\nvt. 张开；打著哈欠说\nvi. 打哈欠；裂开
+young	[jʌŋ]	n. 年轻人；（动物的）崽，仔\nadj. 年轻的；初期的；没有经验的\n
+youth	[juːθ]	n. 青年；青春；年轻；青少年时期
+adolescent	[ˌædəˈles(ə)nt]	n. 青少年\nadj. 青春期的；未成熟的
+juvenile	[ˈdʒuːvənl]	adj. 青少年的；幼稚的\nn. 青少年；少年读物
+youthful	[ˈjuːθfl]	adj. 年轻的；早期的
+zero	[ˈzɪroʊ]	num. 零\nn. 零点，零度\n
+zone	[zoʊn]	[地名] 地带、地区（德语）
+zoo	[zuː]	n. 动物园; <美俚>（铁路货车的最后一节）守车; <美俚>核粒子园
+quite	[kwaɪt]	adv. 很；相当；完全
+quiet	[ˈkwaɪət]	n. 安静；和平\nadj. 安静的；安定的；不动的；温顺的\nvt. 使平息；安慰\nvi. 平静下来
+adept	[əˈdept]	n. 内行；能手\nadj. 熟练的；擅长…的
+angel	[ˈeɪndʒl]	n. 天使；守护神；善人\nvt. 出钱支持\n
+angle	[ˈæŋɡ(ə)l]	n. 角度，角，方面\nvi. 钓鱼；谋取
+dairy	[ˈderi]	n. 奶制品；乳牛；制酪场；乳品店；牛奶及乳品业\nadj. 乳品的；牛奶的；牛奶制的；产乳的
+diary	[ˈdaɪəri]	n. 日志，日记；日记簿
+contend	[kənˈtend]	vi. 竞争；奋斗；斗争；争论\nvt. 主张；为...斗争
+implicit	[ɪmˈplɪsɪt]	adj. 含蓄的；暗示的；盲从的
+explicit	[ɪkˈsplɪsɪt]	adj. 明确的；清楚的；直率的；详述的
+dessert	[dɪˈzɜːrt]	n. 餐后甜点；甜点心\n
+desert	[ˈdezərt; dɪˈzɜːrt]	n. 沙漠；荒原；应得的赏罚\nvt. 遗弃；放弃；逃跑\nadj. 沙漠的；荒凉的；不毛的\nvi. 遗弃；开小差；逃掉
+slap	[slæp]	n. 掴；侮辱；掌击；拍打声\nvt. 拍击；侮辱；掌击；掴…的耳光\nvi. 掴；拍击\nadv. 直接地；猛然地；恰好
+rap	[ræp]	n. 轻敲\nvi. 敲击；交谈\nvt. 抢走；轻敲；敲击致使；使着迷
+descent	[dɪˈsent]	n. 下降；血统；袭击\nvt. 除去…的气味；使…失去香味
+descend	[dɪˈsend]	vi. 下降；下去；下来；遗传；屈尊\nvt. 下去；沿…向下
+sweat	[swet]	n. 汗；水珠；焦急；苦差使\nvt. 使出汗；流出；使干苦活；剥削；藉出汗减轻；焦急地期待\nvi. 出汗；辛苦工作；懊恼；结水珠
+latest	[ˈleɪtɪst]	adv. 最迟地；最后地\nn. 最新的事物\nadj. 最新的，最近的；最迟的，最后的
+costume	[ˈkɑːstuːm]	n. 服装，装束；戏装，剧装\nvt. 给…穿上服装
+custom	[ˈkʌstəm]	n. 习惯，惯例；风俗；海关，关税；经常光顾；[总称]（经常性的）顾客\nadj. （衣服等）定做的，定制的
+aural	[ˈɔːrəl]	adj. 听觉的；耳的；气味的；先兆的
+abroad	[əˈbrɔːd]	n. 海外；异国\nadj. 往国外的\nadv. 在国外；到海外
+aboard	[əˈbɔːrd]	prep. 在…上\nadv. 在飞机上；[船] 在船上；在火车上
+altar	[ˈɔːltər]	n. 祭坛；圣坛；圣餐台\n
+assent	[əˈsent]	n. 同意；赞成\nvi. 同意；赞成
+ascent	[əˈsent]	n. 上升；上坡路；登高
+accent	[ˈæksent]	n. 口音；重音；强调；特点；重音符号\nvt. 强调；重读；带…口音讲话
+champion	[ˈtʃæmpiən]	n. 冠军；拥护者；战士\nadj. 优胜的；第一流的\nvt. 支持；拥护\n
+champagne	[ʃæmˈpeɪn]	n. 香槟酒；香槟酒色\n
+baron	[ˈbærən]	n. 男爵；大亨；巨头\n
+barn	[bɑːrn]	n. 谷仓；畜棚；车库；靶（核反应截面单位）\nvt. 把…贮存入仓
+beam	[biːm]	n. 横梁；光线；电波；船宽；[计量] 秤杆\nvt. 发送；以梁支撑；用…照射；流露\nvi. 照射；堆满笑容\n
+bean	[biːn]	n. 豆；嘴峰；毫无价值的东西\nvt. 击…的头部\n
+precede	[prɪˈsiːd]	vt. 领先，在…之前；优于，高于\nvi. 领先，在前面
+prey	[preɪ]	n. 捕食；牺牲者；被捕食的动物\nvi. 捕食；掠夺；折磨\n
+chicken	[ˈtʃɪkɪn]	n. 鸡肉；小鸡；胆小鬼，懦夫\nadj. 鸡肉的；胆怯的；幼小的
+kitchen	[ˈkɪtʃɪn]	n. 厨房；炊具；炊事人员\n
+monkey	[ˈmʌŋki]	n. 猴子；顽童\nvi. 胡闹；捣蛋\nvt. 嘲弄
+donkey	[ˈdɑːŋki]	n. 驴子；傻瓜；顽固的人
+chore	[tʃɔːr]	n. 家庭杂务；日常的零星事务；讨厌的或累人的工作
+chord	[kɔːrd]	n. 弦；和弦；香水的基调\n
+cite	[saɪt]	vt. 引用；传讯；想起；表彰
+clash	[klæʃ]	n. 冲突，不协调；碰撞声，铿锵声\nvt. 使碰撞作声\nvi. 冲突，抵触；砰地相碰撞，发出铿锵声
+compliment	[ˈkɑːmplɪmənt]	n. 恭维；称赞；问候；致意；道贺\nvt. 恭维；称赞
+complement	[ˈkɑːmplɪment; ˈkɑːmplɪmənt]	n. 补语；余角；补足物\nvt. 补足，补助
+contact	[ˈkɑːntækt]	n. 接触，联系\nvt. 使接触，联系\nvi. 使接触，联系
+council	[ˈkaʊnsl]	n. 委员会；会议；理事会；地方议会；顾问班子\n
+consul	[ˈkɑːnsl]	n. 领事；（古罗马的）两执政官之一\n
+crow	[kroʊ]	n. [鸟] 乌鸦；鸡鸣；撬棍\nvi. 啼叫；报晓
+crown	[kraʊn]	n. 王冠；花冠；王权；顶点\nvt. 加冕；居…之顶；表彰；使圆满完成\n
+clown	[klaʊn]	n. 小丑；乡下人；粗鲁笨拙的人\nvi. 扮小丑；装傻
+cow	[kaʊ]	n. 奶牛，母牛；母兽\nvt. 威胁，恐吓
+dose	[doʊs]	n. 剂量；一剂，一服\nvt. 给药；给…服药\nvi. 服药\n
+doze	[doʊz]	n. 瞌睡\nvi. 打瞌睡；假寐\nvt. 打瞌睡度过\n
+drawn	[drɔːn]	v. 画，绘图（draw的过去分词）\nadj. 拔出的
+drown	[draʊn]	vt. 淹没；把…淹死\nvi. 淹死；溺死\n
+semiannually	[ˌsemɪˈænjʊəli]	adv. 每半年
+semi-conductor		n. 半导体
+semifinal	[ˌsemaɪˈfaɪnl; ˌsemiˈfaɪnl]	n. 半决赛\nadj. 半决赛的
+hemisphere	[ˈhemɪsfɪr]	n. 半球
+semicolon	[ˈsemikoʊlən]	n. 分号
+semi-feudal		adj. 半封建的
+semiliterate	[ˌsemaɪˈlɪtərət]	n. 半文盲，有初等文化者
+unity	[ˈjuːnəti]	n. 团结；一致；联合；个体\n
+unanimous	[juˈnænɪməs]	adj. 全体一致的；意见一致的；无异议的
+unison	[ˈjuːnɪsn]	n. 和谐；齐唱；同度；[声] 同音\n
+universe	[ˈjuːnɪvɜːrs]	n. 宇宙；世界；领域
+biweekly	[baɪˈwiːkli]	n. 双周刊\nadj. 两周一次的；每周两次的\nadv. 两周一次地；每周两次地
+bimonthly	[ˌbaɪˈmʌnθli]	n. 双月刊\nadj. 两月一次的；每月两次的\nadv. 隔月地；一月两次地
+bilateral	[ˌbaɪˈlætərəl]	adj. 双边的；有两边的
+binary	[ˈbaɪnəri]	adj. [数] 二进制的；二元的，二态的
+bicolor	[ˈbaɪˌkʌlər]	adj. 二色的; 胡枝子
+bicultural	[baɪˈkʌltʃərəl]	adj. 二元文化的；两种不同文化混合的
+biplane	[ˈbaɪpleɪn]	n. 复翼飞机，双翼飞机
+bilingual	[ˌbaɪˈlɪŋɡwəl]	n. 通两种语言的人\nadj. 双语的
+bicorn	['baikɔ:n, bai'kɔ:nit]	adj. 双角的，新月状的
+biceps	[ˈbaɪseps]	n. [解剖] 二头肌，强健的筋肉； 臂力
+tripod	[ˈtraɪpɑːd]	n. [摄] 三脚架；三脚桌
+triple	[ˈtrɪpl]	n. 三倍数；三个一组\nadj. 三倍的；三方的\nvt. 使成三倍\nvi. 增至三倍
+trigonometry	[ˌtrɪɡəˈnɑːmətri]	n. 三角法
+trilogy	[ˈtrɪlədʒi]	n. 三部曲；三部剧
+tricycle	[ˈtraɪsɪkl]	n. [车辆] 三轮车
+decagon	[ˈdekəɡɑːn]	n. [数] 十角形；[数] 十边形
+decameron	[dɪˈkæmərən]	n. (薄伽丘著的)<<十日谈>>
+cent	[sent]	n. 分；一分的硬币；森特（等于半音程的百分之一）\n
+centennial	[senˈteniəl]	n. 百年纪念\nadj. 一百年的
+century	[ˈsentʃəri]	n. 世纪，百年；（板球）一百分
+kilometer	[kɪˈlɑːmɪtər]	n. [计量] 公里；[计量] 千米（等于kilometre）
+kilowatt	[ˈkɪləwɑːt]	n. [电] 千瓦（功率单位）
+kilocycle	[ˈkɪləˌsaɪkəl]	n. 千周
+multi-national		adj. 多民族的；多国家的
+multiracial	[ˌmʌltiˈreɪʃl]	adj. 多民族的
+multi-molecular		adj. 多分子的
+multiform	[ˈmʌltəˌfɔːrm]	adj. 多样的；多种形式的
+multi-role		多用途
+multitude	[ˈmʌltɪtuːd]	n. 群众；多数
+multi-purpose		adj. 多用途的，多功能的
+multilateral	[ˌmʌltiˈlætərəl]	adj. [数] 多边的；多国的，多国参加的
+multi-channel		un. 多路的\n
+multi-centric	[ˈmʌltiˈsentrɪk]	adj. 多发源点的，发生于多中心的，影响多中心的
+multiparty	[ˌmʌltiˈpɑːrti]	adj. 多党的; 包括多党的; 包含多党党员的; 导致多党并存的选举（或政治）制度的
+multiple choice	[ˌmʌltɪpl ˈtʃɔɪs]	adj. 可以从几个答案中选出正确答案的\n
+minibus	[ˈmɪnibʌs]	n. 面包车（等于microbus）；小型公共汽车；中客车\nvi. 乘中客车
+miniskirt	[ˈmɪniskɜːrt]	n. 超短裙；迷你短裙
+minimize	[ˈmɪnɪmaɪz]	vt. 使减到最少；小看，极度轻视\nvi. 最小化
+minicomputer	[ˈmɪnikəmˈpjuːtər]	n. [计] 小型计算机；微型电脑
+minimal	[ˈmɪnɪml]	adj. 最低的；最小限度的
+maximal	[ˈmæksɪml]	adj. 最高的，最大的；最全面的
+maximize	[ˈmæksɪmaɪz]	vt. 取…最大值；对…极为重视\nvi. 尽可能广义地解释；达到最大值
+the Anti-Japanese War		无
+antibody	[ˈæntibɑːdi]	n. [免疫] 抗体
+antipathy	[ænˈtɪpəθi]	n. 反感；厌恶；憎恶；不相容
+antibiotic	[ˌæntibaɪˈɑːtɪk]	n. 抗生素，抗菌素\nadj. 抗生的；抗菌的
+anticancer	[ˈæntɪˈkænsər]	adj. 抗癌的
+contradict	[ˌkɑːntrəˈdɪkt]	vt. 反驳；否定；与…矛盾；与…抵触\nvi. 反驳；否认；发生矛盾
+contraceptive	[ˌkɑːntrəˈseptɪv]	n. 避孕用具；[药] 避孕剂\nadj. 避孕的
+counterpart	[ˈkaʊntərpɑːrt]	n. 副本；配对物；极相似的人或物
+counter-revolutionary	[ˌkaʊntər revəˈluːʃəneri]	adj. 反革命的
+counteraction		n. 中和；反对的行动；抵抗；反动
+counterclaim	[ˈkaʊntərkleɪm]	n. 反诉；反对要求\nvt. 反诉\nvi. 提起反诉
+counterattack	[ˈkaʊntərəˌtæk]	n. 反击；反攻\nvi. 反击；反攻\nvt. 反击；反攻
+counterclockwise	[ˌkaʊntərˈklɑːkwaɪz]	adj. 反时针方向的\nadv. 反时针方向
+counterculture	[ˈkaʊntərkʌltʃər]	n. 反主流文化（60和70年代美国青少年中盛行的一种思想）
+counterevidence	[ˈkaʊntərˌevɪdəns]	n. 反证
+counterexample	[ˈkaʊntərɪɡzæmpl]	n. 反例
+dissatisfaction	[ˌdɪsˌsætɪsˈfækʃn]	n. 不满；令人不满的事物
+dissuade	[dɪˈsweɪd]	vt. 劝阻，劝止
+disagree	[ˌdɪsəˈɡriː]	vi. 不同意；不一致；争执；不适宜
+dishonorable	[dɪsˈɑːnərəbl]	adj. 不名誉的；无耻的
+disprove	[ˌdɪsˈpruːv]	vt. 反驳，证明…是虚假的
+inaccessible	[ˌɪnækˈsesəbl]	adj. 难达到的；难接近的；难见到的
+inadequate	[ɪnˈædɪkwət]	adj. 不充分的，不适当的
+incompatible	[ˌɪnkəmˈpætəbl]	n. 互不相容的人或事物\nadj. 不相容的；矛盾的；不能同时成立的
+immoral	[ɪˈmɔːrəl]	adj. 不道德的；邪恶的；淫荡的
+improper	[ɪmˈprɑːpər]	adj. 不正确的，错误的；不适当的；不合礼仪的
+irregular	[ɪˈreɡjələr]	n. 不规则物；不合规格的产品\nadj. 不规则的；无规律的；非正规的；不合法的
+irrespective	[ˌɪrɪˈspektɪv]	adj. 无关的；不考虑的；不顾的
+inaccurate	[ɪnˈækjərət]	adj. 错误的
+incapable	[ɪnˈkeɪpəbl]	adj. 不能的；无能力的；不能胜任的
+inexpensive	[ˌɪnɪkˈspensɪv]	adj. 便宜的
+insufficient	[ˌɪnsəˈfɪʃ(ə)nt]	adj. 不足的，不充足的；不胜任的；缺乏能力的\nn. 不足；缺乏
+illogical	[ɪˈlɑːdʒɪkl]	adj. 不合逻辑的；不合常理的
+imperfect	[ɪmˈpɜːrfɪkt]	n. 未完成体\nadj. 有缺点的；未完成的；半过去的；未完成时的\nadv. 有瑕疵地；有缺点地
+impurity	[ɪmˈpjʊrəti]	n. 杂质；不纯；不洁
+irresponsible	[ˌɪrɪˈspɑːnsəbl]	adj. 不负责任的；不可靠的
+maltreat	[ˌmælˈtriːt]	vt. 虐待；滥用；粗暴对待
+maladjusted	[ˌmæləˈdʒʌstɪd]	adj. 失调的；不适应环境的
+malefactor	[ˈmælɪfæktər]	n. 作恶者；罪犯；坏人
+malnutrition	[ˌmælnuˈtrɪʃn]	n. 营养失调，营养不良
+malformation	[ˌmælfɔːrˈmeɪʃn]	n. 畸形；变形
+misdeed	[ˌmɪsˈdiːd]	n. 罪行；犯罪
+misguided	[ˌmɪsˈɡaɪdɪd]	adj. 被误导的\nv. 使入歧途（misguide的过去分词）
+misspell	[ˌmɪsˈspel]	vt. 拼错\nvi. 拼错
+misuse	[ˌmɪsˈjuːs; ˌmɪsˈjuːz]	vt. 滥用；误用；虐待\nn. 滥用；误用；虐待
+misfortune	[ˌmɪsˈfɔːrtʃən]	n. 不幸；灾祸，灾难
+misprint	[ˈmɪsprɪnt]	n. 印刷错误\nvt. 印错\nvi. （鹿等）留下不规则足印
+misrepresent	[ˌmɪsˌreprɪˈzent]	vt. 歪曲，误传；不合适地代表\nvi. 虚伪陈述；歪曲报道
+non-smoker	[ˌnɑːn ˈsmoʊkər]	n. 不吸烟的人
+non-stop flight		不着陆飞航
+nonviolence	[ˌnɑːnˈvaɪələns]	n. 非暴力；非暴力事件
+unfortunately	[ʌnˈfɔːrtʃənətli]	adv. 不幸地
+unfasten	[ʌnˈfæsn]	vt. 解开；放松\nvi. 解开；放松
+undress	[ʌnˈdres]	n. 便服；裸体\nvt. 使脱衣服；使卸去装饰；暴露\nvi. 脱衣服
+unfit	[ʌnˈfɪt]	adj. 不适宜的；不合格的；不健康的\nvt. 使不合格；使不相宜；使不胜任
+unsuitable	[ʌnˈsuːtəbl]	adj. 不适合的；不适宜的；不相称的
+untie	[ʌnˈtaɪ]	vt. 解开；解决；使自由\nvi. 解开；松开
+byeffect		n. 副作用
+bypath	[ˈbaɪˌpæθ]	n. 小路，私道
+bypass	[ˈbaɪpæs]	n. 旁路；[公路] 支路\nvt. 绕开；忽视；设旁路；迂回
+byproduct	[ˈbaɪˌprɑːdʌkt]	n. 副产品
+cycle	[ˈsaɪkl]	n. 循环；周期；自行车；整套；一段时间\nvt. 使循环；使轮转\nvi. 循环；骑自行车；轮转
+circumference	[sərˈkʌmfərəns]	n. 圆周；周长；胸围
+circumnavigation	[ˌsɜːrkəmˌnævɪˈɡeɪʃn]	n. 世界一周旅行；周游世界
+depart	[dɪˈpɑːrt]	adj. 逝世的\nvi. 离开；出发，起程；违反；去世
+deviate	[ˈdiːvieɪt]	vi. 脱离；越轨\nvt. 使偏离
+dispel	[dɪˈspel]	vt. 驱散，驱逐；消除（烦恼等）
+dissolve	[dɪˈzɑːlv]	n. 叠化画面；画面的溶暗\nvt. 使溶解；使分解；使液化\nvi. 溶解；解散；消失
+diverse	[daɪˈvɜːrs]	adj. 不同的；多种多样的；变化多的
+dissipate	[ˈdɪsɪpeɪt]	vi. 驱散；放荡\nvt. 浪费；使…消散
+divorce	[dɪˈvɔːrs]	n. 离婚；分离\nvt. 使离婚，使分离；与…离婚\nvi. 离婚
+exit	[ˈeksɪt; ˈeɡzɪt]	n. 出口，通道；退场\nvi. 退出；离去
+exotic	[ɪɡˈzɑːtɪk]	adj. 异国的；外来的；异国情调的
+explain	[ɪkˈspleɪn]	v. 说明；解释
+exterior	[ɪkˈstɪriər]	n. 外部；表面；外型；外貌\nadj. 外部的；表面的；外在的
+exodus	[ˈeksədəs]	n. 《出埃及记》（《圣经》第二卷）
+export	[ɪkˈspɔːrt; ˈekspɔːrt]	n. 输出，出口；出口商品\nvt. 输出，出口\nvi. 输出物资
+exposition	[ˌekspəˈzɪʃn]	n. 博览会；阐述；展览会
+external	[ɪkˈstɜːrnl]	n. 外部；外观；外面\nadj. 外部的；表面的；[药] 外用的；外国的；外面的
+ex-president	[eks ˈprezɪdənt]	n. 前任总统
+ex-serviceman	[ˌeks ˈsɜːrvɪsmən]	n. 退役军人
+ex-convict	[,eks'kɔnvikt]	n. 从前曾被判刑的人；[法] 前科犯
+ex-husband		前夫
+ex-mayor		n. 前任市长
+incorporate	[ɪnˈkɔːrpəreɪt]	vt. 包含，吸收；体现；把……合并\nadj. 合并的；一体化的；组成公司的\nvi. 合并；混合；组成公司
+inland	[ˌɪnˈlænd; ˈɪnlænd]	n. 内地；内陆\nadj. 内陆的；内地的；国内的\nadv. 在内地；向内地；向内陆；在内陆
+immigrate	[ˈɪmɪɡreɪt]	vi. 移入\nvt. 使移居入境
+inherent	[ɪnˈherəntˌɪnˈhɪrənt]	adj. 固有的；内在的；与生俱来的，遗传的
+inlet	[ˈɪnlet]	n. 入口，进口；插入物；水湾\nv. 引进; 嵌入; 插入;
+interchange	[ˈɪntərtʃeɪndʒ]	n. 互换；立体交叉道\nvt. （指两人等）交换；互换\nvi. 交换；相互交换
+interconnect	[ˌɪntərkəˈnekt]	vi. 互相联系\nvt. 使互相连接
+interpersonal	[ˌɪntərˈpɜːrsənl]	adj. 人际的；人与人之间的
+intercourse	[ˈɪntərkɔːrs]	n. 性交；交往；交流
+intervene	[ˌɪntərˈviːn]	vi. 干涉；调停；插入
+outdoor	[ˈaʊtdɔːr]	adj. 户外的；露天的；野外的（等于out-of-door）
+outlet	[ˈaʊtlet]	n. 出口，排放孔；[电] 电源插座；销路；发泄的方法；批发商店
+overcoat	[ˈoʊvərkoʊt]	n. 大衣，外套
+overhang	[ˌoʊvərˈhæŋ; ˈoʊvərhæŋ]	vi. 悬垂；逼近\nvt. 悬于…之上；（危险、邪恶等）逼近\nn. （船首或船尾）突出部分；悬垂部分
+overlap	[ˌoʊvərˈlæp]	n. 重叠；重复\nvi. 部分重叠；部分的同时发生\nvt. 与…重叠；与…同时发生
+overcharge	[ˌoʊvərˈtʃɑːrdʒ]	n. 过度充电；超载；装药过多\nvt. 对……索价过高；使……过度充电\nvi. 过度充电；讨价过高
+overload	[ˌoʊvərˈloʊd]	vt. 超载，超过负荷\nn. 超载；负荷过多
+postscript	[ˈpoʊstskrɪpt]	n. 附言；又及
+postwar	[ˌpoʊstˈwɔːr]	n. 战后时期\nadj. 战后的\nadv. 战后；在战后
+postgraduate	[ˌpoʊstˈɡrædʒuət]	n. 研究生，研究所学生\nadj. 大学毕业后的
+predecessor	[ˈpredəsesər]	n. 前任，前辈
+predominant	[prɪˈdɑːmɪnənt]	adj. 主要的；卓越的；支配的；有力的；有影响的
+prehistoric	[ˌpriːhɪˈstɔːrɪk]	adj. 史前的；陈旧的
+prepare	[prɪˈper]	vt. 准备；使适合；装备；起草\nvi. 预备；做好思想准备
+prerequisite	[ˌpriːˈrekwəzɪt]	n. 先决条件\nadj. 首要必备的
+pre-election		n. 优先的选择；预定；〈古〉预选\nadj. 选举前的\n
+prelude	[ˈpreljuːd]	n. 前奏；序幕；前奏曲\nvt. 成为…的序幕；演奏…作为前奏曲\nvi. 作为序曲；奏序曲
+reclaim	[rɪˈkleɪm]	n. 改造，感化；再生胶\nvt. 开拓；回收再利用；改造某人，使某人悔改\nvi. 抗议，喊叫
+subconscious	[ˌsʌbˈkɑːnʃəs]	n. 潜在意识；下意识心理活动\nadj. 潜意识的；下意识的
+subtitle	[ˈsʌbtaɪtl]	n. 副标题；说明或对白的字幕\nvt. 在…上印字幕；给…加副标题
+submission	[səbˈmɪʃn]	n. 投降；提交（物）；服从；（向法官提出的）意见；谦恭
+subminiature	[sʌbˈmɪnɪətʃər]	n. 迷你照相机\nadj. 超小型的，微型的
+subwater		adj.水下的
+transaction	[trænˈzækʃ(ə)n]	n. 交易；事务；办理；会报，学报
+transgene	[ˈtrænsˌdʒin; ˈtrænzˌdʒin]	n. [遗] 转基因；输异基因
+underdeveloped	[ˌʌndərdɪˈveləpt]	adj. 不发达的
+underpass	[ˈʌndərpæs]	n. 地下通道；[交] 下穿交叉道
+underestimate	[ˌʌndərˈestɪmeɪt]	n. 低估\nvt. 低估；看轻
+underworld	[ˈʌndərwɜːrld]	n. 黑社会；地狱；下层社会；尘世
+extra	[ˈekstrə]	n. 临时演员；号外；额外的事物；上等产品\nadj. 额外的，另外收费的；特大的\nadv. 特别地，非常；另外
+extravagant	[ɪkˈstrævəɡənt]	adj. 奢侈的；浪费的；过度的；放纵的
+overburden	[ˌoʊvərˈbɜːrdn]	vt. 使负担过重；使过劳\nn. 表土（等于burden，capping）；过重的负担
+overestimate	[ˌoʊvərˈestɪmeɪt]	vt. 对……评价过高；对……估计过高\nn. 估计过高；评价过高；出价过高\nvi. 估计过高；评价过高
+overexcited	[ˌoʊvərɪkˈsaɪtɪd]	adj. 过励磁的；过于激动的\nv. 使过分激动或兴奋（overexcite的过去式）
+overdose	[ˈoʊvərdoʊs]	vt. 配药过量；使过分沉溺\nn. 药量过多（等于overdosage）\nvi. 服药过量；过分沉溺
+overwork	[ˌoʊvərˈwɜːrk]	vi. 工作过度\nvt. 工作过度\nn. 过度工作\n过度工作的
+undercharge	[ˌʌndərˈtʃɑːrdʒ]	n. 充电不足；低的索价；填不够量的火药\nvt. 充电不足；索价低于常价；弹药装填不足
+understaffed	[ˌʌndərˈstæft]	adj. 人手不足的；人员不足的
+autobiography	[ˌɔːtəbaɪˈɑːɡrəfi]	n. 自传；自传文学
+autograph	[ˈɔːtəɡræf]	n. 亲笔，手稿；亲笔签名\nvt. 亲笔签名于…；亲笔书写
+automation	[ˌɔːtəˈmeɪʃn]	n. 自动化；自动操作
+autonomy	[ɔːˈtɑːnəmi]	n. 自治，自治权
+autotransformer	[ˌɔtotrænsˈfɔrmər]	n. 自耦变压器
+concentrate	[ˈkɑːns(ə)ntreɪt]	n. 浓缩，精选；浓缩液\nvi. 集中；浓缩；全神贯注；聚集\nvt. 集中；浓缩
+concrete	[ˈkɑːnkriːt]	n. 具体物；凝结物\nadj. 混凝土的；实在的，具体的；有形的\nvt. 使凝固；用混凝土修筑\nvi. 凝结
+conserve	[kənˈsɜːrv]	n. 果酱；蜜饯\nvt. 保存；将…做成蜜饯；使守恒
+compatible	[kəmˈpætəbl]	adj. 兼容的；能共处的；可并立的
+compound	[ˈkɑːmpaʊnd]	n. [化学] 化合物；混合物；复合词\nadj. 复合的；混合的\nv. 合成；混合；恶化，加重；和解，妥协
+compromise	[ˈkɑːmprəmaɪz]	n. 妥协，和解；折衷\nvt. 妥协；危害\nvi. 妥协；让步
+correlated	['kɔrə,letɪd]	adj. 有相互关系的\nv. （使）相关联；（使）相互对照（correlate的过去分词）
+concurrent	[kənˈkɜːrənt]	n. [数] 共点；同时发生的事件\nadj. 并发的；一致的；同时发生的
+congratulate	[kənˈɡrætʃuleɪt]	vt. 祝贺；恭喜；庆贺
+comprehensive	[ˌkɑːmprɪˈhensɪv]	n. 综合学校；专业综合测验\nadj. 综合的；广泛的；有理解力的
+contribution	[ˌkɑːntrɪˈbjuːʃn]	n. 贡献；捐献；投稿
+correspond	[ˌkɔːrəˈspɑːnd]	vi. 符合，一致；相应；通信
+homogeneous	[ˌhoʊməˈdʒiːniəs]	adj. 均匀的；[数] 齐次的；同种的；同类的，同质的
+homosexual	[ˌhoʊməˈsekʃuəl]	n. 同性恋者\nadj. 同性恋的
+homotype	[ˈhɑːməˌtaɪp]	n. 同型，同模标本
+homotransplant		n. 自体移植物，同种移植物
+readjust	[ˌriːəˈdʒʌst]	vt. 使…重新调整；使…重新适应\nvi. 再调整；重新适应
+rebuild	[ˌriːˈbɪld]	vt. 重建；改造，重新组装；复原\nvi. 重建
+rebirth	[ˌriːˈbɜːrθ]	n. 再生；复兴
+recite	[rɪˈsaɪt]	vt. 背诵；叙述；列举\nvi. 背诵；叙述
+relay	[ˈriːleɪ; rɪˈleɪ]	n. [电] 继电器；接替，接替人员；驿马\nvt. 转播；使接替；分程传递\nvi. 转播；接替
+afire	[əˈfaɪr]	adj. 燃烧的；着火的\nadv. 燃烧着；着火地
+abed	[əˈbed]	adv. 在床上
+aback	[əˈbæk]	adv. 向后；处于顶风位置；向后地；吓了一跳
+encircle	[ɪnˈsɜːrkl]	vt. 包围；围绕；环绕
+enlarge	[ɪnˈlɑːrdʒ]	vt. 扩大；使增大；扩展\nvi. 扩大；放大；详述
+accuracy	[ˈækjərəsi]	n. [数] 精确度，准确性
+infancy	[ˈɪnfənsi]	n. 初期；婴儿期；幼年
+endurance	[ɪnˈdʊrəns]	n. 忍耐力；忍耐；持久；耐久
+significance	[sɪɡˈnɪfɪkəns]	n. 意义；重要性；意思
+fluency	[ˈfluːənsi]	n. （语言、文章）流利；（技能）娴熟\nn. 流畅度（写作演讲等）
+elegancy	[ˈeləɡənsi]	n. 优美；优雅；雅致
+sufficiency	[səˈfɪʃnsi]	n. 足量，充足；自满
+pregnancy	[ˈpreɡnənsi]	n. 怀孕；丰富，多产；意义深长
+beginner	[bɪˈɡɪnər]	n. 初学者；新手；创始人
+carrier	[ˈkæriər]	n. [化学] 载体；运送者；带菌者；货架\n
+pediatrics	[ˌpiːdiˈætrɪks]	n. 小儿科
+obstetrics	[əbˈstetrɪks]	n. 产科学，助产术
+psychiatric	[ˌsaɪkiˈætrɪk]	adj. 精神病学的；精神病治疗的
+orthopedics	[ˌɔːrθəˈpiːdɪks]	n. 矫形术
+simplification	[ˌsɪmplɪfɪˈkeɪʃn]	n. 简单化；单纯化
+classification	[ˌklæsɪfɪˈkeɪʃn]	n. 分类；类别，等级
+calcification	[ˌkælsɪfɪˈkeɪʃn]	n. 钙化；石灰化
+communication	[kəˌmjuːnɪˈkeɪʃn]	n. 通讯，[通信] 通信；交流；信函
+nursing	[ˈnɜːrsɪŋ]	n. 护理；看护；养育\nv. 看护；养育（nurse的ing形式）
+mapping	[ˈmæpɪŋ]	v. 绘图；筹划（map的ing形式）\nn. 地图；绘图；[数] 映像
+typing	[ˈtaɪpɪŋ]	n. 打字；键入\nv. 打字；按类型把…归类（type的现在分词）
+bleeding	[ˈbliːdɪŋ]	n. 出血；渗色\nv. 出血；渗出（bleed的ing形式）；感到疼痛\nadj. 流血的；同情的
+distortion	[dɪˈstɔːrʃn]	n. 变形；[物] 失真；扭曲；曲解
+mechanism	[ˈmekənɪzəm]	n. 机制；原理，途径；进程；机械装置；技巧
+autism	[ˈɔːtɪzəm]	n. [心理][内科] 孤独症；自我中心主义
+economist	[ɪˈkɑːnəmɪst]	n. 经济学者；节俭的人
+biologist	[baɪˈɑːlədʒɪst]	n. 生物学家
+chemist	[ˈkemɪst]	n. 化学家；化学工作者；药剂师；炼金术士
+immunization	[ˌɪmjunəˈzeɪʃn]	n. 免疫
+hospitalization	[ˌhɑːspɪtələˈzeɪʃn]	n. 住院治疗；医院收容；住院保险（等于hospitalization insurance）
+normalization	[ˌnɔːrmələˈzeɪʃn]	n. 正常化；标准化；正规化；常态化
+morphology	[mɔːrˈfɑːlədʒi]	n. 形态学，形态论；[语] 词法，[语] 词态学
+neurology	[nʊˈrɑːlədʒi]	n. 神经病学；神经学
+radiology	[ˌreɪdiˈɑːlədʒi]	n. 放射学；放射线科；X光线学
+histology	[hɪˈstɑːlədʒi]	n. 组织学
+embryology	[ˌembriˈɑːlədʒi]	n. [胚] 胚胎学
+hexiology		个体生态学
+hardness	[ˈhɑːrdnəs]	n. [物] 硬度；坚硬；困难；冷酷
+effectiveness	[ɪˈfektɪvnəs]	n. 效力
+coldness	[ˈkoʊldnəs]	n. 寒冷；冷淡
+usefulness	[ˈjuːsflnəs]	n. 有用；有效性；有益
+darkness	[ˈdɑːrknəs]	n. 黑暗；模糊；无知；阴郁
+doctor	[ˈdɑːktər]	vt. 修理；篡改，伪造；为…治病；授以博士学位\nn. 医生；博士\nvi. 就医；行医
+donor	[ˈdoʊnər]	n. 捐赠者；供者；赠送人\nadj. 捐献的；经人工授精出生的
+laboratory	[ˈlæbrətɔːri]	n. 实验室，研究室
+chemistry	[ˈkemɪstri]	n. 化学；化学过程
+interrelationship	[ˌɪntərɪˈleɪʃnʃɪp]	n. 相互关系
+length	[leŋkθ]	n. 长度，长；时间的长短；（语）音长
+width	[wɪdθ; wɪtθ]	n. 宽度；广度
+speciality	[ˌspeʃiˈæləti]	n. 专业，专长；特性
+obesity	[oʊˈbiːsəti]	n. 肥大，肥胖
+puncture	[ˈpʌŋktʃər]	n. 穿刺；刺痕\nvt. 刺穿；揭穿；削弱\nvi. 被刺穿；被戳破
+structure	[ˈstrʌktʃər]	n. 结构；构造；建筑物\nvt. 组织；构成；建造
+movable	[ˈmuːvəbl]	adj. 动产的；可移动的；不固定的\nn. 动产；可移动的东西
+digital	[ˈdɪdʒɪtl]	n. 数字；键\nadj. 数字的；手指的
+resistant	[rɪˈzɪstənt]	n. 抵抗者\nadj. 抵抗的，反抗的；顽固的
+circular	[ˈsɜːrkjələr]	n. 通知，传单\nadj. 循环的；圆形的；间接的
+muscular	[ˈmʌskjələr]	adj. 肌肉的；肌肉发达的；强健的
+ordinary	[ˈɔːrdneri]	adj. 普通的；平凡的；平常的\nn. 普通；平常的人（或事）
+colored	[ˈkʌlərd]	adj. 有色的；着色的；有色人种的\nv. 把...染色，粉饰，脸红（color的过去时和过去分词形式）
+surrounded	[səˈraʊndɪd]	adj. 被…环绕着的
+curved	[kɜːrvd]	n. 倒弧角\nadj. 弯曲的；弄弯的\nvt. 弯曲（curve的过去式）
+accordant	[əˈkɔrdənt]	adj. 一致的；调和的
+successful	[səkˈsesfl]	adj. 成功的；一帆风顺的
+impossible	[ɪmˈpɑːsəbl]	n. 不可能；不可能的事\nadj. 不可能的；不可能存在的；难以忍受的；不真实的
+adjustable	[əˈdʒʌstəbl]	adj. 可调节的
+decelerate	[ˌdiːˈseləreɪt]	vt. 使减速\nvi. 减速，降低速度
+degenerate	[dɪˈdʒenəreɪt; dɪˈdʒenərət; dɪˈdʒenərɪt]	n. 堕落的人\nadj. 退化的；堕落的\nvi. 退化；堕落\nvt. 使退化；恶化
+accelerate	[əkˈseləreɪt]	vt. 使……加快；使……增速\nvi. 加速；促进；增加
+migrate	[ˈmaɪɡreɪt]	vi. 移动；随季节而移居；移往\nvt. 使移居；使移植
+thicken	[ˈθɪkən]	vt. 使变厚；使模糊；使…变复杂\nvi. 变浓；变厚；变得模糊；变粗；变复杂
+shorten	[ˈʃɔːrtn]	vt. 缩短；减少；变短\nvi. 缩短；变短
+soften	[ˈsɔːfn]	vt. 使温和；使缓和；使变柔软\nvi. 减轻；变柔和；变柔软
+neutralize	[ˈnuːtrəlaɪz]	vt. 抵销；使…中和；使…无效；使…中立\nvi. 中和；中立化；变无效
+mineralize	[ˈmɪnərəlˌaɪz]	vt. 使含无机化合物；使矿物化\nvi. 采集矿物
+standardize	[ˈstændərdaɪz]	vt. 使标准化；用标准检验
+depolarize	[diˈpoləˌraɪz]	vt. 去极化，去偏极，去偏光
+simultaneously	[ˌsaɪmlˈteɪniəsli]	adv. 同时地
+widely	[ˈwaɪdli]	adv. 广泛地
+immediately	[ɪˈmiːdiətli]	conj. 一…就\nadv. 立即，立刻；直接地
+backwards	[ˈbækwərdz]	adv. 倒；向后；逆
+upwards	[ˈʌpwərdz]	adv. 向上；在上部；向上游
+anchor	[ˈæŋkər]	n. 锚；抛锚停泊；靠山；新闻节目主播\nadj. 末棒的；最后一棒的\nvt. 抛锚；使固定；主持节目\nvi. 抛锚
+appeal to		v. 求助于；引起N\n
+attend to		na. 照料(工作)\n
+bargain for		为购买（某物）讨价还价; 料到，考虑到（某情况）; 预料
+bridge	[brɪdʒ]	n. 桥；桥牌；桥接器；船桥\nvt. 架桥；渡过\n
+corner	[ˈkɔːrnər]	n. 角落，拐角处；地区，偏僻处；困境，窘境\nvt. 垄断；迫至一隅；使陷入绝境；把…难住\nvi. 囤积；相交成角\n
+count	[kaʊnt]	n. 计数；计算；伯爵\nvt. 计算；认为\nvi. 计数；有价值\n
+far cry		孤岛惊魂；极地战豪；天壤之别
+gear	[ɡɪr]	n. 齿轮；装置，工具；传动装置\nadj. 好极了\nvt. 开动；搭上齿轮；使……适合；使……准备好\nvi. 适合；搭上齿轮；开始工作\n
+be geared to		使适合；适应……的需要；使适应
+to	[tuː; tə]	prep. 到；向；（表示时间、方向）朝…方向\nadv. 向前；（门等）关上\n
+hit	[hɪt]	n. 打；打击；（演出等）成功；讽刺\nvt. 打击；袭击；碰撞；偶然发现；伤…的感情\nvi. 打；打击；碰撞；偶然碰上
+net	[net]	n. 网；网络；净利；实价\nvi. 编网\nvt. 得到；净赚；用网捕\nadj. 纯粹的；净余的\n
+slim	[slɪm]	adj. 苗条的；修长的；微小的；差的\nvt. 使…体重减轻；使…苗条\nvi. 减轻体重；变细\n
+spell	[spel]	n. 符咒；一段时间；魅力\nvi. 拼字；轮替\nvt. 拼，拼写；意味着；招致；拼成；迷住；轮值\n
+start	[stɑːrt]	n. 开始；起点\nvt. 开始；启动\nvi. 出发

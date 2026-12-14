@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:icon="@mipmap/ic_launcher" android:enabled="true" android:shortcutId="open_translate" android:shortcutShortLabel="@string/shortcut_translate_short" android:shortcutLongLabel="@string/share_translate_long_label">
+        <intent android:targetPackage="com.dafeiyu.toolsapp" android:action="com.dafeiyu.toolsapp.action.OPEN_TRANSLATE" android:targetClass="com.dafeiyu.toolsapp.MainActivity" />
+        <categories android:name="com.dafeiyu.toolsapp.share.TRANSLATE" />
+    </shortcut>
+    <shortcut android:icon="@mipmap/ic_launcher" android:enabled="true" android:shortcutId="open_pdf" android:shortcutShortLabel="@string/shortcut_pdf_short" android:shortcutLongLabel="@string/pdf_viewer_label">
+        <intent android:targetPackage="com.dafeiyu.toolsapp" android:action="com.dafeiyu.toolsapp.action.OPEN_PDF" android:targetClass="com.dafeiyu.toolsapp.MainActivity" />
+    </shortcut>
+    <share-target android:targetClass="com.dafeiyu.toolsapp.MainActivity">
+        <data android:mimeType="text/plain" />
+        <data android:mimeType="text/*" />
+        <category android:name="com.dafeiyu.toolsapp.share.TRANSLATE" />
+    </share-target>
+</shortcuts>

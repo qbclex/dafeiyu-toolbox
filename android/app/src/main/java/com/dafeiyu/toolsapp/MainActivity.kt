@@ -1,0 +1,85 @@
+package com.dafeiyu.toolsapp
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.dafeiyu.toolsapp.feature.recommend.music.MusicHubKit
+import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
+import com.dafeiyu.toolsapp.navigation.AppNavHost
+import com.dafeiyu.toolsapp.ui.shell.DaFeiYuTheme
+import com.dafeiyu.toolsapp.ui.shell.Feedback
+import com.dafeiyu.toolsapp.ui.shell.IconStyleState
+import com.dafeiyu.toolsapp.ui.shell.IconTintState
+import com.dafeiyu.toolsapp.ui.shell.ShellPrefs
+import com.dafeiyu.toolsapp.ui.shell.ThemeMode
+import com.dafeiyu.toolsapp.ui.shell.resolveAccent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // 验收钩子：adb am start --es start_route Route 可直接进指定工具，平时不带就回工作台
+        val deepRoute = intent?.getStringExtra("start_route").orEmpty().ifBlank { "__workbench" }
+        setContent {
+            val context = LocalContext.current
+            val view = LocalView.current
+            // 图标样式是全局状态：先读一次偏好，后面设置页一改就整机跟着换
+            remember { IconStyleState.load(context) }
+            remember { IconTintState.load(context) }
+            var mode by remember { mutableStateOf(ShellPrefs.themeMode(context)) }
+            var accent by remember { mutableStateOf(resolveAccent(context)) }
+            val systemDark = isSystemInDarkTheme()
+            LaunchedEffect(Unit) {
+                Feedback.init(context)
+                // 预热音乐首页的榜单与封面：等用户点开音乐工具时，名次和封面已经就位
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (MusicHubKit.HomeCache.needsRefresh(context)) {
+                            val board = MusicHubKit.HomeCache.refresh(context, MusicHubKit.HOME_KEYWORDS)
+                            if (board.isNotEmpty()) {
+                                MusicHubKit.HomeCache.save(context, board)
+                                preloadThumbs(context, board.values.mapNotNull { it.firstOrNull()?.pic })
+                            }
+                        } else {
+                            preloadThumbs(
+                                context,
+                                MusicHubKit.HomeCache.load(context).values.mapNotNull { it.firstOrNull()?.pic },
+                            )
+                        }
+                    }
+                }
+            }
+            LaunchedEffect(mode, accent) {
+                val dark = when (mode) {
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                    ThemeMode.SYSTEM -> systemDark
+                }
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !dark
+                controller.isAppearanceLightNavigationBars = !dark
+            }
+            DaFeiYuTheme(mode = mode, accent = accent) {
+                AppNavHost(
+                    startRoute = deepRoute,
+                    themeMode = mode,
+                    accent = accent,
+                    onThemeModeChange = { next -> mode = next },
+                    onAccentChange = { color: Color -> accent = color },
+                )
+            }
+        }
+    }
+}

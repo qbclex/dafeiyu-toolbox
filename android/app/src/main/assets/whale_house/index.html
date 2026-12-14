@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>鲸屋居民 · 海边木屋 3D</title>
+<style>
+  :root{--gold:#c8a45c;--ink:#0d1b26;--glass:rgba(14,28,38,.55)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e2230;color:#fff;
+    font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  #stage{position:fixed;top:0;left:0;right:0;bottom:0}
+  #c{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
+  /* 视口定位（absolute 相对 body 时，body 高度在 WebView 里可能塌成 0，底部条会跑到屏幕外） */
+  .ui{position:fixed;pointer-events:none;z-index:5}
+  #top{top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 20px) 22px 0;
+    background:linear-gradient(180deg,rgba(6,18,26,.42),transparent)}
+  #title{font-size:23px;font-weight:600;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+  #sub{font-size:12px;opacity:.78;margin-top:6px;letter-spacing:1.2px}
+  #tools{position:absolute;top:calc(env(safe-area-inset-top) + 20px);right:20px;display:flex;gap:10px;pointer-events:auto}
+  .circ{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+    background:var(--glass);backdrop-filter:blur(10px);color:#fff;font-size:15px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .circ:active{transform:scale(.92)}
+  /* APP 正式版：编号由 APP 写入，演示入口不暴露 */
+  #btnNo{display:none}
+  /* APP 内嵌卡片模式：页面已有标题栏，场景只留画面与底部镜头条 */
+  body.card #top,body.card #tools,body.card #hint{display:none}
+  body.card #bottom{display:none}
+  body.full #tools{right:66px}
+  #bottom{bottom:0;left:0;right:0;display:flex;justify-content:center;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 18px);pointer-events:none}
+  #dock{display:flex;align-items:center;gap:4px;padding:6px;border-radius:30px;
+    background:rgba(16,30,40,.62);border:1px solid rgba(255,255,255,.10);
+    backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:auto}
+  .tab{border:0;background:transparent;color:rgba(255,255,255,.66);font-size:13px;
+    padding:9px 15px;border-radius:24px;letter-spacing:1px;cursor:pointer;white-space:nowrap}
+  .tab.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+  #sep{width:1px;height:18px;background:rgba(255,255,255,.16);margin:0 6px}
+  .ico{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:rgba(255,255,255,.7);
+    font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ico.on{background:rgba(255,255,255,.18);color:#ffd98a}
+  #hint{position:fixed;left:0;right:0;top:50%;text-align:center;font-size:12px;opacity:.55;
+    letter-spacing:2px;pointer-events:none}
+  /* 加载提示只由 Android 端 Compose 覆盖层显示，页面内不再画第二份，避免两层「正在搭建鲸屋」重叠 */
+  #dialog{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(4,12,18,.6);pointer-events:auto}
+  #card{width:min(82vw,320px);border-radius:18px;padding:22px;background:#132734;
+    border:1px solid rgba(200,164,92,.35);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #card h3{margin:0 0 6px;font-size:16px;letter-spacing:2px;color:var(--gold)}
+  #card p{margin:0 0 16px;font-size:12px;line-height:1.7;opacity:.7}
+  #card input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(0,0,0,.25);color:#fff;font-size:16px;outline:none;letter-spacing:2px}
+  #card .row{display:flex;gap:10px;margin-top:16px}
+  #card button{flex:1;padding:11px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:13px}
+  #card button.pri{background:var(--gold);color:#1a1206;font-weight:700}
+  #err{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;
+    padding:30px;text-align:center;line-height:1.8;font-size:13px;z-index:40;background:#0e2230}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+
+<div class="ui" id="top">
+  <div id="title">鲸屋 · 海边木屋</div>
+  <div id="sub">第 <span id="noText">1</span> 号鲸屿 · 与海同行</div>
+</div>
+<div class="ui" id="tools">
+  <div class="circ" id="btnNo" title="设置居民编号">№</div>
+  <div class="circ" id="btnShot" title="截图">▣</div>
+</div>
+<div class="ui" id="hint">拖动旋转 · 双指缩放</div>
+<div class="ui" id="bottom">
+  <div id="dock">
+    <button class="tab on" data-view="overview">全览</button>
+    <button class="tab" data-view="character">望饭</button>
+    <button class="tab" data-view="plaque">铭牌</button>
+    <div id="sep"></div>
+    <button class="ico" id="btnNight" title="夜间">☾</button>
+    <button class="ico on" id="btnDay" title="日间">☀</button>
+  </div>
+</div>
+<div id="dialog"><div id="card">
+  <h3>居民编号接口</h3>
+  <p>正式版由 APP 依据点 star 的顺序调用 WhaleHouse.setResidentNumber(n) 写入；此处仅用于演示与验收。</p>
+  <input id="noInput" type="number" min="1" step="1" inputmode="numeric" placeholder="输入编号，如 1374">
+  <div class="row"><button id="noCancel">取消</button><button class="pri" id="noOk">应用</button></div>
+</div></div>
+<div id="err">当前设备不支持 WebGL，无法渲染 3D 场景。<br>请在 Android 端开启 WebView 硬件加速。</div>
+
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="character.js"></script>
+<script>
+/* ============================================================
+   鲸屋居民 · 海边木屋 3D  —  Android WebView 运行时场景
+   角色：优先 assets/whale_girl.glb（PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model
+         v1.0.2 蓝鲸女仆装，带骨架 + 4 段动画）；失败回退 character.js 9 块程序化角色
+   场景 / 铭牌 / 贴图全本地，无网络请求；中文走 Canvas 渲染
+   配色 3+1：海松木 #A9754A · 海蓝 #2E7FA8 · 米白 #F5EFE2 · 黄铜金 #C8A45C
+   ============================================================ */
+(function(){
+'use strict';
+if(!window.THREE){document.getElementById('err').style.display='flex';return;}
+
+/* ---------- 配置 ---------- */
+var CFG={
+  wood:'#A9754A', woodDark:'#6E4630', woodLight:'#C89A6B',
+  sea:'#2E7FA8', seaDeep:'#1B5E85', cream:'#F5EFE2',
+  gold:'#C8A45C', brass:'#8A6A32',
+  navy:'#1C2340', navy2:'#2A3560', hair:'#2E6FD8', hairLight:'#57C8F0',
+  skin:'#FBE3D6', whale:'#2B6FA8',
+  dprCap:1.75, residentNo:1, view:'overview', mode:'day'
+};
+var QS=new URLSearchParams(location.search);
+if(QS.has('no')){var q=parseInt(QS.get('no'),10);if(isFinite(q)&&q>0)CFG.residentNo=q;}
+if(QS.has('view'))CFG.view=QS.get('view');
+if(QS.has('mode'))CFG.mode=QS.get('mode');
+// ?chrome=card：APP 内嵌在「肥鱼小屋」页面顶部卡片里，隐藏场景自带的标题与工具区
+if(QS.get('chrome')==='full')document.body.classList.add('full');
+if(QS.get('chrome')==='card'){
+  document.body.classList.add('card');
+  CFG.dprCap=1.25;                       // 卡片小窗按 1.25 渲染，省一半像素
+  ['top','tools','hint','bottom'].forEach(function(k){ // 双保险：不依赖 CSS 选择器命中
+    var el=document.getElementById(k);if(el)el.style.display='none';
+  });
+}
+
+var C=function(h){return new THREE.Color(h);};
+function M(h,rough,metal,extra){
+  var o={color:C(h),roughness:rough===undefined?.82:rough,metalness:metal||0};
+  if(extra)for(var k in extra)o[k]=extra[k];
+  return new THREE.MeshStandardMaterial(o);
+}
+var MAT={};
+function initMat(){
+  MAT.wood=M(CFG.wood,.88), MAT.woodDark=M(CFG.woodDark,.9), MAT.woodLight=M(CFG.woodLight,.85),
+  MAT.cream=M(CFG.cream,.95), MAT.gold=M(CFG.gold,.3,.85), MAT.brass=M(CFG.brass,.42,.8),
+  MAT.navy=M(CFG.navy,.78), MAT.navy2=M(CFG.navy2,.8), MAT.hair=M(CFG.hair,.65),
+  MAT.hairLight=M(CFG.hairLight,.65), MAT.skin=M(CFG.skin,.9), MAT.white=M('#FFFFFF',.9),
+  MAT.glass=M('#BFE4F2',.15,.1,{transparent:true,opacity:.42}),
+  MAT.dark=M('#0B1A22',.55,.35), MAT.sea=M(CFG.sea,.28,.12,{transparent:true,opacity:.88,side:THREE.DoubleSide}),
+  MAT.foam=M('#EAF7FA',.9,0,{transparent:true,opacity:.78}),
+  MAT.leaf=M('#4E8C72',.9), MAT.sand=M('#E4CDA6',1), MAT.rice=M('#FFFDF6',.75);
+  MAT.woodTex=M('#FFFFFF',.9); MAT.woodTex.map=makeWoodTex();
+}
+function mesh(g,m,p,x,y,z){var o=new THREE.Mesh(g,m);if(x!==undefined)o.position.set(x,y,z);
+  o.castShadow=true;o.receiveShadow=true;if(p)p.add(o);return o;}
+function box(p,w,h,d,m,x,y,z,ry){var o=mesh(new THREE.BoxGeometry(w,h,d),m,p,x,y,z);if(ry)o.rotation.y=ry;return o;}
+function cyl(p,rt,rb,h,m,x,y,z,seg,extra){
+  var g=extra||{};var o=mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16,1,g.open||false,g.t0||0,g.tl||Math.PI*2),m,p,x,y,z);return o;}
+function sph(p,r,m,x,y,z,sx,sy,sz,seg){
+  var o=mesh(new THREE.SphereGeometry(r,seg||16,(seg||16)*.7),m,p,x,y,z);
+  if(sx||sy||sz)o.scale.set(sx||1,sy||1,sz||1);return o;}
+function tor(p,r,t,m,x,y,z,rx,ry){
+  var o=mesh(new THREE.TorusGeometry(r,t,8,28),m,p,x,y,z);
+  if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;return o;}
+function tube(p,pts,r,m,seg){
+  var cv=new THREE.CatmullRomCurve3(pts.map(function(a){return new THREE.Vector3(a[0],a[1],a[2]);}));
+  return mesh(new THREE.TubeGeometry(cv,seg||24,r,6,false),m,p);}
+function shapeMesh(p,draw,m,depth){
+  var s=new THREE.Shape();draw(s);
+  var g=new THREE.ExtrudeGeometry(s,{depth:depth||.06,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:10});
+  g.center();return mesh(g,m,p);
+}
+function canvasTex(w,h,fn){
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  var c=cv.getContext('2d');fn(c,w,h);
+  var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+
+/* ---------- 程序化贴图 ---------- */
+function makeWoodTex(){
+  return canvasTex(256,256,function(c,w,h){
+    c.fillStyle='#B98155';c.fillRect(0,0,w,h);
+    for(var i=0;i<70;i++){
+      c.strokeStyle='rgba(90,55,30,'+(.04+Math.random()*.12)+')';c.lineWidth=.5+Math.random()*2;
+      c.beginPath();var y=Math.random()*h;c.moveTo(0,y);
+      for(var x=0;x<=w;x+=16)c.lineTo(x,y+Math.sin(x*.05+i)*2.2+Math.random()*1.4);
+      c.stroke();
+    }
+    for(var j=0;j<8;j++){
+      c.strokeStyle='rgba(60,35,18,.16)';c.lineWidth=2;
+      c.beginPath();c.moveTo(0,j*32);c.lineTo(w,j*32);c.stroke();
+    }
+  });
+}
+/* 角色贴图与分块几何已迁至 character.js；此处起为铭牌贴图 */
+/* 铭牌：黑金珐琅 + 双环徽章 + 中文编号（Canvas 文字渲染，非模型生成） */
+function makePlaqueTex(no){
+  return canvasTex(1024,320,function(c,w,h){
+    // 拉丝黑底
+    var g=c.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#14212A');g.addColorStop(.5,'#0A151C');g.addColorStop(1,'#16252E');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.globalAlpha=.09;
+    for(var i=0;i<220;i++){c.fillStyle=i%2?'#C8A45C':'#FFFFFF';
+      c.fillRect(0,Math.random()*h,w,.6);}
+    c.globalAlpha=1;
+    // 双层金边 + 内刻线
+    c.strokeStyle='#C8A45C';c.lineWidth=9;c.strokeRect(14,14,w-28,h-28);
+    c.strokeStyle='rgba(200,164,92,.55)';c.lineWidth=2;c.strokeRect(30,30,w-60,h-60);
+    c.strokeStyle='rgba(200,164,92,.30)';c.strokeRect(38,38,w-76,h-76);
+    // 四角铆钉
+    [[42,42],[w-42,42],[42,h-42],[w-42,h-42]].forEach(function(p){
+      c.fillStyle='#E6C583';c.beginPath();c.arc(p[0],p[1],8,0,7);c.fill();
+      c.strokeStyle='#6B5024';c.lineWidth=2;c.stroke();});
+    // 左右圆环徽章（左星 / 右鲸）
+    function ring(cx,label){
+      c.strokeStyle='#C8A45C';c.lineWidth=5;c.beginPath();c.arc(cx,160,58,0,7);c.stroke();
+      c.strokeStyle='rgba(200,164,92,.45)';c.lineWidth=2;c.beginPath();c.arc(cx,160,48,0,7);c.stroke();
+      c.fillStyle='#D8B66E';
+      if(label==='star'){
+        c.beginPath();
+        for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,r=k%2?13:30;
+          var x=cx+Math.cos(a)*r,y=160+Math.sin(a)*r;k?c.lineTo(x,y):c.moveTo(x,y);}
+        c.closePath();c.fill();
+      }else{
+        c.beginPath();c.moveTo(cx-30,162);c.quadraticCurveTo(cx-24,136,cx+4,140);
+        c.quadraticCurveTo(cx+28,142,cx+32,160);c.quadraticCurveTo(cx+12,174,cx-14,172);
+        c.quadraticCurveTo(cx-28,170,cx-30,162);c.fill();
+        c.beginPath();c.moveTo(cx+26,158);c.lineTo(cx+40,146);c.lineTo(cx+38,166);c.fill();
+        c.fillStyle='#0A151C';c.beginPath();c.arc(cx-12,154,2.6,0,7);c.fill();
+      }
+    }
+    ring(108,'star');ring(916,'whale');
+    // 主铭文：第 N 号鲸屋居民
+    var txt='第 '+String(no)+' 号鲸屋居民';
+    var fs=88;
+    c.textAlign='center';c.textBaseline='middle';
+    c.font='600 '+fs+'px "Noto Serif CJK SC","Songti SC","SimSun",serif';
+    while(c.measureText(txt).width>660&&fs>34){fs-=2;c.font='600 '+fs+'px "Noto Serif CJK SC","Songti SC","SimSun",serif';}
+    var lg=c.createLinearGradient(0,110,0,205);
+    lg.addColorStop(0,'#F6E3B4');lg.addColorStop(.5,'#D8B66E');lg.addColorStop(1,'#A9813C');
+    c.shadowColor='rgba(200,164,92,.55)';c.shadowBlur=16;
+    c.fillStyle=lg;c.fillText(txt,512,152);
+    c.shadowBlur=0;
+    // 副铭文
+    c.fillStyle='rgba(214,184,120,.72)';c.font='400 22px system-ui,sans-serif';
+    c.fillText('W H A L E   H O U S E   ·   R E S I D E N T',512,224);
+    c.fillStyle='rgba(214,184,120,.42)';c.font='400 16px system-ui,sans-serif';
+    c.fillText('编号依点星顺序授予 · 一屋一主',512,260);
+  });
+}
+
+/* ---------- 引擎 ---------- */
+var canvas=document.getElementById('c');
+/* WebView 里页面可能在布局前执行，innerWidth/innerHeight 一开始是 0；
+   改成读 canvas 的实际布局尺寸，并用主循环兜住尺寸变化（正交相机除以 0 会整屏空白） */
+function vpW(){return Math.max(1,innerWidth||document.documentElement.clientWidth||canvas.clientWidth||1);}
+function vpH(){return Math.max(1,innerHeight||document.documentElement.clientHeight||canvas.clientHeight||1);}
+/* WebView 中 canvas 的 CSS 百分比高度不一定会撑开（实测 clientHeight 为 0），
+   这里按视口写死像素尺寸，再交给 renderer.setSize，避免 0 尺寸视口导致整屏空白 */
+function fitCanvas(){canvas.style.width=vpW()+'px';canvas.style.height=vpH()+'px';}
+fitCanvas();
+var renderer;
+try{
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+}catch(e){document.getElementById('err').style.display='flex';return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,CFG.dprCap));
+fitCanvas();renderer.setSize(vpW(),vpH(),false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+
+var scene=new THREE.Scene();
+var SKY={day:C('#BFE0EF'),night:C('#10263A')};
+scene.background=SKY.day.clone();scene.fog=new THREE.FogExp2(0xBFE0EF,.004);
+// 等距微缩（diorama）用正交相机：竖屏也能完整容纳整座小屋，比例不漂移
+var camera=new THREE.OrthographicCamera(-9,9,9,-9,.1,260);
+var VW=17.6; // 可视宽度（世界单位），横竖屏自适应
+function resize(){
+  var a=vpW()/vpH(),w=VW,h=w/a;
+  if(h<13){h=13;w=h*a;}
+  camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;
+  camera.updateProjectionMatrix();
+}
+resize();
+
+var hemi=new THREE.HemisphereLight(0xDFF1FA,0x6E543C,1.15);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xFFE7C2,2.05);sun.position.set(7,12,9);
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;
+sun.shadow.camera.near=1;sun.shadow.camera.far=40;sun.shadow.bias=-.0012;scene.add(sun);
+var fill=new THREE.DirectionalLight(0x9FD4F0,.55);fill.position.set(-8,5,-7);scene.add(fill);
+var lamp=new THREE.PointLight(0xFFC278,0,9,2);lamp.position.set(0,2.7,.2);scene.add(lamp);
+var plaqueLight=new THREE.PointLight(0xFFD89A,1.25,4.5,2);plaqueLight.position.set(0,2.85,-1.9);scene.add(plaqueLight);
+
+var world=new THREE.Group();scene.add(world);
+initMat();
+
+/* ---------- 海 / 天空 / 沙洲 ---------- */
+var seaGeo=new THREE.PlaneGeometry(140,140,26,26);seaGeo.rotateX(-Math.PI/2);
+var seaBase=seaGeo.attributes.position.array.slice();
+var sea=mesh(seaGeo,MAT.sea,world,0,-.52,0);sea.castShadow=false;
+var foam=[];
+for(var f=0;f<9;f++){
+  var a=7+f*2.5, ang=(f*1.37)%(Math.PI*2);
+  var fr=mesh(new THREE.TorusGeometry(a,.035,4,64,Math.PI*(.6+Math.random()*.5)),MAT.foam,world,
+    Math.cos(ang)*a*.35,-.46,Math.sin(ang)*a*.35);
+  fr.rotation.x=-Math.PI/2;fr.rotation.z=ang;fr.castShadow=false;foam.push(fr);
+}
+// 沙洲 + 木平台
+var sand=mesh(new THREE.CylinderGeometry(8.4,8.8,.36,10),MAT.sand,world,0,-.34,0);
+sand.rotation.y=.31;
+var deck=box(world,11.6,.22,9.4,MAT.woodDark,0,-.12,0);
+var deckTex=MAT.woodTex.clone();deckTex.needsUpdate=true;
+deckTex.map=makeWoodTex();deckTex.map.wrapS=deckTex.map.wrapT=THREE.RepeatWrapping;
+deckTex.map.repeat.set(4,3);deckTex.map.needsUpdate=true;
+deck.material=M('#FFFFFF',.88);deck.material.map=deckTex.map;
+for(var i=0;i<15;i++){
+  var pl=box(world,11.4,.035,.56,i%2?MAT.wood:MAT.woodLight,0,.005,-4.3+i*.62);
+  pl.material=M('#FFFFFF',.9);pl.material.map=deckTex.map;
+  pl.castShadow=false;
+}
+// 平台金边
+box(world,11.8,.06,.07,MAT.gold,0,.01,4.72);box(world,11.8,.06,.07,MAT.gold,0,.01,-4.72);
+box(world,.07,.06,9.5,MAT.gold,5.9,.01,0);box(world,.07,.06,9.5,MAT.gold,-5.9,.01,0);
+
+/* ---------- 海边木屋（三面墙，前敞口便于 diorama 观看） ---------- */
+var hut=new THREE.Group();world.add(hut);
+var HW=8.2,HD=6.0,HH=3.5;
+// 后墙 / 左墙：木板条
+function wall(p,x,z,len,along){
+  for(var k=0;k<12;k++){
+    var t=k/12-.458;
+    var b=along==='x'?box(p,len/12+.010,HH,.16,k%3?MAT.wood:MAT.woodLight,x+t*len,HH/2,z)
+                     :box(p,.16,HH,len/12+.010,k%3?MAT.wood:MAT.woodLight,x,HH/2,z+t*len);
+    b.castShadow=false;
+  }
+  // 立柱
+  if(along==='x'){box(p,.22,HH+.1,.24,MAT.woodDark,x-len/2,HH/2,z);box(p,.22,HH+.1,.24,MAT.woodDark,x+len/2,HH/2,z);}
+  else{box(p,.24,HH+.1,.22,MAT.woodDark,x,HH/2,z-len/2);box(p,.24,HH+.1,.22,MAT.woodDark,x,HH/2,z+len/2);}
+}
+// 板条微重叠无缝，正面不透天空蓝；不用整块背板，避免从背后看把屋内堵死
+wall(hut,0,-3.0,HW,'x');       // 后墙
+wall(hut,-4.1,0,HD,'z');       // 左墙
+// 横梁
+box(hut,HW,.22,.22,MAT.woodDark,0,HH,-3.0);
+box(hut,.22,.22,HD,MAT.woodDark,-4.1,HH,0);
+/* 完整双坡木瓦屋顶：屋脊沿 x 轴居中于 z=0，前后两坡覆盖全屋进深
+   （脊 y=5.40 → 檐 y=3.90，各跨 4.40，长 9.72 出檐）。
+   坡面 = 基板 + 11 道叠瓦压条 + 13 根椽子 + 檐口封边；屋脊梁 + 黄铜压顶；
+   两端 x=±4.55 做人字山墙桁架（竖柱 + 双斜撑 + 系梁），不用实心板，任意角度都通透。
+   正面镜头（相机在 +z 且 cos(th)>.80，即 ±37° 内）剖掉前坡中段、两翼瓦面常驻，
+   露出室内与铭牌；转到斜视/侧面/背面时中段归位，是完整人字屋顶，
+   不会出现竖立的单片瓦板或缺角。 */
+var roofMat=M('#7E5238',.9),roofMat2=M('#8C5D3E',.88),roofEdge=M('#5E3B28',.9);
+var RIDGE_Y=5.00,RIDGE_Z=0,EAVE_Y=3.90,HALF=4.40;
+var SLOPE_L=Math.sqrt(HALF*HALF+(RIDGE_Y-EAVE_Y)*(RIDGE_Y-EAVE_Y));
+var ROOF_A=Math.atan2(RIDGE_Y-EAVE_Y,HALF);
+function roofSlope(sign,x0,x1){
+  var g=new THREE.Group();hut.add(g);
+  var w=x1-x0,nj=Math.max(2,Math.round(w/.758)+1);
+  g.position.set((x0+x1)/2,(RIDGE_Y+EAVE_Y)/2,sign*HALF/2);
+  g.rotation.x=sign*ROOF_A;
+  box(g,w,.18,SLOPE_L+.06,roofMat,0,0,0);              // 坡面基板
+  for(var i=0;i<11;i++){                                 // 十一道横向叠瓦压条
+    var z=-2.05+i*.41;
+    box(g,w+.04,.055,.13,roofMat2,0,.12,z);
+    box(g,w+.04,.022,.04,roofEdge,0,.153,z+.10);
+  }
+  for(var j=0;j<nj;j++)                                 // 沿坡向的椽子/板缝
+    box(g,.05,.05,SLOPE_L,roofEdge,-w/2+j*w/(nj-1),.15,0);
+  box(g,w+.06,.14,.18,roofEdge,0,.03,sign*(SLOPE_L/2)); // 檐口封边（贴坡面，不悬空）
+  return g;
+}
+/* 前坡拆成「两翼 + 可剖中段」：正面镜头中段剖开露出室内与铭牌，两翼瓦面常驻；
+   转到侧面/背面中段归位，屋顶恢复完整人字双坡。两翼从 |x|=3.4 起，避开后墙圆窗。 */
+roofSlope(1,-4.86,-3.40);                 // 前坡左翼（常驻）
+roofSlope(1,3.40,4.86);                   // 前坡右翼（常驻）
+var roofFrontMid=roofSlope(1,-3.40,3.40);  // 前坡中段（正面剖开）
+roofSlope(-1,-4.86,4.86);                 // 后坡（完整，常驻）
+box(hut,9.90,.20,.28,MAT.woodDark,0,RIDGE_Y+.02,RIDGE_Z);           // 屋脊梁
+box(hut,9.94,.055,.13,MAT.gold,0,RIDGE_Y+.15,RIDGE_Z);              // 屋脊压顶
+// 两端山墙桁架：竖柱 + 两根通长斜撑 + 底部系梁，把屋脊落到墙柱上
+[-4.55,4.55].forEach(function(x){
+  box(hut,.20,RIDGE_Y-HH,.22,MAT.woodDark,x,(HH+RIDGE_Y)/2,RIDGE_Z);
+  for(var s=-1;s<=1;s+=2){
+    var rb=box(hut,.14,.14,SLOPE_L,MAT.woodDark,x,(RIDGE_Y+EAVE_Y)/2,s*HALF/2);
+    rb.rotation.x=s*ROOF_A;
+  }
+  box(hut,.14,.14,8.9,MAT.woodDark,x,3.96,0);           // 山墙底系梁
+});
+// 剖切面：中段剖开时露出一排宽椽头（兼作封边，挡住开口处透出的天空缝）
+var roofCut=new THREE.Group();hut.add(roofCut);
+box(roofCut,6.85,.42,.12,MAT.woodDark,0,RIDGE_Y-.30,.18);   // 屋脊下封板：挡住开口处的天空带
+box(roofCut,6.85,.045,.15,MAT.woodLight,0,RIDGE_Y-.51,.18); // 封板下沿压条
+for(var cj=0;cj<9;cj++)
+  box(roofCut,.70,.11,.28,roofEdge,-3.30+cj*.825,RIDGE_Y-.06,.14);
+// 墙顶压条（贴墙，不悬空）
+box(hut,HW,.14,.22,MAT.woodDark,0,HH,-3.0);
+box(hut,.22,.14,HD,MAT.woodDark,-4.1,HH,0);
+// 圆窗（后墙右侧）
+var win=new THREE.Group();hut.add(win);win.position.set(2.75,2.25,-2.88);
+tor(win,.62,.07,MAT.brass,0,0,0);tor(win,.56,.02,MAT.gold,0,0,.01);
+var glass=mesh(new THREE.CircleGeometry(.56,32),MAT.glass,win,0,0,.02);glass.castShadow=false;
+box(win,.045,1.14,.06,MAT.brass,0,0,.03);box(win,1.14,.045,.06,MAT.brass,0,0,.03);
+// 左墙小方窗
+var w2=new THREE.Group();hut.add(w2);w2.position.set(-4.0,2.15,1.0);w2.rotation.y=Math.PI/2;
+box(w2,1.15,1.15,.08,MAT.brass,0,0,0);
+var g2=mesh(new THREE.PlaneGeometry(1.0,1.0),MAT.glass,w2,0,0,.05);g2.castShadow=false;
+box(w2,.05,1.0,.06,MAT.brass,0,0,.06);box(w2,1.0,.05,.06,MAT.brass,0,0,.06);
+// 门框（右后角）
+box(hut,1.5,.14,.18,MAT.woodDark,3.5,2.7,-2.9);
+// 屋外墙上的渔具/浮球/网
+for(var q=0;q<5;q++)sph(hut,.14,q%2?MAT.glass:MAT.gold,-3.93,1.1+q*.32,2.1-q*.18);
+// 前沿不设栏杆：保持 diorama 敞口，角色与桌面不被遮挡
+// （刻意留空：视线通透）
+
+/* ---------- 室内家具 ---------- */
+// 地毯
+var rug=box(hut,4.4,.035,3.3,M('#D9C79C',1),-.4,.04,.9);rug.castShadow=false;
+box(hut,3.9,.04,2.8,M('#E8DCBC',1),-.4,.06,.9).castShadow=false;
+// 主木桌：进深 2.5，给「碗在角色面前」留出空间（角色趴在碗后侧、背对铭牌墙）
+var table=new THREE.Group();hut.add(table);table.position.set(0,0,.45);
+var BX=.30,BZ=.58;   // 碗心在桌面局部坐标（米粒/筷子/蒸汽/托盘共用）
+var top=box(table,2.6,.12,2.5,MAT.woodLight,0,.92,0);
+top.material=M('#FFFFFF',.8);top.material.map=deckTex.map;
+[[-1.18,-1.14],[1.18,-1.14],[-1.18,1.14],[1.18,1.14]].forEach(function(p){
+  cyl(table,.075,.09,.88,MAT.woodDark,p[0],.44,p[1],8);});
+box(table,2.3,.08,.1,MAT.woodDark,0,.72,0);
+box(table,.1,.08,2.2,MAT.woodDark,0,.72,0);
+// 木托盘
+box(table,1.95,.07,1.40,MAT.woodDark,BX,1.015,BZ);
+box(table,1.85,.03,1.30,MAT.woodLight,BX,1.06,BZ);
+// ★ 满满一碗大米饭（场景记忆点：碗口鼓出饭山 + 米粒实例 + 热气）
+var bowlG=new THREE.LatheGeometry([
+  new THREE.Vector2(0,0),new THREE.Vector2(.30,.01),new THREE.Vector2(.48,.12),
+  new THREE.Vector2(.59,.32),new THREE.Vector2(.62,.42),new THREE.Vector2(.59,.43),
+  new THREE.Vector2(.55,.32),new THREE.Vector2(.45,.13),new THREE.Vector2(.27,.05),new THREE.Vector2(0,.05)
+],32);
+var bowlMat=M('#234E78',.25,.08,{side:THREE.DoubleSide}); // 深蓝釉碗，衬出白米饭
+var bowl=mesh(bowlG,bowlMat,table,BX,1.10,BZ);
+tor(bowl,.615,.025,MAT.gold,0,.42,0,Math.PI/2);
+var riceMound=sph(table,.62,MAT.rice,BX,1.55,BZ,1,.76,1,24); // 鼓出碗口的饭山
+var riceG=new THREE.SphereGeometry(.048,6,4);
+var rice=new THREE.InstancedMesh(riceG,MAT.rice,520);rice.castShadow=true;
+var dmy=new THREE.Object3D();
+for(var ri=0;ri<520;ri++){
+  var ang=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*.60;
+  dmy.position.set(BX+Math.cos(ang)*rad,1.57+.48*(1-rad/.63)+Math.random()*.08,BZ+Math.sin(ang)*rad);
+  dmy.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+  dmy.scale.set(1,.62,1.8);dmy.updateMatrix();rice.setMatrixAt(ri,dmy.matrix);
+}
+table.add(rice);
+// 筷子：插在饭碗右侧、斜靠碗沿（约 40° 斜靠；绝不竖直——竖直插饭是祭祀忌讳）
+var CHX=num('chx',BX+.54),CHZ=num('chz',BZ+.06),CHY=num('chy',1.62),
+    CHRX=num('chrx',.52),CHRZ=num('chrz',-.42),CHL=num('chlen',1.40);
+[[-.062,0],[.062,-.03]].forEach(function(p){
+  var ch=cyl(table,.022,.030,CHL,MAT.woodDark,CHX+p[0],CHY,CHZ+p[1],8);
+  ch.rotation.set(CHRX,0,CHRZ);
+});
+cyl(table,.24,.22,.045,M('#F3F7F7',.35),BX+.74,1.10,BZ-.16,18);
+sph(table,.09,M('#BFD9E4',.5),BX+.74,1.14,BZ-.16,1,.5,1.4,10);
+// 热气粒子
+var steam=[];
+for(var st=0;st<14;st++){
+  var sm=sph(table,.07+Math.random()*.06,M('#FFFFFF',1,0,{transparent:true,opacity:.26}),
+    BX+(Math.random()-.5)*.45,1.95+Math.random()*.65,BZ+(Math.random()-.5)*.45);
+  sm.castShadow=false;steam.push({m:sm,s:.1+Math.random()*.14,b:1.95+Math.random()*.6});
+}
+// 椅子
+var chair=new THREE.Group();hut.add(chair);chair.position.set(-3.25,0,1.75);
+box(chair,.9,.09,.9,MAT.woodLight,0,.5,0);
+[[-.36,-.36],[.36,-.36],[-.36,.36],[.36,.36]].forEach(function(p){cyl(chair,.05,.06,.5,MAT.woodDark,p[0],.25,p[1],6);});
+box(chair,.9,.75,.08,MAT.woodDark,0,.85,-.42);
+// 矮柜 / 书架
+var cab=new THREE.Group();hut.add(cab);cab.position.set(2.65,0,-2.1);
+box(cab,1.9,1.05,.75,MAT.woodDark,0,.55,0);
+for(var d=0;d<2;d++){box(cab,.78,.6,.05,MAT.woodLight,-.45+.9*d,.6,.4);sph(cab,.045,MAT.gold,-.45+.9*d,.6,.44);}
+box(cab,2.05,.1,.9,MAT.woodLight,0,1.12,0);
+// 床/软垫 + 抱枕
+var bed=new THREE.Group();hut.add(bed);bed.position.set(2.55,0,1.85);
+box(bed,2.3,.28,1.8,MAT.cream,0,.16,0);
+for(var bb=0;bb<9;bb++)sph(bed,.17,MAT.cream,-.95+bb*.24,.32,.85,1,.8,1);
+sph(bed,.28,M('#E9B7A0',.95),.55,.48,-.4,1,.6,1);
+// 灯串（夜间发光）
+var bulbs=[];
+for(var L=0;L<12;L++){
+  var t=(L/11-.5)*7.6;
+  var bm=M('#FFE0A0',.4,0,{emissive:new THREE.Color('#FFC86A'),emissiveIntensity:0});
+  var b=sph(hut,.075,bm,t,3.32-.14*Math.cos(t*.7),-2.75,1,1,1,10);
+  b.castShadow=false;bulbs.push(b);
+}
+tube(hut,[[-3.9,3.45,-2.75],[-1.9,3.18,-2.75],[0,3.32,-2.75],[1.9,3.18,-2.75],[3.9,3.45,-2.75]],.012,MAT.brass,40);
+// 挂画：角色立绘（明确为 2D 装饰画，不冒充 3D 模型）
+var loader=new THREE.TextureLoader();
+try{
+  loader.load('assets/character_art.png',function(t){
+    t.colorSpace=THREE.SRGBColorSpace;
+    var pm=new THREE.MeshStandardMaterial({map:t,roughness:.9});
+    var pic=mesh(new THREE.PlaneGeometry(.95,1.55),pm,hut,-3.97,2.2,-1.5);
+    pic.rotation.y=Math.PI/2;pic.castShadow=false;
+    box(hut,.08,1.72,1.12,MAT.brass,-3.94,2.2,-1.5);
+  });
+}catch(e){}
+
+/* ---------- 悬挂黑金铭牌 ---------- */
+var plaque=new THREE.Group();hut.add(plaque);plaque.position.set(0,2.25,-2.78);
+var plaqueTex=makePlaqueTex(CFG.residentNo);
+var pMat=new THREE.MeshStandardMaterial({map:plaqueTex,roughness:.28,metalness:.62});
+var pFrame=box(plaque,3.05,.94,.10,MAT.brass,0,0,0);
+var pFace=mesh(new THREE.PlaneGeometry(2.92,.82),pMat,plaque,0,0,.056);pFace.castShadow=false;
+box(plaque,3.10,.05,.14,MAT.gold,0,.49,0);box(plaque,3.10,.05,.14,MAT.gold,0,-.49,0);
+// 两根黄铜链 + 顶部挂环
+[-1.15,1.15].forEach(function(x){
+  cyl(plaque,.022,.022,.62,MAT.gold,x,.78,0,6);
+  tor(plaque,.075,.02,MAT.gold,x,.50,.0);
+  tor(plaque,.075,.02,MAT.gold,x,1.09,.0);
+});
+box(plaque,2.6,.05,.05,MAT.brass,0,1.10,-.02);
+var plaquePivot=plaque; // 摆动用
+
+/* ---------- 角色：分块构建（character.js · 9 个可独立校核/重建/替换的块） ---------- */
+var girl=WhaleCharacter.build({
+  THREE:THREE, M:M,
+  mesh:mesh, box:box, cyl:cyl, sph:sph, tor:tor,
+  canvasTex:canvasTex, hut:hut, scene:scene
+});
+// 块级接口：isolate('hair') 单块校核 / rebuild('skirt') 单块重建 / stats() 统计
+if(QS.has('block')){
+  WhaleCharacter.isolate(QS.get('block'));
+  if(!QS.has('view'))CFG.view='character'; // 单块校核自动拉近
+}
+
+/* ---------- 外部高精度模型：PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model v1.0.2 ----------
+   蓝鲸女仆装带骨架角色（136 网格 / 9 skin / 471,994 三角形 + 4 段骨骼动画）。
+   已做移动端精简：16 段动画裁到 4 段（idle / pet / play / look）、贴图降采样，
+   24.5 MB → 15.8 MB。加载成功即替换 9 块程序化角色；失败自动保留分块角色兜底。
+   默认姿势 'rice'：背对铭牌墙、趴在饭碗后侧，上身略抬起、头向右转 30° 望着面前的饭山
+   （用户指定：背对铭牌那面墙，但要望着大白饭），由 look 动画 + 骨架姿态叠加实现；
+   'stand' 可切回站姿（站在桌子左侧地毯上）。
+   调试参数：?glb= ?pose= ?px= ?py= ?pz= ?ps= ?pry= ?prx= ?headx= ?heady= ?anim= ?s= ?ry=
+             ?camth= ?camph= ?camz=（镜头构图覆盖）
+             ?chx= ?chy= ?chz= ?chrx= ?chrz= ?chlen=（筷子：位置/倾角/长度，桌面局部坐标） */
+var extRoot=new THREE.Group();hut.add(extRoot);
+extRoot.position.set(-.42,0,1.22);extRoot.visible=false;
+WhaleCharacter.external=extRoot;
+var MODEL={loaded:false,source:'blockwise',triangles:0,animations:[],animation:'',playing:false,scale:1,pose:'rice'};
+var mixer=null,animRoot=null,animClips=[],curAct=null,exprMeshes=[],animEnabled=true;
+var riceHead=null,riceFace=null;
+/* 两套姿态：rice = 趴在桌上望饭；stand = 站地毯上 */
+var POSES={
+  rice:{p:[-.52,1.10,.04],s:.92,ry:0,rx:32*Math.PI/180,head:-40*Math.PI/180,hy:30*Math.PI/180,anim:'look'},
+  stand:{p:[-2.40,0,1.05],s:1.55,ry:.10,rx:0,head:0,hy:0,anim:'idle'}
+};
+function num(k,d){return QS.has(k)?parseFloat(QS.get(k)):d;}
+function deg(k){return QS.has(k)?parseFloat(QS.get(k))*Math.PI/180:NaN;}
+var POSE={mode:QS.get('pose')==='stand'?'stand':'rice',
+  px:num('px',NaN),py:num('py',NaN),pz:num('pz',NaN),ps:num('ps',NaN),
+  pry:deg('pry'),prx:deg('prx'),headx:deg('headx'),heady:deg('heady')};
+function poseParams(){
+  var d=POSES[POSE.mode];
+  function v(x,fallback){return isFinite(x)?x:fallback;}
+  return {p:[v(POSE.px,d.p[0]),v(POSE.py,d.p[1]),v(POSE.pz,d.p[2])],
+    s:v(POSE.ps,d.s),ry:v(POSE.pry,d.ry),rx:v(POSE.prx,d.rx),
+    head:v(POSE.headx,d.head),heady:v(POSE.heady,d.hy),anim:d.anim};
+}
+function applyPose(){
+  if(!animRoot)return;
+  var q=poseParams();
+  extRoot.position.set(q.p[0],q.p[1],q.p[2]);
+  animRoot.scale.setScalar(q.s);
+  animRoot.rotation.set(q.rx,q.ry,0,'YXZ');
+  animRoot.position.set(num('dx',POSE.mode==='stand'?-.30:0),
+                       num('dy',POSE.mode==='stand'?.046*q.s:0),num('dz',0));
+  if(riceHead){riceHead.rotation.x=q.head;riceHead.rotation.y=q.heady;}
+  MODEL.pose=POSE.mode;MODEL.scale=q.s;
+  if(MODEL.loaded)playAnim(QS.get('anim')||q.anim);
+}
+function setPose(name){
+  if(!POSES[name])return false;
+  POSE.mode=name;applyPose();return true;
+}
+/* 望饭欲穿：固定睁大眼的 WhaleFace 表情，眨眼等其它变体仍由动画驱动 */
+function holdFace(){
+  if(riceFace)riceFace.scale.setScalar(1);
+}
+function updateExpr(){ // 表情变体由动画缩放驱动；零缩放网格不提交 drawcall
+  for(var i=0;i<exprMeshes.length;i++){
+    var n=exprMeshes[i];
+    n.visible=(n.scale.x*n.scale.x+n.scale.y*n.scale.y+n.scale.z*n.scale.z)>1e-10;
+  }
+}
+function setCharacterVisible(v){
+  WhaleCharacter.root.visible=v;
+  extRoot.visible=v&&MODEL.loaded&&!QS.has('block');
+}
+function playAnim(name){
+  if(!MODEL.loaded||!mixer||!animClips.length)return false;
+  var clip=null;
+  for(var i=0;i<animClips.length;i++)if(animClips[i].name===name)clip=animClips[i];
+  if(!clip)return false;
+  if(curAct&&curAct.getClip()===clip){curAct.reset().play();MODEL.playing=animEnabled;return true;}
+  if(curAct)curAct.fadeOut(.28);
+  var a=mixer.clipAction(clip);a.reset().fadeIn(.28).play();curAct=a;
+  MODEL.animation=name;MODEL.playing=animEnabled;
+  return true;
+}
+function updateExpr(){ // 表情变体由动画缩放驱动；零缩放网格不提交 drawcall
+  for(var i=0;i<exprMeshes.length;i++){
+    var n=exprMeshes[i];
+    n.visible=(n.scale.x*n.scale.x+n.scale.y*n.scale.y+n.scale.z*n.scale.z)>1e-10;
+  }
+}
+/* file:// 下 Chromium 的 fetch 拒绝读本地文件（"URL scheme file is not supported"），
+   GLTFLoader.load 走的就是 fetch。这里改成 XHR 拿 ArrayBuffer 再 parse，
+   本地 GLB 才能在 WebView 里正常加载；失败仍回退 character.js 的分块角色。 */
+function loadGLB(file,onLoad,onError){
+  try{
+    var xhr=new XMLHttpRequest();
+    xhr.open('GET',file,true);
+    xhr.responseType='arraybuffer';
+    xhr.onload=function(){
+      if(xhr.status!==200&&xhr.status!==0){if(onError)onError(new Error('HTTP '+xhr.status));return;}
+      try{new THREE.GLTFLoader().parse(xhr.response,'',onLoad,onError||function(){});}
+      catch(e){if(onError)onError(e);}
+    };
+    xhr.onerror=function(){if(onError)onError(new Error('xhr failed'));};
+    xhr.send();
+  }catch(e){if(onError)onError(e);}
+}
+try{
+  var glbFile='assets/whale_girl.glb';
+  if(QS.has('glb')&&/^[A-Za-z0-9_-]+$/.test(QS.get('glb')))glbFile='assets/'+QS.get('glb')+'.glb';
+  loadGLB(glbFile,function(gl){
+    var o=gl.scene,tri=0;
+    o.traverse(function(n){
+      if(!n.isMesh)return;
+      n.castShadow=true;n.receiveShadow=true;
+      if(n.material&&n.material.map)n.material.map.anisotropy=4;
+      var g=n.geometry;
+      tri+=(g.index?g.index.count:g.attributes.position.count)/3;
+      if(n.scale.lengthSq()<1e-9){exprMeshes.push(n);n.visible=false;}
+    });
+    // 原来的 ?s= / ?ry= 仍作为缩放与朝向的手动覆盖（优先于姿态预设）
+    if(QS.has('s'))POSE.ps=parseFloat(QS.get('s'));
+    if(QS.has('ry'))POSE.pry=parseFloat(QS.get('ry'));
+    extRoot.add(o);animRoot=o;
+    riceHead=o.getObjectByName('Head')||null;
+    riceFace=o.getObjectByName('WhaleFace')||null;
+    animClips=gl.animations||[];
+    MODEL.animations=animClips.map(function(c){return c.name;});
+    WhaleCharacter.showAll();         // 复位 registry 状态
+    WhaleCharacter.order.forEach(function(k){WhaleCharacter.setVisible(k,false);});
+    MODEL.loaded=true;MODEL.source='glb';MODEL.triangles=Math.round(tri);
+    applyPose();
+    if(animClips.length){mixer=new THREE.AnimationMixer(o);playAnim(QS.get('anim')||poseParams().anim);}
+    setCharacterVisible(CFG.view!=='plaque');
+    window.dispatchEvent(new CustomEvent('whalehouse:model'));
+  },function(){/* 文件不可用：保留 character.js 分块角色 */});
+}catch(e){}
+
+/* ---------- 海边氛围道具 ---------- */
+// 栈桥
+for(var dk=0;dk<7;dk++){
+  var pb=box(world,1.5,.10,.62,MAT.wood,4.9,.02,1.6+dk*.62);
+  pb.castShadow=false;
+  if(dk%2===0){cyl(world,.09,.11,1.1,MAT.woodDark,4.2,-.5,1.6+dk*.62,8);cyl(world,.09,.11,1.1,MAT.woodDark,5.6,-.5,1.6+dk*.62,8);}
+}
+// 玻璃浮球 / 木桶 / 渔网杆 / 贝壳 / 海草
+[[-5.1,1.5],[5.3,-2.2],[-4.6,-2.8]].forEach(function(p,i){
+  sph(world,.20,i===1?MAT.gold:MAT.glass,p[0],.22,p[1],1,1,1,14);
+  tor(world,.205,.018,MAT.brass,p[0],.22,p[1],Math.PI/2);
+});
+cyl(world,.34,.30,.7,MAT.woodDark,-5.0,.35,-1.9,12);
+tor(world,.34,.03,MAT.brass,-5.0,.68,-1.9,Math.PI/2);
+for(var sk=0;sk<6;sk++){
+  var shp=shapeMesh(world,function(s){s.moveTo(0,0);s.quadraticCurveTo(.22,.20,.44,0);s.quadraticCurveTo(.22,-.10,0,0);},MAT.cream,.03);
+  shp.position.set(-4.7+sk*.32,.06,3.2+(sk%2)*.3);shp.rotation.x=-Math.PI/2;
+}
+for(var sg=0;sg<10;sg++){
+  tube(world,[[-5.4+sg*.18,.05,-3.3],[-5.3+sg*.18,.4,-3.35],[-5.45+sg*.18,.8,-3.4]],.035,MAT.leaf,8);
+}
+// 远处的小灯塔
+var light=new THREE.Group();world.add(light);light.position.set(-9,.0,-9);
+cyl(light,.5,.75,3.0,MAT.cream,0,1.5,0,12);
+cyl(light,.75,.75,.30,M('#C4554C',.85),0,1.7,0,12);
+cyl(light,.55,.55,.5,MAT.glass,0,3.2,0,12);
+cyl(light,.7,.55,.3,MAT.woodDark,0,3.6,0,12);
+// 海鸥（夜间不动）
+var gulls=[];
+for(var gg=0;gg<3;gg++){
+  var gu=new THREE.Group();world.add(gu);
+  var gm=M('#F5EFE2',.9);
+  tube(gu,[[-.28,0,0],[-.12,.10,0],[0,0,0]],.025,gm,6);
+  tube(gu,[[0,0,0],[.12,.10,0],[.28,0,0]],.025,gm,6);
+  gu.position.set(-3+gg*2.4,4.6+gg*.5,-6-gg);gulls.push(gu);
+}
+// 悬浮光点
+var dustG=new THREE.BufferGeometry(),dp=[];
+for(var u=0;u<160;u++)dp.push((Math.random()-.5)*22,Math.random()*7-.4,(Math.random()-.5)*20);
+dustG.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));
+var dust=new THREE.Points(dustG,new THREE.PointsMaterial({color:0xFFF3D6,size:.055,transparent:true,opacity:.7,depthWrite:false}));
+world.add(dust);
+
+/* ---------- 相机控制 / 镜头预设 ---------- */
+/* 正面构图：镜头几乎正对后墙（铭牌墙），角色居中面朝用户，铭牌在其身后上方。
+   ph≈1.18 略俯视，能同时看到桌面饭碗、角色表情与屋顶。 */
+var VIEWS={
+  overview:{th:.10,ph:1.10,z:1.22,tx:0,ty:1.90,tz:0},
+  character:{th:.10,ph:1.16,z:3.95,tx:.10,ty:1.55,tz:.30},  // 望饭特写：角色+饭碗同框
+  rice:{th:.10,ph:1.16,z:3.95,tx:.10,ty:1.55,tz:.30},       // 别名，供 APP 直接调用
+  plaque:{th:0,ph:1.28,z:5.60,tx:0,ty:2.45,tz:-2.55} // 略俯视：绕开正前方的饭碗，铭文不被遮
+};
+// 镜头调试覆盖（角度制），方便在不同机型上微调构图
+if(QS.has('camth'))VIEWS.overview.th=parseFloat(QS.get('camth'))*Math.PI/180;
+if(QS.has('camph'))VIEWS.overview.ph=parseFloat(QS.get('camph'))*Math.PI/180;
+if(QS.has('camz'))VIEWS.overview.z=parseFloat(QS.get('camz'));
+var cam={th:VIEWS.overview.th,ph:VIEWS.overview.ph,z:VIEWS.overview.z,
+         tx:VIEWS.overview.tx,ty:VIEWS.overview.ty,tz:VIEWS.overview.tz};
+var goal=Object.assign({},cam),vTh=0,vPh=0,CAMR=42;
+function applyCam(){
+  cam.th+=(goal.th-cam.th)*.10;cam.ph+=(goal.ph-cam.ph)*.10;cam.z+=(goal.z-cam.z)*.10;
+  cam.tx+=(goal.tx-cam.tx)*.10;cam.ty+=(goal.ty-cam.ty)*.10;cam.tz+=(goal.tz-cam.tz)*.10;
+  camera.position.set(cam.tx+CAMR*Math.sin(cam.ph)*Math.sin(cam.th),
+                      cam.ty+CAMR*Math.cos(cam.ph),
+                      cam.tz+CAMR*Math.sin(cam.ph)*Math.cos(cam.th));
+  camera.zoom=cam.z;camera.updateProjectionMatrix();
+  camera.lookAt(cam.tx,cam.ty,cam.tz);
+  // diorama 剖顶：正面镜头剖掉前坡中段露出室内；转到侧面/背面中段归位成完整双坡
+  var openFront=Math.cos(cam.th)>.80;   // 仅 ±37° 正面区剖开，斜视仍是完整屋顶
+  roofFrontMid.visible=!openFront;roofCut.visible=openFront;
+}
+applyCam();
+var ptr={},last=null,pinch=0,tap=null,ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pt(e){return[e.clientX,e.clientY];}
+/* 点角色或桌上的大白饭：射线命中就当作「摸摸她」，交给 APP 记账 + 换台词 */
+function hitPet(cx,cy){
+  var r=canvas.getBoundingClientRect();
+  ndc.x=((cx-r.left)/Math.max(1,r.width))*2-1;
+  ndc.y=-((cy-r.top)/Math.max(1,r.height))*2+1;
+  ray.setFromCamera(ndc,camera);
+  var list=[];
+  if(extRoot.visible)list.push(extRoot);
+  if(WhaleCharacter.root.visible)list.push(WhaleCharacter.root);
+  list.push(bowl,riceMound,rice);
+  for(var i=0;i<list.length;i++){
+    if(ray.intersectObject(list[i],true).length)return true;
+  }
+  return false;
+}
+function petNow(){
+  if(paused)return;
+  playAnim('pet');
+  if(window.Android&&typeof window.Android.onPet==='function')window.Android.onPet();
+  // 撒娇动作放完回到当前姿态该有的待机动画
+  clearTimeout(petNow._t);
+  petNow._t=setTimeout(function(){playAnim(poseParams().anim);},1400);
+}
+canvas.addEventListener('pointerdown',function(e){
+  ptr[e.pointerId]=pt(e);canvas.setPointerCapture(e.pointerId);
+  var ks=Object.keys(ptr);
+  if(ks.length===1){last=pt(e);vTh=vPh=0;tap={x:e.clientX,y:e.clientY,t:Date.now(),moved:0};}
+  else if(ks.length===2){
+    var a=ptr[ks[0]],b=ptr[ks[1]];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);tap=null;
+  }
+});
+canvas.addEventListener('pointermove',function(e){
+  if(!(e.pointerId in ptr))return;ptr[e.pointerId]=pt(e);
+  var ks=Object.keys(ptr);
+  if(ks.length===2){
+    var a=ptr[ks[0]],b=ptr[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    // 张开（d 变大）放大、合拢缩小，跟相册/地图一致
+    if(pinch)goal.z=Math.max(.75,Math.min(5.5,goal.z*d/pinch));pinch=d;return;
+  }
+  if(!last)return;
+  var dx=e.clientX-last[0],dy=e.clientY-last[1];last=pt(e);
+  if(tap)tap.moved+=Math.abs(dx)+Math.abs(dy);
+  goal.th-=dx*.005;goal.ph=Math.max(.35,Math.min(1.53,goal.ph-dy*.004));
+  vTh=-dx*.0009;vPh=-dy*.0007;
+  document.getElementById('hint').style.opacity='0';
+});
+function up(e){
+  var wasTap=tap&&tap.moved<14&&Date.now()-tap.t<600&&Object.keys(ptr).length===1;
+  delete ptr[e.pointerId];
+  if(wasTap&&hitPet(e.clientX,e.clientY))petNow();
+  if(!Object.keys(ptr).length){last=null;pinch=0;tap=null;}
+}
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',function(e){e.preventDefault();goal.z=Math.max(.75,Math.min(5.5,goal.z-e.deltaY*.001));},{passive:false});
+function setView(v,snap){
+  if(!VIEWS[v])return;CFG.view=v;
+  goal.th=VIEWS[v].th;goal.ph=VIEWS[v].ph;goal.z=VIEWS[v].z;
+  goal.tx=VIEWS[v].tx;goal.ty=VIEWS[v].ty;goal.tz=VIEWS[v].tz;
+  if(snap){for(var k in goal)cam[k]=goal[k];applyCam();} // 首帧直接到位，不靠补间收敛
+  // 铭牌特写时移开角色：鲸尾较大，会挡住编号，保证铭文始终完整可读
+  setCharacterVisible(v!=='plaque');
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.view===v);});
+}
+
+/* ---------- 昼夜 ---------- */
+function setMode(m){
+  CFG.mode=m==='night'?'night':'day';var night=CFG.mode==='night';
+  scene.background.copy(night?SKY.night:SKY.day);scene.fog.color.copy(scene.background);
+  sun.intensity=night?.42:2.05;sun.color.set(night?'#93B8E0':'#FFE7C2');
+  hemi.intensity=night?.72:1.15;hemi.color.set(night?'#7C9EC8':'#DFF1FA');
+  fill.intensity=night?.38:.55;
+  lamp.intensity=night?6.4:0;plaqueLight.intensity=night?3.6:1.25;
+  bulbs.forEach(function(b){b.material.emissiveIntensity=night?2.4:0;});
+  renderer.toneMappingExposure=night?1.22:1.12;
+  dust.material.opacity=night?.95:.55;
+  document.getElementById('btnDay').classList.toggle('on',!night);
+  document.getElementById('btnNight').classList.toggle('on',night);
+}
+
+/* ---------- 编号接口（核心） ---------- */
+var plaqueTexCache=plaqueTex;
+function setResidentNumber(n){
+  n=parseInt(n,10);if(!isFinite(n)||n<0)return false;
+  CFG.residentNo=n;
+  var t=makePlaqueTex(n);
+  pMat.map=t;pMat.needsUpdate=true;
+  if(plaqueTexCache&&plaqueTexCache.dispose)plaqueTexCache.dispose();
+  plaqueTexCache=t;
+  document.getElementById('noText').textContent=String(n);
+  return true;
+}
+
+/* ---------- 对外 API（供 Android / JS Bridge 调用） ---------- */
+var paused=false;
+var API={
+  version:'1.6.0',
+  setResidentNumber:setResidentNumber,
+  getResidentNumber:function(){return CFG.residentNo;},
+  setView:setView,getView:function(){return CFG.view;},
+  setDayNight:setMode,getDayNight:function(){return CFG.mode;},
+  pause:function(){paused=true;},resume:function(){paused=false;},
+  capture:function(){
+    // WebGL 默认 preserveDrawingBuffer:false，须先重绘一帧再取图，否则 APP 拿到空白
+    try{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');}catch(e){return '';}
+  },
+  resetCamera:function(){setView(CFG.view);},
+  resize:function(){fitCanvas();renderer.setSize(vpW(),vpH(),false);resize();},
+  character:window.WhaleCharacter,
+  modelInfo:function(){return Object.assign({},MODEL);},
+  setModelVisible:function(v){if(MODEL.loaded){extRoot.visible=!!v;}},
+  setPose:setPose,getPose:function(){return POSE.mode;},
+  animationList:function(){return MODEL.animations.slice();},
+  getAnimation:function(){return MODEL.animation;},
+  setAnimation:playAnim,
+  pet:petNow,
+  setAnimationEnabled:function(v){
+    animEnabled=!!v;
+    if(curAct){if(animEnabled){if(!curAct.isRunning())curAct.play();}else curAct.stop();}
+    MODEL.playing=animEnabled&&!!curAct;
+    return MODEL.playing;
+  },
+  ready:false
+};
+window.WhaleHouse=API;
+document.getElementById('noText').textContent=String(CFG.residentNo); // URL 参数也要同步副标题
+// Android 主动拉取：@JavascriptInterface getResidentNumber()
+try{
+  if(window.Android&&typeof window.Android.getResidentNumber==='function'){
+    var an=parseInt(window.Android.getResidentNumber(),10);
+    if(isFinite(an)&&an>0)setResidentNumber(an);
+  }
+}catch(e){}
+
+/* ---------- UI 事件 ---------- */
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click',function(){setView(b.dataset.view);});});
+document.getElementById('btnDay').addEventListener('click',function(){setMode('day');});
+document.getElementById('btnNight').addEventListener('click',function(){setMode('night');});
+var dlg=document.getElementById('dialog'),inp=document.getElementById('noInput');
+document.getElementById('btnNo').addEventListener('click',function(){
+  inp.value=String(CFG.residentNo);dlg.style.display='flex';});
+document.getElementById('noCancel').addEventListener('click',function(){dlg.style.display='none';});
+document.getElementById('noOk').addEventListener('click',function(){
+  if(setResidentNumber(inp.value||1))dlg.style.display='none';});
+document.getElementById('btnShot').addEventListener('click',function(){
+  var d=API.capture();
+  if(window.Android&&typeof window.Android.onCapture==='function')window.Android.onCapture(d);
+  else{var a=document.createElement('a');a.href=d;a.download='鲸屋居民_'+CFG.residentNo+'.png';a.click();}
+});
+addEventListener('resize',function(){
+  fitCanvas();renderer.setSize(vpW(),vpH(),false);resize();
+});
+document.addEventListener('visibilitychange',function(){paused=document.hidden;});
+
+/* ---------- 主循环 ---------- */
+setView(VIEWS[CFG.view]?CFG.view:'overview',true);setMode(CFG.mode);
+var clock=new THREE.Clock(),frame=0;
+var lastVW=0,lastVH=0;
+function tick(){
+  requestAnimationFrame(tick);
+  var cw=vpW(),ch=vpH();
+  if(cw!==lastVW||ch!==lastVH){lastVW=cw;lastVH=ch;fitCanvas();renderer.setSize(cw,ch,false);resize();}
+  if(paused)return;
+  var t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);frame++;
+  if(mixer&&animEnabled&&extRoot.visible){
+    mixer.update(dt);
+    if(POSE.mode==='rice'){ // 骨架姿态叠加：动画每帧写骨骼，须在 update 之后覆盖
+      var pq=poseParams();
+      if(riceHead){riceHead.rotation.x=pq.head;riceHead.rotation.y=pq.heady;}
+      holdFace();
+    }
+    updateExpr();
+  }
+  // 惯性
+  if(!last&&(Math.abs(vTh)>.00002||Math.abs(vPh)>.00002)){
+    goal.th+=vTh;goal.ph=Math.max(.35,Math.min(1.53,goal.ph+vPh));vTh*=.94;vPh*=.94;
+  }
+  applyCam();
+  // 海面波动
+  if(frame%2===0){
+    var pa=seaGeo.attributes.position.array;
+    for(var vi=0;vi<pa.length;vi+=3){
+      var x=seaBase[vi],z=seaBase[vi+2];
+      pa[vi+1]=Math.sin(x*.28+t*.9)*.075+Math.cos(z*.35+t*.7)*.06;
+    }
+    seaGeo.attributes.position.needsUpdate=true;
+  }
+  foam.forEach(function(f,i){f.position.y=-.46+Math.sin(t*.8+i)*.02;
+    f.material.opacity=.5+.25*Math.sin(t*.9+i);});
+  // 热气 / 铭牌轻摆 / 灯串闪 / 海鸥
+  steam.forEach(function(s){
+    s.m.position.y+=.004+s.s*.01;
+    if(s.m.position.y>2.75){s.m.position.y=s.b;s.m.position.x=.28+(Math.random()-.5)*.45;}
+    s.m.material.opacity=.10+.14*Math.sin(t*1.4+s.s*20);
+  });
+  plaquePivot.rotation.z=Math.sin(t*.6)*.012;
+  plaquePivot.rotation.y=Math.sin(t*.45)*.018;
+  bulbs.forEach(function(b,i){if(CFG.mode==='night')b.material.emissiveIntensity=1.3+.5*Math.sin(t*2+i);});
+  gulls.forEach(function(g,i){g.position.x=-3+i*2.4+Math.sin(t*.25+i)*3.2;
+    g.rotation.z=Math.sin(t*1.6+i)*.12;});
+  dust.rotation.y=t*.008;
+  renderer.render(scene,camera);
+}
+tick();
+setTimeout(function(){
+  setTimeout(function(){document.getElementById('hint').style.opacity='0';},3600);
+  API.ready=true;
+  window.dispatchEvent(new CustomEvent('whalehouse:ready'));
+  if(window.Android&&typeof window.Android.onSceneReady==='function')window.Android.onSceneReady();
+},420);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+package com.dafeiyu.toolsapp.feature.music
+
+import android.app.Service
+import android.content.Intent
+import android.os.IBinder
+
+class MusicPlaybackService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+}
