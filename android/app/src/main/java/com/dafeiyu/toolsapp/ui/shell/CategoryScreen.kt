@@ -227,10 +227,11 @@ private fun GroupRow(
         glyph()
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(title, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(
                 subtitle,
                 fontSize = 11.sp,
+                lineHeight = 15.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -289,6 +290,7 @@ private fun CategoryDetail(
                     "${entries.size} 个工具 · 长按收藏",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                 )
             }
             FeatureGlyph(
@@ -334,11 +336,11 @@ private fun ToolTile(
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
-            .height(104.dp)
+            .height(112.dp)
             .clip(shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Column(Modifier.fillMaxSize().padding(11.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 9.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 ToolGlyph(
                     route = entry.route,
@@ -358,10 +360,11 @@ private fun ToolTile(
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 entry.title,
                 fontSize = 13.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -369,6 +372,7 @@ private fun ToolTile(
             Text(
                 entry.description,
                 fontSize = 10.sp,
+                lineHeight = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

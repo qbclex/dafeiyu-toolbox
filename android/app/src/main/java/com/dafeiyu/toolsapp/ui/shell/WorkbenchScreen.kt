@@ -635,6 +635,7 @@ private fun FavoriteMiniTile(
                 Text(
                     title,
                     fontSize = 13.sp,
+                    lineHeight = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -642,6 +643,7 @@ private fun FavoriteMiniTile(
                 Text(
                     entry?.group ?: "工具",
                     fontSize = 10.sp,
+                    lineHeight = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
