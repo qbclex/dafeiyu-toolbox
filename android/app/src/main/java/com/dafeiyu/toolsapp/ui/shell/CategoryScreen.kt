@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +69,9 @@ private fun groupColor(group: String): Color =
  */
 @Composable
 fun CategoryScreen(onOpenRoute: (String) -> Unit) {
-    var selected by remember { mutableStateOf<String?>(null) }
+    // 用 rememberSaveable：从工具页返回到 __categories 时，composable 会重新组合，
+    // 普通 remember 会丢掉选中的分类，导致直接退回总分类页；这里让状态随返回栈恢复。
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = selected != null) { selected = null }
     val groups = remember {
         FeatureCatalog.groups.mapNotNull { group ->
