@@ -12,6 +12,9 @@ vibe_images/
 **/build/
 **/.gradle/
 android/local.properties
+/android/app/keystore/
+/*.genie
+/*.miora
 *.hprof
 *.log
 

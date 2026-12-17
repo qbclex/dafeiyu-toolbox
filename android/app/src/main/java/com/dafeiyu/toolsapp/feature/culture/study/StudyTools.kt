@@ -52,13 +52,15 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-// ZZUPocket 是开源项目（github.com/3beuml/ZZUPocket，MIT）。
+// ZZUPocket 是开源项目（github.com/3beuml/ZZUPocket，MIT），安装包来自其官方发布版本。
 // 之前把官方 0.38.0 安装包内置在 assets 里，等于让所有用户都为不用的功能付体积；
-// 现改为按需下载：只有选择使用时才从官方 release 拉取安装包并安装。
+// 现改为按需下载：只有选择使用时才拉取安装包并安装，不用的人不占空间。
+// 下载源托管在 WorkBuddy 网页（国内可访问），不走 GitHub，避免国内网络连不上；
+// 链接需带 sharecode 才能访问，故此处为完整地址。
 private const val ZZU_PACKAGE = "com.zzupocket.app"
 private const val ZZU_APK_URL =
-    "https://github.com/3beuml/ZZUPocket/releases/download/v0.41.0/ZZUPocket-0.41.0.apk"
-private const val ZZU_APK_NAME = "zzupocket-0.41.0.apk"
+    "https://zzupocket-download-95204.app.workbuddy.host/download?sharecode=7UVTPGOSX7"
+private const val ZZU_APK_NAME = "ZZUPocket.apk"
 private const val RUNSHOT_URL = "https://runshot-f4qks7a912u.qoder.zone/"
 
 @Composable
@@ -119,7 +121,7 @@ fun ZzuPocketScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "为节省容量，安装包默认不内置。只有你点「使用」时才会从官方开源地址下载约 7 MB 安装包；不用则不下载、不占用空间。",
+                    "为节省容量，安装包默认不内置。只有你点「使用」时才会从国内镜像下载约 7 MB 官方安装包；不用则不下载、不占用空间。",
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -138,7 +140,7 @@ fun ZzuPocketScreen(onBack: () -> Unit) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         if (progress >= 0) "正在下载官方安装包 · ${(progress * 100).toInt()}%"
-                        else "正在连接官方开源地址…",
+                        else "正在连接下载服务器…",
                         fontSize = 13.sp,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -174,7 +176,7 @@ fun ZzuPocketScreen(onBack: () -> Unit) {
             title = { Text("使用 ZZUPocket？") },
             text = {
                 Text(
-                    "将从官方开源地址下载约 7 MB 安装包并安装。不使用请点「暂不使用」，不会下载、不占用空间。",
+                    "将从国内镜像下载约 7 MB 官方安装包并安装。不使用请点「暂不使用」，不会下载、不占用空间。",
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 )
@@ -214,7 +216,7 @@ private fun openZzu(context: Context): Boolean {
     }.getOrDefault(false)
 }
 
-/** 从官方开源 release 下载安装包到应用私有缓存，下载完成后拉起系统安装器。 */
+/** 从 WorkBuddy 下载站获取官方最新安装包到应用私有缓存，下载完成后拉起系统安装器。 */
 private suspend fun downloadAndInstall(
     context: Context,
     onProgress: (Float) -> Unit,

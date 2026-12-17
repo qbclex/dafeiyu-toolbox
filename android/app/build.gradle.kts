@@ -10,12 +10,23 @@ android {
     namespace = "com.dafeiyu.toolsapp"
     compileSdk = 37
 
+    // 正式签名：自有 keystore（课程项目自签名证书，仅用于标识同一发布者）。
+    // 注意：签名与旧版 debug 包不同，已安装旧版的用户需先卸载再安装。
+    signingConfigs {
+        create("release") {
+            storeFile = file("keystore/dafeiyu-release.jks")
+            storePassword = "dafeiyu2026"
+            keyAlias = "dafeiyu"
+            keyPassword = "dafeiyu2026"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.7.2"
+        versionCode = 20
+        versionName = "1.7.3"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // 原包 4 个 ABI 都有原生库，此处保持
@@ -50,8 +61,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // 沿用 debug 签名，保证能直接覆盖安装做验收；正式分发再换自有 keystore
-            signingConfig = signingConfigs.getByName("debug")
+            // 正式签名：使用自有 release keystore，不再沿用 debug 签名
+            signingConfig = signingConfigs.getByName("release")
         }
         // 展示版：与 1.7.0 同一套代码，仅去掉肥鱼小屋的 GitHub Star 门槛。
         // 独立包名，可与正式包同时安装；应用名/入口文案标注展示版。
