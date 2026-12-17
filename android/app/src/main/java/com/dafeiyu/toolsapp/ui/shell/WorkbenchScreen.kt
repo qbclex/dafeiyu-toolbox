@@ -154,16 +154,28 @@ fun WorkbenchScreen(
                     Spacer(Modifier.height(22.dp))
                     SectionHeader("为你推荐", "全部分类", onOpenCategories)
                     Spacer(Modifier.height(10.dp))
-                    FeatureMainCard(
-                        route = "AggregatedWallpaper",
-                        title = "壁纸",
-                        subtitle = "全网 24 个来源 · 瀑布流混排",
-                        cta = "去逛逛",
-                        color = FishColors.Blue,
-                        onClick = { onOpenRoute("AggregatedWallpaper") },
-                        onLongClick = { toggleFavorite("AggregatedWallpaper") },
-                        favorited = favorites.contains("AggregatedWallpaper"),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FeatureHalfCard(
+                            route = "ZzuPocket",
+                            title = "ZZUPocket",
+                            subtitle = "郑大助手 · 按需下载",
+                            color = FishColors.Blue,
+                            onClick = { onOpenRoute("ZzuPocket") },
+                            onLongClick = { toggleFavorite("ZzuPocket") },
+                            favorited = favorites.contains("ZzuPocket"),
+                            modifier = Modifier.weight(1f),
+                        )
+                        FeatureHalfCard(
+                            route = "WordBook",
+                            title = "单词",
+                            subtitle = "12 本词库 · 离线背词",
+                            color = FishColors.Green,
+                            onClick = { onOpenRoute("WordBook") },
+                            onLongClick = { toggleFavorite("WordBook") },
+                            favorited = favorites.contains("WordBook"),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FeatureHalfCard(
@@ -216,43 +228,6 @@ fun WorkbenchScreen(
                             Modifier.weight(1f),
                             onLongClick = { toggleFavorite("AiModelRanking") },
                             favorited = favorites.contains("AiModelRanking"),
-                        )
-                    }
-
-                    // 学习与阅读：首页也直接露出来，不用再进「全部工具」翻
-                    Spacer(Modifier.height(22.dp))
-                    SectionHeader("学习与阅读", "全部分类", onOpenCategories)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FeatureHalfCard(
-                            route = "Novel",
-                            title = "小说阅读",
-                            subtitle = "热门推荐 · 多源搜索",
-                            color = FishColors.SeaDeep,
-                            onClick = { onOpenRoute("Novel") },
-                            onLongClick = { toggleFavorite("Novel") },
-                            favorited = favorites.contains("Novel"),
-                            modifier = Modifier.weight(1f),
-                        )
-                        FeatureHalfCard(
-                            route = "FocusStudy",
-                            title = "专注时刻",
-                            subtitle = "正计时 · 番茄倒计时",
-                            color = FishColors.Blue,
-                            onClick = { onOpenRoute("FocusStudy") },
-                            onLongClick = { toggleFavorite("FocusStudy") },
-                            favorited = favorites.contains("FocusStudy"),
-                            modifier = Modifier.weight(1f),
-                        )
-                        FeatureHalfCard(
-                            route = "WordBook",
-                            title = "单词",
-                            subtitle = "12 本词库 · 离线背词",
-                            color = FishColors.Green,
-                            onClick = { onOpenRoute("WordBook") },
-                            onLongClick = { toggleFavorite("WordBook") },
-                            favorited = favorites.contains("WordBook"),
-                            modifier = Modifier.weight(1f),
                         )
                     }
 

@@ -20,12 +20,12 @@ object FeatureCatalog {
     /** 分类顺序与样本一致（FeatureCatalog 里分组的声明顺序）。 */
     val groups: List<String> = listOf(
         "推荐",
+        "学习",
         "玩机",
         "解析",
         "时讯",
         "游戏",
         "查询百科",
-        "学习",
         "资讯文娱",
         "文本与编码",
         "文案灵感",
@@ -101,7 +101,7 @@ object FeatureCatalog {
         FeatureEntry("HomeworkTodo", "作业待办", "点圆圈完成，长按删除 · 本机保存", "学习", 64),
         FeatureEntry("FormulaLookup", "公式速查", "高等数学常用公式 · 26 条 · 内置无需联网", "学习", 64),
         FeatureEntry("WordBook", "单词", "12 本词库离线背词 · 生词本与掌握进度", "学习", 64),
-        FeatureEntry("ZzuPocket", "ZZUPocket 完整版", "郑大助手 0.38.0 · 内置安装包", "学习", 64),
+        FeatureEntry("ZzuPocket", "ZZUPocket", "郑大助手 · 开源 · 按需下载不占容量", "学习", 64),
         FeatureEntry("StudyResources", "学习资源", "20 个免登录课程 / 文献 / 工具入口", "学习", 64),
         FeatureEntry("RunShot", "RUNSHOT 跑步截图", "跑步截图生成站点", "学习", 64),
         // ===== 资讯文娱（10 项） =====
