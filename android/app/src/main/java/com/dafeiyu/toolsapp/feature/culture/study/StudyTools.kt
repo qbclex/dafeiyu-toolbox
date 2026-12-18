@@ -222,7 +222,9 @@ private suspend fun downloadAndInstall(
     onProgress: (Float) -> Unit,
 ): String = withContext(Dispatchers.IO) {
     try {
-        val apk = File(context.cacheDir, ZZU_APK_NAME)
+        // FileProvider 只授权 cache/zzu_install/ 子目录，不能直接放 cache 根目录
+        val apkDir = File(context.cacheDir, "zzu_install").apply { if (!exists()) mkdirs() }
+        val apk = File(apkDir, ZZU_APK_NAME)
         val connection = (URL(ZZU_APK_URL).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
             connectTimeout = 20000
@@ -251,14 +253,21 @@ private suspend fun downloadAndInstall(
         if (apk.length() < 1024 * 1024) {
             return@withContext "下载内容异常，请稍后重试。"
         }
-        val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+        val uri: Uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+        } catch (e: Exception) {
+            return@withContext "安装包授权失败：${e.message ?: "未知错误"}，请重试。"
+        }
         val install = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        runCatching { context.startActivity(install) }
-        "ok"
+        if (runCatching { context.startActivity(install) }.isFailure) {
+            "无法启动系统安装器，请检查是否允许安装未知来源应用。"
+        } else {
+            "ok"
+        }
     } catch (e: Exception) {
         "下载失败：${e.message ?: "网络异常"}，请检查网络后重试。"
     }

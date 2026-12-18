@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="toolbox_updates" path="update/" />
+    <cache-path name="zzu_install" path="zzu_install/" />
     <cache-path name="video_install" path="video_app_install/" />
     <cache-path name="shared_apks" path="shared_apks/" />
     <cache-path name="shared_icons" path="shared_icons/" />
