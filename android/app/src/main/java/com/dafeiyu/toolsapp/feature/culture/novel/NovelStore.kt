@@ -27,6 +27,8 @@ object NovelStore {
         val updatedAt: Long = 0L,
         /** 章内页码，重进书时恢复到同一页。 */
         val page: Int = 0,
+        /** 书源唯一标识（bookSourceUrl），用于书架/历史继续按原源解析。 */
+        val sourceKey: String = "",
     )
 
     data class Download(
@@ -254,6 +256,7 @@ object NovelStore {
                     it.optString("t"), it.optString("a"), it.optString("s"), it.optString("u"),
                     it.optString("c"), it.optInt("i"), it.optString("ct"), it.optLong("at"),
                     it.optInt("p"),
+                    it.optString("sk"),
                 )
             }
         }
@@ -265,7 +268,8 @@ object NovelStore {
             arr.put(
                 JSONObject().put("t", s.title).put("a", s.author).put("s", s.source)
                     .put("u", s.url)                    .put("c", s.cover).put("i", s.chapterIndex)
-                    .put("ct", s.chapterTitle).put("at", s.updatedAt).put("p", s.page),
+                    .put("ct", s.chapterTitle).put("at", s.updatedAt).put("p", s.page)
+                    .put("sk", s.sourceKey),
             )
         }
         prefs(context).edit().putString(key, arr.toString()).apply()

@@ -5,7 +5,12 @@ import com.dafeiyu.toolsapp.feature.news.NewsNet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSourceEngine
+import com.dafeiyu.toolsapp.feature.culture.novel.legado.source.SourceRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -72,6 +77,8 @@ object NovelKit {
         val url: String,
         /** 同书在多个书源命中时用「 / 」拼接，便于 UI 标注「多源」。 */
         val sources: String = "",
+        /** Legado 书源标识；空值表示内置源。 */
+        val sourceKey: String = "",
     )
 
     data class Chapter(val title: String, val url: String)
@@ -252,22 +259,65 @@ object NovelKit {
     suspend fun search(
         keyword: String,
         enabledSources: Collection<String> = ALL_SOURCES,
+        context: android.content.Context? = null,
     ): SearchResult = withContext(Dispatchers.IO) {
         val kw = keyword.trim()
         if (kw.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
-        val selected = sources.filter { it.label in enabledSources }
-        if (selected.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
 
-        val outcomes = selected.map { src ->
+        // 内置源 + 全量 Legado 源（不做人工筛选，是否启用由用户在书源管理里决定）
+        val builtIn = sources.filter { it.label in enabledSources }
+        val legado = if (context != null) {
+            SourceRepository.load(context)
+                .filter { SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() }
+                .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
+                    .thenBy { it.order })
+        } else emptyList()
+        if (builtIn.isEmpty() && legado.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
+
+        val gate = Semaphore(48)
+        val deadline = System.currentTimeMillis() + 75_000L
+        val jobs = builtIn.map { src ->
             async {
-                val r = runCatching { src.search(kw) }
-                SearchOutcome(
-                    source = src.label,
-                    hits = r.getOrDefault(emptyList()),
-                    error = r.exceptionOrNull()?.message,
-                )
+                gate.acquire()
+                try {
+                    val r = withTimeoutOrNull(20_000L) { runCatching { src.search(kw) } }
+                    SearchOutcome(src.label, r?.getOrDefault(emptyList()).orEmpty(), r?.exceptionOrNull()?.message)
+                } finally {
+                    gate.release()
+                }
             }
-        }.awaitAll()
+        } + legado.map { src ->
+            async {
+                gate.acquire()
+                try {
+                    val books = withTimeoutOrNull(20_000L) { BookSourceEngine.search(src, kw) }
+                    val hits = books.orEmpty().map { b ->
+                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key)
+                    }
+                    val error = if (books == null) "超时" else null
+                    SearchOutcome(src.name, hits, error)
+                } catch (t: Throwable) {
+                    SearchOutcome(src.name, emptyList(), t.message)
+                } finally {
+                    gate.release()
+                }
+            }
+        }
+
+        val outcomes = ArrayList<SearchOutcome>()
+        val pending = jobs.toMutableList()
+        while (pending.isNotEmpty() && System.currentTimeMillis() < deadline) {
+            val done = pending.filter { it.isCompleted }
+            if (done.isEmpty()) {
+                delay(60)
+                continue
+            }
+            done.forEach { job ->
+                runCatching { outcomes.add(job.getCompleted()) }
+                pending.remove(job)
+            }
+        }
+        pending.forEach { it.cancel() }
 
         // 同书名+作者合并：保留信息最全的一条，并记录命中的书源
         val best = LinkedHashMap<String, Hit>()
@@ -283,6 +333,7 @@ object NovelKit {
                     desc = if (hit.desc.length > old.desc.length) hit.desc else old.desc,
                     sources = (old.sources + " / " + hit.source)
                         .split(" / ").filter { it.isNotBlank() }.distinct().joinToString(" / "),
+                    sourceKey = old.sourceKey.ifBlank { hit.sourceKey },
                 )
             }
         }
@@ -299,13 +350,25 @@ object NovelKit {
         SearchResult(scored.map { it.first }, outcomes)
     }
 
-    fun chapters(hit: Hit): List<Chapter> =
-        runCatching {
+    private fun legadoSource(context: Context?, hit: Hit) =
+        if (context != null && hit.sourceKey.isNotBlank()) {
+            SourceRepository.load(context).firstOrNull { it.key == hit.sourceKey }
+        } else null
+
+    fun chapters(hit: Hit, context: Context? = null): List<Chapter> {
+        legadoSource(context, hit)?.let { src ->
+            return runCatching {
+                BookSourceEngine.bookInfo(src, hit.url, hit.title).chapters
+                    .map { Chapter(it.name, it.url) }
+            }.getOrDefault(emptyList())
+        }
+        return runCatching {
             when (hit.source) {
                 Deqi.label -> Deqi.chapters(hit.url)
                 else -> Dbxsd.chapters(hit.url)
             }
         }.getOrDefault(emptyList())
+    }
 
     // ------------------------------------------------------------------ 正文缓存 / 预取
 
@@ -337,7 +400,9 @@ object NovelKit {
             }
         }
         val loaded = runCatching {
-            when (hit.source) {
+            val src = legadoSource(context, hit)
+            if (src != null) BookSourceEngine.content(src, chapter.url, chapter.title)
+            else when (hit.source) {
                 Deqi.label -> Deqi.content(chapter.url)
                 else -> Dbxsd.content(chapter.url)
             }
@@ -393,10 +458,12 @@ object NovelKit {
     private fun hitJson(h: Hit) = JSONObject()
         .put("t", h.title).put("a", h.author).put("c", h.cover)
         .put("d", h.desc).put("s", h.source).put("u", h.url).put("x", h.sources)
+        .put("k", h.sourceKey)
 
     private fun hitFrom(o: JSONObject) = Hit(
         o.optString("t"), o.optString("a"), o.optString("c"),
         o.optString("d"), o.optString("s"), o.optString("u"), o.optString("x"),
+        o.optString("k"),
     )
 
     // ------------------------------------------------------------------ 文本处理

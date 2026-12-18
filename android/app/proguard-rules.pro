@@ -12,6 +12,15 @@
 -keep class kotlin.Metadata { *; }
 -dontwarn kotlinx.**
 
+# Legado 书源引擎：Rhino 通过反射调用 java.* 桥接对象，JsonPath 使用反射访问字段
+-keep class org.mozilla.javascript.** { *; }
+-dontwarn org.mozilla.javascript.**
+-keep class com.jayway.jsonpath.** { *; }
+-dontwarn com.jayway.jsonpath.**
+-dontwarn net.minidev.**
+-dontwarn org.objectweb.asm.**
+-dontwarn org.slf4j.**
+
 # 媒体与图片库自带 consumer rules，这里只兜底可选依赖
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**

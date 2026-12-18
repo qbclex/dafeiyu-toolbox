@@ -154,6 +154,8 @@ class LegadoReadView(context: Context) : FrameLayout(context) {
         delegate.computeScroll()
     }
 
+    private var isTap = false
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         velocity.addMovement(event)
         when (event.actionMasked) {
@@ -162,26 +164,32 @@ class LegadoReadView(context: Context) : FrameLayout(context) {
                 lastX = event.x; lastY = event.y
                 touchX = event.x; touchY = event.y
                 clickStartX = event.x; clickStartY = event.y
+                isTap = true
                 bindBitmaps()
+                delegate.onTouch(event)
             }
             MotionEvent.ACTION_MOVE -> {
+                val dx = abs(event.x - clickStartX)
+                val dy = abs(event.y - clickStartY)
+                if (dx > 12f || dy > 12f) isTap = false
                 lastX = touchX; lastY = touchY
                 touchX = event.x; touchY = event.y
+                if (!isTap) delegate.onTouch(event)
             }
-        }
-        delegate.onTouch(event)
-
-        if (event.actionMasked == MotionEvent.ACTION_UP) {
-            val dx = abs(event.x - clickStartX)
-            val dy = abs(event.y - clickStartY)
-            if (!delegate.isRunning && !delegate.isMoved && dx < 12f && dy < 12f) {
-                val w = width
-                val zone = when {
-                    event.x < w * 0.24f -> -1
-                    event.x > w * 0.76f -> 1
-                    else -> 0
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (isTap && event.actionMasked == MotionEvent.ACTION_UP) {
+                    // 点击：不触发 delegate 的惯性动画，直接按热区处理
+                    val w = width
+                    val zone = when {
+                        event.x < w * 0.24f -> -1
+                        event.x > w * 0.76f -> 1
+                        else -> 0
+                    }
+                    pageSource?.tap(zone)
+                } else {
+                    delegate.onTouch(event)
                 }
-                pageSource?.tap(zone)
+                isTap = false
             }
         }
         velocity.clear()

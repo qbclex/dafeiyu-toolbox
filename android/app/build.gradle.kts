@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.7.7"
+        versionCode = 25
+        versionName = "1.7.8"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // 原包 4 个 ABI 都有原生库，此处保持
@@ -100,6 +100,8 @@ run {
 }
 
 dependencies {
+    // Legado 书源规则引擎：本地锁定依赖，避免依赖源波动影响构建
+    implementation(fileTree("libs") { include("*.jar") })
     implementation(libs.androidx.compose.material.material.android)
     implementation(libs.androidx.compose.material.material.icons.extended.android)
     implementation(libs.androidx.compose.material3.adaptive.adaptive.navigation.android)

@@ -249,6 +249,7 @@ fun NovelReaderScreen(
             NovelStore.Saved(
                 hit.title, hit.author, hit.source, hit.url, hit.cover,
                 index, chapters[index].title, System.currentTimeMillis(), savedPage,
+                sourceKey = hit.sourceKey,
             ),
         )
         // Legado 式相邻章节预取：翻章时正文已在缓存，不等网络
@@ -292,6 +293,7 @@ fun NovelReaderScreen(
                 NovelStore.Saved(
                     hit.title, hit.author, hit.source, hit.url, hit.cover,
                     index, chapters[index].title, System.currentTimeMillis(), pageNow,
+                    sourceKey = hit.sourceKey,
                 ),
             )
         }
@@ -329,7 +331,10 @@ fun NovelReaderScreen(
         if (onShelf) NovelStore.removeShelf(context, hit.url)
         else NovelStore.addShelf(
             context,
-            NovelStore.Saved(hit.title, hit.author, hit.source, hit.url, hit.cover),
+            NovelStore.Saved(
+                hit.title, hit.author, hit.source, hit.url, hit.cover,
+                sourceKey = hit.sourceKey,
+            ),
         )
         onShelf = !onShelf
         Feedback.done(context)

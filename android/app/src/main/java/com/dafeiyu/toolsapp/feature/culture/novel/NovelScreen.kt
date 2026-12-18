@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dafeiyu.toolsapp.feature.culture.novel.legado.source.SourceRepository
 import com.dafeiyu.toolsapp.feature.news.NewsNet
 import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.ui.shell.Feedback
@@ -123,6 +124,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
     var history by remember { mutableStateOf(NovelStore.history(context)) }
     var downloads by remember { mutableStateOf(NovelStore.downloads(context)) }
     var rank by remember { mutableStateOf(NovelStore.rank(context)) }
+    var showSourceManager by remember { mutableStateOf(false) }
 
     // 首页排行榜：先用本地缓存立刻显示，30 分钟过期后后台刷新
     LaunchedEffect(Unit) {
@@ -166,7 +168,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         searching = true
         hint = ""
         scope.launch {
-            val result = withContext(Dispatchers.IO) { NovelKit.search(kw, enabledSources) }
+            val result = withContext(Dispatchers.IO) { NovelKit.search(kw, enabledSources, context) }
             NovelKit.saveSearch(context, kw, result.hits)
             results = result
             hint = if (result.hits.isEmpty()) NovelKit.EMPTY else ""
@@ -233,7 +235,25 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 }
             }
         }
+        Spacer(Modifier.height(6.dp))
+        Surface(
+            color = FishColors.Blue.copy(alpha = 0.10f),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.clickable {
+                showSourceManager = true
+                Feedback.tap(context)
+            },
+        ) {
+            Text(
+                "书源管理 · 已内嵌 ${SourceRepository.sourceCount(context)} 个（点此更新/开关）",
+                fontSize = 11.sp,
+                color = FishColors.Blue,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
         Spacer(Modifier.height(10.dp))
+
+        if (showSourceManager) SourceManagerSheet(onDismiss = { showSourceManager = false })
 
         if (searching) {
             Row(
@@ -744,6 +764,7 @@ private fun NovelStore.Saved.toHit() = NovelKit.Hit(
     desc = "",
     source = source,
     url = url,
+    sourceKey = sourceKey,
 )
 
 // ---------------------------------------------------------------------------
@@ -769,7 +790,7 @@ private fun NovelDetail(
 
     LaunchedEffect(hit.url) {
         loading = true
-        chapters = withContext(Dispatchers.IO) { NovelKit.chapters(hit) }
+        chapters = withContext(Dispatchers.IO) { NovelKit.chapters(hit, context) }
         loading = false
     }
 
@@ -849,6 +870,7 @@ private fun NovelDetail(
                                 NovelStore.Saved(
                                     hit.title, hit.author, hit.source, hit.url, hit.cover,
                                     saved?.chapterIndex ?: 0, saved?.chapterTitle.orEmpty(),
+                                    sourceKey = hit.sourceKey,
                                 ),
                             )
                             onShelf = true
