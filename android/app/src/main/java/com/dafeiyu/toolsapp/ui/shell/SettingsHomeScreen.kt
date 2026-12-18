@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dafeiyu.toolsapp.feature.system.update.AppUpdate
+import com.dafeiyu.toolsapp.feature.system.update.UpdateDialog
 import com.dafeiyu.toolsapp.navigation.FeatureCatalog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsHomeScreen(
@@ -62,6 +69,10 @@ fun SettingsHomeScreen(
     val versionName = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
     }
+    var checking by remember { mutableStateOf(false) }
+    var checkMessage by remember { mutableStateOf("") }
+    var updateInfo by remember { mutableStateOf<AppUpdate.Info?>(null) }
+    val scope = rememberCoroutineScope()
     var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
     var tableTint by remember { mutableStateOf(ShellPrefs.tableTint(context)) }
     var whaleNo by remember { mutableStateOf(ShellPrefs.whaleNo(context)) }
@@ -254,6 +265,27 @@ fun SettingsHomeScreen(
         Spacer(Modifier.height(22.dp))
         SectionHeader("关于大肥鱼")
         Spacer(Modifier.height(10.dp))
+        SettingsGroup {
+            QuickRow(
+                Icons.Rounded.Refresh,
+                FishColors.Blue,
+                "检查更新",
+                if (checking) "正在检查…" else checkMessage.ifBlank { "当前 v$versionName · 查看是否有新版本" },
+            ) {
+                scope.launch {
+                    checking = true
+                    checkMessage = ""
+                    val result = withContext(Dispatchers.IO) { AppUpdate.check(context) }
+                    checking = false
+                    when (result) {
+                        is AppUpdate.Result.Available -> updateInfo = result.info
+                        is AppUpdate.Result.UpToDate -> checkMessage = "已是最新版本 v$versionName"
+                        is AppUpdate.Result.Failed -> checkMessage = "检查失败：${result.message}"
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         Surface(
             color = FishColors.Ink,
             shape = RoundedCornerShape(24.dp),
@@ -318,6 +350,9 @@ fun SettingsHomeScreen(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(18.dp))
+    }
+    updateInfo?.let { info ->
+        UpdateDialog(info = info, onDismiss = { updateInfo = null })
     }
 }
 

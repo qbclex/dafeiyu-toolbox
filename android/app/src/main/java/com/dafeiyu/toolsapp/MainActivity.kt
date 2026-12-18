@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.dafeiyu.toolsapp.feature.recommend.music.MusicHubKit
 import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
+import com.dafeiyu.toolsapp.feature.system.update.AppUpdate
+import com.dafeiyu.toolsapp.feature.system.update.UpdateDialog
 import com.dafeiyu.toolsapp.navigation.AppNavHost
 import com.dafeiyu.toolsapp.ui.shell.DaFeiYuTheme
 import com.dafeiyu.toolsapp.ui.shell.Feedback
@@ -40,6 +42,7 @@ class MainActivity : ComponentActivity() {
             remember { IconTintState.load(context) }
             var mode by remember { mutableStateOf(ShellPrefs.themeMode(context)) }
             var accent by remember { mutableStateOf(resolveAccent(context)) }
+            var updateInfo by remember { mutableStateOf<AppUpdate.Info?>(null) }
             val systemDark = isSystemInDarkTheme()
             LaunchedEffect(Unit) {
                 Feedback.init(context)
@@ -61,6 +64,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            // 每天首次打开：后台检查一次版本，发现新版才弹窗提醒
+            LaunchedEffect(Unit) {
+                val info = withContext(Dispatchers.IO) { AppUpdate.checkIfDue(context) }
+                if (info != null) updateInfo = info
+            }
             LaunchedEffect(mode, accent) {
                 val dark = when (mode) {
                     ThemeMode.LIGHT -> false
@@ -79,6 +87,9 @@ class MainActivity : ComponentActivity() {
                     onThemeModeChange = { next -> mode = next },
                     onAccentChange = { color: Color -> accent = color },
                 )
+                updateInfo?.let { info ->
+                    UpdateDialog(info = info, onDismiss = { updateInfo = null })
+                }
             }
         }
     }
