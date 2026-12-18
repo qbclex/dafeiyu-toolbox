@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,32 +111,34 @@ private val READER_BACKGROUNDS = listOf("无纹理", "水墨远山", "青竹", "
 
 private val TURN_NAMES = listOf("仿真", "覆盖", "平移", "上下", "无动画")
 
-/** v101 的 11 套字体，资源从 v101 原包抽取。 */
+/** 字体名称，与 FontManager.FONTS 一一对应；字体文件改为按需从本站下载。 */
 private val FONT_NAMES = listOf(
     "系统默认", "思源宋体", "思源黑体", "霞鹜文楷", "站酷快乐体", "站酷黄油体",
     "站酷小薇体", "马善政楷书", "柳建毛草", "志莽行书", "龙藏体",
 )
-private val FONT_FILES = listOf(
-    null,
-    "fonts/NotoSerifSC.ttf",
-    "fonts/NotoSansSC.ttf",
-    "fonts/LXGWWenKai-Regular.ttf",
-    "fonts/ZCOOLKuaiLe.ttf",
-    "fonts/ZCOOLQingKeHuangYou.ttf",
-    "fonts/ZCOOLXiaoWei.ttf",
-    "fonts/MaShanZheng.ttf",
-    "fonts/LiuJianMaoCao.ttf",
-    "fonts/ZhiMangXing.ttf",
-    "fonts/LongCang.ttf",
-)
 
 @Composable
 private fun readerFont(index: Int): FontFamily {
-    val assets = LocalContext.current.assets
+    val context = LocalContext.current
     return remember(index) {
-        val path = FONT_FILES.getOrNull(index)
-        if (path == null) FontFamily.Default else FontFamily(Font(path = path, assetManager = assets))
+        if (index == 0) FontFamily.Default
+        else {
+            val entry = FontManager.FONTS.firstOrNull { it.index == index }
+            val file = entry?.let { FontManager.localFile(context, it) }
+            if (file != null && file.exists() && file.length() > 0) {
+                runCatching { FontFamily(Font(file = file)) }.getOrDefault(FontFamily.Default)
+            } else FontFamily.Default
+        }
     }
+}
+
+/** 供 Legado 引擎位图渲染使用的 Typeface（与 readerFont 同源，从下载文件加载）。 */
+private fun readerTypeface(context: android.content.Context, index: Int): android.graphics.Typeface? {
+    if (index == 0) return null
+    val entry = FontManager.FONTS.firstOrNull { it.index == index } ?: return null
+    val file = FontManager.localFile(context, entry)
+    if (!file.exists() || file.length() == 0L) return null
+    return runCatching { android.graphics.Typeface.createFromFile(file) }.getOrNull()
 }
 
 private fun applyBrightness(context: android.content.Context, value: Float) {
@@ -185,6 +184,9 @@ fun NovelReaderScreen(
     var showCatalog by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showFontPicker by remember { mutableStateOf(false) }
+    var fontDownloading by remember { mutableIntStateOf(-1) }
+    var fontTick by remember { mutableIntStateOf(0) }
+    var fontToast by remember { mutableStateOf("") }
     var showSpacing by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
     var autoRead by remember { mutableStateOf(false) }
@@ -254,7 +256,7 @@ fun NovelReaderScreen(
     }
 
     var pages by remember { mutableStateOf(listOf("")) }
-    val pager = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
+    var pageNow by remember { mutableIntStateOf(0) }
     val paraGap = if (paraSpacing >= 1.2f) "\n\n\n" else if (paraSpacing >= 0.5f) "\n\n" else "\n"
 
     fun goChapter(delta: Int) {
@@ -265,22 +267,10 @@ fun NovelReaderScreen(
         }
     }
 
-    fun nextPage() {
-        if (pager.currentPage < pages.lastIndex) {
-            scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-        } else goChapter(1)
-    }
-
-    fun prevPage() {
-        if (pager.currentPage > 0) {
-            scope.launch { pager.animateScrollToPage(pager.currentPage - 1) }
-        } else goChapter(-1)
-    }
-
     // 回到本章上次读到的页；排版变化导致页数变化时做边界收敛
     LaunchedEffect(index, pages.size) {
         if (pages.size <= 1) {
-            if (pager.currentPage != 0) pager.scrollToPage(0)
+            pageNow = 0
             restoredIndex = index
             return@LaunchedEffect
         }
@@ -289,19 +279,19 @@ fun NovelReaderScreen(
                 (NovelStore.shelf(context) + NovelStore.history(context))
                     .firstOrNull { it.url == hit.url && it.chapterIndex == index }?.page ?: 0
             }.getOrDefault(0).coerceIn(0, pages.lastIndex)
-            if (pager.currentPage != target) pager.scrollToPage(target)
+            pageNow = target
             restoredIndex = index
         }
     }
 
     // 每翻一页记住位置，重进 App 继续读
-    LaunchedEffect(pager.currentPage) {
+    LaunchedEffect(pageNow) {
         if (pages.size > 1 && restoredIndex == index) {
             NovelStore.markRead(
                 context,
                 NovelStore.Saved(
                     hit.title, hit.author, hit.source, hit.url, hit.cover,
-                    index, chapters[index].title, System.currentTimeMillis(), pager.currentPage,
+                    index, chapters[index].title, System.currentTimeMillis(), pageNow,
                 ),
             )
         }
@@ -310,8 +300,8 @@ fun NovelReaderScreen(
     LaunchedEffect(autoRead, index, pages.size) {
         while (autoRead) {
             delay(3_200L)
-            if (pager.currentPage < pages.lastIndex) {
-                pager.animateScrollToPage(pager.currentPage + 1)
+            if (pageNow < pages.lastIndex) {
+                pageNow += 1
             } else if (index < chapters.lastIndex) {
                 index += 1
             } else autoRead = false
@@ -332,7 +322,7 @@ fun NovelReaderScreen(
         val engine = tts[0] ?: return
         engine.language = Locale.CHINA
         engine.stop()
-        engine.speak(pages.getOrElse(pager.currentPage) { "" }, TextToSpeech.QUEUE_FLUSH, null, "novel-${index}")
+        engine.speak(pages.getOrElse(pageNow) { "" }, TextToSpeech.QUEUE_FLUSH, null, "novel-${index}")
     }
 
     fun toggleShelf() {
@@ -438,39 +428,43 @@ fun NovelReaderScreen(
                 }
 
                 else -> {
-                    val tapHandler: (androidx.compose.ui.geometry.Offset) -> Unit = { offset ->
-                        val w = with(density) { boxW.toPx() }
-                        val rightZone = if (oneHand) 0.86f else 0.72f
-                        when {
-                            offset.x < w * 0.24f -> prevPage()
-                            offset.x > w * rightZone -> nextPage()
-                            else -> {
-                                menu = !menu
-                                if (!menu) {
-                                    showSettings = false
-                                    showCatalog = false
-                                }
-                            }
-                        }
-                    }
-                    when (turnMode) {
-                        1 -> HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), pageSpacing = 0.dp) { page ->
-                            ReaderPage(page, pages, chapters[index].title, titleStyle, textStyle, tapHandler)
-                        }
-
-                        2 -> VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-                            ReaderPage(page, pages, chapters[index].title, titleStyle, textStyle, tapHandler)
-                        }
-
-                        3, 4 -> ReaderPage(
-                            pager.currentPage, pages, chapters[index].title, titleStyle, textStyle,
-                            tapHandler, Modifier.fillMaxSize(),
-                        )
-
-                        else -> HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-                            ReaderPage(page, pages, chapters[index].title, titleStyle, textStyle, tapHandler)
-                        }
-                    }
+                    // 采用 Legado 原版翻页引擎：0 仿真 / 1 覆盖 / 2 平移 / 3 滚动 / 4 无动画
+                    val engineMode = listOf(2, 0, 1, 3, 4).getOrElse(turnMode) { 2 }
+                    val rightZone = if (oneHand) 0.86f else 0.76f
+                    com.dafeiyu.toolsapp.feature.culture.novel.legado.LegadoReaderBridge(
+                        modifier = Modifier.fillMaxSize(),
+                        pages = pages,
+                        currentPage = pageNow,
+                        flipMode = engineMode,
+                        chapterTitle = chapters[index].title,
+                        textSizeSp = fontSize.toFloat(),
+                        lineSpacing = lineSpacing,
+                        textColor = android.graphics.Color.rgb(
+                            (theme.fg.red * 255).toInt(),
+                            (theme.fg.green * 255).toInt(),
+                            (theme.fg.blue * 255).toInt(),
+                        ),
+                        bgColor = android.graphics.Color.rgb(
+                            (theme.bg.red * 255).toInt(),
+                            (theme.bg.green * 255).toInt(),
+                            (theme.bg.blue * 255).toInt(),
+                        ),
+                        titleColor = android.graphics.Color.rgb(
+                            (theme.titleFg.red * 255).toInt(),
+                            (theme.titleFg.green * 255).toInt(),
+                            (theme.titleFg.blue * 255).toInt(),
+                        ),
+                        typeface = readerTypeface(context, fontIndex),
+                        hasPrevChapter = index > 0,
+                        hasNextChapter = index < chapters.lastIndex,
+                        onPageChanged = { pageNow = it },
+                        onChapterChanged = { goChapter(it) },
+                        onTapMenu = {
+                            menu = !menu
+                            if (!menu) { showSettings = false; showCatalog = false }
+                        },
+                        onBoundary = { _ -> Feedback.tap(context) },
+                    )
                 }
             }
         }
@@ -510,7 +504,7 @@ fun NovelReaderScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showProgress) {
-                Text("${pager.currentPage + 1}/${pages.size.coerceAtLeast(1)}", color = theme.statusFg, fontSize = 12.sp)
+                Text("${pageNow + 1}/${pages.size.coerceAtLeast(1)}", color = theme.statusFg, fontSize = 12.sp)
             } else Spacer(Modifier.width(1.dp))
             Spacer(Modifier.weight(1f))
             if (showProgress) Text(now, color = theme.statusFg, fontSize = 12.sp)
@@ -750,22 +744,86 @@ fun NovelReaderScreen(
             Surface(color = theme.bg, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     DialogTitle("字体", theme.fg) { showFontPicker = false }
+                    Text(
+                        "字体按需从本站下载，下载后即可使用",
+                        color = theme.fg.copy(alpha = 0.6f), fontSize = 11.sp,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    if (fontToast.isNotBlank()) {
+                        Text(fontToast, color = Color(0xFFC0392B), fontSize = 11.sp,
+                            modifier = Modifier.padding(bottom = 4.dp))
+                    }
                     LazyColumn(Modifier.height(360.dp)) {
                         itemsIndexed(FONT_NAMES) { i, name ->
-                            Text(
-                                name,
-                                color = if (i == fontIndex) Color(0xFF2B5CE6) else theme.fg,
-                                fontFamily = readerFont(i),
-                                fontSize = 16.sp,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        fontIndex = i
-                                        NovelStore.setFontIndex(context, i)
-                                        showFontPicker = false
+                            val entry = FontManager.FONTS.firstOrNull { it.index == i }
+                            val downloaded = i == 0 || (entry != null && FontManager.isDownloaded(context, entry))
+                            val busy = fontDownloading == i
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    name,
+                                    color = if (i == fontIndex) Color(0xFF2B5CE6) else theme.fg,
+                                    fontFamily = readerFont(i),
+                                    fontSize = 16.sp,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .then(
+                                            if (downloaded) Modifier.clickable {
+                                                fontIndex = i
+                                                NovelStore.setFontIndex(context, i)
+                                                showFontPicker = false
+                                            } else Modifier
+                                        )
+                                        .padding(vertical = 12.dp),
+                                )
+                                if (i > 0 && entry != null) {
+                                    if (downloaded) {
+                                        Text(
+                                            if (i == fontIndex) "使用中" else "使用",
+                                            color = if (i == fontIndex) Color(0xFF2B5CE6) else theme.fg.copy(alpha = 0.7f),
+                                            fontSize = 12.sp,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .background(theme.fg.copy(alpha = 0.1f))
+                                                .clickable {
+                                                    fontIndex = i
+                                                    NovelStore.setFontIndex(context, i)
+                                                    showFontPicker = false
+                                                }
+                                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        )
+                                    } else {
+                                        Text(
+                                            if (busy) "下载中…" else "下载",
+                                            color = Color.White,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .background(if (busy) Color(0xFF9AA0A6) else Color(0xFF2B5CE6))
+                                                .clickable {
+                                                    if (busy) return@clickable
+                                                    fontDownloading = i
+                                                    fontToast = ""
+                                                    scope.launch {
+                                                        val r = FontManager.download(context, entry)
+                                                        fontDownloading = -1
+                                                        fontTick++
+                                                        if (r.isSuccess) {
+                                                            fontIndex = i
+                                                            NovelStore.setFontIndex(context, i)
+                                                            fontToast = "已下载，正在使用"
+                                                        } else {
+                                                            fontToast = "下载失败：${r.exceptionOrNull()?.message ?: "网络异常"}"
+                                                        }
+                                                    }
+                                                }
+                                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        )
                                     }
-                                    .padding(vertical = 12.dp),
-                            )
+                                }
+                            }
                         }
                     }
                 }
