@@ -230,19 +230,27 @@ fun NovelReaderScreen(
         NovelStore.setBrightness(context, brightness)
     }
 
+    var restoredIndex by remember { mutableIntStateOf(-1) }
     LaunchedEffect(index, retry) {
         loading = true
         failed = false
-        val loaded = withContext(Dispatchers.IO) { NovelKit.content(hit, chapters[index]) }
+        val savedPage = runCatching {
+            (NovelStore.shelf(context) + NovelStore.history(context))
+                .firstOrNull { it.url == hit.url && it.chapterIndex == index }?.page ?: 0
+        }.getOrDefault(0)
+        val loaded = withContext(Dispatchers.IO) { NovelKit.content(context, hit, chapters[index]) }
         if (loaded.isBlank()) failed = true else text = loaded
         loading = false
+        restoredIndex = -1
         NovelStore.markRead(
             context,
             NovelStore.Saved(
                 hit.title, hit.author, hit.source, hit.url, hit.cover,
-                index, chapters[index].title, System.currentTimeMillis(),
+                index, chapters[index].title, System.currentTimeMillis(), savedPage,
             ),
         )
+        // Legado 式相邻章节预取：翻章时正文已在缓存，不等网络
+        scope.launch(Dispatchers.IO) { NovelKit.prefetch(context, hit, chapters, index) }
     }
 
     var pages by remember { mutableStateOf(listOf("")) }
@@ -269,8 +277,34 @@ fun NovelReaderScreen(
         } else goChapter(-1)
     }
 
-    LaunchedEffect(index) {
-        if (pager.currentPage != 0) pager.scrollToPage(0)
+    // 回到本章上次读到的页；排版变化导致页数变化时做边界收敛
+    LaunchedEffect(index, pages.size) {
+        if (pages.size <= 1) {
+            if (pager.currentPage != 0) pager.scrollToPage(0)
+            restoredIndex = index
+            return@LaunchedEffect
+        }
+        if (restoredIndex != index) {
+            val target = runCatching {
+                (NovelStore.shelf(context) + NovelStore.history(context))
+                    .firstOrNull { it.url == hit.url && it.chapterIndex == index }?.page ?: 0
+            }.getOrDefault(0).coerceIn(0, pages.lastIndex)
+            if (pager.currentPage != target) pager.scrollToPage(target)
+            restoredIndex = index
+        }
+    }
+
+    // 每翻一页记住位置，重进 App 继续读
+    LaunchedEffect(pager.currentPage) {
+        if (pages.size > 1 && restoredIndex == index) {
+            NovelStore.markRead(
+                context,
+                NovelStore.Saved(
+                    hit.title, hit.author, hit.source, hit.url, hit.cover,
+                    index, chapters[index].title, System.currentTimeMillis(), pager.currentPage,
+                ),
+            )
+        }
     }
 
     LaunchedEffect(autoRead, index, pages.size) {
@@ -319,7 +353,7 @@ fun NovelReaderScreen(
                 val sb = StringBuilder()
                 chapters.forEach { ch ->
                     sb.append(ch.title).append('\n')
-                        .append(NovelKit.content(hit, ch))
+                        .append(NovelKit.content(context, hit, ch))
                         .append("\n\n")
                 }
                 val dir = File(context.filesDir, "novel")
@@ -932,17 +966,29 @@ private fun CatalogPanel(
     onPick: (Int) -> Unit,
 ) {
     var filter by remember { mutableStateOf("") }
-    val list = remember(filter, chapters) {
-        if (filter.isBlank()) chapters.withIndex().toList()
-        else chapters.withIndex().filter { it.value.title.contains(filter, ignoreCase = true) }
+    var reverse by remember { mutableStateOf(false) }
+    val list = remember(filter, chapters, reverse) {
+        val indexed = if (reverse) chapters.withIndex().toList().reversed() else chapters.withIndex().toList()
+        if (filter.isBlank()) indexed
+        else indexed.filter { it.value.title.contains(filter, ignoreCase = true) }
     }
     val state = rememberLazyListState()
-    LaunchedEffect(current) {
-        if (filter.isBlank()) state.scrollToItem(current.coerceIn(0, maxOf(0, chapters.size - 1)))
+    LaunchedEffect(current, reverse) {
+        if (filter.isBlank()) {
+            val target = if (reverse) chapters.lastIndex - current else current
+            state.scrollToItem(target.coerceIn(0, maxOf(0, chapters.size - 1)))
+        }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("目录 · ${chapters.size} 章", color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                if (reverse) "倒序 ↑" else "正序 ↓",
+                color = fg.copy(alpha = 0.75f),
+                fontSize = 11.sp,
+                modifier = Modifier.clickable { reverse = !reverse },
+            )
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onClose) {
                 Icon(Icons.Rounded.Close, contentDescription = "关闭", tint = fg.copy(alpha = 0.7f))

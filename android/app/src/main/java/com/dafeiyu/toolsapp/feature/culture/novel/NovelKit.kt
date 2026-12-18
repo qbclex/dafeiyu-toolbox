@@ -2,8 +2,13 @@ package com.dafeiyu.toolsapp.feature.culture.novel
 
 import android.content.Context
 import com.dafeiyu.toolsapp.feature.news.NewsNet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.URLEncoder
 
 /**
@@ -54,6 +59,10 @@ object NovelKit {
         HotBook("梦里花落知多少", "郭敬明", "青春"),
     )
 
+    const val SOURCE_DEQI = "得奇小说"
+    const val SOURCE_DBXSD = "独步小说"
+    val ALL_SOURCES = listOf(SOURCE_DEQI, SOURCE_DBXSD)
+
     data class Hit(
         val title: String,
         val author: String,
@@ -61,11 +70,25 @@ object NovelKit {
         val desc: String,
         val source: String,
         val url: String,
+        /** 同书在多个书源命中时用「 / 」拼接，便于 UI 标注「多源」。 */
+        val sources: String = "",
     )
 
     data class Chapter(val title: String, val url: String)
 
     data class BookDetail(val hit: Hit, val intro: String, val chapters: List<Chapter>)
+
+    /** 每个书源的搜索结果单独保留，UI 可以显示哪个源成功、哪个源失败。 */
+    data class SearchOutcome(
+        val source: String,
+        val hits: List<Hit>,
+        val error: String? = null,
+    )
+
+    data class SearchResult(
+        val hits: List<Hit>,
+        val outcomes: List<SearchOutcome>,
+    )
 
     // ------------------------------------------------------------------ 书源
 
@@ -83,7 +106,7 @@ object NovelKit {
 
     /** 独步小说网：章节 id 递增，正文按 <p> 拼段落，分页一直跟到底。 */
     private object Dbxsd : Source {
-        override val label = "独步小说"
+        override val label = SOURCE_DBXSD
         private const val BASE = "https://www.dbxsd.com"
 
         override fun search(keyword: String): List<Hit> {
@@ -147,7 +170,7 @@ object NovelKit {
 
     /** 得奇小说：搜索结果自带封面/作者/简介；章节按 id 升序；正文在 #content 的 <p> 里。 */
     private object Deqi : Source {
-        override val label = "得奇小说"
+        override val label = SOURCE_DEQI
         private const val BASE = "https://www.deqixiaoshuo.com"
 
         override fun search(keyword: String): List<Hit> {
@@ -222,25 +245,58 @@ object NovelKit {
             "内容来源|广告|下载APP|关注公众号|【.*?】|\\[.*?\\]|（.*?未完.*?）",
     )
 
-    /** 多源并发搜索 + 同名去重：书名完全命中的排前面，其次作者命中。 */
-    fun search(keyword: String): List<Hit> {
+    /**
+     * 多源并发搜索（借鉴 Legado：各书源独立成功/失败，互不影响）。
+     * 同名书合并为一条并标注多源；书名完全命中的排前面，其次作者命中。
+     */
+    suspend fun search(
+        keyword: String,
+        enabledSources: Collection<String> = ALL_SOURCES,
+    ): SearchResult = withContext(Dispatchers.IO) {
         val kw = keyword.trim()
-        if (kw.isEmpty()) return emptyList()
-        val raw = sources.map { src -> runCatching { src.search(kw) }.getOrDefault(emptyList()) }
-            .flatten()
-        if (raw.isEmpty()) return emptyList()
+        if (kw.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
+        val selected = sources.filter { it.label in enabledSources }
+        if (selected.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
+
+        val outcomes = selected.map { src ->
+            async {
+                val r = runCatching { src.search(kw) }
+                SearchOutcome(
+                    source = src.label,
+                    hits = r.getOrDefault(emptyList()),
+                    error = r.exceptionOrNull()?.message,
+                )
+            }
+        }.awaitAll()
+
+        // 同书名+作者合并：保留信息最全的一条，并记录命中的书源
+        val best = LinkedHashMap<String, Hit>()
+        outcomes.flatMap { it.hits }.forEach { hit ->
+            val id = normalize(hit.title) + "|" + normalize(hit.author)
+            val old = best[id]
+            if (old == null) {
+                best[id] = hit.copy(sources = hit.source)
+            } else {
+                best[id] = old.copy(
+                    author = old.author.ifBlank { hit.author },
+                    cover = old.cover.ifBlank { hit.cover },
+                    desc = if (hit.desc.length > old.desc.length) hit.desc else old.desc,
+                    sources = (old.sources + " / " + hit.source)
+                        .split(" / ").filter { it.isNotBlank() }.distinct().joinToString(" / "),
+                )
+            }
+        }
+
         val key = normalize(kw)
-        val seen = HashSet<String>()
-        val scored = raw.mapNotNull { hit ->
+        val scored = best.values.map { hit ->
             val t = normalize(hit.title)
-            val id = t + "|" + normalize(hit.author)
-            if (!seen.add(id)) return@mapNotNull null
             val exact = if (t == key) 40 else if (t.contains(key)) 24 else 0
             val authorHit = if (normalize(hit.author).contains(key)) 12 else 0
             val prefix = if (t.startsWith(key)) 8 else 0
-            hit to (exact + authorHit + prefix + if (hit.desc.isNotBlank()) 2 else 0)
+            val multi = if (hit.sources.contains(" / ")) 6 else 0
+            hit to (exact + authorHit + prefix + multi + if (hit.desc.isNotBlank()) 2 else 0)
         }.sortedByDescending { it.second }
-        return scored.map { it.first }
+        SearchResult(scored.map { it.first }, outcomes)
     }
 
     fun chapters(hit: Hit): List<Chapter> =
@@ -251,26 +307,73 @@ object NovelKit {
             }
         }.getOrDefault(emptyList())
 
-    fun content(hit: Hit, chapter: Chapter): String =
+    // ------------------------------------------------------------------ 正文缓存 / 预取
+
+    /** 最近章节的 LRU 内存缓存；磁盘缓存用于断网续读，上限 300 章。 */
+    private val memory = object : LinkedHashMap<String, String>(160, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean = size > 120
+    }
+
+    private fun diskFile(context: Context, chapter: Chapter): File =
+        File(File(context.filesDir, "novel_cache").apply { mkdirs() }, "${chapter.url.hashCode()}.txt")
+
+    private fun trimDisk(context: Context) {
         runCatching {
+            val dir = File(context.filesDir, "novel_cache")
+            val files = dir.listFiles()?.sortedBy { it.lastModified() }.orEmpty()
+            if (files.size > 300) files.take(files.size - 300).forEach { it.delete() }
+        }
+    }
+
+    /** 取正文：内存 → 磁盘 → 书源；成功后同时写入两级缓存。 */
+    fun content(context: Context, hit: Hit, chapter: Chapter): String {
+        memory[chapter.url]?.let { return it }
+        val file = diskFile(context, chapter)
+        if (file.exists()) {
+            val cached = runCatching { file.readText() }.getOrNull()
+            if (!cached.isNullOrBlank()) {
+                memory[chapter.url] = cached
+                return cached
+            }
+        }
+        val loaded = runCatching {
             when (hit.source) {
                 Deqi.label -> Deqi.content(chapter.url)
                 else -> Dbxsd.content(chapter.url)
             }
         }.getOrDefault("")
+        if (loaded.isNotBlank()) {
+            memory[chapter.url] = loaded
+            runCatching { file.writeText(loaded) }
+            trimDisk(context)
+        }
+        return loaded
+    }
+
+    /** Legado 风格的相邻章节预取：翻章前正文已在缓存里，不必等待网络。 */
+    fun prefetch(context: Context, hit: Hit, chapters: List<Chapter>, index: Int) {
+        listOf(index + 1, index - 1).forEach { i ->
+            if (i in chapters.indices && !memory.containsKey(chapters[i].url)) {
+                runCatching { content(context, hit, chapters[i]) }
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ 缓存
 
     private const val PREFS = "novel_v2"
     private const val KEY_CACHE = "search_cache"
 
+    /** 空结果只缓存 10 分钟，避免书源临时故障让用户一直看到旧结果。 */
     fun cachedSearch(context: Context, keyword: String): List<Hit>? {
         val prefs = context.getSharedPreferences(PREFS, 0)
         val raw = prefs.getString(KEY_CACHE, null) ?: return null
         return runCatching {
             val root = JSONObject(raw)
             val obj = root.optJSONObject(normalize(keyword)) ?: return null
-            if (System.currentTimeMillis() - obj.optLong("at") > 24 * 3600_000L) return null
+            val age = System.currentTimeMillis() - obj.optLong("at")
+            val ttl = if (obj.optBoolean("empty")) 10 * 60_000L else 24 * 3600_000L
+            if (age > ttl) return null
             val arr = obj.optJSONArray("items") ?: return null
             (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let(::hitFrom) }
         }.getOrNull()
@@ -279,7 +382,7 @@ object NovelKit {
     fun saveSearch(context: Context, keyword: String, hits: List<Hit>) {
         val prefs = context.getSharedPreferences(PREFS, 0)
         val root = runCatching { JSONObject(prefs.getString(KEY_CACHE, null) ?: "{}") }.getOrDefault(JSONObject())
-        val obj = JSONObject().put("at", System.currentTimeMillis())
+        val obj = JSONObject().put("at", System.currentTimeMillis()).put("empty", hits.isEmpty())
         val arr = JSONArray()
         hits.take(40).forEach { arr.put(hitJson(it)) }
         obj.put("items", arr)
@@ -289,11 +392,11 @@ object NovelKit {
 
     private fun hitJson(h: Hit) = JSONObject()
         .put("t", h.title).put("a", h.author).put("c", h.cover)
-        .put("d", h.desc).put("s", h.source).put("u", h.url)
+        .put("d", h.desc).put("s", h.source).put("u", h.url).put("x", h.sources)
 
     private fun hitFrom(o: JSONObject) = Hit(
         o.optString("t"), o.optString("a"), o.optString("c"),
-        o.optString("d"), o.optString("s"), o.optString("u"),
+        o.optString("d"), o.optString("s"), o.optString("u"), o.optString("x"),
     )
 
     // ------------------------------------------------------------------ 文本处理

@@ -27,7 +27,7 @@
 在 [Releases](https://github.com/qbclex/dafeiyu-toolbox/releases) 页面下载最新 APK 安装即可；本地构建产物位于 `dist/`。
 
 ```bash
-adb install -r dist/dafeiyu-toolbox-1.7.5.apk
+adb install -r dist/dafeiyu-toolbox-1.7.6.apk
 adb shell am start -n com.dafeiyu.toolbox/com.dafeiyu.toolsapp.MainActivity
 ```
 

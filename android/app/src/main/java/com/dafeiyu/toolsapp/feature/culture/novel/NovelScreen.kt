@@ -112,9 +112,12 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
 
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
-    var results by remember { mutableStateOf<List<NovelKit.Hit>?>(null) }
+    var results by remember { mutableStateOf<NovelKit.SearchResult?>(null) }
     var resultFor by remember { mutableStateOf("") }
     var hint by remember { mutableStateOf("") }
+    var sourceFilter by remember { mutableStateOf("") }
+    var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
+    var enabledSources by remember { mutableStateOf(NovelStore.enabledSources(context)) }
     var tab by remember { mutableIntStateOf(0) }
     var shelf by remember { mutableStateOf(NovelStore.shelf(context)) }
     var history by remember { mutableStateOf(NovelStore.history(context)) }
@@ -149,19 +152,24 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         focus.clearFocus()
         query = kw
         resultFor = kw
+        sourceFilter = ""
+        NovelStore.addRecentSearch(context, kw)
+        recent = NovelStore.recentSearches(context)
         val cached = NovelKit.cachedSearch(context, kw)
-        if (cached != null && cached.isNotEmpty()) {
-            results = cached
-            hint = ""
+        if (cached != null) {
+            results = NovelKit.SearchResult(cached, listOf(NovelKit.SearchOutcome("缓存", cached)))
+            hint = if (cached.isEmpty()) NovelKit.EMPTY else ""
+            searching = false
             return
         }
         results = null
         searching = true
         hint = ""
         scope.launch {
-            val list = withContext(Dispatchers.IO) { NovelKit.search(kw) }
-            if (list.isEmpty()) hint = NovelKit.EMPTY else NovelKit.saveSearch(context, kw, list)
-            results = list
+            val result = withContext(Dispatchers.IO) { NovelKit.search(kw, enabledSources) }
+            NovelKit.saveSearch(context, kw, result.hits)
+            results = result
+            hint = if (result.hits.isEmpty()) NovelKit.EMPTY else ""
             searching = false
         }
     }
@@ -200,6 +208,31 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
             )
         }
 
+        Spacer(Modifier.height(8.dp))
+        // 书源开关：像 Legado 一样可单独关掉某个源，避免坏源拖慢搜索
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("书源", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            NovelKit.ALL_SOURCES.forEach { label ->
+                val on = label in enabledSources
+                Surface(
+                    color = if (on) FishColors.Blue.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier.clickable {
+                        NovelStore.toggleSource(context, label)
+                        enabledSources = NovelStore.enabledSources(context)
+                        sourceFilter = ""
+                        Feedback.tap(context)
+                    },
+                ) {
+                    Text(
+                        label,
+                        fontSize = 11.sp,
+                        color = if (on) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
 
         if (searching) {
@@ -221,14 +254,49 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 )
             }
         } else if (results != null) {
-            val list = results.orEmpty()
+            val all = results?.hits.orEmpty()
+            val outcomes = results?.outcomes.orEmpty()
+            val list = if (sourceFilter.isBlank()) all else all.filter { sourceFilter in it.sources }
             Text(
-                if (list.isEmpty()) hint.ifBlank { NovelKit.EMPTY }
-                else "找到 ${list.size} 本 · 缓存结果，同名书已排在最前",
+                if (all.isEmpty()) hint.ifBlank { NovelKit.EMPTY }
+                else "找到 ${list.size} 本 · 同名书已合并，多源优先",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
             )
+            if (outcomes.any { it.source != "缓存" }) {
+                Text(
+                    outcomes.joinToString(" · ") { o ->
+                        if (o.error == null) "${o.source} ${o.hits.size} 本" else "${o.source} 失败"
+                    },
+                    fontSize = 11.sp,
+                    color = FishColors.Green,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    color = if (sourceFilter.isBlank()) FishColors.Blue.copy(alpha = 0.16f)
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier.clickable { sourceFilter = "" },
+                ) {
+                    Text("全部", fontSize = 11.sp, color = if (sourceFilter.isBlank()) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                enabledSources.forEach { label ->
+                    Surface(
+                        color = if (sourceFilter == label) FishColors.Blue.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.clickable { sourceFilter = label },
+                    ) {
+                        Text(label, fontSize = 11.sp, color = if (sourceFilter == label) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             list.forEach { hit ->
                 HitRow(hit) { onOpen(hit) }
                 Spacer(Modifier.height(8.dp))
@@ -240,6 +308,31 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 modifier = Modifier.padding(start = 4.dp, top = 6.dp),
             )
         } else {
+            if (recent.isNotEmpty()) {
+                SettingsGroupTitle("最近搜索")
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    recent.take(4).forEach { kw ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.clickable { runSearch(kw) },
+                        ) {
+                            Text(kw, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                        }
+                    }
+                    Text("清空", fontSize = 11.sp, color = FishColors.Red,
+                        modifier = Modifier.clickable {
+                            NovelStore.clearRecentSearches(context)
+                            recent = emptyList()
+                        })
+                }
+                Spacer(Modifier.height(14.dp))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TABS.forEachIndexed { index, label ->
                     val on = tab == index
@@ -565,7 +658,8 @@ private fun HitRow(hit: NovelKit.Hit, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    listOf(hit.author.ifBlank { "佚名" }, hit.source).joinToString(" · "),
+                    listOf(hit.author.ifBlank { "佚名" }, hit.source).joinToString(" · ") +
+                        if (hit.sources.contains(" / ")) " · 多源" else "",
                     fontSize = 11.sp,
                     color = FishColors.Blue,
                 )
@@ -691,7 +785,7 @@ private fun NovelDetail(
                 sb.append("《").append(hit.title).append("》\n").append(hit.author).append("\n")
                 chapters.forEach { ch ->
                     sb.append("\n\n").append(ch.title).append("\n\n")
-                    sb.append(NovelKit.content(hit, ch))
+                    sb.append(NovelKit.content(context, hit, ch))
                 }
                 target.writeText(sb.toString())
                 NovelStore.putDownload(
