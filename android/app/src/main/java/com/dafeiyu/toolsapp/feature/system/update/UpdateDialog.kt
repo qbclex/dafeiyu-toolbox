@@ -1,73 +1,104 @@
 package com.dafeiyu.toolsapp.feature.system.update
 
 import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.dafeiyu.toolsapp.BuildConfig
-import kotlinx.coroutines.launch
 
-/** 更新弹窗内部状态：询问 / 下载中 / 失败。 */
+/** 更新弹窗内部状态：询问 / 选择下载方式 / 观察后台下载 / 失败。 */
 private sealed interface UpdatePhase {
     data object Ask : UpdatePhase
-    data class Downloading(val progress: Float) : UpdatePhase
+    data object Choose : UpdatePhase
+    data object Watching : UpdatePhase
     data class Failed(val message: String) : UpdatePhase
 }
 
 /**
  * 发现新版本时的统一提示弹窗：启动自动检查和设置页手动检查共用。
- * 点击「立即更新」后在应用内直接下载并安装，不跳转浏览器。
+ * 下载全部放在 [UpdateDownloadService] 里，弹窗关掉也能继续下载、继续使用工具箱。
  */
 @Composable
 fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
     val context: Context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var phase by remember { mutableStateOf<UpdatePhase>(UpdatePhase.Ask) }
-    var progress by remember { mutableFloatStateOf(0f) }
+    val bgActive by AppUpdate.BackgroundDownload.active.collectAsState()
+    val bgProgress by AppUpdate.BackgroundDownload.progress.collectAsState()
+    val bgError by AppUpdate.BackgroundDownload.error.collectAsState()
 
-    fun startDownload() {
-        progress = 0f
-        phase = UpdatePhase.Downloading(0f)
-        scope.launch {
-            when (val result = AppUpdate.downloadAndInstall(context, info) { p ->
-                progress = p
-                phase = UpdatePhase.Downloading(p)
-            }) {
-                is AppUpdate.InstallResult.InstallStarted -> onDismiss()
-                is AppUpdate.InstallResult.Failed ->
-                    phase = UpdatePhase.Failed(result.message)
+    /** @param background true = 启动后关闭弹窗；false = 留在弹窗看进度。 */
+    fun startDownload(background: Boolean) {
+        AppUpdate.BackgroundDownload.error.value = null
+        UpdateDownloadService.start(context, info)
+        if (background) {
+            Toast.makeText(context, "已开始在后台下载，可继续使用工具箱", Toast.LENGTH_SHORT).show()
+            onDismiss()
+        } else {
+            phase = UpdatePhase.Watching
+        }
+    }
+
+    // 已经在下载了（例如从设置页再次打开），直接显示进度
+    LaunchedEffect(Unit) {
+        if (AppUpdate.BackgroundDownload.active.value) phase = UpdatePhase.Watching
+    }
+
+    // 服务结束后同步结果：成功则系统安装器已弹出，关掉弹窗；失败则给出重试入口
+    LaunchedEffect(bgActive, bgError) {
+        if (phase !is UpdatePhase.Watching) return@LaunchedEffect
+        if (!bgActive) {
+            val error = bgError
+            if (error.isNullOrBlank()) {
+                onDismiss()
+            } else {
+                phase = UpdatePhase.Failed(error)
+                AppUpdate.BackgroundDownload.error.value = null
             }
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                when (phase) {
-                    is UpdatePhase.Failed -> "更新失败"
-                    else -> "发现新版本"
-                },
-            )
-        },
-        text = {
-            Column {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text(
+                    text = when (phase) {
+                        is UpdatePhase.Failed -> "更新失败"
+                        is UpdatePhase.Watching -> "正在下载新版"
+                        else -> "发现新版本"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(Modifier.height(10.dp))
+
                 when (val p = phase) {
                     is UpdatePhase.Ask -> {
                         Text("当前版本 v${BuildConfig.VERSION_NAME}，最新版本 v${info.version}。")
@@ -78,35 +109,79 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                        if (info.name.isNotBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "安装包：${info.name}",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
                         Spacer(Modifier.height(10.dp))
-                        Text("点「立即更新」将在应用内下载最新版并自动安装，无需打开浏览器。")
+                        Text(
+                            "点「立即更新」选择下载方式，全程在应用内完成，无需打开浏览器。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(onClick = onDismiss) { Text("稍后再说") }
+                            Button(onClick = { phase = UpdatePhase.Choose }) { Text("立即更新") }
+                        }
                     }
 
-                    is UpdatePhase.Downloading -> {
-                        val pct = (p.progress * 100).toInt().coerceIn(0, 100)
+                    is UpdatePhase.Choose -> {
+                        Text("当前版本 v${BuildConfig.VERSION_NAME}，最新版本 v${info.version}。")
+                        Spacer(Modifier.height(12.dp))
+                        Text("选择下载方式", style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { startDownload(background = true) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("后台下载（推荐）") }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "下载时可继续用工具箱，完成后自动弹出系统安装界面。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { startDownload(background = false) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("留在这一页看进度") }
+                        Spacer(Modifier.height(8.dp))
+                        TextButton(onClick = onDismiss) { Text("取消") }
+                    }
+
+                    is UpdatePhase.Watching -> {
+                        val pct = (bgProgress * 100).toInt().coerceIn(0, 100)
                         Text("正在下载最新版 v${info.version}…")
                         Spacer(Modifier.height(10.dp))
                         LinearProgressIndicator(
-                            progress = { p.progress.coerceIn(0f, 1f) },
+                            progress = { bgProgress.coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            if (p.progress > 0f) "$pct%" else "正在连接下载站…",
+                            if (bgProgress > 0f) "$pct%" else "正在连接下载站…",
                             style = MaterialTheme.typography.bodySmall,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
-                            "下载完成后会自动弹出系统安装界面。",
+                            "可以关掉这一页继续用工具箱；下载完成后会自动拉起系统安装器。",
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(onClick = {
+                                runCatching {
+                                    context.stopService(Intent(context, UpdateDownloadService::class.java))
+                                }
+                                AppUpdate.BackgroundDownload.active.value = false
+                                onDismiss()
+                            }) { Text("取消下载") }
+                            Button(onClick = onDismiss) { Text("转到后台") }
+                        }
                     }
 
                     is UpdatePhase.Failed -> {
@@ -118,26 +193,22 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             "可重试，或稍后再说。",
                             style = MaterialTheme.typography.bodySmall,
                         )
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(onClick = onDismiss) { Text("稍后再说") }
+                            Button(onClick = { startDownload(background = true) }) { Text("后台下载") }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        TextButton(
+                            onClick = { startDownload(background = false) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("重试并查看进度") }
                     }
                 }
             }
-        },
-        confirmButton = {
-            when (phase) {
-                is UpdatePhase.Ask, is UpdatePhase.Failed ->
-                    TextButton(onClick = { startDownload() }) { Text("立即更新") }
-                is UpdatePhase.Downloading -> {
-                    // 下载中不给确认按钮，避免重复触发
-                }
-            }
-        },
-        dismissButton = {
-            when (phase) {
-                is UpdatePhase.Downloading ->
-                    TextButton(onClick = onDismiss) { Text("取消下载") }
-                else ->
-                    TextButton(onClick = onDismiss) { Text("稍后再说") }
-            }
-        },
-    )
+        }
+    }
 }

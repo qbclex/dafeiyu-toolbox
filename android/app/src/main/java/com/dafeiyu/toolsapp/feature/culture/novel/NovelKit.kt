@@ -67,6 +67,10 @@ object NovelKit {
         /** 搜索结果携带的书源扩展字段（如 kind/resourceID）。
          *  Legado 的详情/目录规则常用 {{book.kind}} 拼 URL，必须透传，否则目录为空。 */
         val extra: Map<String, String> = emptyMap(),
+        /** 分类标签，对应 legado SearchBook.kind，用于结果卡片标签与相关性排序。 */
+        val kind: String = "",
+        /** 最新章节，对应 legado SearchBook.latestChapterTitle。 */
+        val lastChapter: String = "",
     )
 
     data class Chapter(val title: String, val url: String)
@@ -123,7 +127,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(20_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra)
+                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
                     }
                     val error = if (books == null) "超时" else null
                     SearchOutcome(src.name, hits, error)
@@ -158,13 +162,13 @@ object NovelKit {
      * 谁先返回就先把结果回调给 UI（onBatch），不必等全部书源完成。
      * 排序采用 legado 的 5 级相关性分组，每次回调都给出当前最优顺序。
      *
-     * @param onBatch 每批结果到达时回调，参数是当前的完整有序列表
+     * @param onBatch 每批结果到达时回调，参数是当前完整有序列表与当时的来源状态
      * @param onDone 全部完成/超时后回调（hits, outcomes）
      */
     suspend fun searchStreaming(
         keyword: String,
         context: android.content.Context? = null,
-        onBatch: (List<Hit>) -> Unit,
+        onBatch: (List<Hit>, List<SearchOutcome>) -> Unit,
         onDone: (List<Hit>, List<SearchOutcome>) -> Unit,
     ): Unit = withContext(Dispatchers.IO) {
         val kw = keyword.trim()
@@ -185,7 +189,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(30_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra)
+                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
                     }
                     SearchOutcome(src.name, hits, if (books == null) "超时" else null)
                 } catch (t: Throwable) {
@@ -207,7 +211,7 @@ object NovelKit {
                     outcomes.add(o)
                     if (o.hits.isNotEmpty()) {
                         val merged = rankResults(outcomes, kw)
-                        onBatch(merged)
+                        onBatch(merged, outcomes.toList())
                     }
                 }
                 pending.remove(job)
@@ -215,12 +219,12 @@ object NovelKit {
         }
         pending.forEach { it.cancel() }
         val finalHits = rankResults(outcomes, kw)
-        onBatch(finalHits)
+        onBatch(finalHits, outcomes.toList())
         onDone(finalHits, outcomes)
     }
 
     /**
-     * legado 式 5 级相关性排序：
+     * legado 式 4 级相关性分组（与 SearchModel.mergeItems 一致）：
      * 1. 书名 == 关键词 或 作者 == 关键词
      * 2. 分类含关键词
      * 3. 书名/作者含关键词
@@ -244,15 +248,18 @@ object NovelKit {
                     sources = (old.sources + " / " + hit.source)
                         .split(" / ").filter { it.isNotBlank() }.distinct().joinToString(" / "),
                     sourceKey = old.sourceKey.ifBlank { hit.sourceKey },
+                    kind = old.kind.ifBlank { hit.kind },
+                    lastChapter = old.lastChapter.ifBlank { hit.lastChapter },
                 )
             }
         }
         fun tier(h: Hit): Int {
             val t = normalize(h.title)
             val a = normalize(h.author)
+            val k = normalize(h.kind)
             return when {
                 t == key || a == key -> 0
-                t.startsWith(key) || a.startsWith(key) -> 1
+                k.isNotBlank() && k.contains(key) -> 1
                 t.contains(key) || a.contains(key) -> 2
                 else -> 3
             }
@@ -361,7 +368,7 @@ object NovelKit {
     private fun hitJson(h: Hit) = JSONObject()
         .put("t", h.title).put("a", h.author).put("c", h.cover)
         .put("d", h.desc).put("s", h.source).put("u", h.url).put("x", h.sources)
-        .put("k", h.sourceKey)
+        .put("k", h.sourceKey).put("g", h.kind).put("l", h.lastChapter)
         .put("e", JSONObject().apply { h.extra.forEach { (k, v) -> put(k, v) } })
 
     private fun hitFrom(o: JSONObject): Hit {
@@ -370,9 +377,10 @@ object NovelKit {
             e.keys().forEach { k -> extra[k] = e.optString(k) }
         }
         return Hit(
-            o.optString("t"), o.optString("a"), o.optString("c"),
-            o.optString("d"), o.optString("s"), o.optString("u"), o.optString("x"),
-            o.optString("k"), extra,
+            title = o.optString("t"), author = o.optString("a"), cover = o.optString("c"),
+            desc = o.optString("d"), source = o.optString("s"), url = o.optString("u"),
+            sources = o.optString("x"), sourceKey = o.optString("k"), extra = extra,
+            kind = o.optString("g"), lastChapter = o.optString("l"),
         )
     }
 

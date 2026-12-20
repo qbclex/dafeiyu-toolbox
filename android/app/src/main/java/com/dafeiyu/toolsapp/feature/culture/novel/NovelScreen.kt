@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -174,10 +175,10 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
             NovelKit.searchStreaming(
                 keyword = kw,
                 context = context,
-                onBatch = { hits ->
-                    // 结果"来一个显示一个"，边搜边出；保留已收到的 outcomes 供摘要显示
+                onBatch = { hits, batchOutcomes ->
+                    // 结果"来一个显示一个"：每批到达立刻刷新，来源摘要同步更新
                     if (hits.isNotEmpty()) {
-                        results = NovelKit.SearchResult(hits, results?.outcomes.orEmpty())
+                        results = NovelKit.SearchResult(hits, batchOutcomes)
                         hint = ""
                     }
                 },
@@ -248,28 +249,30 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
 
         if (searching) {
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 26.dp),
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(
                     color = FishColors.Blue,
                     strokeWidth = 2.dp,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "正在搜索「$resultFor」…",
+                    "正在搜索「$resultFor」… 已找到 ${results?.hits?.size ?: 0} 本",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        } else if (results != null) {
+        }
+        if (results != null) {
             val all = results?.hits.orEmpty()
             val outcomes = results?.outcomes.orEmpty()
             val list = if (sourceFilter.isBlank()) all else all.filter { sourceFilter in it.sources }
             Text(
                 if (all.isEmpty()) hint.ifBlank { NovelKit.EMPTY }
+                else if (searching) "已找到 ${list.size} 本 · 边搜边显示，仍在搜索…"
                 else "找到 ${list.size} 本 · 同名书已合并，多源优先",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -323,8 +326,12 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 }
             }
             Spacer(Modifier.height(8.dp))
+            val shelfKeys = remember(results, context) {
+                runCatching { NovelStore.shelf(context) }.getOrDefault(emptyList())
+                    .map { it.title + "|" + it.author }.toSet()
+            }
             list.forEach { hit ->
-                HitRow(hit) { onOpen(hit) }
+                HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) { onOpen(hit) }
                 Spacer(Modifier.height(8.dp))
             }
             Text(
@@ -333,7 +340,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 6.dp),
             )
-        } else {
+        } else if (!searching) {
             if (recent.isNotEmpty()) {
                 SettingsGroupTitle("最近搜索")
                 Row(
@@ -664,37 +671,98 @@ private fun EmptyLine(text: String) {
     }
 }
 
+/**
+ * 搜索结果卡片：按 legado-E item_search 的信息层级复刻——
+ * 封面 → 书名 + 来源数徽章 → 作者 → 分类标签 → 最新章节 → 简介，点击进详情。
+ */
 @Composable
-private fun HitRow(hit: NovelKit.Hit, onClick: () -> Unit) {
+private fun HitRow(hit: NovelKit.Hit, inShelf: Boolean, onClick: () -> Unit) {
+    val originCount = remember(hit.sources) {
+        hit.sources.split(" / ").filter { it.isNotBlank() }.distinct().size.coerceAtLeast(1)
+    }
+    val kinds = remember(hit.kind) {
+        hit.kind.split(Regex("[,，/·\\s]+")).filter { it.isNotBlank() }.take(3)
+    }
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(10.dp)) {
-            CoverBox(hit.cover, 52.dp, 70.dp)
-            Spacer(Modifier.width(12.dp))
+            CoverBox(hit.cover, 72.dp, 100.dp)
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (inShelf) {
+                        Box(
+                            Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF43A047))
+                        )
+                        Spacer(Modifier.width(5.dp))
+                    }
+                    Text(
+                        hit.title,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Surface(
+                        color = FishColors.Blue.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(999.dp),
+                    ) {
+                        Text(
+                            "${originCount}源",
+                            fontSize = 10.sp,
+                            color = FishColors.Blue,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(3.dp))
                 Text(
-                    hit.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    "作者：${hit.author.ifBlank { "佚名" }}",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    listOf(hit.author.ifBlank { "佚名" }, hit.source).joinToString(" · ") +
-                        if (hit.sources.contains(" / ")) " · 多源" else "",
-                    fontSize = 11.sp,
-                    color = FishColors.Blue,
-                )
-                if (hit.desc.isNotBlank()) {
+                if (kinds.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        kinds.forEach { k ->
+                            Surface(
+                                color = FishColors.Green.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(6.dp),
+                            ) {
+                                Text(
+                                    k,
+                                    fontSize = 10.sp,
+                                    color = FishColors.Green,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                if (hit.lastChapter.isNotBlank()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        "最新：${hit.lastChapter}",
+                        fontSize = 11.sp,
+                        color = FishColors.Blue,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (hit.desc.isNotBlank()) {
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         hit.desc,
                         fontSize = 11.sp,
-                        lineHeight = 16.sp,
+                        lineHeight = 15.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

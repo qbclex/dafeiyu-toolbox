@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import com.dafeiyu.toolsapp.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -18,6 +19,16 @@ import java.time.LocalDate
  * 检查走接口，下载走下载站中转端点，App 不直接依赖 GitHub 的可达性。
  */
 object AppUpdate {
+    /**
+     * 后台下载的可观察状态。下载在 [UpdateDownloadService] 中进行，
+     * 弹窗关闭或切换工具都不影响，UI 通过这里同步进度与失败原因。
+     */
+    object BackgroundDownload {
+        val active = MutableStateFlow(false)
+        val progress = MutableStateFlow(0f)
+        val error = MutableStateFlow<String?>(null)
+    }
+
     /** 用户看到的下载页（备用入口：当应用内下载不可用时可手动打开）。 */
     const val DOWNLOAD_PAGE =
         "https://via-it-to-download.app.workbuddy.host/?sharecode=7UVTPGOSX7"
@@ -125,12 +136,14 @@ object AppUpdate {
      * 应用内更新：下载新版 APK 到应用私有缓存，完成后经 FileProvider 拉起系统安装器。
      * 全程在 App 内完成，不跳转浏览器。下载先后尝试国内中转、接口返回的直链兜底。
      *
-     * @param onProgress 下载进度 0f..1f，用于弹窗进度条。
+     * @param onProgress 下载进度 0f..1f，用于通知与弹窗进度条。
+     * @param isCancelled 后台下载被用户取消时返回 true，用于中止下载循环。
      */
     suspend fun downloadAndInstall(
         context: Context,
         info: Info,
         onProgress: (Float) -> Unit,
+        isCancelled: () -> Boolean = { false },
     ): InstallResult = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, APK_DIR).apply { if (!exists()) mkdirs() }
         val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
@@ -169,6 +182,7 @@ object AppUpdate {
                         var read: Int
                         var done = 0L
                         while (input.read(buffer).also { read = it } != -1) {
+                            if (isCancelled()) throw DownloadCancelled()
                             out.write(buffer, 0, read)
                             done += read
                             if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
@@ -196,6 +210,8 @@ object AppUpdate {
                 downloaded = true
                 onProgress(1f)
                 break
+            } catch (e: DownloadCancelled) {
+                return@withContext InstallResult.Failed("下载已取消")
             } catch (e: Exception) {
                 lastError = e.message?.takeIf { it.isNotBlank() } ?: "网络异常"
             }
@@ -238,6 +254,8 @@ object AppUpdate {
         }
         return false
     }
+
+    private class DownloadCancelled : Exception()
 
     /** 备用：手动打开下载页（仅当应用内下载持续失败时作为兜底展示）。 */
     fun openDownloadPage(context: Context) {
