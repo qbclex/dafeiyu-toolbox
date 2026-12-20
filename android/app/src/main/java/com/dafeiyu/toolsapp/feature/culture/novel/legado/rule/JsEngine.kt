@@ -58,6 +58,13 @@ object JsEngine {
             if (ids.isNullOrEmpty()) null
             else ids.associate { id -> id.toString() to toKotlin(ScriptableObject.getProperty(value, id.toString())) }
         }
+        // 关键：JSONObject/JSONArray/Map 必须转成 Kotlin 集合，
+        // 否则会落到 else 分支被 toString() 成 "{k=v}"，导致后续 JSONPath 解析失败。
+        is org.json.JSONObject -> value.keys().asSequence()
+            .associate { k -> k to toKotlin(value.opt(k)) }
+        is org.json.JSONArray -> (0 until value.length()).map { i -> toKotlin(value.opt(i)) }
+        is Map<*, *> -> value.entries.associate { (k, v) -> k.toString() to toKotlin(v) }
+        is Collection<*> -> value.map(::toKotlin)
         is String, is Number, is Boolean -> value
         else -> value.toString()
     }

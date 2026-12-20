@@ -118,7 +118,6 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
     var hint by remember { mutableStateOf("") }
     var sourceFilter by remember { mutableStateOf("") }
     var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
-    var enabledSources by remember { mutableStateOf(NovelStore.enabledSources(context)) }
     var tab by remember { mutableIntStateOf(0) }
     var shelf by remember { mutableStateOf(NovelStore.shelf(context)) }
     var history by remember { mutableStateOf(NovelStore.history(context)) }
@@ -148,9 +147,13 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         }
     }
 
+    // 当前搜索任务：新搜索会取消旧搜索，避免结果串台（对齐 legado 的 mSearchId）
+    var activeSearch by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
     fun runSearch(keyword: String) {
         val kw = keyword.trim()
         if (kw.isEmpty()) return
+        activeSearch?.cancel()
         focus.clearFocus()
         query = kw
         resultFor = kw
@@ -166,13 +169,26 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         }
         results = null
         searching = true
-        hint = ""
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { NovelKit.search(kw, enabledSources, context) }
-            NovelKit.saveSearch(context, kw, result.hits)
-            results = result
-            hint = if (result.hits.isEmpty()) NovelKit.EMPTY else ""
-            searching = false
+        hint = "正在搜索…"
+        activeSearch = scope.launch {
+            NovelKit.searchStreaming(
+                keyword = kw,
+                context = context,
+                onBatch = { hits ->
+                    // 结果"来一个显示一个"，边搜边出；保留已收到的 outcomes 供摘要显示
+                    if (hits.isNotEmpty()) {
+                        results = NovelKit.SearchResult(hits, results?.outcomes.orEmpty())
+                        hint = ""
+                    }
+                },
+                onDone = { hits, outcomes ->
+                    // 只在有结果时写缓存：空结果缓存会让后续搜索一直显示 0 本
+                    if (hits.isNotEmpty()) NovelKit.saveSearch(context, kw, hits)
+                    results = NovelKit.SearchResult(hits, outcomes)
+                    hint = if (hits.isEmpty()) NovelKit.EMPTY else ""
+                    searching = false
+                },
+            )
         }
     }
 
@@ -211,31 +227,6 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         }
 
         Spacer(Modifier.height(8.dp))
-        // 书源开关：像 Legado 一样可单独关掉某个源，避免坏源拖慢搜索
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("书源", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            NovelKit.ALL_SOURCES.forEach { label ->
-                val on = label in enabledSources
-                Surface(
-                    color = if (on) FishColors.Blue.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier.clickable {
-                        NovelStore.toggleSource(context, label)
-                        enabledSources = NovelStore.enabledSources(context)
-                        sourceFilter = ""
-                        Feedback.tap(context)
-                    },
-                ) {
-                    Text(
-                        label,
-                        fontSize = 11.sp,
-                        color = if (on) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
         Surface(
             color = FishColors.Blue.copy(alpha = 0.10f),
             shape = RoundedCornerShape(12.dp),
@@ -285,34 +276,49 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
             )
             if (outcomes.any { it.source != "缓存" }) {
+                // 全量书源命中数以千计，不能整条铺开——只列命中的前几个 + 汇总，最多两行
+                val hitOutcomes = outcomes.filter { it.source != "缓存" && it.hits.isNotEmpty() }
+                    .sortedByDescending { it.hits.size }
+                val summary = buildString {
+                    append("命中来源 ${hitOutcomes.size} 个")
+                    if (hitOutcomes.isNotEmpty()) {
+                        append("：")
+                        append(hitOutcomes.take(6).joinToString(" · ") { "${it.source} ${it.hits.size} 本" })
+                        if (hitOutcomes.size > 6) append(" 等")
+                    }
+                }
                 Text(
-                    outcomes.joinToString(" · ") { o ->
-                        if (o.error == null) "${o.source} ${o.hits.size} 本" else "${o.source} 失败"
-                    },
+                    summary,
                     fontSize = 11.sp,
                     color = FishColors.Green,
+                    maxLines = 2,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Surface(
-                    color = if (sourceFilter.isBlank()) FishColors.Blue.copy(alpha = 0.16f)
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier.clickable { sourceFilter = "" },
-                ) {
-                    Text("全部", fontSize = 11.sp, color = if (sourceFilter.isBlank()) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                }
-                enabledSources.forEach { label ->
+            // 按本次真正命中的书源筛选（最多列 6 个），不再固定写死得奇/独步
+            val filterLabels = outcomes.filter { it.source != "缓存" && it.hits.isNotEmpty() }
+                .sortedByDescending { it.hits.size }.map { it.source }.distinct().take(6)
+            if (filterLabels.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
-                        color = if (sourceFilter == label) FishColors.Blue.copy(alpha = 0.16f)
+                        color = if (sourceFilter.isBlank()) FishColors.Blue.copy(alpha = 0.16f)
                         else MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(999.dp),
-                        modifier = Modifier.clickable { sourceFilter = label },
+                        modifier = Modifier.clickable { sourceFilter = "" },
                     ) {
-                        Text(label, fontSize = 11.sp, color = if (sourceFilter == label) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text("全部", fontSize = 11.sp, color = if (sourceFilter.isBlank()) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                    }
+                    filterLabels.forEach { label ->
+                        Surface(
+                            color = if (sourceFilter == label) FishColors.Blue.copy(alpha = 0.16f)
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.clickable { sourceFilter = label },
+                        ) {
+                            Text(label, fontSize = 11.sp, color = if (sourceFilter == label) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                        }
                     }
                 }
             }

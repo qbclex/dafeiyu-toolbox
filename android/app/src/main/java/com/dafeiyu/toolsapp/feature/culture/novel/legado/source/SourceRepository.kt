@@ -27,7 +27,7 @@ object SourceRepository {
     private const val KEY_DISABLED = "disabled"
     private const val KEY_COUNT = "source_count"
     /** 随 APK 内嵌的全量书源条数，仅用于首页快速显示，不参与解析。 */
-    private const val EMBEDDED_COUNT = 3906
+    private const val EMBEDDED_COUNT = 3895
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)

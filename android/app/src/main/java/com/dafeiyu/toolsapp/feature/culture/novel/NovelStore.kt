@@ -14,7 +14,6 @@ object NovelStore {
     private const val KEY_RANK = "rank_hot_v1"
     private const val KEY_RANK_AT = "rank_hot_at"
     private const val KEY_RECENT = "recent_search"
-    private const val KEY_SOURCES = "enabled_sources"
 
     data class Saved(
         val title: String,
@@ -97,28 +96,6 @@ object NovelStore {
 
     fun clearRecentSearches(context: Context) =
         prefs(context).edit().remove(KEY_RECENT).apply()
-
-    /** 默认开启全部书源；至少保留一个，避免把搜索关成空。 */
-    fun enabledSources(context: Context): Set<String> {
-        val raw = prefs(context).getString(KEY_SOURCES, null) ?: return NovelKit.ALL_SOURCES.toSet()
-        val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
-        val set = (0 until arr.length()).mapNotNull { arr.optString(it, null) }
-            .filter { it in NovelKit.ALL_SOURCES }.toSet()
-        return if (set.isEmpty()) NovelKit.ALL_SOURCES.toSet() else set
-    }
-
-    fun toggleSource(context: Context, label: String) {
-        val current = enabledSources(context).toMutableSet()
-        if (label in current) {
-            if (current.size <= 1) return
-            current.remove(label)
-        } else {
-            current.add(label)
-        }
-        val arr = JSONArray()
-        NovelKit.ALL_SOURCES.filter { it in current }.forEach { arr.put(it) }
-        prefs(context).edit().putString(KEY_SOURCES, arr.toString()).apply()
-    }
 
     // ---------------------------------------------------------------- 下载
 

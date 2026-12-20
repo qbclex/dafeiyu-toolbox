@@ -145,6 +145,12 @@ class LegadoBridge(private val view: LegadoReadView) {
         val c = Canvas(bmp)
         c.drawColor(bgColor)
 
+        // 分页宽度 = BoxWithConstraints 正文区宽度 = view.width（外层已 padding）。
+        // 这里不再额外留白，保证断行与绘制使用同一宽度，杜绝二次错位。
+        val pad = 0
+        val contentW = w.toFloat()
+        val lineH = (textSize * lineSpacing)
+
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = textColor
             textSize = this@LegadoBridge.textSize
@@ -156,44 +162,69 @@ class LegadoBridge(private val view: LegadoReadView) {
             if (typeface != null) setTypeface(typeface)
             isFakeBoldText = true
         }
-        val pad = (textSize * 0.9f).toInt()
-        val lineH = (textSize * lineSpacing).toInt().coerceAtLeast(1)
-        var y = pad + lineH
 
+        var y = pad + lineH
         if (idx == 0 && chapterTitle.isNotBlank()) {
-            val titleLines = wrap(chapterTitle, textPaint, (w - pad * 2).toFloat())
+            // 标题居中，按字宽断成最多 2 行
+            val titleLines = wrapTitle(chapterTitle, titlePaint, contentW)
             for (tl in titleLines) {
                 if (y + lineH > h) break
-                c.drawText(tl, pad.toFloat(), y.toFloat(), titlePaint)
+                val tw = titlePaint.measureText(tl)
+                c.drawText(tl, pad + (contentW - tw) / 2f, y, titlePaint)
                 y += lineH
             }
-            y += (lineH * 0.6f).toInt()
+            y += lineH * 0.6f
         }
 
-        val text = pages.getOrNull(idx).orEmpty()
-        for (para in text.split("\n")) {
-            if (para.isBlank()) {
-                y += (lineH * 0.4f).toInt()
+        // 页字符串已由 ChineseTypesetter 按 \n 断好行，这里只绘制，不再二次 wrap
+        val lines = pages.getOrNull(idx).orEmpty().split("\n")
+        for (lineText in lines) {
+            if (lineText.isEmpty()) {
+                y += lineH * 0.5f // 段间空行（半行）
                 continue
             }
-            val indent = if (idx == 0 || true) "　　" else ""
-            val lines = wrap(indent + para, textPaint, (w - pad * 2).toFloat())
-            for (line in lines) {
-                if (y + lineH > h) return bmp
-                c.drawText(line, pad.toFloat(), y.toFloat(), textPaint)
-                y += lineH
-            }
+            if (y + lineH > h + lineH * 0.2f) break
+            drawJustifiedLine(c, lineText, textPaint, pad.toFloat(), contentW, y)
+            y += lineH
         }
         return bmp
     }
 
-    private fun wrap(text: String, paint: Paint, maxWidth: Float): List<String> {
+    /**
+     * 绘制单行并做两端对齐：末行/短行保持自然，满行把剩余宽度平摊到字间距。
+     * 缩进由页字符串里的全角空格提供，无需额外处理。
+     */
+    private fun drawJustifiedLine(
+        c: Canvas,
+        text: String,
+        paint: TextPaint,
+        startX: Float,
+        contentW: Float,
+        baselineY: Float,
+    ) {
+        val natural = paint.measureText(text)
+        val residual = contentW - natural
+        // 只在明显不满且有多个字符时拉伸；末行、标题行不拉伸
+        if (residual > 2f && text.length > 2) {
+            val gaps = (text.length - 1).coerceAtLeast(1)
+            val spacingPx = residual / gaps
+            // 用 letterSpacing（单位 em）实现，兼容 Canvas.drawText
+            val em = paint.textSize
+            paint.letterSpacing = spacingPx / em
+            c.drawText(text, startX, baselineY, paint)
+            paint.letterSpacing = 0f
+        } else {
+            c.drawText(text, startX, baselineY, paint)
+        }
+    }
+
+    /** 标题断行（最多两行），仅标题使用朴素断行，正文不走这里。 */
+    private fun wrapTitle(text: String, paint: TextPaint, maxWidth: Float): List<String> {
         if (text.isEmpty()) return emptyList()
         val result = ArrayList<String>()
         var line = StringBuilder()
         for (ch in text) {
-            val test = line.toString() + ch
-            if (paint.measureText(test) > maxWidth && line.isNotEmpty()) {
+            if (paint.measureText(line.toString() + ch) > maxWidth && line.isNotEmpty()) {
                 result.add(line.toString())
                 line = StringBuilder(ch.toString())
             } else {

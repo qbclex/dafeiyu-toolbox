@@ -1,5 +1,6 @@
 package com.dafeiyu.toolsapp.feature.culture.novel.legado.source
 
+import com.dafeiyu.toolsapp.feature.culture.novel.NovelKit
 import com.dafeiyu.toolsapp.feature.culture.novel.legado.rule.AnalyzeContext
 import com.dafeiyu.toolsapp.feature.culture.novel.legado.rule.AnalyzeRule
 import com.dafeiyu.toolsapp.feature.culture.novel.legado.rule.JsEngine
@@ -15,6 +16,8 @@ data class SearchBook(
     val url: String,
     val kind: String = "",
     val lastChapter: String = "",
+    /** 搜索结果的所有规则字段值，透传给详情/目录规则（{{book.xxx}}）。 */
+    val extra: Map<String, String> = emptyMap(),
 )
 
 data class BookInfo(
@@ -54,22 +57,51 @@ object BookSourceEngine {
         val list = AnalyzeRule.create(ctx).getList(listRule)
         list.mapNotNull { item ->
             val r = AnalyzeRule.create(ctx).setResult(item)
-            val name = r.getString(source.ruleSearch["name"]).trim()
+            // 规则结果常带 HTML 片段（<table>/<div>/<li> 等），统一清洗后再展示，
+            // 否则搜索卡片会出现一坨标签源码。书名/作者只取第一行，避免多行拼接。
+            fun clean(v: String): String = NovelKit.cleanInline(v)
+                .replace("\n", " ").replace(Regex("\\s+"), " ").trim()
+            // 第一遍：解析除 bookUrl 外的字段并写入 ctx.book。
+            // Legado 中 bookUrl 常写成 {{book.kind}} 这类模板，必须先拿到 kind。
+            ctx.book.clear()
+            val extraMap = LinkedHashMap<String, String>()
+            source.ruleSearch.forEach { (field, rule) ->
+                if (field == "bookList" || field == "bookUrl" || rule.isBlank()) return@forEach
+                // 单值字段取第一个结果：多值拼接会让 {{book.xxx}} 模板和 URL 失效
+                val v = if (field == "intro") clean(r.getString(rule))
+                        else clean(r.getStringFirst(rule))
+                if (v.isNotBlank()) {
+                    extraMap[field] = v.take(200)
+                    ctx.book[field] = v
+                }
+            }
+            val name = extraMap["name"].orEmpty().take(80)
             if (name.isBlank()) return@mapNotNull null
-            val rawUrl = r.getString(source.ruleSearch["bookUrl"]).trim()
+            // 第二遍：此时 book.kind 等已就绪，可正确解析 bookUrl 模板。
+            val rawUrl = clean(r.getStringFirst(source.ruleSearch["bookUrl"]))
+            extraMap["name"] = name
+            extraMap["bookUrl"] = absolute(rawUrl, response.url)
+            ctx.book["name"] = name
+            ctx.book["bookUrl"] = extraMap["bookUrl"]!!
             SearchBook(
                 name = name,
-                author = r.getString(source.ruleSearch["author"]).trim(),
-                cover = absolute(r.getString(source.ruleSearch["coverUrl"]).trim(), response.url),
-                intro = r.getString(source.ruleSearch["intro"]).trim(),
+                author = clean(r.getStringFirst(source.ruleSearch["author"])).take(40),
+                cover = absolute(clean(r.getStringFirst(source.ruleSearch["coverUrl"])), response.url),
+                intro = clean(r.getString(source.ruleSearch["intro"])).take(160),
                 url = absolute(rawUrl, response.url),
-                kind = r.getString(source.ruleSearch["kind"]).trim(),
-                lastChapter = r.getString(source.ruleSearch["lastChapter"]).trim(),
+                kind = clean(r.getStringFirst(source.ruleSearch["kind"])).take(40),
+                lastChapter = clean(r.getStringFirst(source.ruleSearch["lastChapter"])).take(40),
+                extra = extraMap,
             )
         }.filter { it.url.isNotBlank() }
     }.getOrDefault(emptyList())
 
-    fun bookInfo(source: BookSource, bookUrl: String, nameHint: String = ""): BookInfo = runCatching {
+    fun bookInfo(
+        source: BookSource,
+        bookUrl: String,
+        nameHint: String = "",
+        extra: Map<String, String> = emptyMap(),
+    ): BookInfo = runCatching {
         val response = LegadoHttp.get(bookUrl, headers(source))
         val ctx = AnalyzeContext(source).apply {
             baseUrl = response.url
@@ -79,24 +111,33 @@ object BookSourceEngine {
             book["origin"] = source.url
             book["bookUrl"] = bookUrl
             book["name"] = nameHint
+            // 透传搜索结果字段：许多书源的目录 URL / 章节 URL 依赖 {{book.kind}} 等
+            extra.forEach { (k, v) -> book[k] = v }
         }
         source.ruleBookInfo["init"]?.takeIf { it.isNotBlank() }?.let {
             ctx.result = AnalyzeRule.create(ctx).get(it)
         }
+        fun clean(v: String): String = NovelKit.cleanInline(v)
+            .replace("\n", " ").replace(Regex("\\s+"), " ").trim()
         val r = AnalyzeRule.create(ctx)
-        val tocUrl = absolute(r.getString(source.ruleBookInfo["tocUrl"]).trim(), response.url)
+        val tocUrl = absolute(clean(r.getStringFirst(source.ruleBookInfo["tocUrl"])), response.url)
             .ifBlank { bookUrl }
         BookInfo(
-            name = r.getString(source.ruleBookInfo["name"]).ifBlank { nameHint },
-            author = r.getString(source.ruleBookInfo["author"]),
-            cover = absolute(r.getString(source.ruleBookInfo["coverUrl"]).trim(), response.url),
-            intro = r.getString(source.ruleBookInfo["intro"]),
+            name = clean(r.getStringFirst(source.ruleBookInfo["name"])).ifBlank { nameHint }.take(80),
+            author = clean(r.getStringFirst(source.ruleBookInfo["author"])).take(40),
+            cover = absolute(clean(r.getStringFirst(source.ruleBookInfo["coverUrl"])), response.url),
+            intro = clean(r.getString(source.ruleBookInfo["intro"])).take(300),
             tocUrl = tocUrl,
-            chapters = toc(source, tocUrl, response.url),
+            chapters = toc(source, tocUrl, response.url, extra),
         )
     }.getOrElse { BookInfo(nameHint, "", "", "", bookUrl, emptyList()) }
 
-    fun toc(source: BookSource, tocUrl: String, base: String = tocUrl): List<TocChapter> = runCatching {
+    fun toc(
+        source: BookSource,
+        tocUrl: String,
+        base: String = tocUrl,
+        extra: Map<String, String> = emptyMap(),
+    ): List<TocChapter> = runCatching {
         val out = LinkedHashMap<String, TocChapter>()
         var next = absolute(tocUrl, base)
         val listRule = source.ruleToc["chapterList"].orEmpty()
@@ -109,6 +150,7 @@ object BookSourceEngine {
                 html = response.body
                 url = response.url
                 result = response.body
+                extra.forEach { (k, v) -> book[k] = v }
             }
             source.ruleToc["init"]?.takeIf { it.isNotBlank() }?.let {
                 ctx.result = AnalyzeRule.create(ctx).get(it)
@@ -116,10 +158,12 @@ object BookSourceEngine {
             val items = AnalyzeRule.create(ctx).getList(listRule)
             items.forEach { item ->
                 val r = AnalyzeRule.create(ctx).setResult(item)
-                val name = r.getString(source.ruleToc["chapterName"]).trim()
-                val url = absolute(r.getString(source.ruleToc["chapterUrl"]).trim(), response.url)
-                if (name.isNotBlank() && url.isNotBlank() && !out.containsKey(url)) {
-                    out[url] = TocChapter(name, url)
+                val name = NovelKit.cleanInline(r.getString(source.ruleToc["chapterName"]))
+                    .replace("\n", " ").trim().take(80)
+                val url = NovelKit.cleanInline(r.getString(source.ruleToc["chapterUrl"])).trim()
+                val absoluteUrl = absolute(url, response.url)
+                if (name.isNotBlank() && absoluteUrl.isNotBlank() && !out.containsKey(absoluteUrl)) {
+                    out[absoluteUrl] = TocChapter(name, absoluteUrl)
                 }
             }
             if (nextRule.isBlank()) return@repeat
@@ -154,6 +198,10 @@ object BookSourceEngine {
             val replace = source.ruleContent["replaceRegex"]
             if (!text.isBlank() && !replace.isNullOrBlank()) {
                 text = AnalyzeRule.create(ctx).setResult(text).getString(replace)
+            }
+            // 兜底清洗：部分源正文规则返回的是 HTML 片段，转成纯文本再排版
+            if (text.contains('<') && text.contains('>')) {
+                text = NovelKit.cleanInline(text)
             }
             if (text.isNotBlank()) sb.append(text).append("\n\n")
             if (nextRule.isBlank()) return@repeat

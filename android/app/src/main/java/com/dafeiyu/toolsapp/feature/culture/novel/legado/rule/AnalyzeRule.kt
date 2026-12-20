@@ -55,6 +55,20 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
 
     fun getString(rule: String?): String = JsEngine.string(get(rule.orEmpty()))
 
+    /** 取规则的第一个结果。用于书名/作者/URL 等单值字段：
+     *  规则如 tag.a@href 常命中多个元素，getString 会把它们用换行拼起来，
+     *  导致 URL 变成一长串拼接值而请求失败。 */
+    fun getStringFirst(rule: String?): String {
+        // 空规则必须返回空：get("") 语义是「返回当前 result」，会把整个页面当成一个字段值
+        if (rule.isNullOrBlank()) return ""
+        val v = JsEngine.toKotlin(get(rule))
+        return when (v) {
+            is List<*> -> v.firstNotNullOfOrNull { it?.let { x -> JsEngine.string(x).takeIf { s -> s.isNotBlank() } } }.orEmpty()
+            is Map<*, *> -> v.values.firstNotNullOfOrNull { it?.let { x -> JsEngine.string(x).takeIf { s -> s.isNotBlank() } } }.orEmpty()
+            else -> JsEngine.string(v)
+        }
+    }
+
     fun getList(rule: String?): List<Any?> {
         if (rule.isNullOrBlank()) return emptyList()
         return when (val v = get(rule)) {
@@ -192,10 +206,31 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
 
     private fun css(input: List<Any?>, query: String): Any? {
         if (query.isBlank()) return input
+        // 老书源常写 class.X，但站点把类名改成了 X2/X3（如 DivTd -> DivTd3）。
+        // 精确匹配不到时，回退到「class 包含」以适配过时规则（比原版 legado 更宽容）。
+        var effectiveQuery = query
+        if (query.matches(Regex("\\.[\\w-]+")) && selectCss(input, query).isEmpty()) {
+            effectiveQuery = "[class*=${query.removePrefix(".")}]"
+        }
+        val out = selectCss(input, effectiveQuery)
+        return when (out.size) {
+            0 -> emptyList<Any?>()
+            1 -> out[0]
+            else -> out
+        }
+    }
+
+    /** 在给定节点集合上执行 CSS 选择器，返回命中的节点列表。 */
+    private fun selectCss(input: List<Any?>, query: String): List<Any?> {
         val out = ArrayList<Any?>()
         input.forEach { node ->
             when (node) {
-                is Element -> runCatching { out.addAll(node.select(query)) }
+                is Element -> runCatching {
+                    // legado 的 tag./class. 规则作用于当前节点时也应命中自身；
+                    // Jsoup element.select() 不含自身，会导致 tag.a@href 在 <a> 上取不到值。
+                    if (node.`is`(query)) out.add(node)
+                    out.addAll(node.select(query))
+                }
                 is String -> if (looksHtml(node)) {
                     runCatching { out.addAll(Jsoup.parse(node).select(query)) }
                 } else {
@@ -204,11 +239,7 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
                 else -> out.add(node)
             }
         }
-        return when (out.size) {
-            0 -> emptyList<Any?>()
-            1 -> out[0]
-            else -> out
-        }
+        return out
     }
 
     private fun isLiteral(t: String): Boolean =

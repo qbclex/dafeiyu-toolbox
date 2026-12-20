@@ -396,7 +396,22 @@ fun NovelReaderScreen(
             val h = with(density) { (boxH - padTop - padBottom).toPx() }.toInt()
             if (w <= 0 || h <= 0) return@LaunchedEffect
             val body = text.split("\n").filter { it.isNotBlank() }.joinToString(paraGap)
-            pages = paginate(body, measurer, textStyle, w, h, (h - titleReserve).coerceAtLeast(h / 3))
+            // 用移植自 legado 的中文排版器分页（标点避头尾 + 首行缩进），
+            // 页字符串已按 \n 断好行，渲染层直接按行绘制，不再二次 wrap。
+            val paint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = with(density) { fontSize.sp.toPx() }
+                readerTypeface(context, fontIndex)?.let { setTypeface(it) }
+            }
+            val lineH = with(density) { (fontSize * lineSpacing).sp.toPx() }
+            val firstH = (h - titleReserve).coerceAtLeast(h / 3).toFloat()
+            pages = com.dafeiyu.toolsapp.feature.culture.novel.legado.ChineseTypesetter.paginateWithHeight(
+                body = body,
+                paint = paint,
+                width = w.toFloat(),
+                pageHeight = h.toFloat(),
+                firstPageHeight = firstH,
+                lineHeight = lineH,
+            )
         }
 
         Box(
