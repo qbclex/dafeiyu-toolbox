@@ -44,7 +44,7 @@ cd android
 
 - `minSdk 26 / targetSdk 36 / compileSdk 37`
 - 依赖版本见 `android/gradle/libs.versions.toml`，其余传递依赖以 constraints 固定。
-- 工程位于中文路径下时，`gradle.properties` 已配置 `android.overridePathCheck=true`；如仍遇到资源编译问题，建议将工程复制到纯 ASCII 路径构建。
+- 2026-12-20 起工程目录由中文的桌面 `逆向3` 改名为纯 ASCII 的 `Desktop\dafeiyu_toolbox`，`android/` 可直接在本目录构建；原先为了绕开中文路径而复制出去的 `C:\tw_build2` 已移入 `tw_build2\`，jadx 反编译源码 `C:\yu94_src` 已移入 `yu94_src\`，旧的 `C:\tw_build` 已删除。`gradle.properties` 里的 `android.overridePathCheck=true` 保留（无害），如工程再被放到中文路径下时仍会遇到 AGP 资源编译问题。
 
 构建类型：
 

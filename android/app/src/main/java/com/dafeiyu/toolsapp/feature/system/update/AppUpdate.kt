@@ -3,29 +3,39 @@ package com.dafeiyu.toolsapp.feature.system.update
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import com.dafeiyu.toolsapp.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 
 /**
- * 工具箱版本检查：从国内下载站的同步接口读取 GitHub 最新发布版本。
- * 站点接口会自动同步 GitHub Release，App 不需要直连 GitHub。
+ * 工具箱版本检查与应用内更新：从国内下载站同步 GitHub 最新发布版本。
+ * 检查走接口，下载走下载站中转端点，App 不直接依赖 GitHub 的可达性。
  */
 object AppUpdate {
-    /** 用户看到的下载页（同时提供 ZZUPocket 与大肥鱼工具箱安装包）。 */
+    /** 用户看到的下载页（备用入口：当应用内下载不可用时可手动打开）。 */
     const val DOWNLOAD_PAGE =
         "https://via-it-to-download.app.workbuddy.host/?sharecode=7UVTPGOSX7"
 
-    /** 版本信息接口：返回 tag / name / size / publishedAt。 */
+    /** 版本信息接口：返回 tag / name / size / publishedAt / url。 */
     private const val RELEASE_API =
         "https://via-it-to-download.app.workbuddy.host/api/release?sharecode=7UVTPGOSX7&app=toolbox"
 
+    /**
+     * 应用内下载的国内中转端点。站点会把 GitHub 最新正式包同步到自己的服务器，
+     * 国内直连速度远好于 github release，且支持 Range。
+     */
+    private const val APK_DOWNLOAD =
+        "https://via-it-to-download.app.workbuddy.host/download?app=toolbox&sharecode=7UVTPGOSX7"
+
     private const val PREFS = "dafeiyu_update"
     private const val KEY_LAST_CHECK_DAY = "last_check_day"
+    private const val APK_DIR = "update"
 
     data class Info(
         val version: String,
@@ -33,12 +43,23 @@ object AppUpdate {
         val size: Long,
         val publishedAt: String,
         val source: String,
+        /** 首选下载地址（国内中转）。 */
+        val downloadUrl: String = APK_DOWNLOAD,
+        /** 兜底下载地址（接口返回的 GitHub 直链）。 */
+        val fallbackUrl: String = "",
     )
 
     sealed interface Result {
         data object UpToDate : Result
         data class Available(val info: Info) : Result
         data class Failed(val message: String) : Result
+    }
+
+    /** 应用内下载安装的结果。 */
+    sealed interface InstallResult {
+        /** 已拉起系统安装器，调用方可关闭弹窗。 */
+        data object InstallStarted : InstallResult
+        data class Failed(val message: String) : InstallResult
     }
 
     /** 今天是否还没有在后台自动检查过。检查前先落盘，失败也不重复请求。 */
@@ -91,11 +112,114 @@ object AppUpdate {
                         size = json.optLong("size", 0L),
                         publishedAt = json.optString("publishedAt").orEmpty(),
                         source = "本站实时同步",
+                        fallbackUrl = json.optString("url").orEmpty(),
                     ),
                 )
             }
         } catch (e: Exception) {
             Result.Failed(e.message?.takeIf { it.isNotBlank() } ?: "网络异常")
+        }
+    }
+
+    /**
+     * 应用内更新：下载新版 APK 到应用私有缓存，完成后经 FileProvider 拉起系统安装器。
+     * 全程在 App 内完成，不跳转浏览器。下载先后尝试国内中转、接口返回的直链兜底。
+     *
+     * @param onProgress 下载进度 0f..1f，用于弹窗进度条。
+     */
+    suspend fun downloadAndInstall(
+        context: Context,
+        info: Info,
+        onProgress: (Float) -> Unit,
+    ): InstallResult = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, APK_DIR).apply { if (!exists()) mkdirs() }
+        val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
+            .substringAfterLast('/').ifBlank { "update.apk" }
+        val apk = File(dir, fileName)
+        val tmp = File(dir, "$fileName.downloading")
+
+        val urls = linkedSetOf(info.downloadUrl, info.fallbackUrl).filter { it.isNotBlank() }
+        if (urls.isEmpty()) {
+            return@withContext InstallResult.Failed("下载地址不可用")
+        }
+
+        var lastError = ""
+        var downloaded = false
+        for (url in urls) {
+            try {
+                tmp.delete()
+                val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = true
+                    connectTimeout = 20000
+                    readTimeout = 30000
+                    requestMethod = "GET"
+                    setRequestProperty("User-Agent", "Mozilla/5.0 dafeiyu-toolbox")
+                    setRequestProperty("Accept", "application/vnd.android.package-archive,*/*")
+                }
+                connection.connect()
+                if (connection.responseCode !in 200..299) {
+                    lastError = "HTTP ${connection.responseCode}"
+                    connection.disconnect()
+                    continue
+                }
+                val total = connection.contentLength
+                connection.inputStream.use { input ->
+                    tmp.outputStream().use { out ->
+                        val buffer = ByteArray(16 * 1024)
+                        var read: Int
+                        var done = 0L
+                        while (input.read(buffer).also { read = it } != -1) {
+                            out.write(buffer, 0, read)
+                            done += read
+                            if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
+                        }
+                    }
+                }
+                connection.disconnect()
+                // 中转端点失败时可能返回 JSON 错误页，用最小体积与声明体积双重校验
+                if (tmp.length() < 1024 * 1024) {
+                    lastError = "下载内容异常"
+                    continue
+                }
+                if (info.size > 0 && tmp.length() != info.size) {
+                    lastError = "安装包大小不符（${tmp.length()} / ${info.size}）"
+                    continue
+                }
+                if (apk.exists() && !apk.delete()) {
+                    lastError = "旧安装包无法覆盖"
+                    continue
+                }
+                if (!tmp.renameTo(apk)) {
+                    lastError = "安装包写入失败"
+                    continue
+                }
+                downloaded = true
+                onProgress(1f)
+                break
+            } catch (e: Exception) {
+                lastError = e.message?.takeIf { it.isNotBlank() } ?: "网络异常"
+            }
+        }
+        if (!downloaded) {
+            return@withContext InstallResult.Failed("下载失败：$lastError，请检查网络后重试。")
+        }
+
+        val uri: Uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+        } catch (e: Exception) {
+            return@withContext InstallResult.Failed(
+                "安装包授权失败：${e.message ?: "未知错误"}，请重试。"
+            )
+        }
+        val install = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (runCatching { context.startActivity(install) }.isFailure) {
+            InstallResult.Failed("无法启动系统安装器，请检查是否允许安装未知来源应用。")
+        } else {
+            InstallResult.InstallStarted
         }
     }
 
@@ -115,6 +239,7 @@ object AppUpdate {
         return false
     }
 
+    /** 备用：手动打开下载页（仅当应用内下载持续失败时作为兜底展示）。 */
     fun openDownloadPage(context: Context) {
         runCatching {
             context.startActivity(
