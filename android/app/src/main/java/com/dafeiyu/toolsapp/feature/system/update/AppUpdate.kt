@@ -27,6 +27,8 @@ object AppUpdate {
         val active = MutableStateFlow(false)
         val progress = MutableStateFlow(0f)
         val error = MutableStateFlow<String?>(null)
+        /** 当前任务是否会在下载完自动拉起安装器：前台看进度=true，后台=false。 */
+        val autoInstall = MutableStateFlow(true)
     }
 
     /** 用户看到的下载页（备用入口：当应用内下载不可用时可手动打开）。 */
@@ -70,6 +72,8 @@ object AppUpdate {
     sealed interface InstallResult {
         /** 已拉起系统安装器，调用方可关闭弹窗。 */
         data object InstallStarted : InstallResult
+        /** 后台模式只下载到已完成，等用户点通知再安装，避免打断正在使用的工具。 */
+        data object Downloaded : InstallResult
         data class Failed(val message: String) : InstallResult
     }
 
@@ -138,12 +142,14 @@ object AppUpdate {
      *
      * @param onProgress 下载进度 0f..1f，用于通知与弹窗进度条。
      * @param isCancelled 后台下载被用户取消时返回 true，用于中止下载循环。
+     * @param autoInstall false = 后台模式，下载完只通知，等用户点通知再安装。
      */
     suspend fun downloadAndInstall(
         context: Context,
         info: Info,
         onProgress: (Float) -> Unit,
         isCancelled: () -> Boolean = { false },
+        autoInstall: Boolean = true,
     ): InstallResult = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, APK_DIR).apply { if (!exists()) mkdirs() }
         val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
@@ -220,10 +226,26 @@ object AppUpdate {
             return@withContext InstallResult.Failed("下载失败：$lastError，请检查网络后重试。")
         }
 
+        if (!autoInstall) {
+            // 后台下载：绝不主动跳安装界面，用户点通知后再安装。
+            return@withContext InstallResult.Downloaded
+        }
+        installDownloaded(context, info)
+    }
+
+    /** 把已下载好的安装包交给系统安装器；供后台下载完成通知调用。 */
+    fun installDownloaded(context: Context, info: Info): InstallResult {
+        val dir = File(context.cacheDir, APK_DIR)
+        val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
+            .substringAfterLast('/').ifBlank { "update.apk" }
+        val apk = File(dir, fileName)
+        if (!apk.exists() || apk.length() < 1024 * 1024) {
+            return InstallResult.Failed("安装包不存在或已损坏，请重新下载。")
+        }
         val uri: Uri = try {
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
         } catch (e: Exception) {
-            return@withContext InstallResult.Failed(
+            return InstallResult.Failed(
                 "安装包授权失败：${e.message ?: "未知错误"}，请重试。"
             )
         }
@@ -232,7 +254,7 @@ object AppUpdate {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        if (runCatching { context.startActivity(install) }.isFailure) {
+        return if (runCatching { context.startActivity(install) }.isFailure) {
             InstallResult.Failed("无法启动系统安装器，请检查是否允许安装未知来源应用。")
         } else {
             InstallResult.InstallStarted

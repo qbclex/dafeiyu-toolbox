@@ -123,6 +123,7 @@
         </provider>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.dafeiyu.toolsapp.core.downloader.DownloadService"/>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.dafeiyu.toolsapp.feature.system.update.UpdateDownloadService"/>
+        <activity android:excludeFromRecents="true" android:exported="false" android:noHistory="true" android:name="com.dafeiyu.toolsapp.feature.system.update.UpdateInstallActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <service android:exported="false" android:name="com.dafeiyu.toolsapp.core.downloader.DownloadJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <activity android:excludeFromRecents="true" android:exported="true" android:name="androidx.media3.session.BluetoothValidationActivity" android:noHistory="true" android:permission="android.permission.BLUETOOTH_PRIVILEGED" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>

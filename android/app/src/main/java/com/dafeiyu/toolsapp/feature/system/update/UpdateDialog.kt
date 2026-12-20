@@ -50,11 +50,12 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
     val bgActive by AppUpdate.BackgroundDownload.active.collectAsState()
     val bgProgress by AppUpdate.BackgroundDownload.progress.collectAsState()
     val bgError by AppUpdate.BackgroundDownload.error.collectAsState()
+    val bgAutoInstall by AppUpdate.BackgroundDownload.autoInstall.collectAsState()
 
     /** @param background true = 启动后关闭弹窗；false = 留在弹窗看进度。 */
     fun startDownload(background: Boolean) {
         AppUpdate.BackgroundDownload.error.value = null
-        UpdateDownloadService.start(context, info)
+        UpdateDownloadService.start(context, info, autoInstall = !background)
         if (background) {
             Toast.makeText(context, "已开始在后台下载，可继续使用工具箱", Toast.LENGTH_SHORT).show()
             onDismiss()
@@ -68,7 +69,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
         if (AppUpdate.BackgroundDownload.active.value) phase = UpdatePhase.Watching
     }
 
-    // 服务结束后同步结果：成功则系统安装器已弹出，关掉弹窗；失败则给出重试入口
+    // 服务结束后同步结果：前台模式安装器已弹出则关弹窗；后台模式留通知；失败给重试入口
     LaunchedEffect(bgActive, bgError) {
         if (phase !is UpdatePhase.Watching) return@LaunchedEffect
         if (!bgActive) {
@@ -136,7 +137,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         ) { Text("后台下载（推荐）") }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "下载时可继续用工具箱，完成后自动弹出系统安装界面。",
+                            "下载时可继续用工具箱；完成后只在通知栏提醒，点通知再安装，不会打断你。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -164,7 +165,10 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "可以关掉这一页继续用工具箱；下载完成后会自动拉起系统安装器。",
+                            if (bgAutoInstall)
+                                "下载完成后自动拉起系统安装器；也可点「转到后台」改为完成后通知提醒。"
+                            else
+                                "可以关掉这一页继续用工具箱；下载完成后只发通知，点通知再安装，不会打断你。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -180,7 +184,11 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                                 AppUpdate.BackgroundDownload.active.value = false
                                 onDismiss()
                             }) { Text("取消下载") }
-                            Button(onClick = onDismiss) { Text("转到后台") }
+                            Button(onClick = {
+                                UpdateDownloadService.toBackground(context)
+                                Toast.makeText(context, "已转为后台下载，完成后会通知你", Toast.LENGTH_SHORT).show()
+                                onDismiss()
+                            }) { Text("转到后台") }
                         }
                     }
 

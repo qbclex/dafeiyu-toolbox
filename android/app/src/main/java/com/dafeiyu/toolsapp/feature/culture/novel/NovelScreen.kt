@@ -1,37 +1,51 @@
 package com.dafeiyu.toolsapp.feature.culture.novel
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,9 +87,25 @@ import java.io.File
 @Composable
 fun NovelScreen(onBack: () -> Unit) {
     var stage by remember { mutableStateOf<NovelStage>(NovelStage.Home) }
+    // 搜索/详情/阅读页的返回键先回到小说首页，而不是直接退出小说工具
+    BackHandler(enabled = stage !is NovelStage.Home) {
+        stage = when (val current = stage) {
+            is NovelStage.Search -> NovelStage.Home
+            is NovelStage.Detail -> NovelStage.Home
+            is NovelStage.Read -> NovelStage.Detail(current.hit)
+            NovelStage.Home -> NovelStage.Home
+        }
+    }
     when (val s = stage) {
         NovelStage.Home -> NovelHome(
             onBack = onBack,
+            onOpen = { hit -> stage = NovelStage.Detail(hit) },
+            onSearch = { keyword -> stage = NovelStage.Search(keyword) },
+        )
+
+        is NovelStage.Search -> NovelSearchScreen(
+            initialQuery = s.keyword,
+            onBack = { stage = NovelStage.Home },
             onOpen = { hit -> stage = NovelStage.Detail(hit) },
         )
 
@@ -96,6 +126,8 @@ fun NovelScreen(onBack: () -> Unit) {
 
 private sealed interface NovelStage {
     data object Home : NovelStage
+    /** 独立搜索页：对齐 legado 的搜索框 + 历史/书架 + 流式结果列表。 */
+    data class Search(val keyword: String = "") : NovelStage
     data class Detail(val hit: NovelKit.Hit) : NovelStage
     data class Read(val hit: NovelKit.Hit, val chapters: List<NovelKit.Chapter>, val index: Int) : NovelStage
 }
@@ -107,18 +139,12 @@ private sealed interface NovelStage {
 private val TABS = listOf("推荐", "书架", "阅读历史", "下载")
 
 @Composable
-private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
+private fun NovelHome(
+    onBack: () -> Unit,
+    onOpen: (NovelKit.Hit) -> Unit,
+    onSearch: (String) -> Unit,
+) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val focus = LocalFocusManager.current
-
-    var query by remember { mutableStateOf("") }
-    var searching by remember { mutableStateOf(false) }
-    var results by remember { mutableStateOf<NovelKit.SearchResult?>(null) }
-    var resultFor by remember { mutableStateOf("") }
-    var hint by remember { mutableStateOf("") }
-    var sourceFilter by remember { mutableStateOf("") }
-    var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
     var tab by remember { mutableIntStateOf(0) }
     var shelf by remember { mutableStateOf(NovelStore.shelf(context)) }
     var history by remember { mutableStateOf(NovelStore.history(context)) }
@@ -148,83 +174,29 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
         }
     }
 
-    // 当前搜索任务：新搜索会取消旧搜索，避免结果串台（对齐 legado 的 mSearchId）
-    var activeSearch by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-
-    fun runSearch(keyword: String) {
-        val kw = keyword.trim()
-        if (kw.isEmpty()) return
-        activeSearch?.cancel()
-        focus.clearFocus()
-        query = kw
-        resultFor = kw
-        sourceFilter = ""
-        NovelStore.addRecentSearch(context, kw)
-        recent = NovelStore.recentSearches(context)
-        val cached = NovelKit.cachedSearch(context, kw)
-        if (cached != null) {
-            results = NovelKit.SearchResult(cached, listOf(NovelKit.SearchOutcome("缓存", cached)))
-            hint = if (cached.isEmpty()) NovelKit.EMPTY else ""
-            searching = false
-            return
-        }
-        results = null
-        searching = true
-        hint = "正在搜索…"
-        activeSearch = scope.launch {
-            NovelKit.searchStreaming(
-                keyword = kw,
-                context = context,
-                onBatch = { hits, batchOutcomes ->
-                    // 结果"来一个显示一个"：每批到达立刻刷新，来源摘要同步更新
-                    if (hits.isNotEmpty()) {
-                        results = NovelKit.SearchResult(hits, batchOutcomes)
-                        hint = ""
-                    }
-                },
-                onDone = { hits, outcomes ->
-                    // 只在有结果时写缓存：空结果缓存会让后续搜索一直显示 0 本
-                    if (hits.isNotEmpty()) NovelKit.saveSearch(context, kw, hits)
-                    results = NovelKit.SearchResult(hits, outcomes)
-                    hint = if (hits.isEmpty()) NovelKit.EMPTY else ""
-                    searching = false
-                },
-            )
-        }
-    }
-
     SettingsPage("小说", "多源搜索 · 热门推荐 · 在线阅读", onBack) {
         Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            shape = RoundedCornerShape(999.dp),
+            modifier = Modifier.fillMaxWidth().clickable { onSearch("") },
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
-                placeholder = { Text(NovelKit.SEARCH_HINT, fontSize = 13.sp) },
-                singleLine = true,
-                trailingIcon = {
-                    IconButton(onClick = {
-                        if (query.isNotEmpty()) {
-                            query = ""
-                            results = null
-                            hint = ""
-                        } else {
-                            runSearch(query)
-                        }
-                    }) {
-                        Icon(
-                            if (query.isNotEmpty()) Icons.Rounded.Close else Icons.Rounded.Search,
-                            contentDescription = if (query.isNotEmpty()) "清空" else "搜索",
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
-            )
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    NovelKit.SEARCH_HINT,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         Spacer(Modifier.height(8.dp))
@@ -247,126 +219,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
 
         if (showSourceManager) SourceManagerSheet(onDismiss = { showSourceManager = false })
 
-        if (searching) {
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(
-                    color = FishColors.Blue,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    "正在搜索「$resultFor」… 已找到 ${results?.hits?.size ?: 0} 本",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (results != null) {
-            val all = results?.hits.orEmpty()
-            val outcomes = results?.outcomes.orEmpty()
-            val list = if (sourceFilter.isBlank()) all else all.filter { sourceFilter in it.sources }
-            Text(
-                if (all.isEmpty()) hint.ifBlank { NovelKit.EMPTY }
-                else if (searching) "已找到 ${list.size} 本 · 边搜边显示，仍在搜索…"
-                else "找到 ${list.size} 本 · 同名书已合并，多源优先",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-            )
-            if (outcomes.any { it.source != "缓存" }) {
-                // 全量书源命中数以千计，不能整条铺开——只列命中的前几个 + 汇总，最多两行
-                val hitOutcomes = outcomes.filter { it.source != "缓存" && it.hits.isNotEmpty() }
-                    .sortedByDescending { it.hits.size }
-                val summary = buildString {
-                    append("命中来源 ${hitOutcomes.size} 个")
-                    if (hitOutcomes.isNotEmpty()) {
-                        append("：")
-                        append(hitOutcomes.take(6).joinToString(" · ") { "${it.source} ${it.hits.size} 本" })
-                        if (hitOutcomes.size > 6) append(" 等")
-                    }
-                }
-                Text(
-                    summary,
-                    fontSize = 11.sp,
-                    color = FishColors.Green,
-                    maxLines = 2,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-                )
-            }
-            // 按本次真正命中的书源筛选（最多列 6 个），不再固定写死得奇/独步
-            val filterLabels = outcomes.filter { it.source != "缓存" && it.hits.isNotEmpty() }
-                .sortedByDescending { it.hits.size }.map { it.source }.distinct().take(6)
-            if (filterLabels.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(
-                        color = if (sourceFilter.isBlank()) FishColors.Blue.copy(alpha = 0.16f)
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(999.dp),
-                        modifier = Modifier.clickable { sourceFilter = "" },
-                    ) {
-                        Text("全部", fontSize = 11.sp, color = if (sourceFilter.isBlank()) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                    }
-                    filterLabels.forEach { label ->
-                        Surface(
-                            color = if (sourceFilter == label) FishColors.Blue.copy(alpha = 0.16f)
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(999.dp),
-                            modifier = Modifier.clickable { sourceFilter = label },
-                        ) {
-                            Text(label, fontSize = 11.sp, color = if (sourceFilter == label) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            val shelfKeys = remember(results, context) {
-                runCatching { NovelStore.shelf(context) }.getOrDefault(emptyList())
-                    .map { it.title + "|" + it.author }.toSet()
-            }
-            list.forEach { hit ->
-                HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) { onOpen(hit) }
-                Spacer(Modifier.height(8.dp))
-            }
-            Text(
-                "点搜索框换个关键词重新搜",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-            )
-        } else if (!searching) {
-            if (recent.isNotEmpty()) {
-                SettingsGroupTitle("最近搜索")
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    recent.take(4).forEach { kw ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(999.dp),
-                            modifier = Modifier.clickable { runSearch(kw) },
-                        ) {
-                            Text(kw, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                        }
-                    }
-                    Text("清空", fontSize = 11.sp, color = FishColors.Red,
-                        modifier = Modifier.clickable {
-                            NovelStore.clearRecentSearches(context)
-                            recent = emptyList()
-                        })
-                }
-                Spacer(Modifier.height(14.dp))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TABS.forEachIndexed { index, label ->
                     val on = tab == index
                     Surface(
@@ -404,7 +257,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 8.dp)
-                                    .clickable { runSearch(b.title) },
+                                    .clickable { onSearch(b.title) },
                             ) {
                                 Row(
                                     Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
@@ -478,7 +331,7 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp)
-                                .clickable { runSearch(book.title) },
+                                .clickable { onSearch(book.title) },
                         ) {
                             Row(
                                 Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -643,9 +496,335 @@ private fun NovelHome(onBack: () -> Unit, onOpen: (NovelKit.Hit) -> Unit) {
                         }
                     }
                 }
+        }
+    }
+}
+
+/**
+ * 独立搜索页，结构与 legado-E 的 SearchActivity 对齐：
+ * 顶部搜索框 → 输入时的书架/历史联想 → 2dp 顶部进度条 + 右下角停止按钮 → 紧凑结果列表。
+ */
+@Composable
+private fun NovelSearchScreen(
+    initialQuery: String,
+    onBack: () -> Unit,
+    onOpen: (NovelKit.Hit) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+
+    var query by remember { mutableStateOf(initialQuery) }
+    var resultFor by remember { mutableStateOf(initialQuery) }
+    var submitted by remember { mutableStateOf(initialQuery.isNotBlank()) }
+    var searching by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<NovelKit.SearchResult?>(null) }
+    var sourceFilter by remember { mutableStateOf("") }
+    var showSourceFilter by remember { mutableStateOf(false) }
+    var showSourceManager by remember { mutableStateOf(false) }
+    var precise by remember { mutableStateOf(false) }
+    var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
+    var activeSearch by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    fun resetToInput() {
+        activeSearch?.cancel()
+        activeSearch = null
+        searching = false
+        submitted = false
+        results = null
+        sourceFilter = ""
+    }
+
+    fun runSearch(keyword: String) {
+        val kw = keyword.trim()
+        if (kw.isEmpty()) return
+        activeSearch?.cancel()
+        focus.clearFocus()
+        query = kw
+        resultFor = kw
+        submitted = true
+        sourceFilter = ""
+        NovelStore.addRecentSearch(context, kw)
+        recent = NovelStore.recentSearches(context)
+
+        val cached = NovelKit.cachedSearch(context, kw)
+        if (cached != null) {
+            results = NovelKit.SearchResult(
+                cached,
+                listOf(NovelKit.SearchOutcome("缓存", cached)),
+            )
+            searching = false
+            return
+        }
+        results = null
+        searching = true
+        activeSearch = scope.launch {
+            NovelKit.searchStreaming(
+                keyword = kw,
+                context = context,
+                onBatch = { hits, batchOutcomes ->
+                    if (hits.isNotEmpty()) {
+                        results = NovelKit.SearchResult(hits, batchOutcomes)
+                    }
+                },
+                onDone = { hits, outcomes ->
+                    if (hits.isNotEmpty()) NovelKit.saveSearch(context, kw, hits)
+                    results = NovelKit.SearchResult(hits, outcomes)
+                    searching = false
+                },
+            )
+        }
+    }
+
+    LaunchedEffect(initialQuery) {
+        if (initialQuery.isNotBlank()) runSearch(initialQuery)
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        // 顶部：返回 + 搜索框 + 搜索按钮（对应 legado 的 TitleBar + SearchView）
+        Row(
+            Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "返回",
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { text ->
+                    query = text
+                    if (submitted && text.trim() != resultFor) resetToInput()
+                },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("搜索书名 / 作者", fontSize = 13.sp) },
+                singleLine = true,
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = {
+                            query = ""
+                            resetToInput()
+                        }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "清空", modifier = Modifier.size(18.dp))
+                        }
+                    }
+                },
+            )
+            Spacer(Modifier.width(4.dp))
+            TextButton(onClick = { runSearch(query) }) { Text("搜索") }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = { precise = !precise }) {
+                Text(if (precise) "精确 ✓" else "精确", fontSize = 11.sp)
+            }
+            TextButton(onClick = { showSourceManager = true }) {
+                Text("书源", fontSize = 11.sp)
+            }
+        }
+        if (searching) {
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = FishColors.Blue,
+                trackColor = Color.Transparent,
+            )
+        }
+
+        Box(Modifier.fillMaxSize().weight(1f)) {
+            if (!submitted) {
+                // legado 的输入帮助页：书架匹配 + 搜索历史
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    val shelfMatches = remember(query, context) {
+                        if (query.isBlank()) emptyList()
+                        else NovelStore.shelf(context).filter {
+                            it.title.contains(query.trim(), true) || it.author.contains(query.trim(), true)
+                        }.take(8)
+                    }
+                    if (shelfMatches.isNotEmpty()) {
+                        SettingsGroupTitle("书架")
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            shelfMatches.forEach { saved ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(999.dp),
+                                    modifier = Modifier.clickable { onOpen(saved.toHit()) },
+                                ) {
+                                    Text(
+                                        saved.title,
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "搜索历史",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (recent.isNotEmpty()) {
+                            Text(
+                                "清空",
+                                fontSize = 11.sp,
+                                color = FishColors.Red,
+                                modifier = Modifier.clickable {
+                                    NovelStore.clearRecentSearches(context)
+                                    recent = emptyList()
+                                },
+                            )
+                        }
+                    }
+                    val shownRecent = remember(query, recent) {
+                        if (query.isBlank()) recent.take(12)
+                        else recent.filter { it.contains(query.trim(), true) }.take(12)
+                    }
+                    shownRecent.chunked(4).forEach { row ->
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { kw ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                    shape = RoundedCornerShape(999.dp),
+                                    modifier = Modifier.clickable { runSearch(kw) },
+                                ) {
+                                    Text(
+                                        kw,
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (shownRecent.isEmpty()) {
+                        Spacer(Modifier.height(40.dp))
+                        Text(
+                            "输入书名或作者开始搜索",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                val all = results?.hits.orEmpty()
+                val outcomes = results?.outcomes.orEmpty()
+                val hitSources = outcomes.filter { it.hits.isNotEmpty() }.sortedByDescending { it.hits.size }
+                val bySource = if (sourceFilter.isBlank()) all else all.filter { sourceFilter in it.sources }
+                val key = query.trim()
+                val list = if (precise && key.isNotBlank()) {
+                    bySource.filter { it.title.contains(key, true) || it.author.contains(key, true) }
+                } else bySource
+                val shelfKeys = remember(results, context) {
+                    runCatching { NovelStore.shelf(context) }.getOrDefault(emptyList())
+                        .map { it.title + "|" + it.author }.toSet()
+                }
+
+                if (list.isEmpty() && !searching) {
+                    EmptyLine(if (precise) "没有精确匹配的结果，可关掉「精确」再试" else NovelKit.EMPTY)
+                } else {
+                    LazyColumn(
+                        Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 80.dp),
+                    ) {
+                        item {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    if (searching) "已找到 ${list.size} 本 · 仍在搜索…"
+                                    else "找到 ${list.size} 本 · ${hitSources.size} 个来源",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (hitSources.isNotEmpty()) {
+                                    TextButton(onClick = { showSourceFilter = true }) {
+                                        Text(if (sourceFilter.isBlank()) "来源" else "来源: $sourceFilter", fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                        items(list, key = { it.title + "|" + it.author + "|" + it.url }) { hit ->
+                            HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) { onOpen(hit) }
+                        }
+                    }
+                }
+            }
+
+            if (searching) {
+                FloatingActionButton(
+                    onClick = {
+                        activeSearch?.cancel()
+                        activeSearch = null
+                        searching = false
+                    },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                    containerColor = FishColors.Blue,
+                    contentColor = Color.White,
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = "停止搜索")
+                }
             }
         }
     }
+
+    if (showSourceFilter) {
+        val outcomes = results?.outcomes.orEmpty()
+        val sources = outcomes.filter { it.hits.isNotEmpty() }.sortedByDescending { it.hits.size }
+        AlertDialog(
+            onDismissRequest = { showSourceFilter = false },
+            title = { Text("按来源筛选") },
+            text = {
+                LazyColumn(Modifier.fillMaxWidth().height(280.dp)) {
+                    item {
+                        TextButton(
+                            onClick = { sourceFilter = ""; showSourceFilter = false },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("全部来源") }
+                    }
+                    items(sources) { o ->
+                        TextButton(
+                            onClick = { sourceFilter = o.source; showSourceFilter = false },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("${o.source}（${o.hits.size}）") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSourceFilter = false }) { Text("关闭") } },
+        )
+    }
+    if (showSourceManager) SourceManagerSheet(onDismiss = { showSourceManager = false })
 }
 
 @Composable
@@ -672,106 +851,142 @@ private fun EmptyLine(text: String) {
 }
 
 /**
- * 搜索结果卡片：按 legado-E item_search 的信息层级复刻——
- * 封面 → 书名 + 来源数徽章 → 作者 → 分类标签 → 最新章节 → 简介，点击进详情。
+ * legado-E item_search.xml 的扁平结果行：80×110 封面、右上角来源数、书名/作者/分类/最新/简介。
+ * 不再套大圆角卡片，避免和首页推荐页混在一起显得奇怪。
  */
 @Composable
 private fun HitRow(hit: NovelKit.Hit, inShelf: Boolean, onClick: () -> Unit) {
     val originCount = remember(hit.sources) {
         hit.sources.split(" / ").filter { it.isNotBlank() }.distinct().size.coerceAtLeast(1)
     }
-    val kinds = remember(hit.kind) {
-        hit.kind.split(Regex("[,，/·\\s]+")).filter { it.isNotBlank() }.take(3)
-    }
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    val kinds = remember(hit.kind) { displayKinds(hit.kind) }
+    val chapter = remember(hit.lastChapter) { cleanChapter(hit.lastChapter) }
+    val intro = remember(hit.desc, hit.title, chapter) { cleanIntro(hit.desc, hit.title, chapter) }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Row(Modifier.padding(10.dp)) {
-            CoverBox(hit.cover, 72.dp, 100.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (inShelf) {
-                        Box(
-                            Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF43A047))
-                        )
-                        Spacer(Modifier.width(5.dp))
-                    }
+        CoverBox(hit.cover, 80.dp, 110.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (inShelf) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF43A047)))
+                    Spacer(Modifier.width(5.dp))
+                }
+                Text(
+                    hit.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(6.dp))
+                Surface(
+                    color = FishColors.Blue.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(8.dp),
+                ) {
                     Text(
-                        hit.title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                        "$originCount",
+                        fontSize = 11.sp,
+                        color = FishColors.Blue,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Surface(
-                        color = FishColors.Blue.copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(999.dp),
-                    ) {
-                        Text(
-                            "${originCount}源",
-                            fontSize = 10.sp,
-                            color = FishColors.Blue,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                        )
+                }
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(
+                "作者：${hit.author.ifBlank { "佚名" }}",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (kinds.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    kinds.forEach { k ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                            shape = RoundedCornerShape(4.dp),
+                        ) {
+                            Text(
+                                k,
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                 }
+            }
+            if (chapter.isNotBlank()) {
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "作者：${hit.author.ifBlank { "佚名" }}",
+                    "最新：$chapter",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (kinds.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        kinds.forEach { k ->
-                            Surface(
-                                color = FishColors.Green.copy(alpha = 0.12f),
-                                shape = RoundedCornerShape(6.dp),
-                            ) {
-                                Text(
-                                    k,
-                                    fontSize = 10.sp,
-                                    color = FishColors.Green,
-                                    maxLines = 1,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-                if (hit.lastChapter.isNotBlank()) {
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        "最新：${hit.lastChapter}",
-                        fontSize = 11.sp,
-                        color = FishColors.Blue,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (hit.desc.isNotBlank()) {
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        hit.desc,
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            }
+            if (intro.isNotBlank()) {
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    intro,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+    )
 }
+
+/** 书源常把章节 ID、URL 或整段垃圾塞进 latestChapter，这里过滤掉。 */
+private fun cleanChapter(raw: String): String {
+    val s = raw.replace(Regex("\\s+"), " ").trim()
+    if (s.isBlank() || s.length < 3 || s.all { it.isDigit() } ||
+        s.startsWith("http", true) || s.contains("目录")
+    ) return ""
+    return s.take(60)
+}
+
+/** 简介里常重复「书名 最新：第X章 (日期)」，去掉这段再显示。 */
+private fun cleanIntro(raw: String, title: String, chapter: String): String {
+    var s = raw.replace(Regex("\\s+"), " ").trim()
+    if (s.isBlank() || s.all { it.isDigit() } || s.equals(chapter, true)) return ""
+    if (title.isNotBlank()) {
+        s = s.replace(Regex("^" + Regex.escape(title) + "\\s*最新[^\\s]*\\s*"), "")
+    }
+    s = s.replace(Regex("^最新[:：][^\\s]*\\s*"), "")
+    s = s.replace(Regex("\\(\\d{2}-\\d{2}-\\d{2}\\)"), "")
+    return s.trim().take(160)
+}
+
+private fun displayKinds(raw: String): List<String> = raw
+    .split(Regex("[,，/·、\\s]+"))
+    .map { it.trim() }
+    .filter { it.length in 2..10 && !it.all { c -> c.isDigit() } }
+    .distinct()
+    .take(3)
+
 
 @Composable
 private fun ShelfRow(
