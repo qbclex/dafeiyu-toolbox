@@ -50,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -124,19 +125,40 @@ fun NovelScreen(onBack: () -> Unit) {
             onSourceChanged = { next -> stage = NovelStage.Detail(next, s.search) },
         )
 
-        is NovelStage.Read -> NovelReaderScreen(
-            hit = s.hit,
-            chapters = s.chapters,
-            startIndex = s.index,
-            search = s.search,
-            onBack = { stage = NovelStage.Detail(s.hit, s.search) },
-            onSwitchSource = { next ->
-                scope.launch {
-                    val fresh = withContext(Dispatchers.IO) { NovelKit.chapters(next, context) }
-                    stage = NovelStage.Read(next, fresh, 0, s.search)
+        is NovelStage.Read -> {
+            // 阅读页交给 legado 原版引擎（工具箱内 ReadBookActivity）承载。
+            // 用 key 保证每次进入阅读页只启动一次 Activity。
+            androidx.compose.runtime.key(s.hit.url + "|" + s.index) {
+                LaunchedEffect(Unit) {
+                    LegadoReaderLauncher.open(
+                        context = context,
+                        hit = s.hit,
+                        chapters = s.chapters,
+                        startIndex = s.index,
+                        onProgress = { idx ->
+                            NovelStore.markRead(
+                                context,
+                                NovelStore.Saved(
+                                    title = s.hit.title,
+                                    author = s.hit.author,
+                                    source = s.hit.source,
+                                    url = s.hit.url,
+                                    cover = s.hit.cover,
+                                    chapterIndex = idx,
+                                    chapterTitle = s.chapters.getOrNull(idx)?.title.orEmpty(),
+                                    updatedAt = System.currentTimeMillis(),
+                                    sourceKey = s.hit.sourceKey,
+                                ),
+                            )
+                        },
+                    )
                 }
-            },
-        )
+            }
+            // Activity 返回后回到详情页
+            DisposableEffect(Unit) {
+                onDispose { stage = NovelStage.Detail(s.hit, s.search) }
+            }
+        }
     }
 }
 

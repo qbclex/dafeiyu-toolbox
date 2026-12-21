@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 31
-        versionName = "1.8.4"
+        versionCode = 32
+        versionName = "1.9.0"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // 原包 4 个 ABI 都有原生库，此处保持
@@ -102,6 +102,10 @@ run {
 dependencies {
     // Legado 书源规则引擎：本地锁定依赖，避免依赖源波动影响构建
     implementation(fileTree("libs") { include("*.jar") })
+    // legado 原版阅读引擎依赖的原生 View 组件（appcompat / constraintlayout / fragment）
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.constraintlayout:constraintlayout:2.1.0")
+    implementation("androidx.fragment:fragment:1.5.4")
     implementation(libs.androidx.compose.material.material.android)
     implementation(libs.androidx.compose.material.material.icons.extended.android)
     implementation(libs.androidx.compose.material3.adaptive.adaptive.navigation.android)
@@ -145,6 +149,8 @@ dependencies {
     implementation(libs.jp.co.cyberagent.android.gpuimage)
     implementation(libs.org.apache.commons.commons.math3)
     implementation(libs.tech.units.indriya)
+    // legado 原版排版引擎兼容层直接 import com.google.gson（必须在 compile classpath 上）
+    implementation("com.google.code.gson:gson:2.14.0")
     // profileinstaller/concurrent-futures 运行时需要 guava 的 ListenableFuture 类
     implementation("com.google.guava:guava:33.3.1-android")
     implementation("com.google.guava:failureaccess:1.0.2")

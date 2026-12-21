@@ -164,4 +164,12 @@
     <string name="template_percent">%1$d percent.</string>
     <string name="tooltip_description">tooltip</string>
     <string name="tooltip_label">show tooltip</string>
+
+    <string name="data_loading">加载中…</string>
+    <string name="bookmark">书签</string>
+    <string name="no_prev_page">没有上一页</string>
+    <string name="no_next_page">没有下一页</string>
+    <string name="keep_swipe_tip">继续滑动加载下一章…</string>
+    <string name="sync_book_progress_success">同步进度成功</string>
+    <string name="upload_book_success">上传成功</string>
 </resources>
