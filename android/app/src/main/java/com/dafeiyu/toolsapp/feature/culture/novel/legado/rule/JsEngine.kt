@@ -49,6 +49,22 @@ object JsEngine {
         }
     }
 
+    /** 只返回脚本求值结果，不读取 scope 里的 result 变量。
+     *  用于把脚本包成函数、返回值即最终结果的场景（@js: 后置脚本）。 */
+    fun evalRaw(scope: Scriptable, script: String): Any? {
+        val cx = Context.enter()
+        return try {
+            cx.languageVersion = Context.VERSION_ES6
+            cx.optimizationLevel = -1
+            val out = cx.evaluateString(scope, script, "booksSourceRule", 1, null)
+            toKotlin(out)
+        } catch (t: Throwable) {
+            null
+        } finally {
+            Context.exit()
+        }
+    }
+
     fun toKotlin(value: Any?): Any? = when (value) {
         null, Scriptable.NOT_FOUND -> null
         is NativeJavaObject -> toKotlin(value.unwrap())

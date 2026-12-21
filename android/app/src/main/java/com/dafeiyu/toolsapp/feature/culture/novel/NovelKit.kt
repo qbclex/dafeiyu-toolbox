@@ -277,11 +277,15 @@ object NovelKit {
         } else null
 
     fun chapters(hit: Hit, context: Context? = null): List<Chapter> {
-        val src = legadoSource(context, hit) ?: return emptyList()
+        val src = legadoSource(context, hit) ?: run {
+            return emptyList()
+        }
         return runCatching {
             BookSourceEngine.bookInfo(src, hit.url, hit.title, hit.extra).chapters
                 .map { Chapter(it.name, it.url) }
-        }.getOrDefault(emptyList())
+        }.getOrElse {
+            emptyList()
+        }
     }
 
     // ------------------------------------------------------------------ 正文缓存 / 预取

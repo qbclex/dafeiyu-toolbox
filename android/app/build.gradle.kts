@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "1.8.1"
+        versionCode = 29
+        versionName = "1.8.2"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // 原包 4 个 ABI 都有原生库，此处保持

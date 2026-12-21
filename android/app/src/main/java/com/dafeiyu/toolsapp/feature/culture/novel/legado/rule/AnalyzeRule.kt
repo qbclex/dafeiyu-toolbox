@@ -446,25 +446,41 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
 
     private fun runJs(script: String, input: Any?): Any? {
         if (script.isBlank()) return input
-        ctx.scope.let { scope ->
-            ScriptableObject.putProperty(scope, "result", toJs(input, scope))
-            ScriptableObject.putProperty(scope, "key", toJs(ctx.key, scope))
-            ScriptableObject.putProperty(scope, "page", toJs(ctx.page, scope))
-            ScriptableObject.putProperty(scope, "baseUrl", toJs(ctx.baseUrl, scope))
-            ScriptableObject.putProperty(scope, "java", toJs(bridge, scope))
-            ScriptableObject.putProperty(scope, "source", JsEngine.objectOf(scope, sourceVars()))
-            ScriptableObject.putProperty(scope, "book", JsEngine.objectOf(scope, ctx.book))
+        // 关键：javaToJS / objectOf 都要求当前线程已进入 Rhino Context，
+        // 否则抛 "No Context associated with current Thread"。
+        // 必须在整个 setup + eval 期间持有 Context（JsEngine.eval 内部会再 enter/exit，可嵌套）。
+        val cx = org.mozilla.javascript.Context.enter()
+        try {
+            cx.languageVersion = org.mozilla.javascript.Context.VERSION_ES6
+            cx.optimizationLevel = -1
+            ctx.scope.let { scope ->
+                ScriptableObject.putProperty(scope, "result", toJs(input, scope))
+                ScriptableObject.putProperty(scope, "key", toJs(ctx.key, scope))
+                ScriptableObject.putProperty(scope, "page", toJs(ctx.page, scope))
+                ScriptableObject.putProperty(scope, "baseUrl", toJs(ctx.baseUrl, scope))
+                ScriptableObject.putProperty(scope, "java", toJs(bridge, scope))
+                ScriptableObject.putProperty(scope, "source", JsEngine.objectOf(scope, sourceVars()))
+                ScriptableObject.putProperty(scope, "book", JsEngine.objectOf(scope, ctx.book))
+            }
+            // Legado 语义：@js: 脚本的返回值 = 最后一条表达式的值；
+            // 若脚本显式给 result 赋值，则优先用 result。
+            // 关键：必须用 eval(脚本文本)，因为函数体里的裸表达式不会隐式返回，
+            // 而 eval 会返回最后一条表达式的值（大量书源靠这一行拼 URL）。
+            val scriptLiteral = org.json.JSONObject.quote(script)
+            val wrapped = """
+                (function(){
+                  function Map(k){ return ''; }
+                  var __input = result;
+                  var __out = eval($scriptLiteral);
+                  return (typeof result !== 'undefined' && result !== __input) ? result : __out;
+                })()
+            """.trimIndent()
+            val out = JsEngine.evalRaw(ctx.scope, wrapped)
+            ctx.result = out
+            return out
+        } finally {
+            org.mozilla.javascript.Context.exit()
         }
-        val wrapped = """
-            (function(){
-              function Map(k){ return ''; }
-              $script
-              return typeof result === 'undefined' ? '' : result;
-            })()
-        """.trimIndent()
-        val out = JsEngine.eval(ctx.scope, wrapped)
-        ctx.result = out
-        return out
     }
 
     private fun toJs(value: Any?, scope: Scriptable): Any? =

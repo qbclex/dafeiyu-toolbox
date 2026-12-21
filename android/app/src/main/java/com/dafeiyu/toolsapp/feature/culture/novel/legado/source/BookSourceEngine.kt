@@ -102,7 +102,7 @@ object BookSourceEngine {
         nameHint: String = "",
         extra: Map<String, String> = emptyMap(),
     ): BookInfo = runCatching {
-        val response = LegadoHttp.get(bookUrl, headers(source))
+        val response = LegadoHttp.get(bookUrl, headers(source, bookUrl))
         val ctx = AnalyzeContext(source).apply {
             baseUrl = response.url
             html = response.body
@@ -130,7 +130,9 @@ object BookSourceEngine {
             tocUrl = tocUrl,
             chapters = toc(source, tocUrl, response.url, extra),
         )
-    }.getOrElse { BookInfo(nameHint, "", "", "", bookUrl, emptyList()) }
+    }.getOrElse {
+        BookInfo(nameHint, "", "", "", bookUrl, emptyList())
+    }
 
     fun toc(
         source: BookSource,
@@ -142,9 +144,10 @@ object BookSourceEngine {
         var next = absolute(tocUrl, base)
         val listRule = source.ruleToc["chapterList"].orEmpty()
         val nextRule = source.ruleToc["nextTocUrl"].orEmpty()
+        val visited = HashSet<String>()
         repeat(60) {
-            if (next.isBlank()) return@repeat
-            val response = LegadoHttp.get(next, headers(source))
+            if (next.isBlank() || !visited.add(next)) return@repeat
+            val response = LegadoHttp.get(next, headers(source, next))
             val ctx = AnalyzeContext(source).apply {
                 baseUrl = response.url
                 html = response.body
@@ -156,33 +159,48 @@ object BookSourceEngine {
                 ctx.result = AnalyzeRule.create(ctx).get(it)
             }
             val items = AnalyzeRule.create(ctx).getList(listRule)
+            val before = out.size
             items.forEach { item ->
                 val r = AnalyzeRule.create(ctx).setResult(item)
-                val name = NovelKit.cleanInline(r.getString(source.ruleToc["chapterName"]))
+                val name = NovelKit.cleanInline(r.getStringFirst(source.ruleToc["chapterName"]))
                     .replace("\n", " ").trim().take(80)
-                val url = NovelKit.cleanInline(r.getString(source.ruleToc["chapterUrl"])).trim()
-                val absoluteUrl = absolute(url, response.url)
+                val url = NovelKit.cleanInline(r.getStringFirst(source.ruleToc["chapterUrl"])).trim()
+                val absoluteUrl = absoluteChapter(url, response.url)
                 if (name.isNotBlank() && absoluteUrl.isNotBlank() && !out.containsKey(absoluteUrl)) {
                     out[absoluteUrl] = TocChapter(name, absoluteUrl)
                 }
             }
             if (nextRule.isBlank()) return@repeat
-            val raw = AnalyzeRule.create(ctx).setResult(response.body).getString(nextRule).trim()
+            // 用 getStringFirst 取 next：空规则/多值都不会把整页 body 当成 URL
+            val raw = AnalyzeRule.create(ctx).setResult(response.body).getStringFirst(nextRule).trim()
             val absoluteNext = absolute(raw, response.url)
-            if (absoluteNext.isBlank() || absoluteNext == next) return@repeat
+            if (absoluteNext.isBlank() || absoluteNext == next || !visited.add(absoluteNext)) return@repeat
             next = absoluteNext
+            // 若这一页没新增章节，继续翻页意义不大
+            if (out.size == before) return@repeat
         }
         out.values.toList()
-    }.getOrDefault(emptyList())
+    }.getOrElse {
+        emptyList()
+    }
 
     fun content(source: BookSource, chapterUrl: String, chapterTitle: String): String = runCatching {
         val sb = StringBuilder()
         var next = chapterUrl
         val contentRule = source.ruleContent["content"].orEmpty()
         val nextRule = source.ruleContent["nextContentUrl"].orEmpty()
+        val visited = HashSet<String>()
         repeat(30) {
-            if (next.isBlank()) return@repeat
-            val response = LegadoHttp.get(next, headers(source))
+            if (next.isBlank() || !visited.add(next)) return@repeat
+            // 章节 URL 可能是 "url,{method/body/headers}"，按参数发请求
+            val spec = chapterRequestSpec(next)
+            val baseHeaders = headers(source, spec?.url ?: next)
+            val requestHeaders = if (spec != null) baseHeaders + spec.headers else baseHeaders
+            val response = if (spec != null) {
+                LegadoHttp.request(spec.url, spec.method, emptyMap(), requestHeaders, spec.body)
+            } else {
+                LegadoHttp.get(next, requestHeaders)
+            }
             val ctx = AnalyzeContext(source).apply {
                 baseUrl = response.url
                 html = response.body
@@ -205,9 +223,9 @@ object BookSourceEngine {
             }
             if (text.isNotBlank()) sb.append(text).append("\n\n")
             if (nextRule.isBlank()) return@repeat
-            val raw = AnalyzeRule.create(ctx).setResult(response.body).getString(nextRule).trim()
+            val raw = AnalyzeRule.create(ctx).setResult(response.body).getStringFirst(nextRule).trim()
             val absoluteNext = absolute(raw, response.url)
-            if (absoluteNext.isBlank() || absoluteNext == next) return@repeat
+            if (absoluteNext.isBlank() || absoluteNext == next || !visited.add(absoluteNext)) return@repeat
             next = absoluteNext
         }
         sb.toString().trim()
@@ -215,12 +233,40 @@ object BookSourceEngine {
 
     // ------------------------------------------------------------------ URL 规则
 
-    private fun headers(source: BookSource): Map<String, String> {
-        val raw = source.header.trim()
-        if (raw.isBlank()) return emptyMap()
-        return runCatching {
-            JSONObject(raw).let { o -> o.keys().asSequence().associateWith { o.optString(it) } }
+    /**
+     * 把书源 header 解析成请求头。
+     * 关键：很多书源（如 QQ浏览器）把 header 写成 `@js:JSON.stringify({...})` 脚本，
+     * 直接用 JSONObject 解析会失败，导致 Referer/UA 丢失，服务器返回 "incorrect referer"。
+     * 这里先执行 @js 脚本拿到 JSON，再兜底补 Referer。
+     */
+    private fun headers(source: BookSource, requestUrl: String = ""): Map<String, String> {
+        fun parseJson(text: String): Map<String, String> = runCatching {
+            val obj = JSONObject(text)
+            obj.keys().asSequence().associateWith { obj.optString(it) }
+                .filterValues { it.isNotBlank() }
         }.getOrDefault(emptyMap())
+
+        val raw = source.header.trim()
+        val parsed = when {
+            raw.isBlank() -> emptyMap()
+            raw.startsWith("@js:", true) || raw.startsWith("<js>", true) -> {
+                val script = raw.removePrefix("@js:").removePrefix("<js>").removeSuffix("</js>").trim()
+                val ctx = AnalyzeContext(source).apply {
+                    url = requestUrl
+                    baseUrl = source.url
+                }
+                val out = runCatching { JsEngine.string(AnalyzeRule.create(ctx).get("@js:$script")) }
+                    .getOrDefault("")
+                parseJson(out)
+            }
+            else -> parseJson(raw)
+        }.toMutableMap()
+
+        // 兜底 Referer：书源站点自己的首页，兼容需要校验来源的服务器
+        if (!parsed.keys.any { it.equals("referer", true) }) {
+            parsed["Referer"] = source.url.ifBlank { requestUrl }
+        }
+        return parsed
     }
 
     private fun resolveSearchUrl(source: BookSource, key: String, page: Int): RequestSpec {
@@ -317,6 +363,40 @@ object BookSourceEngine {
             }
         }
         return -1
+    }
+
+    /** 章节 URL 可能是 "url,{method/body/headers}" 形式，只把 url 部分绝对化，保留选项串。 */
+    private fun absoluteChapter(raw: String, base: String): String {
+        val text = raw.trim()
+        val comma = text.indexOf(",{")
+        if (comma > 0 && text.endsWith("}")) {
+            val head = absolute(text.substring(0, comma).trim(), base)
+            return head + text.substring(comma)
+        }
+        return absolute(text, base)
+    }
+
+    /** 解析 "url,{...}" 形式的章节 URL；不是该形式时返回 null。 */
+    private fun chapterRequestSpec(raw: String): RequestSpec? {
+        val comma = raw.indexOf(",{")
+        if (comma <= 0 || !raw.trim().endsWith("}")) return null
+        val url = raw.substring(0, comma).trim()
+        val jsonText = raw.substring(comma + 1).trim()
+        val opt = runCatching { JSONObject(jsonText) }.getOrNull() ?: return null
+        val method = opt.optString("method", "GET").uppercase().takeIf { it.isNotBlank() } ?: "GET"
+        // body 可能是字符串或对象
+        val bodyObj = opt.opt("body")
+        val body = when (bodyObj) {
+            is String -> bodyObj.takeIf { it.isNotBlank() }
+            is org.json.JSONObject -> bodyObj.toString()
+            else -> null
+        }
+        val hs = LinkedHashMap<String, String>()
+        opt.optJSONObject("headers")?.let { h ->
+            h.keys().forEach { k -> hs[k] = h.optString(k) }
+        }
+        opt.optString("charset").takeIf { it.isNotBlank() }?.let { hs["charset"] = it }
+        return RequestSpec(url, method, body, hs)
     }
 
     private fun absolute(url: String, base: String): String {

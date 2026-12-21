@@ -40,7 +40,12 @@ class JavaBridge(
         val charset = opts["charset"]?.let { JsEngine.string(it) }?.takeIf { it.isNotBlank() }
         val body = opts["body"]?.let { JsEngine.string(it) }
         val realMethod = opts["method"]?.let { JsEngine.string(it) }?.uppercase()?.takeIf { it.isNotBlank() } ?: method
-        val h: Map<String, String> = if (charset.isNullOrBlank()) headers else headers + ("charset" to charset)
+        val h = LinkedHashMap(headers)
+        if (!charset.isNullOrBlank()) h["charset"] = charset
+        // 兜底 Referer：java.ajax 内部请求同样需要来源校验，默认用书源首页
+        if (!h.keys.any { it.equals("referer", true) }) {
+            h["Referer"] = rule.ctx.source.url.ifBlank { target }
+        }
         val res = if (realMethod == "GET" && body == null) LegadoHttp.get(target, h)
         else LegadoHttp.request(target, realMethod, emptyMap(), h, body.orEmpty())
         JsResult(res.body, res.url)
