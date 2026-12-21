@@ -23,8 +23,8 @@ import kotlinx.coroutines.launch
  *
  * 以前更新是在弹窗协程里下载的：关掉弹窗就等于中断下载，用户只能干等。
  * 现在下载放进前台服务，弹窗关掉、切到别的工具都能继续下载。
- * 后台模式下载完成后只发一条通知，用户点通知才安装，不会打断正在用的工具；
- * 留在弹窗看进度的模式仍会在完成后自动拉起系统安装器。
+ * 下载完成后不调用系统安装器：服务只把完成状态写进 BackgroundDownload.completed，
+ * 由 MainActivity 在应用内弹窗提示；用户点「立即安装」时才会拉起系统安装器。
  */
 class UpdateDownloadService : Service() {
 
@@ -57,8 +57,9 @@ class UpdateDownloadService : Service() {
 
         cancelled = false
         version = intent.getStringExtra(EXTRA_VERSION).orEmpty()
-        autoInstall = intent.getBooleanExtra(EXTRA_AUTO_INSTALL, true)
-        AppUpdate.BackgroundDownload.autoInstall.value = autoInstall
+        autoInstall = false
+        AppUpdate.BackgroundDownload.autoInstall.value = false
+        AppUpdate.BackgroundDownload.completed.value = null
         val info = AppUpdate.Info(
             version = version,
             name = intent.getStringExtra(EXTRA_NAME).orEmpty(),
@@ -91,7 +92,8 @@ class UpdateDownloadService : Service() {
                     // 前台模式的系统安装界面已经弹出，通知可以直接撤掉
                 }
                 is AppUpdate.InstallResult.Downloaded -> {
-                    // 后台模式：只提示，不跳转，把安装时机交给用户
+                    // 不跳系统安装器：写状态让应用内弹窗提示，通知仅用于把用户带回应用
+                    AppUpdate.BackgroundDownload.completed.value = info
                     postCompleted(info)
                 }
                 is AppUpdate.InstallResult.Failed -> {
@@ -145,20 +147,6 @@ class UpdateDownloadService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** 用户主动点完成通知时才拉起安装器，绝不自动跳转。 */
-    private fun installIntent(info: AppUpdate.Info): PendingIntent = PendingIntent.getActivity(
-        this,
-        2,
-        Intent(this, UpdateInstallActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .putExtra(EXTRA_VERSION, info.version)
-            .putExtra(EXTRA_NAME, info.name)
-            .putExtra(EXTRA_SIZE, info.size)
-            .putExtra(EXTRA_URL, info.downloadUrl)
-            .putExtra(EXTRA_FALLBACK, info.fallbackUrl),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-
     private fun progressNotification(percent: Int) =
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
@@ -180,10 +168,10 @@ class UpdateDownloadService : Service() {
         val notification = NotificationCompat.Builder(this, DONE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle("新版 v${info.version} 已下载完成")
-            .setContentText("点这里安装，不会打断你正在做的事")
+            .setContentText("回到工具箱，在弹窗里选择是否安装")
             .setOngoing(false)
             .setAutoCancel(true)
-            .setContentIntent(installIntent(info))
+            .setContentIntent(openAppIntent())
             .build()
         runCatching {
             getSystemService(NotificationManager::class.java).notify(DONE_ID, notification)

@@ -27,8 +27,10 @@ object AppUpdate {
         val active = MutableStateFlow(false)
         val progress = MutableStateFlow(0f)
         val error = MutableStateFlow<String?>(null)
-        /** 当前任务是否会在下载完自动拉起安装器：前台看进度=true，后台=false。 */
-        val autoInstall = MutableStateFlow(true)
+        /** 下载完成后不自动拉起系统安装器，统一由应用内弹窗提示；这里保留字段仅为兼容旧 UI。 */
+        val autoInstall = MutableStateFlow(false)
+        /** 下载完成待用户在应用内确认的版本；MainActivity 收集后弹窗。 */
+        val completed = MutableStateFlow<Info?>(null)
     }
 
     /** 用户看到的下载页（备用入口：当应用内下载不可用时可手动打开）。 */
@@ -72,7 +74,7 @@ object AppUpdate {
     sealed interface InstallResult {
         /** 已拉起系统安装器，调用方可关闭弹窗。 */
         data object InstallStarted : InstallResult
-        /** 后台模式只下载到已完成，等用户点通知再安装，避免打断正在使用的工具。 */
+        /** 只下载到已完成，不跳系统安装器；由应用内弹窗提示，用户确认后再安装。 */
         data object Downloaded : InstallResult
         data class Failed(val message: String) : InstallResult
     }
@@ -142,7 +144,8 @@ object AppUpdate {
      *
      * @param onProgress 下载进度 0f..1f，用于通知与弹窗进度条。
      * @param isCancelled 后台下载被用户取消时返回 true，用于中止下载循环。
-     * @param autoInstall false = 后台模式，下载完只通知，等用户点通知再安装。
+     * @param autoInstall 已废弃：无论取值如何都不自动拉起系统安装器，下载完只返回 Downloaded，
+     * 由调用方在应用内弹窗提示，用户点「立即安装」时才调用 [installDownloaded]。
      */
     suspend fun downloadAndInstall(
         context: Context,
@@ -226,11 +229,8 @@ object AppUpdate {
             return@withContext InstallResult.Failed("下载失败：$lastError，请检查网络后重试。")
         }
 
-        if (!autoInstall) {
-            // 后台下载：绝不主动跳安装界面，用户点通知后再安装。
-            return@withContext InstallResult.Downloaded
-        }
-        installDownloaded(context, info)
+        // 下载完成只报告结果：不自动跳系统安装器，由应用内弹窗让用户自己决定何时安装。
+        return@withContext InstallResult.Downloaded
     }
 
     /** 把已下载好的安装包交给系统安装器；供后台下载完成通知调用。 */

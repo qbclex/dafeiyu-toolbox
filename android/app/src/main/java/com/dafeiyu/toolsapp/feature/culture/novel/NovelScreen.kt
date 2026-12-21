@@ -17,10 +17,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +59,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,13 +91,15 @@ import java.io.File
  */
 @Composable
 fun NovelScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var stage by remember { mutableStateOf<NovelStage>(NovelStage.Home) }
     // 搜索/详情/阅读页的返回键先回到小说首页，而不是直接退出小说工具
     BackHandler(enabled = stage !is NovelStage.Home) {
         stage = when (val current = stage) {
             is NovelStage.Search -> NovelStage.Home
             is NovelStage.Detail -> NovelStage.Home
-            is NovelStage.Read -> NovelStage.Detail(current.hit)
+            is NovelStage.Read -> NovelStage.Detail(current.hit, current.search)
             NovelStage.Home -> NovelStage.Home
         }
     }
@@ -106,20 +113,29 @@ fun NovelScreen(onBack: () -> Unit) {
         is NovelStage.Search -> NovelSearchScreen(
             initialQuery = s.keyword,
             onBack = { stage = NovelStage.Home },
-            onOpen = { hit -> stage = NovelStage.Detail(hit) },
+            onOpen = { hit, search -> stage = NovelStage.Detail(hit, search) },
         )
 
         is NovelStage.Detail -> NovelDetail(
             hit = s.hit,
+            search = s.search,
             onBack = { stage = NovelStage.Home },
-            onRead = { chapters, index -> stage = NovelStage.Read(s.hit, chapters, index) },
+            onRead = { chapters, index -> stage = NovelStage.Read(s.hit, chapters, index, s.search) },
+            onSourceChanged = { next -> stage = NovelStage.Detail(next, s.search) },
         )
 
         is NovelStage.Read -> NovelReaderScreen(
             hit = s.hit,
             chapters = s.chapters,
             startIndex = s.index,
-            onBack = { stage = NovelStage.Detail(s.hit) },
+            search = s.search,
+            onBack = { stage = NovelStage.Detail(s.hit, s.search) },
+            onSwitchSource = { next ->
+                scope.launch {
+                    val fresh = withContext(Dispatchers.IO) { NovelKit.chapters(next, context) }
+                    stage = NovelStage.Read(next, fresh, 0, s.search)
+                }
+            },
         )
     }
 }
@@ -128,8 +144,13 @@ private sealed interface NovelStage {
     data object Home : NovelStage
     /** 独立搜索页：对齐 legado 的搜索框 + 历史/书架 + 流式结果列表。 */
     data class Search(val keyword: String = "") : NovelStage
-    data class Detail(val hit: NovelKit.Hit) : NovelStage
-    data class Read(val hit: NovelKit.Hit, val chapters: List<NovelKit.Chapter>, val index: Int) : NovelStage
+    data class Detail(val hit: NovelKit.Hit, val search: NovelKit.SearchResult? = null) : NovelStage
+    data class Read(
+        val hit: NovelKit.Hit,
+        val chapters: List<NovelKit.Chapter>,
+        val index: Int,
+        val search: NovelKit.SearchResult? = null,
+    ) : NovelStage
 }
 
 // ---------------------------------------------------------------------------
@@ -508,7 +529,7 @@ private fun NovelHome(
 private fun NovelSearchScreen(
     initialQuery: String,
     onBack: () -> Unit,
-    onOpen: (NovelKit.Hit) -> Unit,
+    onOpen: (NovelKit.Hit, NovelKit.SearchResult?) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -668,7 +689,7 @@ private fun NovelSearchScreen(
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceVariant,
                                     shape = RoundedCornerShape(999.dp),
-                                    modifier = Modifier.clickable { onOpen(saved.toHit()) },
+                                    modifier = Modifier.clickable { onOpen(saved.toHit(), null) },
                                 ) {
                                     Text(
                                         saved.title,
@@ -775,8 +796,10 @@ private fun NovelSearchScreen(
                                 }
                             }
                         }
-                        items(list, key = { it.title + "|" + it.author + "|" + it.url }) { hit ->
-                            HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) { onOpen(hit) }
+                        items(list, key = { NovelKit.hitKey(it) + "|" + it.sourceKey }) { hit ->
+                            HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) {
+                                onOpen(hit, results)
+                            }
                         }
                     }
                 }
@@ -1059,22 +1082,32 @@ private fun NovelStore.Saved.toHit() = NovelKit.Hit(
 // ---------------------------------------------------------------------------
 // 详情页
 // ---------------------------------------------------------------------------
-
 @Composable
 private fun NovelDetail(
     hit: NovelKit.Hit,
+    search: NovelKit.SearchResult?,
     onBack: () -> Unit,
     onRead: (List<NovelKit.Chapter>, Int) -> Unit,
+    onSourceChanged: (NovelKit.Hit) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var chapters by remember(hit.url) { mutableStateOf<List<NovelKit.Chapter>>(emptyList()) }
     var loading by remember(hit.url) { mutableStateOf(true) }
-    var expandAll by remember(hit.url) { mutableStateOf(false) }
+    var expandIntro by remember(hit.url) { mutableStateOf(false) }
+    var showSources by remember(hit.url) { mutableStateOf(false) }
+    var showToc by remember(hit.url) { mutableStateOf(false) }
     var downloading by remember(hit.url) { mutableStateOf(false) }
     var onShelf by remember(hit.url) { mutableStateOf(NovelStore.isOnShelf(context, hit.url)) }
     val saved = remember(hit.url) {
         (NovelStore.shelf(context) + NovelStore.history(context)).firstOrNull { it.url == hit.url }
+    }
+    // 搜索时每个来源的独立命中，用于 legado 式「换源」
+    val variants = remember(search, hit) {
+        ((search?.outcomes.orEmpty().flatMap { it.hits }) + search?.hits.orEmpty())
+            .filter { NovelKit.sameBook(it, hit) && (it.url != hit.url || it.sourceKey != hit.sourceKey) }
+            .distinctBy { it.sourceKey + it.url }
+            .take(40)
     }
 
     LaunchedEffect(hit.url) {
@@ -1113,43 +1146,158 @@ private fun NovelDetail(
         }
     }
 
-    SettingsPage(hit.title, "书籍详情", onBack) {
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.fillMaxWidth(),
+    // legado BookInfoActivity：封面铺底 + 半透明暗色遮罩，信息居中排布，底部固定双按钮
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Box(Modifier.fillMaxSize().alpha(0.18f)) {
+            if (hit.cover.isNotBlank()) RemoteThumb(hit.cover, Modifier.fillMaxSize())
+        }
+        Box(Modifier.fillMaxSize().background(Color(0xD9000000)))
+
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
         ) {
-            Row(Modifier.padding(14.dp)) {
-                CoverBox(hit.cover, 82.dp, 110.dp)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        hit.title,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "返回",
+                        tint = Color.White,
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        hit.author.ifBlank { "佚名" },
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text("来源：${hit.source}", fontSize = 12.sp, color = FishColors.Blue)
+                }
+                Text(
+                    "书籍详情",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (downloading) "缓存中…" else "缓存",
+                    fontSize = 12.sp,
+                    color = Color.White,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.16f))
+                        .clickable { downloadAll() }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+            ) {
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CoverBox(hit.cover, 110.dp, 160.dp)
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    hit.title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+                val kinds = remember(hit.kind) { displayKinds(hit.kind) }
+                if (kinds.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
-                    Text(
-                        if (loading) "正在拉取目录…" else "共 ${chapters.size} 章",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    ActionPill(
-                        text = if (onShelf) "已在书架" else "加入书架",
-                        icon = if (onShelf) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        tint = FishColors.Orange,
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        kinds.take(3).forEach { k ->
+                            Surface(
+                                color = Color.White.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(4.dp),
+                                modifier = Modifier.padding(end = 5.dp),
+                            ) {
+                                Text(
+                                    k,
+                                    fontSize = 10.sp,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+
+                DetailInfoRow("作", "作者", hit.author.ifBlank { "佚名" })
+                DetailInfoRow(
+                    glyph = "源",
+                    label = "来源",
+                    value = hit.source,
+                    action = if (variants.isNotEmpty()) "换源" else null,
+                ) { showSources = true }
+                DetailInfoRow("章", "最新", cleanChapter(hit.lastChapter).ifBlank { "暂无最新章节" })
+                DetailInfoRow(
+                    glyph = "录",
+                    label = "目录",
+                    value = if (loading) "正在拉取…" else "共 ${chapters.size} 章",
+                    action = if (chapters.isNotEmpty()) "查看" else null,
+                ) { showToc = true }
+
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "简介",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.85f),
+                )
+                val intro = hit.desc.ifBlank {
+                    "本书来自内置多源搜索，点击「开始阅读」即可进入阅读页；阅读页支持目录、听书、自动阅读、字体、护眼、翻页与背景设置。"
+                }
+                Text(
+                    intro,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                    color = Color.White.copy(alpha = 0.78f),
+                    maxLines = if (expandIntro) Int.MAX_VALUE else 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { expandIntro = !expandIntro }
+                        .padding(vertical = 6.dp),
+                )
+                Text(
+                    if (expandIntro) "收起简介" else "展开简介",
+                    fontSize = 12.sp,
+                    color = Color(0xFF8AB4FF),
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .clickable { expandIntro = !expandIntro }
+                        .padding(vertical = 6.dp),
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PrimaryButton(
+                    text = if (onShelf) "移出书架" else "加入书架",
+                    enabled = true,
+                    filled = false,
+                    onClick = {
                         if (onShelf) {
                             NovelStore.removeShelf(context, hit.url)
                             onShelf = false
@@ -1165,93 +1313,126 @@ private fun NovelDetail(
                             onShelf = true
                             Feedback.done(context)
                         }
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton(
-                text = if ((saved?.chapterIndex ?: 0) > 0) "继续阅读 · 第 ${saved!!.chapterIndex + 1} 章" else "开始阅读",
-                enabled = chapters.isNotEmpty(),
-                onClick = {
-                    if (chapters.isNotEmpty()) {
-                        onRead(chapters, (saved?.chapterIndex ?: 0).coerceIn(0, chapters.lastIndex))
-                    }
-                },
-                modifier = Modifier.weight(1f),
-            )
-            PrimaryButton(
-                text = if (downloading) "下载中…" else "下载 txt",
-                enabled = chapters.isNotEmpty() && !downloading,
-                filled = false,
-                onClick = { downloadAll() },
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        SettingsGroupTitle("简介")
-        SettingsGroup {
-            Text(
-                hit.desc.ifBlank {
-                    "本书来自内置多源搜索，章节完整、正文干净。点击「开始阅读」即可进入阅读页；" +
-                        "阅读页支持目录、听书、自动阅读、字体、护眼、翻页与背景设置。"
-                },
-                fontSize = 12.sp,
-                lineHeight = 19.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            )
-        }
-
-        SettingsGroupTitle("目录")
-        when {
-            loading -> Row(
-                Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                CircularProgressIndicator(
-                    color = FishColors.Blue,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(18.dp),
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PrimaryButton(
+                    text = when {
+                        loading -> "拉取目录中"
+                        (saved?.chapterIndex ?: 0) > 0 -> "继续阅读"
+                        else -> "开始阅读"
+                    },
+                    enabled = chapters.isNotEmpty(),
+                    onClick = {
+                        if (chapters.isNotEmpty()) {
+                            onRead(chapters, (saved?.chapterIndex ?: 0).coerceIn(0, chapters.lastIndex))
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        }
+    }
 
-            chapters.isEmpty() -> Text(
-                "目录暂时拉不到，换个书源或稍后再试",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp),
-            )
+    if (showSources) {
+        AlertDialog(
+            onDismissRequest = { showSources = false },
+            title = { Text("切换书源（${variants.size}）") },
+            text = {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                    items(variants) { v ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { showSources = false; onSourceChanged(v) }
+                                .padding(vertical = 10.dp),
+                        ) {
+                            Text(v.source, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${v.author.ifBlank { "佚名" }} · ${cleanChapter(v.lastChapter).ifBlank { "暂无最新章节" }}",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSources = false }) { Text("关闭") } },
+        )
+    }
 
-            else -> SettingsGroup {
-                val shown = if (expandAll) chapters else chapters.take(30)
-                Column(Modifier.padding(vertical = 4.dp)) {
-                    shown.forEachIndexed { index, ch ->
+    if (showToc) {
+        AlertDialog(
+            onDismissRequest = { showToc = false },
+            title = { Text("目录（${chapters.size} 章）") },
+            text = {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                    itemsIndexed(chapters) { i, ch ->
                         Text(
                             ch.title,
                             fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onRead(chapters, index) }
-                                .padding(horizontal = 16.dp, vertical = 11.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                                .clickable { showToc = false; onRead(chapters, i) }
+                                .padding(vertical = 10.dp),
                         )
                     }
-                    Text(
-                        if (expandAll) "收起目录" else "展开全部 ${chapters.size} 章",
-                        fontSize = 12.sp,
-                        color = FishColors.Blue,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expandAll = !expandAll }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
                 }
-            }
+            },
+            confirmButton = { TextButton(onClick = { showToc = false }) { Text("关闭") } },
+        )
+    }
+}
+
+@Composable
+private fun DetailInfoRow(
+    glyph: String,
+    label: String,
+    value: String,
+    action: String? = null,
+    fg: Color = Color.White,
+    onAction: (() -> Unit)? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(glyph, fontSize = 10.sp, color = fg)
+        }
+        Spacer(Modifier.width(9.dp))
+        Text(
+            "$label：",
+            fontSize = 13.sp,
+            color = fg.copy(alpha = 0.7f),
+        )
+        Text(
+            value,
+            fontSize = 13.sp,
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (action != null && onAction != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                action,
+                fontSize = 12.sp,
+                color = Color(0xFF8AB4FF),
+                modifier = Modifier.clickable(onClick = onAction),
+            )
         }
     }
 }

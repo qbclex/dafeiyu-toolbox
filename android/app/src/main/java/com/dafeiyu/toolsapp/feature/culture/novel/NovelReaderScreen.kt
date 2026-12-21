@@ -161,6 +161,8 @@ fun NovelReaderScreen(
     chapters: List<NovelKit.Chapter>,
     startIndex: Int,
     onBack: () -> Unit,
+    search: NovelKit.SearchResult? = null,
+    onSwitchSource: (NovelKit.Hit) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -182,6 +184,7 @@ fun NovelReaderScreen(
 
     var menu by remember { mutableStateOf(false) }
     var showCatalog by remember { mutableStateOf(false) }
+    var showSourceSheet by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showFontPicker by remember { mutableStateOf(false) }
     var fontDownloading by remember { mutableIntStateOf(-1) }
@@ -205,6 +208,14 @@ fun NovelReaderScreen(
     var brightness by remember { mutableFloatStateOf(NovelStore.brightness(context)) }
     var oneHand by remember { mutableStateOf(NovelStore.oneHand(context)) }
     var showProgress by remember { mutableStateOf(NovelStore.showProgress(context)) }
+
+    // legado 阅读页顶部「书源」按钮：同一本书的来源列表，点选即换源重进
+    val variants = remember(search, hit) {
+        ((search?.outcomes.orEmpty().flatMap { it.hits }) + search?.hits.orEmpty())
+            .filter { NovelKit.sameBook(it, hit) && (it.url != hit.url || it.sourceKey != hit.sourceKey) }
+            .distinctBy { it.sourceKey + it.url }
+            .take(40)
+    }
 
     val theme = READER_THEMES.getOrElse(themeIndex) { READER_THEMES[0] }
     val family = readerFont(fontIndex)
@@ -374,6 +385,7 @@ fun NovelReaderScreen(
             showSpacing -> showSpacing = false
             showSettings -> showSettings = false
             showCatalog -> showCatalog = false
+            showSourceSheet -> showSourceSheet = false
             menu -> menu = false
             else -> onBack()
         }
@@ -539,20 +551,42 @@ fun NovelReaderScreen(
                     .fillMaxWidth()
                     .background(theme.bg.copy(alpha = 0.96f))
                     .statusBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = theme.titleFg)
                 }
+                Text(
+                    chapters[index].title,
+                    color = theme.titleFg,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 Box(
-                    Modifier.weight(1f).clickable { toggleShelf() },
+                    Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(theme.titleFg.copy(alpha = 0.12f))
+                        .clickable { if (variants.isNotEmpty()) showSourceSheet = true },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(if (onShelf) "已加书架" else "加入书架", color = theme.titleFg, fontSize = 14.sp)
+                    Text(
+                        "书源",
+                        color = theme.titleFg,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
                 }
-                Box(Modifier.clickable { downloadBook() }) {
-                    Text(if (downloading) "下载中…" else "开始下载", color = theme.titleFg, fontSize = 14.sp)
+                Spacer(Modifier.width(6.dp))
+                Box(Modifier.clickable { toggleShelf() }) {
+                    Text(
+                        if (onShelf) "已加书架" else "加书架",
+                        color = theme.titleFg,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                    )
                 }
             }
 
@@ -755,6 +789,38 @@ fun NovelReaderScreen(
                     onClose = { showCatalog = false },
                     onPick = { index = it; showCatalog = false },
                 )
+            }
+        }
+    }
+
+    if (showSourceSheet) {
+        Dialog(onDismissRequest = { showSourceSheet = false }) {
+            Surface(color = theme.bg, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    DialogTitle("切换书源（${variants.size}）", theme.fg) { showSourceSheet = false }
+                    LazyColumn(Modifier.height(360.dp)) {
+                        itemsIndexed(variants) { _, v ->
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        showSourceSheet = false
+                                        onSwitchSource(v)
+                                    }
+                                    .padding(vertical = 10.dp),
+                            ) {
+                                Text(v.source, color = theme.fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "${v.author.ifBlank { "佚名" }} · ${v.lastChapter.take(30)}",
+                                    color = theme.fg.copy(alpha = 0.7f),
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

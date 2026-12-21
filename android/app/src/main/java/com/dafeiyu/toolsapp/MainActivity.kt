@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.core.view.WindowCompat
 import com.dafeiyu.toolsapp.feature.recommend.music.MusicHubKit
 import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
 import com.dafeiyu.toolsapp.feature.system.update.AppUpdate
+import com.dafeiyu.toolsapp.feature.system.update.UpdateCompleteDialog
 import com.dafeiyu.toolsapp.feature.system.update.UpdateDialog
 import com.dafeiyu.toolsapp.navigation.AppNavHost
 import com.dafeiyu.toolsapp.ui.shell.DaFeiYuTheme
@@ -43,6 +45,7 @@ class MainActivity : ComponentActivity() {
             var mode by remember { mutableStateOf(ShellPrefs.themeMode(context)) }
             var accent by remember { mutableStateOf(resolveAccent(context)) }
             var updateInfo by remember { mutableStateOf<AppUpdate.Info?>(null) }
+            val completedUpdate by AppUpdate.BackgroundDownload.completed.collectAsState()
             val systemDark = isSystemInDarkTheme()
             LaunchedEffect(Unit) {
                 Feedback.init(context)
@@ -89,6 +92,12 @@ class MainActivity : ComponentActivity() {
                 )
                 updateInfo?.let { info ->
                     UpdateDialog(info = info, onDismiss = { updateInfo = null })
+                }
+                completedUpdate?.let { info ->
+                    UpdateCompleteDialog(
+                        info = info,
+                        onDismiss = { AppUpdate.BackgroundDownload.completed.value = null },
+                    )
                 }
             }
         }

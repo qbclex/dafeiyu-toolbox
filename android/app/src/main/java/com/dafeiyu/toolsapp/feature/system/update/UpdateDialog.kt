@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,7 +51,6 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
     val bgActive by AppUpdate.BackgroundDownload.active.collectAsState()
     val bgProgress by AppUpdate.BackgroundDownload.progress.collectAsState()
     val bgError by AppUpdate.BackgroundDownload.error.collectAsState()
-    val bgAutoInstall by AppUpdate.BackgroundDownload.autoInstall.collectAsState()
 
     /** @param background true = 启动后关闭弹窗；false = 留在弹窗看进度。 */
     fun startDownload(background: Boolean) {
@@ -137,7 +137,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         ) { Text("后台下载（推荐）") }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "下载时可继续用工具箱；完成后只在通知栏提醒，点通知再安装，不会打断你。",
+                            "下载时可继续用工具箱；完成后在应用内弹窗询问，点「立即安装」才会跳系统安装器。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -165,10 +165,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            if (bgAutoInstall)
-                                "下载完成后自动拉起系统安装器；也可点「转到后台」改为完成后通知提醒。"
-                            else
-                                "可以关掉这一页继续用工具箱；下载完成后只发通知，点通知再安装，不会打断你。",
+                            "可以关掉这一页继续用工具箱；下载完成后在应用内弹窗询问，绝不自动跳系统安装器。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -215,6 +212,52 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("重试并查看进度") }
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 下载完成后的应用内弹窗。下载服务不会自动拉起系统安装器；
+ * 只有用户在这里点「立即安装」才交给系统安装器，点「稍后安装」只关弹窗。
+ */
+@Composable
+fun UpdateCompleteDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
+    val context: Context = LocalContext.current
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text("新版已下载完成", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(10.dp))
+                Text("v${BuildConfig.VERSION_NAME} → v${info.version} 的安装包已经准备好。")
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "下面两个按钮由你决定何时安装；现在不会自动跳转到系统安装界面。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("稍后安装") }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = {
+                        AppUpdate.BackgroundDownload.completed.value = null
+                        when (val result = AppUpdate.installDownloaded(context, info)) {
+                            is AppUpdate.InstallResult.Failed -> Toast.makeText(
+                                context, result.message, Toast.LENGTH_LONG
+                            ).show()
+                            else -> Unit
+                        }
+                        onDismiss()
+                    }) { Text("立即安装") }
                 }
             }
         }

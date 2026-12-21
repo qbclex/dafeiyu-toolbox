@@ -127,7 +127,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(20_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
+                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
                     }
                     val error = if (books == null) "超时" else null
                     SearchOutcome(src.name, hits, error)
@@ -189,7 +189,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(30_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, b.author, b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
+                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
                     }
                     SearchOutcome(src.name, hits, if (books == null) "超时" else null)
                 } catch (t: Throwable) {
@@ -223,6 +223,76 @@ object NovelKit {
         onDone(finalHits, outcomes)
     }
 
+    // 书源常把「(完本)」「精校版」塞进书名，合并时先剥掉，避免同一本书被拆成多行。
+    private val TITLE_SUFFIX = Regex("(完本|完结|全集|全本|精校版|精校|txt|全文|已完结|最新章节)$")
+    private val UNKNOWN_AUTHORS = setOf("佚名", "未知", "不详", "暂无", "unknown", "admin")
+
+    private fun titleKey(title: String): String = normalize(title).replace(TITLE_SUFFIX, "")
+
+    /** 书源常把「作者：忘语」甚至「作者：作者：忘语」塞进 author，先剥掉这些前缀。 */
+    fun cleanAuthor(raw: String): String {
+        var a = raw.trim()
+        repeat(3) {
+            a = a.replace(Regex("^(作者|author|by)\\s*[:：]?\\s*", RegexOption.IGNORE_CASE), "")
+        }
+        return a.trim()
+    }
+
+    private fun authorKey(author: String): String {
+        val a = normalize(cleanAuthor(author))
+        return if (a.isEmpty() || a in UNKNOWN_AUTHORS) "" else a
+    }
+
+    /** 同一本书：书名归一后相同，且作者相同（或任一侧是「佚名」等未知作者）。 */
+    fun sameBook(a: Hit, b: Hit): Boolean {
+        if (titleKey(a.title) != titleKey(b.title)) return false
+        val a1 = authorKey(a.author)
+        val a2 = authorKey(b.author)
+        return a1.isEmpty() || a2.isEmpty() || a1 == a2
+    }
+
+    /** 列表稳定 key：合并书源时不会因信息补全而重建行、导致滚动位置跳动。 */
+    fun hitKey(hit: Hit): String = titleKey(hit.title) + "|" + authorKey(hit.author)
+
+    /**
+     * legado SearchModel.mergeItems 的核心：同名同作者只保留一条，后续书源命中只往
+     * origins 里追加来源，UI 右侧的来源数随之增加，列表行数不变。
+     */
+    private fun mergeSameBooks(hits: List<Hit>): List<Hit> {
+        val byTitle = LinkedHashMap<String, MutableList<Hit>>()
+        hits.forEach { byTitle.getOrPut(titleKey(it.title)) { ArrayList() }.add(it) }
+        val merged = ArrayList<Hit>()
+        byTitle.values.forEach { group ->
+            // 同一书名下，「佚名」与真实作者视为同一本；两个不同真实作者则分成两本。
+            val buckets = LinkedHashMap<String, MutableList<Hit>>()
+            group.forEach { h ->
+                val a = authorKey(h.author)
+                val existing = buckets.keys.firstOrNull { it == a }
+                    ?: if (a.isEmpty()) null else buckets.keys.firstOrNull { it.isEmpty() }
+                buckets.getOrPut(existing ?: a) { ArrayList() }.add(h)
+            }
+            buckets.values.forEach { bucket ->
+                val first = bucket.first()
+                var best = first.copy(sources = first.source)
+                bucket.drop(1).forEach { h ->
+                    best = best.copy(
+                        author = best.author.takeIf { authorKey(it).isNotEmpty() } ?: h.author,
+                        cover = best.cover.ifBlank { h.cover },
+                        desc = if (h.desc.length > best.desc.length) h.desc else best.desc,
+                        sources = (best.sources + " / " + h.source)
+                            .split(" / ").filter { it.isNotBlank() }.distinct().joinToString(" / "),
+                        sourceKey = best.sourceKey.ifBlank { h.sourceKey },
+                        kind = best.kind.ifBlank { h.kind },
+                        lastChapter = best.lastChapter.ifBlank { h.lastChapter },
+                        extra = if (best.extra.isEmpty()) h.extra else best.extra,
+                    )
+                }
+                merged.add(best)
+            }
+        }
+        return merged
+    }
+
     /**
      * legado 式 4 级相关性分组（与 SearchModel.mergeItems 一致）：
      * 1. 书名 == 关键词 或 作者 == 关键词
@@ -233,26 +303,7 @@ object NovelKit {
      */
     private fun rankResults(outcomes: List<SearchOutcome>, keyword: String): List<Hit> {
         val key = normalize(keyword)
-        // 合并同书名+作者，保留信息最全的一条，记录多源
-        val best = LinkedHashMap<String, Hit>()
-        outcomes.flatMap { it.hits }.forEach { hit ->
-            val id = normalize(hit.title) + "|" + normalize(hit.author)
-            val old = best[id]
-            if (old == null) {
-                best[id] = hit.copy(sources = hit.source)
-            } else {
-                best[id] = old.copy(
-                    author = old.author.ifBlank { hit.author },
-                    cover = old.cover.ifBlank { hit.cover },
-                    desc = if (hit.desc.length > old.desc.length) hit.desc else old.desc,
-                    sources = (old.sources + " / " + hit.source)
-                        .split(" / ").filter { it.isNotBlank() }.distinct().joinToString(" / "),
-                    sourceKey = old.sourceKey.ifBlank { hit.sourceKey },
-                    kind = old.kind.ifBlank { hit.kind },
-                    lastChapter = old.lastChapter.ifBlank { hit.lastChapter },
-                )
-            }
-        }
+        val ranked = mergeSameBooks(outcomes.flatMap { it.hits })
         fun tier(h: Hit): Int {
             val t = normalize(h.title)
             val a = normalize(h.author)
@@ -264,7 +315,7 @@ object NovelKit {
                 else -> 3
             }
         }
-        return best.values.sortedWith(
+        return ranked.sortedWith(
             compareBy<Hit> { tier(it) }
                 .thenByDescending { it.sources.count { c -> c == '/' } + 1 }
                 .thenByDescending { it.desc.length }
@@ -354,7 +405,9 @@ object NovelKit {
             val ttl = if (obj.optBoolean("empty")) 10 * 60_000L else 24 * 3600_000L
             if (age > ttl) return null
             val arr = obj.optJSONArray("items") ?: return null
-            (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let(::hitFrom) }
+            val hits = (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let(::hitFrom) }
+            // 旧版本缓存里可能存着未合并的同书记录，读取时再合并一次，保证列表 key 唯一。
+            mergeSameBooks(hits)
         }.getOrNull()
     }
 
@@ -381,7 +434,7 @@ object NovelKit {
             e.keys().forEach { k -> extra[k] = e.optString(k) }
         }
         return Hit(
-            title = o.optString("t"), author = o.optString("a"), cover = o.optString("c"),
+            title = o.optString("t"), author = cleanAuthor(o.optString("a")), cover = o.optString("c"),
             desc = o.optString("d"), source = o.optString("s"), url = o.optString("u"),
             sources = o.optString("x"), sourceKey = o.optString("k"), extra = extra,
             kind = o.optString("g"), lastChapter = o.optString("l"),
