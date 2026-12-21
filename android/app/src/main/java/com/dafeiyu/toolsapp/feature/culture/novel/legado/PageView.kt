@@ -16,7 +16,7 @@ class PageView {
 
     var width: Int = 0
     var height: Int = 0
-    private var scrollOffset: Int = 0
+    var scrollOffset: Int = 0
 
     fun resetPageOffset() { scrollOffset = 0 }
     fun scroll(dy: Int) { scrollOffset += dy }

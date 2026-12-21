@@ -182,7 +182,8 @@ object NovelStore {
     fun fontIndex(context: Context): Int = prefs(context).getInt("reader_font", 0)
     fun setFontIndex(context: Context, v: Int) = prefs(context).edit().putInt("reader_font", v).apply()
 
-    fun backgroundIndex(context: Context): Int = prefs(context).getInt("reader_bg", 2)
+    // 默认「无纹理」：正文页面干净，不叠竹影/水山，阅读更专注；用户可在设置里自选纹理
+    fun backgroundIndex(context: Context): Int = prefs(context).getInt("reader_bg", 0)
     fun setBackgroundIndex(context: Context, v: Int) = prefs(context).edit().putInt("reader_bg", v).apply()
 
     fun brightness(context: Context): Float = prefs(context).getFloat("reader_brightness", 0.82f)

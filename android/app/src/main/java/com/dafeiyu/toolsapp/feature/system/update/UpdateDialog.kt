@@ -1,7 +1,6 @@
 package com.dafeiyu.toolsapp.feature.system.update
 
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,17 +31,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.dafeiyu.toolsapp.BuildConfig
 
-/** 更新弹窗内部状态：询问 / 选择下载方式 / 观察后台下载 / 失败。 */
+/** 更新弹窗内部状态：询问 / 观察下载 / 失败。 */
 private sealed interface UpdatePhase {
     data object Ask : UpdatePhase
-    data object Choose : UpdatePhase
     data object Watching : UpdatePhase
     data class Failed(val message: String) : UpdatePhase
 }
 
 /**
  * 发现新版本时的统一提示弹窗：启动自动检查和设置页手动检查共用。
- * 下载全部放在 [UpdateDownloadService] 里，弹窗关掉也能继续下载、继续使用工具箱。
+ * 点「立即更新」直接开始下载并留在弹窗看进度；底部「取消下载」删除未完成文件，
+ * 「后台下载」隐藏进度到后台继续下。下载始终在 [UpdateDownloadService] 中进行，
+ * 关掉弹窗也不中断。
  */
 @Composable
 fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
@@ -52,16 +52,27 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
     val bgProgress by AppUpdate.BackgroundDownload.progress.collectAsState()
     val bgError by AppUpdate.BackgroundDownload.error.collectAsState()
 
-    /** @param background true = 启动后关闭弹窗；false = 留在弹窗看进度。 */
+    /** @param background true = 启动后关闭弹窗、进度转到后台；false = 留在弹窗看进度。 */
     fun startDownload(background: Boolean) {
         AppUpdate.BackgroundDownload.error.value = null
-        UpdateDownloadService.start(context, info, autoInstall = !background)
+        UpdateDownloadService.start(context, info, autoInstall = false)
         if (background) {
-            Toast.makeText(context, "已开始在后台下载，可继续使用工具箱", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "已转到后台下载，可继续使用工具箱", Toast.LENGTH_SHORT).show()
             onDismiss()
         } else {
             phase = UpdatePhase.Watching
         }
+    }
+
+    /** 取消下载：停服务、清状态、删除未下载完的临时文件。 */
+    fun cancelDownload() {
+        UpdateDownloadService.cancel(context)
+        AppUpdate.discardPartialDownloads(context)
+        AppUpdate.BackgroundDownload.active.value = false
+        AppUpdate.BackgroundDownload.error.value = null
+        AppUpdate.BackgroundDownload.progress.value = 0f
+        Toast.makeText(context, "已取消下载", Toast.LENGTH_SHORT).show()
+        onDismiss()
     }
 
     // 已经在下载了（例如从设置页再次打开），直接显示进度
@@ -69,12 +80,12 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
         if (AppUpdate.BackgroundDownload.active.value) phase = UpdatePhase.Watching
     }
 
-    // 服务结束后同步结果：前台模式安装器已弹出则关弹窗；后台模式留通知；失败给重试入口
+    // 服务结束后同步结果：成功由 MainActivity 的应用内弹窗接管，这里只关弹窗；失败给重试入口
     LaunchedEffect(bgActive, bgError) {
         if (phase !is UpdatePhase.Watching) return@LaunchedEffect
         if (!bgActive) {
             val error = bgError
-            if (error.isNullOrBlank()) {
+            if (error.isNullOrBlank() || error == "下载已取消") {
                 onDismiss()
             } else {
                 phase = UpdatePhase.Failed(error)
@@ -112,7 +123,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "点「立即更新」选择下载方式，全程在应用内完成，无需打开浏览器。",
+                            "点击「立即更新」开始下载，全程在应用内完成；下载时可取消或转到后台。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -122,32 +133,8 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.End,
                         ) {
                             TextButton(onClick = onDismiss) { Text("稍后再说") }
-                            Button(onClick = { phase = UpdatePhase.Choose }) { Text("立即更新") }
+                            Button(onClick = { startDownload(background = false) }) { Text("立即更新") }
                         }
-                    }
-
-                    is UpdatePhase.Choose -> {
-                        Text("当前版本 v${BuildConfig.VERSION_NAME}，最新版本 v${info.version}。")
-                        Spacer(Modifier.height(12.dp))
-                        Text("选择下载方式", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = { startDownload(background = true) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("后台下载（推荐）") }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "下载时可继续用工具箱；完成后在应用内弹窗询问，点「立即安装」才会跳系统安装器。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = { startDownload(background = false) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("留在这一页看进度") }
-                        Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = onDismiss) { Text("取消") }
                     }
 
                     is UpdatePhase.Watching -> {
@@ -165,7 +152,7 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "可以关掉这一页继续用工具箱；下载完成后在应用内弹窗询问，绝不自动跳系统安装器。",
+                            "下载完成后在应用内弹窗询问，绝不自动跳系统安装器。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -174,18 +161,14 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            TextButton(onClick = {
-                                runCatching {
-                                    context.stopService(Intent(context, UpdateDownloadService::class.java))
-                                }
-                                AppUpdate.BackgroundDownload.active.value = false
-                                onDismiss()
-                            }) { Text("取消下载") }
+                            OutlinedButton(onClick = ::cancelDownload) { Text("取消下载") }
+                            Spacer(Modifier.weight(1f))
                             Button(onClick = {
+                                // 复用当前下载任务，只把进度转到后台，不重复下载
                                 UpdateDownloadService.toBackground(context)
-                                Toast.makeText(context, "已转为后台下载，完成后会通知你", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "已转到后台下载，可继续使用工具箱", Toast.LENGTH_SHORT).show()
                                 onDismiss()
-                            }) { Text("转到后台") }
+                            }) { Text("后台下载") }
                         }
                     }
 
@@ -204,13 +187,8 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.End,
                         ) {
                             TextButton(onClick = onDismiss) { Text("稍后再说") }
-                            Button(onClick = { startDownload(background = true) }) { Text("后台下载") }
+                            Button(onClick = { startDownload(background = false) }) { Text("重试") }
                         }
-                        Spacer(Modifier.height(4.dp))
-                        TextButton(
-                            onClick = { startDownload(background = false) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("重试并查看进度") }
                     }
                 }
             }

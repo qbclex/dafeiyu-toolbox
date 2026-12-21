@@ -9,6 +9,8 @@ import org.json.JSONObject
 data class BookSource(
     val name: String,
     val url: String,
+    /** legado 书源类型：0=文本小说，1=音频，2=漫画图片，3=视频。小说搜索只保留 0。 */
+    val type: Int,
     val group: String,
     val order: Int,
     val weight: Int,
@@ -32,6 +34,7 @@ data class BookSource(
             return BookSource(
                 name = name,
                 url = url,
+                type = o.optInt("bookSourceType", 0),
                 group = o.optString("bookSourceGroup"),
                 order = o.optInt("customOrder"),
                 weight = o.optInt("weight"),

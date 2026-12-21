@@ -113,7 +113,10 @@ object NovelKit {
         // 全部走内嵌 Legado 书源（不做人工筛选，是否启用由用户在书源管理里决定）
         val legado = if (context != null) {
             SourceRepository.load(context)
-                .filter { SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() }
+                .filter {
+                    // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
+                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank()
+                }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
         } else emptyList()
@@ -176,7 +179,10 @@ object NovelKit {
 
         val legado = if (context != null) {
             SourceRepository.load(context)
-                .filter { SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() }
+                .filter {
+                    // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
+                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank()
+                }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
         } else emptyList()

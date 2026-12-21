@@ -220,6 +220,15 @@ class UpdateDownloadService : Service() {
             ContextCompat.startForegroundService(context, intent)
         }
 
+        /** 「取消下载」：让下载循环停在当前位置，临时文件由 AppUpdate 侧清理。 */
+        fun cancel(context: Context) {
+            runCatching {
+                context.startService(
+                    Intent(context, UpdateDownloadService::class.java).setAction(ACTION_CANCEL)
+                )
+            }
+        }
+
         /** 「转到后台」：不中断当前下载，只把完成后的行为改为通知提醒。 */
         fun toBackground(context: Context) {
             runCatching {

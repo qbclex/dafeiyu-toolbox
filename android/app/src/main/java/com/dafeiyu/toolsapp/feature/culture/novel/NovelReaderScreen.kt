@@ -696,7 +696,7 @@ fun NovelReaderScreen(
                 }
                 SettingRow("背景") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        READER_BACKGROUNDS.take(6).forEachIndexed { i, name ->
+                        READER_BACKGROUNDS.forEachIndexed { i, name ->
                             Box(
                                 Modifier
                                     .size(width = 54.dp, height = 34.dp)

@@ -204,13 +204,17 @@ class LegadoBridge(private val view: LegadoReadView) {
     ) {
         val natural = paint.measureText(text)
         val residual = contentW - natural
-        // 只在明显不满且有多个字符时拉伸；末行、标题行不拉伸
-        if (residual > 2f && text.length > 2) {
+        // 只对齐"基本写满"的行（长度达到行宽的 88%）。
+        // 短行/末行/URL 若强行拉伸，字距会被撑得极开（legado 末行保持自然对齐）。
+        if (residual > 2f && natural >= contentW * 0.88f && text.length > 2) {
             val gaps = (text.length - 1).coerceAtLeast(1)
             val spacingPx = residual / gaps
+            // 单字额外间距不超过半个字宽，避免视觉上"字散开"
+            val maxSpacing = paint.textSize * 0.5f
+            val applied = minOf(spacingPx, maxSpacing)
             // 用 letterSpacing（单位 em）实现，兼容 Canvas.drawText
             val em = paint.textSize
-            paint.letterSpacing = spacingPx / em
+            paint.letterSpacing = applied / em
             c.drawText(text, startX, baselineY, paint)
             paint.letterSpacing = 0f
         } else {

@@ -136,18 +136,17 @@ class LegadoReadView(context: Context) : FrameLayout(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // 静态页：直接绘制当前页
+        // 静态页：直接绘制当前页。上下滚动模式下用 curPage.scrollOffset 驱动位移，
+        // 否则 scroll() 累积的偏移永远不体现在画面上，表现为"上下翻页卡死"。
         val bmp = pageSource?.render(0)
         if (bmp != null && !bmp.isRecycled) {
-            canvas.drawBitmap(bmp, 0f, -curPageOffset().toFloat(), null)
+            canvas.drawBitmap(bmp, 0f, -curPage.scrollOffset.toFloat(), null)
         } else {
             canvas.drawColor(Color.TRANSPARENT)
         }
         // 动画页：由 delegate 覆盖绘制
         delegate.onDraw(canvas)
     }
-
-    private fun curPageOffset(): Int = 0
 
     override fun computeScroll() {
         super.computeScroll()

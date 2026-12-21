@@ -220,6 +220,8 @@ object AppUpdate {
                 onProgress(1f)
                 break
             } catch (e: DownloadCancelled) {
+                // 用户取消：删掉未下载完的临时文件，不留下半截安装包
+                runCatching { if (tmp.exists()) tmp.delete() }
                 return@withContext InstallResult.Failed("下载已取消")
             } catch (e: Exception) {
                 lastError = e.message?.takeIf { it.isNotBlank() } ?: "网络异常"
@@ -275,6 +277,14 @@ object AppUpdate {
             if (left != right) return left > right
         }
         return false
+    }
+
+    /** 取消下载时清理掉所有未完成的临时安装包（界面「取消下载」调用）。 */
+    fun discardPartialDownloads(context: Context) {
+        runCatching {
+            val dir = File(context.cacheDir, APK_DIR)
+            dir.listFiles()?.filter { it.name.endsWith(".downloading") }?.forEach { it.delete() }
+        }
     }
 
     private class DownloadCancelled : Exception()

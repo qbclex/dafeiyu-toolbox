@@ -53,7 +53,15 @@ abstract class HorizontalPageDelegate(readView: LegadoReadView) : PageDelegate(r
             }
 
             MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
-                onAnimStart(readView.defaultAnimationSpeed)
+                // 只有已经明确滑动方向才启动翻页动画；
+                // 轻微滑动未定向时若强行 onAnimStart，mDirection 仍是 NONE，
+                // 仿真页 onDraw 的 when(NONE) 分支直接 return 但 isRunning 保持 true，
+                // 动画再也不会 computeScroll 结束 —— 表现为"卡死 + 右侧残影"。
+                if (isMoved && mDirection != PageDirection.NONE) {
+                    onAnimStart(readView.defaultAnimationSpeed)
+                } else {
+                    abortAnim()
+                }
             }
         }
     }
