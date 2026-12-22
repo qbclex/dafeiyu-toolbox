@@ -5,6 +5,9 @@
         <intent>
             <action android:name="android.intent.action.MAIN"/>
         </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
     </queries>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
@@ -111,7 +114,7 @@
             </intent-filter>
         </activity-alias>
         <activity android:excludeFromRecents="true" android:exported="false" android:label="崩溃报告" android:launchMode="singleTask" android:name="com.dafeiyu.toolsapp.core.crash.CrashReportActivity" android:process=":crash" android:theme="@style/Theme.DaFeiYu.App"/>
-        <activity android:exported="false" android:label="阅读" android:name="io.legado.app.ui.book.read.ReadBookActivity" android:theme="@style/Theme.Reader"/>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="false" android:label="阅读" android:name="io.legado.app.ui.book.read.ReadBookActivity" android:theme="@style/Theme.Reader"/>
         <meta-data android:name="BaiduMobAd_STAT_ID" android:value="9de12b68d3"/>
         <meta-data android:name="BaiduMobAd_CHANNEL" android:value="muguang"/>
         <meta-data android:name="com.amap.api.v2.apikey" android:value="54e89bdeadf96e2c239fd71317f3c89e"/>

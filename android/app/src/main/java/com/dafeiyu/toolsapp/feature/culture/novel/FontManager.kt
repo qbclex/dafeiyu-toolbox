@@ -30,6 +30,7 @@ object FontManager {
 
     private const val FONT_BASE =
         "https://via-it-to-download.app.workbuddy.host/font/"
+    private const val FONT_SHARECODE = "7UVTPGOSX7"
 
     private fun fontDir(context: Context): File =
         File(context.filesDir, "fonts").apply { if (!exists()) mkdirs() }
@@ -44,7 +45,7 @@ object FontManager {
     suspend fun download(context: Context, entry: FontEntry): Result<File> =
         withContext(Dispatchers.IO) {
             try {
-                val url = URL(FONT_BASE + entry.file)
+                val url = URL("$FONT_BASE${entry.file}?sharecode=$FONT_SHARECODE")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15000
                     readTimeout = 60000

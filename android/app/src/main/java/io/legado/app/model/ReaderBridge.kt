@@ -10,6 +10,9 @@ import io.legado.app.data.entities.BookChapter
  * 引擎通过它按章节索引取正文、在翻章时得到通知。这样原版排版引擎无需了解工具箱的书源系统。
  */
 object ReaderBridge {
+    /** 可切换的其他书源。 */
+    data class SourceOption(val id: String, val name: String, val note: String = "")
+
     interface Source {
         /** 当前阅读的书（引擎 Book 实体）。 */
         fun book(): Book
@@ -21,6 +24,10 @@ object ReaderBridge {
         fun onChapterChanged(index: Int) {}
         /** 阅读页退出回调。 */
         fun onClosed() {}
+        /** 同一本书的其他书源（默认无）；force 为 true 时忽略缓存重新搜索。 */
+        suspend fun sourceOptions(force: Boolean = false): List<SourceOption> = emptyList()
+        /** 切换到指定书源并重新拉取目录，成功返回 true。 */
+        suspend fun switchSource(id: String): Boolean = false
     }
 
     @Volatile

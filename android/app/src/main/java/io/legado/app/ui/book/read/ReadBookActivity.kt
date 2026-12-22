@@ -1,11 +1,14 @@
 package io.legado.app.ui.book.read
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -17,11 +20,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.dafeiyu.toolsapp.feature.culture.novel.FontManager
-import io.legado.app.constant.PageAnim
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
@@ -37,8 +41,11 @@ import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * legado 原版阅读引擎在工具箱内的宿主 Activity。
@@ -56,6 +63,8 @@ class ReadBookActivity : AppCompatActivity(),
     /** 阅读界面 UI 状态（菜单 / 面板 / 亮度 / 夜间 / 自动翻页）。 */
     val ui = ReaderUiState()
     private lateinit var overlayView: ComposeView
+    private lateinit var rootView: FrameLayout
+    private var statusBarInsetTop = 0
 
     /** PageView 判断多窗口时隐藏状态栏占位。 */
     val isInMultiWindow: Boolean
@@ -67,6 +76,8 @@ class ReadBookActivity : AppCompatActivity(),
     private var pendingReload = false
     private var pendingReset = false
     private var pendingIndex = 0
+    /** 换章完成后需要定位到的页（书签跳转用）。 */
+    private var pendingPageAfterLoad: Int? = null
 
     /** 当前居中章节的绝对索引（工具箱目录下标）。 */
     private var absoluteIndex = 0
@@ -77,6 +88,48 @@ class ReadBookActivity : AppCompatActivity(),
     private val applyRunnable = Runnable { applyStyleNow() }
     private val uiPrefs by lazy { getSharedPreferences("legado_reader_ui", MODE_PRIVATE) }
     private val downloadingFonts = mutableSetOf<Int>()
+
+    // 常亮 / 黑屏计时
+    private val keepLightHandler = Handler(Looper.getMainLooper())
+    private val clearKeepLightRunnable = Runnable {
+        runCatching { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+
+    // 朗读
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var ttsPendingStart = false
+    private var ttsLastPageText = ""
+    private var ttsTurning = false
+    private val ttsHandler = Handler(Looper.getMainLooper())
+    private val ttsPollRunnable = object : Runnable {
+        private var attempts = 0
+        override fun run() {
+            if (!ui.ttsPlaying) return
+            val text = pageTextForTts()
+            if (text.isNotBlank() && text != ttsLastPageText) {
+                speakPage(text)
+            } else if (attempts < 16) {
+                attempts++
+                ttsHandler.postDelayed(this, 350L)
+            } else {
+                stopTts()
+                toast("朗读已到末尾")
+            }
+        }
+
+        fun startPolling() {
+            attempts = 0
+            ttsHandler.removeCallbacks(this)
+            ttsHandler.postDelayed(this, 350L)
+        }
+    }
+
+    // 全文搜索
+    private var searchJob: Job? = null
+
+    // 换源
+    private var sourceJob: Job? = null
 
     /** 供 Compose 覆盖层读取的信息。 */
     val currentChapterIndex: Int get() = absoluteIndex
@@ -104,6 +157,20 @@ class ReadBookActivity : AppCompatActivity(),
 
         // Compose 覆盖层：菜单/设置/目录等，不在显示时设为 GONE 以免拦截引擎触摸
         val root = findViewById<FrameLayout>(com.dafeiyu.toolsapp.R.id.read_root)
+        rootView = root
+        // 自绘状态栏背景：窗口延伸到状态栏之下，内容用顶部 padding 让出状态栏，收起状态栏后内容全屏
+        runCatching {
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+                statusBarInsetTop = maxOf(bars.top, cutout.top)
+                val top = if (ReadBookConfig.hideStatusBar) 0 else statusBarInsetTop
+                if (v.paddingTop != top) v.setPadding(0, top, 0, 0)
+                insets
+            }
+            ViewCompat.requestApplyInsets(root)
+        }
         overlayView = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent { ReaderOverlay(this@ReadBookActivity, ui) }
@@ -125,10 +192,27 @@ class ReadBookActivity : AppCompatActivity(),
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                when {
-                    ui.panel != null -> ui.panel = null
-                    ui.menuVisible -> ui.menuVisible = false
-                    else -> finish()
+                when (val panel = ui.panel) {
+                    ReaderPanel.FONT, ReaderPanel.PADDING, ReaderPanel.CUSTOM_BG, ReaderPanel.REPLACE -> {
+                        ui.panel = ReaderPanel.STYLE
+                    }
+                    ReaderPanel.SEARCH -> {
+                        cancelSearch()
+                        ui.panel = null
+                    }
+                    ReaderPanel.CLICK_ZONES, ReaderPanel.BOOKMARK, ReaderPanel.SOURCES, ReaderPanel.MORE -> {
+                        ui.panel = ReaderPanel.SETTINGS
+                    }
+                    ReaderPanel.TTS -> {
+                        stopTts()
+                        ui.panel = null
+                    }
+                    null -> if (ui.menuVisible) {
+                        ui.menuVisible = false
+                    } else {
+                        finish()
+                    }
+                    else -> ui.panel = null
                 }
             }
         })
@@ -163,6 +247,17 @@ class ReadBookActivity : AppCompatActivity(),
         readView.post {
             applySystemBars()
             loadCurrent(absoluteIndex, reset = true)
+            screenOffTimerStart()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        runCatching {
+            applyCutoutMode()
+            applySystemBars()
+            updateSystemBarStyle(ui.menuVisible && ui.panel == null)
+            readView.post { scheduleApply(120) }
         }
     }
 
@@ -226,10 +321,22 @@ class ReadBookActivity : AppCompatActivity(),
                 }
                 withContext(Dispatchers.Main) {
                     readView.upContent(resetPageOffset = false)
+                    // 书签跳转等场景：排版完成后直接定位到目标页
+                    pendingPageAfterLoad?.let { target ->
+                        pendingPageAfterLoad = null
+                        val cur = ReadBook.curTextChapter
+                        if (cur != null && cur.pageSize > 0) {
+                            val p = target.coerceIn(0, cur.pageSize - 1)
+                            ReadBook.durPageIndex = p
+                            runCatching { readView.upContent(resetPageOffset = false) }
+                        }
+                    }
                 }
             }
             withContext(Dispatchers.Main) {
                 loading = false
+                syncPageState()
+                upBookmarkIndicator()
                 if (pendingReload) {
                     val nextIndex = pendingIndex
                     val nextReset = pendingReset
@@ -248,20 +355,40 @@ class ReadBookActivity : AppCompatActivity(),
         content: String,
     ): TextChapter {
         val book = ReadBook.book!!
-        val lines = content.lineSequence()
+        val zhMode = ReaderContentTools.zhMode()
+        val displayTitle = ReaderContentTools.convertZh(
+            ReaderContentTools.applyReplace(chapter.title), zhMode
+        ).ifBlank { chapter.title }
+        val normTitle = normalizeTitleForDedup(displayTitle)
+        val rawLines = content.replace("\r\n", "\n")
+            .lineSequence()
             .map { it.trimEnd() }
             .filter { it.isNotBlank() }
             .toList()
-        val textList = buildList {
-            add(chapter.title)
-            if (lines.isEmpty()) add("（本章暂无正文）") else addAll(lines)
+        val bodyLines = mutableListOf<String>()
+        var titleChecked = 0
+        rawLines.forEach { line ->
+            val cleaned = ReaderContentTools.convertZh(
+                ReaderContentTools.applyReplace(line), zhMode
+            )
+            if (cleaned.isBlank()) return@forEach
+            // 部分书源正文首行会重复章节标题，去掉避免和引擎标题叠字
+            if (titleChecked < 2 && normalizeTitleForDedup(cleaned) == normTitle) {
+                titleChecked++
+                return@forEach
+            }
+            bodyLines.add(cleaned)
         }
-        val bookContent = BookContent(textList = textList)
+        if (bodyLines.isEmpty()) bodyLines.add("（本章暂无正文）")
+        val bookContent = BookContent(textList = bodyLines)
         return ChapterProvider.getTextChapterAsync(
-            lifecycleScope, book, chapter, chapter.title, bookContent, chapterSize,
+            lifecycleScope, book, chapter, displayTitle, bookContent, chapterSize,
             saveChapterData = false,
         )
     }
+
+    private fun normalizeTitleForDedup(title: String): String =
+        title.replace(Regex("[\\s　]+"), "").trim()
 
     /** 配置变化后延迟合并刷新，避免拖动滑条时连续重排。 */
     fun scheduleApply(delayMs: Long = 50L) {
@@ -274,6 +401,7 @@ class ReadBookActivity : AppCompatActivity(),
     }
 
     private fun applyStyleNow() {
+        runCatching { ChapterProvider.upLayout() }
         runCatching { ChapterProvider.upStyle() }
         runCatching { readView.upStyle() }
         loadCurrent(absoluteIndex, reset = false)
@@ -294,15 +422,31 @@ class ReadBookActivity : AppCompatActivity(),
         val target = index.coerceIn(0, total - 1)
         if (target == absoluteIndex) return
         absoluteIndex = target
+        pendingPageAfterLoad = null
         ReaderBridge.source?.onChapterChanged(target)
         loadCurrent(target, reset = true)
+    }
+
+    private fun jumpToChapterWithPage(index: Int, page: Int) {
+        val total = chapterCount
+        if (total <= 0) return
+        val target = index.coerceIn(0, total - 1)
+        if (target != absoluteIndex) {
+            pendingPageAfterLoad = page
+            absoluteIndex = target
+            ReaderBridge.source?.onChapterChanged(target)
+            loadCurrent(target, reset = true)
+        } else {
+            jumpToPage(page)
+        }
     }
 
     fun jumpToPage(page: Int) {
         val cur = ReadBook.curTextChapter ?: return
         val target = page.coerceIn(0, (cur.pageSize - 1).coerceAtLeast(0))
         ReadBook.durPageIndex = target
-        readView.upContent(resetPageOffset = true)
+        runCatching { readView.upContent(resetPageOffset = true) }
+        syncPageState()
     }
 
     fun toggleAutoPage() {
@@ -314,7 +458,16 @@ class ReadBookActivity : AppCompatActivity(),
             pager.start()
             ui.autoPage = true
             ui.menuVisible = false
+            ui.panel = null
         }
+    }
+
+    private fun syncPageState() {
+        val chapter = ReadBook.curTextChapter
+        val count = (chapter?.pageSize ?: 1).coerceAtLeast(1)
+        ui.pageCount = count
+        ui.currentPage = ReadBook.durPageIndex.coerceIn(0, count - 1)
+        ui.pageTick++
     }
 
     // ------------------------------------------------------------ 亮度 / 夜间 / 配色
@@ -388,6 +541,10 @@ class ReadBookActivity : AppCompatActivity(),
         scheduleApply(20)
     }
 
+    fun applyTextColors(bg: Int, text: Int, night: Boolean) {
+        applyReaderColors(bg, text, text, night)
+    }
+
     // ------------------------------------------------------------ 字体
 
     fun isFontDownloading(index: Int): Boolean = downloadingFonts.contains(index)
@@ -404,7 +561,8 @@ class ReadBookActivity : AppCompatActivity(),
                 selectFont(entry)
                 toast("字体已下载并应用")
             } else {
-                toast("字体下载失败：${result.exceptionOrNull()?.message ?: "网络异常"}")
+                val msg = result.exceptionOrNull()?.message ?: "网络异常"
+                toast("字体下载失败：$msg")
             }
         }
     }
@@ -417,7 +575,398 @@ class ReadBookActivity : AppCompatActivity(),
         scheduleApply(0)
     }
 
-    // ------------------------------------------------------------ 设置面板项
+    // ------------------------------------------------------------ 简繁转换与替换净化
+
+    fun zhModeLabel(): String = ZhMode.label(ReaderContentTools.zhMode())
+
+    fun cycleZhMode() {
+        val next = (ReaderContentTools.zhMode() + 1) % 3
+        ReaderContentTools.setZhMode(next)
+        ui.zhTick++
+        scheduleApply(0)
+    }
+
+    fun applyContentFilterChanged() {
+        ui.replaceTick++
+        scheduleApply(0)
+    }
+
+    // ------------------------------------------------------------ 全文搜索
+
+    fun searchBook(query: String) {
+        ui.searchQuery = query
+        searchJob?.cancel()
+        val q = query.trim()
+        if (q.isEmpty()) {
+            ui.searching = false
+            ui.searchProgress = ""
+            ui.searchResults = emptyList()
+            return
+        }
+        val bridge = ReaderBridge.source ?: return
+        val chapters = bridge.chapters()
+        val total = chapters.size
+        if (total == 0) {
+            ui.searching = false
+            ui.searchResults = emptyList()
+            ui.searchProgress = "目录为空，无法搜索"
+            return
+        }
+        ui.searching = true
+        ui.searchResults = emptyList()
+        ui.searchProgress = "正在搜索 0/$total…"
+        searchJob = lifecycleScope.launch(Dispatchers.IO) {
+            val results = ArrayList<ReaderSearchHit>()
+            var scanned = 0
+            var lastUi = 0L
+            for (i in 0 until total) {
+                if (!isActive) break
+                val content = runCatching { bridge.content(i) }.getOrDefault("")
+                if (content.isNotEmpty()) {
+                    var from = 0
+                    var matchedCount = 0
+                    while (matchedCount < 3) {
+                        val at = content.indexOf(q, from, ignoreCase = true)
+                        if (at < 0) break
+                        if (matchedCount == 0) {
+                            val start = (at - 24).coerceAtLeast(0)
+                            val end = (at + q.length + 36).coerceAtMost(content.length)
+                            val snippet = content.substring(start, end).replace('\n', ' ').trim()
+                            results.add(
+                                ReaderSearchHit(
+                                    chapterIndex = i,
+                                    chapterTitle = chapters[i].title.ifBlank { "第${i + 1}章" },
+                                    snippet = snippet,
+                                )
+                            )
+                        }
+                        matchedCount++
+                        from = at + q.length
+                    }
+                }
+                scanned++
+                val now = System.currentTimeMillis()
+                if (now - lastUi > 250L || scanned == total) {
+                    lastUi = now
+                    val snapshot = results.toList()
+                    withContext(Dispatchers.Main) {
+                        if (ui.searchQuery == query) {
+                            ui.searchResults = snapshot
+                            ui.searchProgress = "已搜 $scanned/$total 章 · 找到 ${snapshot.size} 处"
+                        }
+                    }
+                }
+            }
+            withContext(Dispatchers.Main) {
+                if (ui.searchQuery == query) {
+                    ui.searching = false
+                    ui.searchProgress = if (scanned >= total) {
+                        "已搜完 $total 章 · 找到 ${results.size} 处"
+                    } else {
+                        "已停止 · 已搜 $scanned/$total 章 · 找到 ${results.size} 处"
+                    }
+                }
+            }
+        }
+    }
+
+    fun cancelSearch() {
+        searchJob?.cancel()
+        ui.searching = false
+    }
+
+    fun clearSearch() {
+        cancelSearch()
+        ui.searchQuery = ""
+        ui.searchResults = emptyList()
+        ui.searchProgress = ""
+    }
+
+    fun jumpToSearchResult(hit: ReaderSearchHit) {
+        ui.panel = null
+        cancelSearch()
+        jumpToChapter(hit.chapterIndex)
+        toast("已跳到：${hit.chapterTitle}")
+    }
+
+    // ------------------------------------------------------------ 换源
+
+    fun loadSourceOptions(force: Boolean = false) {
+        if (ui.sourcesLoading) return
+        sourceJob?.cancel()
+        ui.sourcesLoading = true
+        sourceJob = lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) {
+                runCatching { ReaderBridge.source?.sourceOptions(force) }.getOrNull().orEmpty()
+            }
+            ui.sourceOptions = list
+            ui.sourcesLoading = false
+        }
+    }
+
+    fun refreshSourceOptions() {
+        ui.sourceOptions = emptyList()
+        loadSourceOptions(force = true)
+    }
+
+    fun switchSource(option: ReaderBridge.SourceOption) {
+        if (ui.sourcesLoading) return
+        sourceJob?.cancel()
+        ui.sourcesLoading = true
+        sourceJob = lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { ReaderBridge.source?.switchSource(option.id) == true }.getOrDefault(false)
+            }
+            ui.sourcesLoading = false
+            if (ok) {
+                val bridge = ReaderBridge.source
+                if (bridge != null) {
+                    ReadBook.book = bridge.book()
+                    absoluteIndex = 0
+                    ReadBook.durChapterIndex = 0
+                    ReadBook.durPageIndex = 0
+                    ReadBook.durChapterPos = 0
+                    pendingPageAfterLoad = null
+                    loadCurrent(0, reset = true)
+                    ui.panel = null
+                    toast("已切换到书源：${option.name}")
+                }
+            } else {
+                toast("切换失败：该来源目录为空或加载失败")
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ 朗读（TTS）
+
+    private fun ensureTts(): Boolean {
+        if (tts != null) return ttsReady
+        ttsReady = false
+        ui.ttsReady = false
+        ui.ttsUnavailable = false
+        runCatching {
+            tts = TextToSpeech(this) { status ->
+                val ok = status == TextToSpeech.SUCCESS
+                ttsReady = ok
+                ui.ttsReady = ok
+                ui.ttsUnavailable = !ok
+                if (ok) {
+                    val engine = tts
+                    runCatching {
+                        val lang = Locale.CHINA
+                        val res = engine?.setLanguage(lang)
+                        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            engine?.setLanguage(Locale.getDefault())
+                        }
+                        engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {
+                                runOnUiThread { ui.ttsSpeaking = true }
+                            }
+
+                            override fun onDone(utteranceId: String?) {
+                                if (utteranceId != TTS_UTTERANCE) return
+                                runOnUiThread {
+                                    ui.ttsSpeaking = false
+                                    if (!ui.ttsPlaying) return@runOnUiThread
+                                    if (ui.ttsAutoNext) {
+                                        advanceTtsPage()
+                                    } else {
+                                        ui.ttsPlaying = false
+                                    }
+                                }
+                            }
+
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) {
+                                runOnUiThread {
+                                    ui.ttsSpeaking = false
+                                    ui.ttsPlaying = false
+                                    toast("朗读出错，请检查系统语音引擎")
+                                }
+                            }
+
+                            override fun onError(utteranceId: String?, errorCode: Int) {
+                                runOnUiThread {
+                                    ui.ttsSpeaking = false
+                                    ui.ttsPlaying = false
+                                    toast("朗读出错，请检查系统语音引擎")
+                                }
+                            }
+                        })
+                    }
+                    if (ttsPendingStart) {
+                        ttsPendingStart = false
+                        startTtsSpeaking()
+                    }
+                } else {
+                    tts = null
+                    ui.ttsPlaying = false
+                    toast("当前设备没有可用的语音引擎")
+                }
+            }
+        }
+        if (tts == null) {
+            ttsPendingStart = false
+            ui.ttsPlaying = false
+            ui.ttsUnavailable = true
+            return false
+        }
+        return true
+    }
+
+    private fun pageTextForTts(): String {
+        val page = runCatching { readView.curPage.textPage }.getOrNull() ?: return ""
+        val raw = page.text
+        if (raw.isBlank() || page.lines.isEmpty()) return ""
+        return raw.replace(Regex("[ \\t]+"), " ").trim()
+    }
+
+    fun ttsToggle() {
+        if (ui.ttsPlaying) stopTts() else startTts()
+    }
+
+    fun startTts() {
+        ui.ttsPlaying = true
+        ensureTts()
+        if (ttsReady) {
+            startTtsSpeaking()
+        } else if (tts != null) {
+            ttsPendingStart = true
+        } else {
+            ui.ttsPlaying = false
+        }
+    }
+
+    private fun startTtsSpeaking() {
+        val text = pageTextForTts()
+        if (text.isBlank()) {
+            toast("当前页没有可朗读的正文")
+            ui.ttsPlaying = false
+            return
+        }
+        speakPage(text)
+    }
+
+    private fun speakPage(text: String) {
+        val engine = tts ?: return
+        ttsLastPageText = text
+        ttsTurning = false
+        val max = runCatching { TextToSpeech.getMaxSpeechInputLength() }.getOrDefault(3800)
+        runCatching {
+            engine.setSpeechRate(ui.ttsRate.coerceIn(0.5f, 2.0f))
+            if (text.length <= max) {
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, TTS_UTTERANCE)
+            } else {
+                var start = 0
+                var first = true
+                while (start < text.length) {
+                    val end = (start + max).coerceAtMost(text.length)
+                    val piece = text.substring(start, end)
+                    val mode = if (first) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+                    engine.speak(piece, mode, null, if (first) TTS_UTTERANCE else "tts_cont_$start")
+                    first = false
+                    start = end
+                }
+            }
+        }.onFailure {
+            ui.ttsPlaying = false
+            toast("朗读启动失败：${it.message ?: "未知错误"}")
+        }
+    }
+
+    private fun advanceTtsPage() {
+        if (ttsTurning) return
+        ttsTurning = true
+        readView.pageDelegate?.nextPageByAnim(0)
+        ttsHandler.post { ttsPollRunnable.startPolling() }
+    }
+
+    fun stopTts() {
+        ttsPendingStart = false
+        ttsHandler.removeCallbacks(ttsPollRunnable)
+        runCatching { tts?.stop() }
+        ui.ttsPlaying = false
+        ui.ttsSpeaking = false
+        ttsTurning = false
+    }
+
+    fun ttsSetRate(rate: Float) {
+        ui.ttsRate = rate.coerceIn(0.5f, 2.0f)
+        runCatching { tts?.setSpeechRate(ui.ttsRate) }
+        if (ui.ttsPlaying && ui.ttsSpeaking) {
+            val text = pageTextForTts()
+            if (text.isNotBlank()) speakPage(text)
+        }
+    }
+
+    fun ttsToggleAutoNext() {
+        ui.ttsAutoNext = !ui.ttsAutoNext
+    }
+
+    fun ttsRateLabel(): String = when {
+        ui.ttsRate <= 0.8f -> "0.8x"
+        ui.ttsRate <= 1.05f -> "1.0x"
+        ui.ttsRate <= 1.3f -> "1.2x"
+        else -> "1.5x"
+    }
+
+    fun cycleTtsRate() {
+        val rates = listOf(0.8f, 1.0f, 1.2f, 1.5f)
+        val idx = rates.indexOfFirst { kotlin.math.abs(it - ui.ttsRate) < 0.06f }
+        ttsSetRate(rates[(idx + 1) % rates.size])
+    }
+
+    // ------------------------------------------------------------ 书签
+
+    fun bookmarks(): List<ReaderBookmark> {
+        @Suppress("UNUSED_EXPRESSION")
+        ui.bookmarkTick
+        val url = ReadBook.book?.bookUrl ?: return emptyList()
+        val mode = ReaderContentTools.zhMode()
+        return ReaderContentTools.bookmarksOf(url).map {
+            it.copy(chapterTitle = ReaderContentTools.convertZh(it.chapterTitle, mode))
+        }
+    }
+
+    override fun toggleBookmark() {
+        val book = ReadBook.book ?: return
+        val abs = absoluteIndex
+        val pageIdx = ReadBook.durPageIndex
+        if (ReaderContentTools.isBookmarked(book.bookUrl, abs, pageIdx)) {
+            ReaderContentTools.removeBookmark(book.bookUrl, abs, pageIdx)
+            toast("已移除书签")
+        } else {
+            val page = runCatching { readView.curPage.textPage }.getOrNull()
+            val title = ReadBook.curTextChapter?.title?.ifBlank { currentChapterTitle } ?: currentChapterTitle
+            val preview = page?.text?.trim()?.take(80).orEmpty()
+            ReaderContentTools.addBookmark(
+                ReaderBookmark(
+                    bookUrl = book.bookUrl,
+                    chapterIndex = abs,
+                    pageIndex = pageIdx,
+                    chapterTitle = title,
+                    preview = preview,
+                    createdAt = System.currentTimeMillis(),
+                )
+            )
+            toast("已添加书签")
+        }
+        ui.bookmarkTick++
+        upBookmarkIndicator()
+    }
+
+    fun removeBookmark(bookmark: ReaderBookmark) {
+        ReaderContentTools.removeBookmark(bookmark.bookUrl, bookmark.chapterIndex, bookmark.pageIndex)
+        ui.bookmarkTick++
+        upBookmarkIndicator()
+    }
+
+    fun jumpToBookmark(bookmark: ReaderBookmark) {
+        ui.panel = null
+        jumpToChapterWithPage(bookmark.chapterIndex, bookmark.pageIndex)
+    }
+
+    // ------------------------------------------------------------ 屏幕常亮 / 系统栏
 
     fun orientationLabel(): String = listOf("跟随系统", "竖屏", "横屏")
         .getOrElse(uiPrefs.getInt("orientation", 0)) { "跟随系统" }
@@ -445,12 +994,27 @@ class ReadBookActivity : AppCompatActivity(),
         applyKeepLight(uiPrefs.getInt("keep_light", 0))
     }
 
-    private fun applyKeepLight(level: Int) {
-        if (level == 4) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    /** 重置黑屏倒计时：阅读交互时保持屏幕点亮。 */
+    private fun restartKeepLightTimer() {
+        val level = uiPrefs.getInt("keep_light", 0)
+        keepLightHandler.removeCallbacks(clearKeepLightRunnable)
+        if (level == 0) {
+            runCatching { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            return
         }
+        runCatching { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        if (level in 1..3) {
+            val minutes = when (level) {
+                1 -> 5L
+                2 -> 10L
+                else -> 30L
+            }
+            keepLightHandler.postDelayed(clearKeepLightRunnable, minutes * 60_000L)
+        }
+    }
+
+    private fun applyKeepLight(level: Int) {
+        restartKeepLightTimer()
     }
 
     fun applySystemBars() {
@@ -465,6 +1029,10 @@ class ReadBookActivity : AppCompatActivity(),
         } else {
             controller.show(WindowInsetsCompat.Type.navigationBars())
         }
+        if (::rootView.isInitialized) {
+            val top = if (ReadBookConfig.hideStatusBar) 0 else statusBarInsetTop
+            if (rootView.paddingTop != top) rootView.setPadding(0, top, 0, 0)
+        }
         // 系统栏显隐改变阅读区域大小，重新排版
         readView.post { scheduleApply(80) }
     }
@@ -473,12 +1041,12 @@ class ReadBookActivity : AppCompatActivity(),
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             runCatching {
                 window.attributes = window.attributes.apply {
-                    layoutInDisplayCutoutMode = if (AppConfig.extendCutout) {
+                    // 必须允许延伸进刘海/状态栏区域，否则窗口帧仍被顶下去，状态栏会露出系统黑底；
+                    // 内容是否让出刘海由 root 的顶部 padding 控制（隐藏状态栏时 padding=0）。
+                    layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    } else {
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-                    }
                 }
+                if (::rootView.isInitialized) ViewCompat.requestApplyInsets(rootView)
             }
         }
     }
@@ -510,10 +1078,12 @@ class ReadBookActivity : AppCompatActivity(),
             appendLine("书名：$currentBookTitle")
             appendLine("章节：$currentChapterTitle")
             appendLine("页码：$page/$pageCount")
-            appendLine("字号：${ReadBookConfig.textSize}  ·  字距：${ReadBookConfig.letterSpacing}")
+            appendLine("字号：${ReadBookConfig.textSize}  ·  字距：${String.format(Locale.US, "%.2f", ReadBookConfig.letterSpacing)}")
             appendLine("行距：${ReadBookConfig.lineSpacingExtra / 10f}  ·  段距：${ReadBookConfig.paragraphSpacing / 10f}")
             appendLine("翻页：$anim")
             appendLine("背景：#%06X".format(0xFFFFFF and ReadBookConfig.bgMeanColor))
+            appendLine("简繁：${ZhMode.label(ReaderContentTools.zhMode())}")
+            appendLine("替换规则：${ReaderContentTools.enabledReplaceRuleCount()}/${ReaderContentTools.replaceRuleCount()} 条启用")
             append("字体：$fontName")
         }
         androidx.appcompat.app.AlertDialog.Builder(this)
@@ -526,14 +1096,16 @@ class ReadBookActivity : AppCompatActivity(),
     private fun updateSystemBarStyle(menuOpen: Boolean) {
         val bg = if (menuOpen) 0xFF795548.toInt() else ReadBookConfig.bgMeanColor
         runCatching {
-            window.statusBarColor = bg
+            if (::rootView.isInitialized) rootView.setBackgroundColor(bg)
+            // 窗口延伸到状态栏下方后状态栏区透明，显示 rootView 的阅读背景色
+            window.statusBarColor = Color.TRANSPARENT
             val panelOpen = ui.menuVisible || ui.panel != null
             val navBg = when {
                 menuOpen -> 0xFF795548.toInt()
                 panelOpen -> if (isLightColor(ReadBookConfig.bgMeanColor)) 0xFFF2F2F2.toInt() else 0xFF2A2A2A.toInt()
                 else -> bg
             }
-            window.navigationBarColor = navBg
+            window.navigationBarColor = Color.TRANSPARENT
             val controller = WindowInsetsControllerCompat(window, window.decorView)
             controller.isAppearanceLightStatusBars = !menuOpen && isLightColor(bg)
             controller.isAppearanceLightNavigationBars = isLightColor(navBg)
@@ -547,6 +1119,12 @@ class ReadBookActivity : AppCompatActivity(),
     override fun onDestroy() {
         super.onDestroy()
         runCatching { applyHandler.removeCallbacksAndMessages(null) }
+        runCatching { keepLightHandler.removeCallbacksAndMessages(null) }
+        runCatching { searchJob?.cancel() }
+        runCatching { sourceJob?.cancel() }
+        stopTts()
+        runCatching { tts?.shutdown() }
+        tts = null
         runCatching { readView.autoPager.stop() }
         runCatching { readView.onDestroy() }
         ReadBook.onChapterChange = null
@@ -569,6 +1147,15 @@ class ReadBookActivity : AppCompatActivity(),
         return super.onKeyDown(keyCode, event)
     }
 
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (AppConfig.volumeKeyPage &&
+            (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
     /** 目录面板：列出全部章节，点击跳转。 */
     private fun showChapterList() {
         ui.menuVisible = false
@@ -577,20 +1164,59 @@ class ReadBookActivity : AppCompatActivity(),
 
     // ---- ReadView.CallBack ----
     override val isInitFinish: Boolean get() = true
+
     override fun showActionMenu() {
         ui.panel = null
+        ui.autoPage = readView.autoPager.isRunning
         ui.menuVisible = !ui.menuVisible
     }
-    override fun screenOffTimerStart() {}
+
+    override fun screenOffTimerStart() {
+        restartKeepLightTimer()
+        syncPageState()
+        upBookmarkIndicator()
+    }
+
     override fun showTextActionMenu() {}
-    override fun autoPageStop() {}
-    override fun openChapterList() { showChapterList() }
-    override fun addBookmark() { toast("书签功能暂未开放") }
-    override fun toggleBookmark() { toast("书签功能暂未开放") }
-    override fun changeReplaceRuleState() {}
+    override fun autoPageStop() {
+        ui.autoPage = false
+    }
+
+    override fun openChapterList() {
+        showChapterList()
+    }
+
+    override fun addBookmark() {
+        toggleBookmark()
+    }
+
+    override fun changeReplaceRuleState() {
+        ui.menuVisible = false
+        ui.panel = ReaderPanel.REPLACE
+    }
+
     override fun setReplacePreview(enabled: Boolean) {}
-    override fun openSearchActivity(searchWord: String?) { toast("全文搜索暂未开放") }
+
+    override fun toggleReadAloud() {
+        if (ui.ttsPlaying) {
+            stopTts()
+        } else {
+            ui.menuVisible = false
+            ui.panel = ReaderPanel.TTS
+            startTts()
+        }
+    }
+
+    override fun openSearchActivity(searchWord: String?) {
+        ui.menuVisible = false
+        ui.panel = ReaderPanel.SEARCH
+        if (!searchWord.isNullOrBlank()) {
+            searchBook(searchWord)
+        }
+    }
+
     override fun upSystemUiVisibility() {}
+
     override fun sureNewProgress(progress: BookProgress) {}
 
     // ---- ContentTextView.CallBack ----
@@ -603,6 +1229,7 @@ class ReadBookActivity : AppCompatActivity(),
     override fun upSelectedStart(x: Float, y: Float, top: Float) {
         readView.curPage.selectStartMove(x, y)
     }
+
     override fun upSelectedEnd(x: Float, y: Float) { readView.curPage.selectEndMove(x, y) }
     override fun onImageLongPress(x: Float, y: Float, src: String) {}
     override fun onCancelSelect() { readView.cancelSelect() }
@@ -613,6 +1240,18 @@ class ReadBookActivity : AppCompatActivity(),
     override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) {}
     override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) {}
 
-    /** PageView 书签指示器位置刷新（精简层无需实现）。 */
-    fun upBookmarkIndicator() {}
+    /** PageView 书签指示器刷新。 */
+    fun upBookmarkIndicator() {
+        runCatching {
+            val pageView = readView.curPage
+            val bookUrl = ReadBook.book?.bookUrl ?: return@runCatching
+            val hasBookmark = ReaderContentTools.isBookmarked(bookUrl, absoluteIndex, ReadBook.durPageIndex)
+            val show = AppConfig.pullToToggleBookmark && !readView.isScroll && hasBookmark
+            pageView.showBookmarkIndicator(show)
+        }
+    }
+
+    companion object {
+        private const val TTS_UTTERANCE = "reader_page"
+    }
 }

@@ -830,13 +830,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
                 { context.longToastOnUi(context.getString(R.string.upload_book_success)) },
                 { context.longToastOnUi(context.getString(R.string.sync_book_progress_success)) })
 
-            13 -> {
-                if (BaseReadAloudService.isPlay()) {
-                    ReadAloud.pause(context)
-                } else {
-                    ReadAloud.resume(context)
-                }
-            }
+            13 -> callBack.toggleReadAloud()
         }
     }
 
@@ -1234,6 +1228,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
         fun changeReplaceRuleState()
         fun setReplacePreview(enabled: Boolean)
         fun openSearchActivity(searchWord: String?)
+        fun toggleReadAloud()
         fun upSystemUiVisibility()
         fun sureNewProgress(progress: BookProgress)
     }

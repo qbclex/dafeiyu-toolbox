@@ -1,9 +1,12 @@
 package com.dafeiyu.toolsapp.feature.culture.novel
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -91,6 +94,9 @@ object NovelKit {
 
     // ------------------------------------------------------------------ 搜索
 
+    /** 混进书源列表的非小说类来源（图片/视频/漫画/听书等），搜索结果不作为小说展示。 */
+    private val JUNK_SOURCE = Regex("百度图片|百度视频|百度百科|百度知道|百度贴吧|豆瓣|知乎|微博|漫画|听书|壁纸|图片|视频|音乐|游戏")
+
     private val ADS = Regex(
         "防.?采.?集|请记住本书|首发域名|最新网址|一秒记住|免费阅读|最新章节|本站网址|手机版阅读网址|" +
             "来读读小说|请收藏本站|支持作者|本书由|整理制作|如有侵权|请告知|QQ群|微信群|微信公众号|" +
@@ -115,7 +121,8 @@ object NovelKit {
             SourceRepository.load(context)
                 .filter {
                     // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
-                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank()
+                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() &&
+                        !JUNK_SOURCE.containsMatchIn(it.name)
                 }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
@@ -181,7 +188,8 @@ object NovelKit {
             SourceRepository.load(context)
                 .filter {
                     // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
-                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank()
+                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() &&
+                        !JUNK_SOURCE.containsMatchIn(it.name)
                 }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
@@ -343,6 +351,65 @@ object NovelKit {
         }.getOrElse {
             emptyList()
         }
+    }
+
+    /**
+     * 在命中书所属的单个书源里重新搜一次书名，取回同一本书的完整 Hit（含 extra/kind）。
+     * 历史/书架里保存的条目缺少这些扩展字段时，部分书源的目录规则会拼不出 URL，用它可以补齐。
+     */
+    suspend fun refineHit(hit: Hit, context: Context): Hit? = withContext(Dispatchers.IO) {
+        val src = legadoSource(context, hit) ?: return@withContext null
+        val books = withTimeoutOrNull(15_000L) {
+            runCatching { BookSourceEngine.search(src, hit.title) }.getOrNull()
+        } ?: return@withContext null
+        val key = normalize(hit.title)
+        val b = books.firstOrNull { it.url == hit.url }
+            ?: books.firstOrNull { normalize(it.name) == key }
+            ?: return@withContext null
+        Hit(
+            b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url,
+            sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter,
+        )
+    }
+
+    /**
+     * 限时收集多源搜索的原始命中（每个书源自己的 Hit，不合并）。
+     * 与 search() 不同：不等全部书源结束，超时即返回已到达的结果，用于换源列表/补齐字段。
+     */
+    suspend fun searchHitsTimed(
+        keyword: String,
+        context: Context,
+        timeoutMs: Long = 12_000L,
+    ): List<Hit> = withContext(Dispatchers.IO) {
+        val kw = keyword.trim()
+        if (kw.isEmpty()) return@withContext emptyList()
+        val collected = LinkedHashMap<String, Hit>()
+        val lock = Any()
+        // 搜索放到独立作用域：书源解析是阻塞网络调用，取消也要等 IO 返回；
+        // 放在当前协程里会让换源面板被卡住几十秒，这里到点直接取已到达的结果返回。
+        val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val job = searchScope.launch {
+            runCatching {
+                searchStreaming(
+                    keyword = kw,
+                    context = context,
+                    onBatch = { _, outcomes ->
+                        synchronized(lock) {
+                            outcomes.forEach { o ->
+                                o.hits.forEach { h ->
+                                    collected.putIfAbsent(h.sourceKey + "\u0000" + h.url, h)
+                                }
+                            }
+                        }
+                    },
+                    onDone = { _, _ -> },
+                )
+            }
+        }
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (job.isActive && System.currentTimeMillis() < deadline) delay(80)
+        job.cancel()
+        synchronized(lock) { collected.values.toList() }
     }
 
     // ------------------------------------------------------------------ 正文缓存 / 预取

@@ -28,6 +28,10 @@ object NovelStore {
         val page: Int = 0,
         /** 书源唯一标识（bookSourceUrl），用于书架/历史继续按原源解析。 */
         val sourceKey: String = "",
+        /** 分类标签（book.kind），部分书源目录/正文规则需要它拼 URL。 */
+        val kind: String = "",
+        /** 书源搜索/详情返回的扩展字段，缺少它重新打开书时可能取不到目录。 */
+        val extra: Map<String, String> = emptyMap(),
     )
 
     data class Download(
@@ -73,6 +77,23 @@ object NovelStore {
 
     fun removeHistory(context: Context, url: String) {
         writeSaved(context, KEY_HISTORY, history(context).filterNot { it.url == url })
+    }
+
+    /** 补齐书源扩展字段（kind/extra），避免从历史/书架重进书时目录取不到。 */
+    fun updateMeta(context: Context, url: String, kind: String, extra: Map<String, String>) {
+        if (kind.isBlank() && extra.isEmpty()) return
+        fun patch(list: List<Saved>) = list.map {
+            if (it.url == url) {
+                it.copy(
+                    kind = kind.ifBlank { it.kind },
+                    extra = if (extra.isNotEmpty()) extra else it.extra,
+                )
+            } else it
+        }
+        val hist = history(context)
+        if (hist.any { it.url == url }) writeSaved(context, KEY_HISTORY, patch(hist))
+        val shelf = shelf(context)
+        if (shelf.any { it.url == url }) writeSaved(context, KEY_SHELF, patch(shelf))
     }
 
     fun clearHistory(context: Context) = writeSaved(context, KEY_HISTORY, emptyList())
@@ -235,6 +256,13 @@ object NovelStore {
                     it.optString("c"), it.optInt("i"), it.optString("ct"), it.optLong("at"),
                     it.optInt("p"),
                     it.optString("sk"),
+                    it.optString("k"),
+                    runCatching {
+                        val obj = it.optJSONObject("ex") ?: return@runCatching emptyMap<String, String>()
+                        val map = LinkedHashMap<String, String>()
+                        obj.keys().forEach { k -> map[k] = obj.optString(k) }
+                        map
+                    }.getOrDefault(emptyMap()),
                 )
             }
         }
@@ -243,11 +271,14 @@ object NovelStore {
     private fun writeSaved(context: Context, key: String, list: List<Saved>) {
         val arr = JSONArray()
         list.take(60).forEach { s ->
+            val extraObj = JSONObject()
+            s.extra.forEach { (k, v) -> extraObj.put(k, v) }
             arr.put(
                 JSONObject().put("t", s.title).put("a", s.author).put("s", s.source)
-                    .put("u", s.url)                    .put("c", s.cover).put("i", s.chapterIndex)
+                    .put("u", s.url).put("c", s.cover).put("i", s.chapterIndex)
                     .put("ct", s.chapterTitle).put("at", s.updatedAt).put("p", s.page)
-                    .put("sk", s.sourceKey),
+                    .put("sk", s.sourceKey).put("k", s.kind)
+                    .apply { if (s.extra.isNotEmpty()) put("ex", extraObj) },
             )
         }
         prefs(context).edit().putString(key, arr.toString()).apply()

@@ -122,7 +122,14 @@ fun NovelScreen(onBack: () -> Unit) {
             search = s.search,
             onBack = { stage = NovelStage.Home },
             onRead = { chapters, index -> stage = NovelStage.Read(s.hit, chapters, index, s.search) },
-            onSourceChanged = { next -> stage = NovelStage.Detail(next, s.search) },
+            onSourceChanged = { next ->
+                NovelStore.updateMeta(context, next.url, next.kind, next.extra)
+                stage = NovelStage.Detail(next, s.search)
+            },
+            onHitResolved = { next ->
+                NovelStore.updateMeta(context, next.url, next.kind, next.extra)
+                stage = NovelStage.Detail(next, s.search)
+            },
         )
 
         is NovelStage.Read -> {
@@ -135,6 +142,7 @@ fun NovelScreen(onBack: () -> Unit) {
                         hit = s.hit,
                         chapters = s.chapters,
                         startIndex = s.index,
+                        search = s.search,
                         onProgress = { idx ->
                             NovelStore.markRead(
                                 context,
@@ -148,6 +156,8 @@ fun NovelScreen(onBack: () -> Unit) {
                                     chapterTitle = s.chapters.getOrNull(idx)?.title.orEmpty(),
                                     updatedAt = System.currentTimeMillis(),
                                     sourceKey = s.hit.sourceKey,
+                                    kind = s.hit.kind,
+                                    extra = s.hit.extra,
                                 ),
                             )
                         },
@@ -1099,6 +1109,8 @@ private fun NovelStore.Saved.toHit() = NovelKit.Hit(
     source = source,
     url = url,
     sourceKey = sourceKey,
+    kind = kind,
+    extra = extra,
 )
 
 // ---------------------------------------------------------------------------
@@ -1111,6 +1123,7 @@ private fun NovelDetail(
     onBack: () -> Unit,
     onRead: (List<NovelKit.Chapter>, Int) -> Unit,
     onSourceChanged: (NovelKit.Hit) -> Unit,
+    onHitResolved: (NovelKit.Hit) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1134,7 +1147,22 @@ private fun NovelDetail(
 
     LaunchedEffect(hit.url) {
         loading = true
-        chapters = withContext(Dispatchers.IO) { NovelKit.chapters(hit, context) }
+        var targetHit = hit
+        var list = withContext(Dispatchers.IO) { NovelKit.chapters(targetHit, context) }
+        // 从历史/书架等缺少搜索扩展字段的入口进来时，部分书源取不到目录：
+        // 按书名+作者重新搜一次补齐同一书源的 extra/kind 再取目录。
+        if (list.isEmpty() && targetHit.extra.isEmpty()) {
+            // 只在该书源内部重搜（不扫全量书源），取回同一本书的 extra/kind 后再取目录。
+            val alt = withContext(Dispatchers.IO) {
+                runCatching { NovelKit.refineHit(targetHit, context) }.getOrNull()
+            }
+            if (alt != null) {
+                targetHit = alt
+                list = withContext(Dispatchers.IO) { NovelKit.chapters(targetHit, context) }
+                if (list.isNotEmpty()) onHitResolved(targetHit)
+            }
+        }
+        chapters = list
         loading = false
     }
 
@@ -1328,8 +1356,10 @@ private fun NovelDetail(
                                 context,
                                 NovelStore.Saved(
                                     hit.title, hit.author, hit.source, hit.url, hit.cover,
-                                    saved?.chapterIndex ?: 0, saved?.chapterTitle.orEmpty(),
+                                    saved?.chapterIndex ?: 0,                                     saved?.chapterTitle.orEmpty(),
                                     sourceKey = hit.sourceKey,
+                                    kind = hit.kind,
+                                    extra = hit.extra,
                                 ),
                             )
                             onShelf = true

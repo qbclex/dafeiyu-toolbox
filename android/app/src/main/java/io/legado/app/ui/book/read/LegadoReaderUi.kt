@@ -29,6 +29,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -67,13 +70,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -90,7 +96,17 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** 阅读界面当前打开的面板。 */
-enum class ReaderPanel { STYLE, SETTINGS, CHAPTERS, FONT, PADDING, CLICK_ZONES, CUSTOM_BG }
+enum class ReaderPanel {
+    STYLE, SETTINGS, CHAPTERS, FONT, PADDING, CLICK_ZONES, CUSTOM_BG,
+    MORE, SEARCH, REPLACE, TTS, BOOKMARK, SOURCES,
+}
+
+/** 全文搜索结果项。 */
+data class ReaderSearchHit(
+    val chapterIndex: Int,
+    val chapterTitle: String,
+    val snippet: String,
+)
 
 /** 阅读界面 UI 状态（由 ReadBookActivity 持有，Compose 只读/改这里的状态）。 */
 class ReaderUiState {
@@ -102,6 +118,34 @@ class ReaderUiState {
     var autoPage by mutableStateOf(false)
     var brightness by mutableFloatStateOf(0.6f)
     var autoBrightness by mutableStateOf(false)
+
+    // 页码同步
+    var currentPage by mutableIntStateOf(0)
+    var pageCount by mutableIntStateOf(1)
+    var pageTick by mutableIntStateOf(0)
+
+    // 全文搜索
+    var searchQuery by mutableStateOf("")
+    var searchResults by mutableStateOf<List<ReaderSearchHit>>(emptyList())
+    var searching by mutableStateOf(false)
+    var searchProgress by mutableStateOf("")
+
+    // 换源
+    var sourceOptions by mutableStateOf<List<ReaderBridge.SourceOption>>(emptyList())
+    var sourcesLoading by mutableStateOf(false)
+
+    // 朗读
+    var ttsPlaying by mutableStateOf(false)
+    var ttsSpeaking by mutableStateOf(false)
+    var ttsReady by mutableStateOf(false)
+    var ttsUnavailable by mutableStateOf(false)
+    var ttsRate by mutableFloatStateOf(1f)
+    var ttsAutoNext by mutableStateOf(true)
+
+    // 其它面板刷新
+    var bookmarkTick by mutableIntStateOf(0)
+    var replaceTick by mutableIntStateOf(0)
+    var zhTick by mutableIntStateOf(0)
 }
 
 /** 颜色与背景预设（对齐 legado-E 界面面板的圆形色卡）。 */
@@ -130,6 +174,10 @@ val CLICK_ACTIONS = listOf(
     3 to "下一章",
     4 to "上一章",
     7 to "添加书签",
+    9 to "替换净化",
+    10 to "目录",
+    11 to "全文搜索",
+    13 to "朗读",
     8 to "无操作",
 )
 
@@ -184,6 +232,12 @@ fun ReaderOverlay(activity: ReadBookActivity, ui: ReaderUiState) {
             ReaderPanel.PADDING -> PaddingPanel(activity, ui, sheetBg, sheetText)
             ReaderPanel.CLICK_ZONES -> ClickZonesPanel(activity, ui, sheetBg, sheetText)
             ReaderPanel.CUSTOM_BG -> CustomBgPanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.MORE -> MorePanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.SEARCH -> SearchPanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.REPLACE -> ReplacePanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.TTS -> TtsPanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.BOOKMARK -> BookmarkPanel(activity, ui, sheetBg, sheetText)
+            ReaderPanel.SOURCES -> SourcesPanel(activity, ui, sheetBg, sheetText)
             null -> Unit
         }
     }
@@ -218,11 +272,13 @@ private fun ReaderMenu(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
                 modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
             )
             IconButtonFlat(Icons.Rounded.SwapHoriz, Color.White) {
-                activity.toast("换源请在工具箱搜索结果中切换书源")
+                ui.menuVisible = false
+                ui.panel = ReaderPanel.SOURCES
+                activity.refreshSourceOptions()
             }
             IconButtonFlat(Icons.Rounded.MoreVert, Color.White) {
                 ui.menuVisible = false
-                ui.panel = ReaderPanel.SETTINGS
+                ui.panel = ReaderPanel.MORE
             }
         }
 
@@ -238,11 +294,17 @@ private fun ReaderMenu(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircleFab(Icons.Rounded.Search) { activity.toast("全文搜索暂未开放") }
+                CircleFab(Icons.Rounded.Search) {
+                    ui.menuVisible = false
+                    ui.panel = ReaderPanel.SEARCH
+                }
                 CircleFab(
                     if (ui.autoPage) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
                 ) { activity.toggleAutoPage() }
-                CircleFab(Icons.Rounded.FindReplace) { activity.toast("替换净化暂未开放") }
+                CircleFab(Icons.Rounded.FindReplace) {
+                    ui.menuVisible = false
+                    ui.panel = ReaderPanel.REPLACE
+                }
                 CircleFab(
                     if (ui.isNight) Icons.Rounded.LightMode else Icons.Rounded.DarkMode
                 ) { activity.toggleNightMode() }
@@ -313,11 +375,13 @@ private fun BrightnessBar(activity: ReadBookActivity, ui: ReaderUiState, modifie
 
 @Composable
 private fun BottomMenuBar(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
-    val chapter = ReadBook.curTextChapter
     val chapterIndex = activity.currentChapterIndex
     val chapterCount = activity.chapterCount
-    val pageCount = (chapter?.pageSize ?: 1).coerceAtLeast(1)
-    var page by remember { mutableIntStateOf(ReadBook.durPageIndex.coerceIn(0, pageCount - 1)) }
+    // 读取 pageTick 保证翻页后页码状态同步
+    val pageCount = ui.pageCount.coerceAtLeast(1)
+    val syncedPage = ui.currentPage.coerceIn(0, pageCount - 1)
+    var dragPage by remember { mutableStateOf<Float?>(null) }
+    val pageFloat = dragPage ?: syncedPage.toFloat()
 
     Column(Modifier.fillMaxWidth().background(sheetBg).tap { }.padding(top = 4.dp, bottom = 8.dp)) {
         Row(
@@ -333,12 +397,16 @@ private fun BottomMenuBar(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                 },
             )
             HgSliderRaw(
-                value = page.toFloat(),
+                value = pageFloat,
                 range = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
                 enabled = pageCount > 1,
                 accent = Accent,
-                onValueChange = { page = it.roundToInt() },
-                onValueChangeFinished = { activity.jumpToPage(page) },
+                onValueChange = { dragPage = it.roundToInt().toFloat() },
+                onValueChangeFinished = {
+                    val target = (dragPage ?: syncedPage.toFloat()).roundToInt()
+                    dragPage = null
+                    activity.jumpToPage(target)
+                },
                 modifier = Modifier.weight(1f).padding(horizontal = 10.dp).height(26.dp),
             )
             Text(
@@ -355,8 +423,15 @@ private fun BottomMenuBar(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                 ui.menuVisible = false
                 ui.panel = ReaderPanel.CHAPTERS
             }
-            BottomMenuItem(Icons.Rounded.RecordVoiceOver, "朗读", sheetText, Modifier.weight(1f)) {
-                activity.toast("朗读暂未开放")
+            BottomMenuItem(
+                if (ui.ttsPlaying) Icons.Rounded.Pause else Icons.Rounded.RecordVoiceOver,
+                if (ui.ttsPlaying) "朗读中" else "朗读",
+                sheetText,
+                Modifier.weight(1f),
+            ) {
+                ui.menuVisible = false
+                ui.panel = ReaderPanel.TTS
+                if (!ui.ttsPlaying) activity.startTts()
             }
             BottomMenuItem(Icons.Rounded.TextFields, "界面", sheetText, Modifier.weight(1f)) {
                 ui.menuVisible = false
@@ -394,10 +469,16 @@ private fun StylePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
     var paraProgress by remember { mutableIntStateOf(ReadBookConfig.paragraphSpacing) }
     var pageAnim by remember { mutableIntStateOf(ReadBookConfig.pageAnim) }
     var bgColor by remember { mutableIntStateOf(ReadBookConfig.bgMeanColor) }
+    var styleSel by remember { mutableIntStateOf(ReadBookConfig.styleSelect) }
     var shareLayout by remember { mutableStateOf(ReadBookConfig.shareLayout) }
     var bold by remember { mutableIntStateOf(ReadBookConfig.textBold) }
     var indent by remember { mutableIntStateOf(indentLevel(ReadBookConfig.paragraphIndent)) }
     var tick by remember { mutableIntStateOf(0) }
+    // 读取外部变更（简繁 / 字体 / 背景）后刷新
+    val zhTick = ui.zhTick
+    val fontTick = ui.fontVersion
+    val zhLabel = ReaderContentTools.zhMode().let { ZhMode.label(it) }
+    if (zhTick < 0 || fontTick < 0) tick++
 
     fun changed() {
         tick++
@@ -426,7 +507,9 @@ private fun StylePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
                     changed()
                 }
                 Spacer(Modifier.width(12.dp))
-                StyleChip("简/繁", sheetText) { activity.toast("简繁转换暂未开放") }
+                StyleChip("简/繁·$zhLabel", sheetText) {
+                    activity.cycleZhMode()
+                }
                 Spacer(Modifier.width(12.dp))
                 StyleChip("边距", sheetText) { ui.panel = ReaderPanel.PADDING }
                 Spacer(Modifier.width(12.dp))
@@ -553,8 +636,8 @@ private fun StylePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                READER_COLOR_PRESETS.forEach { preset ->
-                    val selected = bgColor == preset.bg
+                READER_COLOR_PRESETS.forEachIndexed { index, preset ->
+                    val selected = styleSel == index
                     Column(
                         Modifier.width(64.dp).padding(vertical = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -571,9 +654,14 @@ private fun StylePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: C
                                 .tapAndLong(
                                     onTap = {
                                         bgColor = preset.bg
+                                        styleSel = index
+                                        ReadBookConfig.styleSelect = index
                                         activity.applyReaderColors(preset.bg, preset.text, preset.title, preset.night)
                                     },
-                                    onLong = { ui.panel = ReaderPanel.CUSTOM_BG },
+                                    onLong = {
+                                        styleSel = -1
+                                        ui.panel = ReaderPanel.CUSTOM_BG
+                                    },
                                 ),
                         )
                         Spacer(Modifier.height(4.dp))
@@ -831,13 +919,18 @@ private fun VerticalSlider(
 private fun SettingsPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
     val scroll = rememberScrollState()
     val tick = ui.settingsTick
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+
     fun changed() {
         ui.settingsTick++
         activity.scheduleApply()
     }
 
-    @Suppress("UNUSED_EXPRESSION")
-    tick
+    val doubleLabels = listOf("关闭", "开启", "自动", "自动（平板）")
+    val doubleIdx = (AppConfig.doublePageHorizontal.toIntOrNull() ?: 0).coerceIn(0, 3)
+    val punctModes = PunctuationCompressMode.entries
+    val punctCur = punctModes.indexOf(ReadBookConfig.punctuationCompress).coerceAtLeast(0)
 
     BottomSheet(sheetBg, onDismiss = { ui.panel = null }, maxHeight = 640.dp) {
         Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 6.dp)) {
@@ -851,28 +944,26 @@ private fun SettingsPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
             }
             SettingsSwitchRow("隐藏状态栏", ReadBookConfig.hideStatusBar, sheetText) {
                 ReadBookConfig.hideStatusBar = it
+                ui.settingsTick++
                 activity.applySystemBars()
             }
             SettingsSwitchRow("隐藏导航栏", ReadBookConfig.hideNavigationBar, sheetText) {
                 ReadBookConfig.hideNavigationBar = it
+                ui.settingsTick++
                 activity.applySystemBars()
             }
             SettingsSwitchRow("延展到刘海", AppConfig.extendCutout, sheetText) {
                 AppConfig.extendCutout = it
+                ui.settingsTick++
                 activity.applyCutoutMode()
+                activity.scheduleApply(120)
             }
             SettingsSwitchRow("边距适配挖孔", AppConfig.paddingDisplayCutouts, sheetText) {
                 AppConfig.paddingDisplayCutouts = it
                 changed()
             }
-            SettingsValueRow(
-                "双页水平",
-                listOf("关闭", "开启", "自动", "自动（平板）")
-                    .getOrElse(AppConfig.doublePageHorizontal.toIntOrNull() ?: 0) { "关闭" },
-                sheetText,
-            ) {
-                val next = ((AppConfig.doublePageHorizontal.toIntOrNull() ?: 0) + 1) % 4
-                AppConfig.doublePageHorizontal = next.toString()
+            SettingsValueRow("双页水平", doubleLabels[doubleIdx], sheetText) {
+                AppConfig.doublePageHorizontal = ((doubleIdx + 1) % 4).toString()
                 ui.settingsTick++
                 activity.scheduleApply(0)
             }
@@ -900,31 +991,33 @@ private fun SettingsPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                     PunctuationCompressMode.Adjacent to "相邻",
                     PunctuationCompressMode.AdjacentLineEnd to "相邻+行尾",
                     PunctuationCompressMode.All to "全部",
-                ).getOrElse(PunctuationCompressMode.entries.indexOf(ReadBookConfig.punctuationCompress).coerceAtLeast(0)) {
-                    PunctuationCompressMode.None to "关闭"
-                }.second,
+                ).getOrElse(punctCur) { PunctuationCompressMode.None to "关闭" }.second,
                 sheetText,
             ) {
-                val modes = PunctuationCompressMode.entries
-                val idx = (modes.indexOf(ReadBookConfig.punctuationCompress).coerceAtLeast(0) + 1) % modes.size
-                ReadBookConfig.punctuationCompressKey = modes[idx].key
+                val next = (punctCur + 1) % punctModes.size
+                ReadBookConfig.punctuationCompressKey = punctModes[next].key
                 ui.settingsTick++
                 activity.scheduleApply(0)
             }
             SettingsSwitchRow("音量键翻页", AppConfig.volumeKeyPage, sheetText) {
                 AppConfig.volumeKeyPage = it
+                ui.settingsTick++
             }
             SettingsValueRow("点击区域设置", "调整", sheetText) {
                 ui.panel = ReaderPanel.CLICK_ZONES
             }
-            SettingsSwitchRow("长按选择段落", AppConfig.longPressSelectParagraph, sheetText) {
-                AppConfig.longPressSelectParagraph = it
+            SettingsValueRow("长按选择段落", if (AppConfig.longPressSelectParagraph) "已开启" else "关闭", sheetText) {
+                AppConfig.longPressSelectParagraph = !AppConfig.longPressSelectParagraph
+                ui.settingsTick++
             }
             SettingsSwitchRow("下拉切换书签", AppConfig.pullToToggleBookmark, sheetText) {
                 AppConfig.pullToToggleBookmark = it
+                ui.settingsTick++
+                activity.upBookmarkIndicator()
             }
             SettingsSwitchRow("文本可选择", AppConfig.textSelectAble, sheetText) {
                 AppConfig.textSelectAble = it
+                ui.settingsTick++
                 activity.applyTextSelectAble()
             }
             SettingsSwitchRow("显示亮度调节控件", AppConfig.showBrightnessView, sheetText) {
@@ -940,6 +1033,12 @@ private fun SettingsPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                 val cur = speeds.indexOf(ReadBookConfig.autoReadSpeed).coerceAtLeast(0)
                 ReadBookConfig.autoReadSpeed = speeds[(cur + 1) % speeds.size]
                 ui.settingsTick++
+            }
+            SettingsValueRow("替换净化", "${ReaderContentTools.enabledReplaceRuleCount()} 条启用", sheetText) {
+                ui.panel = ReaderPanel.REPLACE
+            }
+            SettingsValueRow("书签管理", "${activity.bookmarks().size} 个书签", sheetText) {
+                ui.panel = ReaderPanel.BOOKMARK
             }
         }
     }
@@ -1052,17 +1151,17 @@ private fun FontPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Co
     val context = LocalContext.current
     val currentPath = ReadBookConfig.textFont
 
-    BottomSheet(sheetBg, onDismiss = { ui.panel = null }, maxHeight = 640.dp) {
+    BottomSheet(sheetBg, onDismiss = { ui.panel = ReaderPanel.STYLE }, maxHeight = 640.dp) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("字体", color = sheetText, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButtonFlat(Icons.Rounded.Close, sheetText) { ui.panel = null }
+                IconButtonFlat(Icons.Rounded.Close, sheetText) { ui.panel = ReaderPanel.STYLE }
             }
             Text(
-                "字体按需从本站下载，下载后即可使用",
+                "共 ${FontManager.FONTS.size} 款字体，按需下载后即可使用",
                 color = sheetText.copy(alpha = 0.55f),
                 fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
@@ -1318,6 +1417,7 @@ private fun CustomBgPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                             .border(if (selected) 3.dp else 1.dp, if (selected) Accent else sheetText.copy(alpha = 0.35f), CircleShape)
                             .tap {
                                 bg = color
+                                ReadBookConfig.styleSelect = -1
                                 activity.applyReaderColors(bg, text, text, !isLightColor(bg))
                             },
                     )
@@ -1335,9 +1435,568 @@ private fun CustomBgPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg
                             .border(if (selected) 3.dp else 1.dp, if (selected) Accent else sheetText.copy(alpha = 0.35f), CircleShape)
                             .tap {
                                 text = color
+                                ReadBookConfig.styleSelect = -1
                                 activity.applyReaderColors(bg, text, text, !isLightColor(bg))
                             },
                     )
+                }
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------- 输入框与通用行
+
+@Composable
+private fun ReaderTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    textColor: Color,
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = true,
+    onSubmit: (() -> Unit)? = null,
+) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(textColor.copy(alpha = 0.08f))
+            .border(1.dp, textColor.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+    ) {
+        if (value.isEmpty()) {
+            Text(placeholder, color = textColor.copy(alpha = 0.4f), fontSize = 14.sp)
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = singleLine,
+            textStyle = TextStyle(color = textColor, fontSize = 14.sp),
+            cursorBrush = SolidColor(Accent),
+            keyboardOptions = KeyboardOptions(imeAction = if (singleLine) ImeAction.Search else ImeAction.Default),
+            keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun SheetHeader(title: String, color: Color, onClose: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        trailing?.invoke()
+        IconButtonFlat(Icons.Rounded.Close, color) { onClose() }
+    }
+}
+
+@Composable
+private fun PillButton(label: String, accent: Color, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (filled) accent else Color.Transparent)
+            .border(1.dp, accent, RoundedCornerShape(18.dp))
+            .tap { onClick() }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (filled) Color.White else accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun MoreRow(title: String, value: String, color: Color, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).tap { onClick() }.padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, color = color, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        if (value.isNotBlank()) {
+            Text(value, color = color.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(4.dp))
+        }
+        Text("›", color = color.copy(alpha = 0.35f), fontSize = 18.sp)
+    }
+}
+
+// ---------------------------------------------------------------- 更多面板
+
+@Composable
+private fun MorePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val bookmarkTick = ui.bookmarkTick
+    val zhTick = ui.zhTick
+    val bookmarkCount = activity.bookmarks().size
+    if (bookmarkTick < 0 || zhTick < 0) Unit
+    val zhLabel = ReaderContentTools.zhMode().let { ZhMode.label(it) }
+    BottomSheet(sheetBg, onDismiss = { ui.panel = null }, maxHeight = 560.dp) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            SheetHeader("更多", sheetText, onClose = { ui.panel = null })
+            MoreRow("全文搜索", "全书查找关键词", sheetText) { ui.panel = ReaderPanel.SEARCH }
+            MoreRow("替换净化", "${ReaderContentTools.enabledReplaceRuleCount()} 条规则启用", sheetText) { ui.panel = ReaderPanel.REPLACE }
+            MoreRow("朗读", if (ui.ttsPlaying) "正在朗读" else "TTS 语音朗读", sheetText) { ui.panel = ReaderPanel.TTS }
+            MoreRow("书签管理", "$bookmarkCount 个书签", sheetText) { ui.panel = ReaderPanel.BOOKMARK }
+            MoreRow("换源", ReadBook.book?.origin.orEmpty().ifBlank { "当前书源" }, sheetText) {
+                ui.panel = ReaderPanel.SOURCES
+                activity.refreshSourceOptions()
+            }
+            MoreRow("简繁转换", zhLabel, sheetText) { activity.cycleZhMode() }
+            MoreRow("添加/移除当前页书签", "", sheetText) { activity.toggleBookmark() }
+            MoreRow("阅读信息", "", sheetText) { activity.showReaderInfo() }
+            MoreRow("设置", "", sheetText) { ui.panel = ReaderPanel.SETTINGS }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 全文搜索面板
+
+@Composable
+private fun SearchPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val query = ui.searchQuery
+    val results = ui.searchResults
+    val searching = ui.searching
+    val progress = ui.searchProgress
+    BottomSheet(sheetBg, onDismiss = {
+        activity.cancelSearch()
+        ui.panel = null
+    }, maxHeight = 680.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+            SheetHeader("全文搜索", sheetText, onClose = {
+                activity.cancelSearch()
+                ui.panel = null
+            })
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ReaderTextField(
+                    value = query,
+                    onValueChange = {
+                        ui.searchQuery = it
+                        if (it.isBlank()) {
+                            activity.cancelSearch()
+                            ui.searchResults = emptyList()
+                            ui.searchProgress = ""
+                        }
+                    },
+                    placeholder = "输入关键词，搜索全书章节",
+                    textColor = sheetText,
+                    modifier = Modifier.weight(1f),
+                    onSubmit = { activity.searchBook(ui.searchQuery) },
+                )
+                Spacer(Modifier.width(8.dp))
+                PillButton("搜索", Accent, filled = true, onClick = {
+                    activity.searchBook(ui.searchQuery)
+                })
+            }
+            if (progress.isNotBlank() || searching) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        progress.ifBlank { "正在搜索…" },
+                        color = sheetText.copy(alpha = 0.65f),
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (searching) {
+                        Text(
+                            "停止",
+                            color = Accent,
+                            fontSize = 12.sp,
+                            modifier = Modifier.tap { activity.cancelSearch() }.padding(4.dp),
+                        )
+                    } else if (query.isNotBlank()) {
+                        Text(
+                            "清空",
+                            color = Accent,
+                            fontSize = 12.sp,
+                            modifier = Modifier.tap { activity.clearSearch() }.padding(4.dp),
+                        )
+                    }
+                }
+            }
+            if (results.isEmpty()) {
+                Text(
+                    when {
+                        query.isBlank() -> "输入关键词后点击搜索，结果按章节列出，点击即可跳转。"
+                        searching -> "正在逐章搜索，请稍候…"
+                        progress.startsWith("已搜完") || progress.startsWith("已停止") -> "没有找到「$query」"
+                        else -> ""
+                    },
+                    color = sheetText.copy(alpha = 0.55f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            } else {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 500.dp)) {
+                    itemsIndexed(results) { _, item ->
+                        Column(
+                            Modifier.fillMaxWidth().tap {
+                                activity.jumpToSearchResult(item)
+                            }.padding(vertical = 10.dp),
+                        ) {
+                            Text(
+                                item.chapterTitle,
+                                color = sheetText,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                item.snippet,
+                                color = sheetText.copy(alpha = 0.65f),
+                                fontSize = 12.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        DividerLine(sheetText)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 替换净化面板
+
+@Composable
+private fun ReplacePanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val replaceTick = ui.replaceTick
+    var pattern by remember { mutableStateOf("") }
+    var replacement by remember { mutableStateOf("") }
+    var useRegex by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val rules = ReaderContentTools.replaceRules()
+    if (replaceTick < 0) Unit
+
+    BottomSheet(sheetBg, onDismiss = { ui.panel = ReaderPanel.STYLE }, maxHeight = 680.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 14.dp)) {
+            SheetHeader("替换净化", sheetText, onClose = { ui.panel = ReaderPanel.STYLE })
+            Text(
+                "规则按顺序作用于正文与标题，保存后立即重新排版。支持普通文本替换与正则表达式。",
+                color = sheetText.copy(alpha = 0.55f),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+            ReaderTextField(
+                value = pattern,
+                onValueChange = { pattern = it; error = null },
+                placeholder = if (useRegex) "查找（正则表达式）" else "查找内容",
+                textColor = sheetText,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            ReaderTextField(
+                value = replacement,
+                onValueChange = { replacement = it; error = null },
+                placeholder = "替换为（留空表示删除）",
+                textColor = sheetText,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (error != null) {
+                Text(error!!, color = Accent, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LegadoSwitch(useRegex, accent = Accent, offColor = sheetText.copy(alpha = 0.3f)) { useRegex = it; error = null }
+                Spacer(Modifier.width(8.dp))
+                Text("正则表达式", color = sheetText.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                PillButton("添加规则", Accent, filled = true, onClick = {
+                    val err = ReaderContentTools.addReplaceRule(pattern, replacement, useRegex)
+                    if (err != null) {
+                        error = err
+                    } else {
+                        pattern = ""
+                        replacement = ""
+                        useRegex = false
+                        error = null
+                        activity.applyContentFilterChanged()
+                    }
+                })
+            }
+            DividerLine(sheetText)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "已有规则（${rules.size}）",
+                    color = sheetText.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                if (rules.isNotEmpty()) {
+                    Text(
+                        "全部删除",
+                        color = Accent,
+                        fontSize = 12.sp,
+                        modifier = Modifier.tap {
+                            ReaderContentTools.clearReplaceRules()
+                            activity.applyContentFilterChanged()
+                        }.padding(6.dp),
+                    )
+                }
+            }
+            if (rules.isEmpty()) {
+                Text(
+                    "还没有规则。添加后会自动净化章节正文，可在设置里随时开启或关闭。",
+                    color = sheetText.copy(alpha = 0.5f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+            } else {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
+                    itemsIndexed(rules) { _, rule ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    (if (rule.isRegex) "正则  " else "") + rule.pattern,
+                                    color = if (rule.enabled) sheetText else sheetText.copy(alpha = 0.45f),
+                                    fontSize = 14.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    "→ " + rule.replacement.ifBlank { "（删除）" },
+                                    color = sheetText.copy(alpha = 0.55f),
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            LegadoSwitch(rule.enabled, accent = Accent, offColor = sheetText.copy(alpha = 0.3f)) { enabled ->
+                                ReaderContentTools.setReplaceRuleEnabled(rule.id, enabled)
+                                activity.applyContentFilterChanged()
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "删除",
+                                color = Accent,
+                                fontSize = 12.sp,
+                                modifier = Modifier.tap {
+                                    ReaderContentTools.deleteReplaceRule(rule.id)
+                                    activity.applyContentFilterChanged()
+                                }.padding(6.dp),
+                            )
+                        }
+                        DividerLine(sheetText)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 朗读面板
+
+@Composable
+private fun TtsPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val playing = ui.ttsPlaying
+    val speaking = ui.ttsSpeaking
+    val rateLabel = activity.ttsRateLabel()
+    BottomSheet(sheetBg, onDismiss = { ui.panel = null }, maxHeight = 420.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+            SheetHeader("朗读", sheetText, onClose = { ui.panel = null })
+            Text(
+                when {
+                    playing && speaking -> "正在朗读当前页"
+                    playing -> "准备朗读 / 翻页中…"
+                    ui.ttsUnavailable -> "未检测到可用的系统语音引擎，无法朗读"
+                    else -> "点击播放，从当前页开始朗读"
+                },
+                color = sheetText.copy(alpha = 0.78f),
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                activity.currentChapterTitle.ifBlank { "当前页" },
+                color = sheetText.copy(alpha = 0.5f),
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PillButton(if (playing) "暂停" else "播放", Accent, filled = true, onClick = {
+                    activity.ttsToggle()
+                })
+                Spacer(Modifier.width(10.dp))
+                PillButton("停止", Accent, filled = false, onClick = {
+                    activity.stopTts()
+                })
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(sheetText.copy(alpha = 0.1f))
+                        .tap { activity.cycleTtsRate() }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                ) {
+                    Text("语速 $rateLabel", color = sheetText, fontSize = 13.sp)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("读完自动翻页", color = sheetText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                LegadoSwitch(ui.ttsAutoNext, accent = Accent, offColor = sheetText.copy(alpha = 0.3f)) {
+                    activity.ttsToggleAutoNext()
+                }
+            }
+            if (ui.ttsUnavailable || (playing && !ui.ttsReady)) {
+                Text(
+                    if (ui.ttsUnavailable) {
+                        "请在系统设置中安装并启用「语音合成（TTS）」引擎后重试。"
+                    } else {
+                        "正在初始化系统语音引擎…"
+                    },
+                    color = sheetText.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 书签管理面板
+
+@Composable
+private fun BookmarkPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val tick = ui.bookmarkTick
+    if (tick < 0) Unit
+    val list = activity.bookmarks()
+    BottomSheet(sheetBg, onDismiss = { ui.panel = ReaderPanel.SETTINGS }, maxHeight = 620.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 14.dp)) {
+            SheetHeader("书签", sheetText, onClose = { ui.panel = ReaderPanel.SETTINGS })
+            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PillButton("添加当前页书签", Accent, filled = true, onClick = { activity.toggleBookmark() })
+                Spacer(Modifier.weight(1f))
+                Text("共 ${list.size} 个", color = sheetText.copy(alpha = 0.55f), fontSize = 12.sp)
+            }
+            if (list.isEmpty()) {
+                Text(
+                    "还没有书签。阅读时下拉页面、在点击区域中把某区域设为「添加书签」，或点上方按钮即可添加。",
+                    color = sheetText.copy(alpha = 0.55f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 14.dp),
+                )
+            } else {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
+                    itemsIndexed(list) { _, bm ->
+                        Row(
+                            Modifier.fillMaxWidth().tap { activity.jumpToBookmark(bm) }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    bm.chapterTitle.ifBlank { "第${bm.chapterIndex + 1}章" },
+                                    color = sheetText,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    "第 ${bm.pageIndex + 1} 页" + if (bm.preview.isNotBlank()) " · ${bm.preview.take(28)}" else "",
+                                    color = sheetText.copy(alpha = 0.55f),
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text(
+                                "删除",
+                                color = Accent,
+                                fontSize = 12.sp,
+                                modifier = Modifier.tap { activity.removeBookmark(bm) }.padding(6.dp),
+                            )
+                        }
+                        DividerLine(sheetText)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 换源面板
+
+@Composable
+private fun SourcesPanel(activity: ReadBookActivity, ui: ReaderUiState, sheetBg: Color, sheetText: Color) {
+    val loading = ui.sourcesLoading
+    val options = ui.sourceOptions
+    val currentSource = ReadBook.book?.origin.orEmpty().ifBlank { "当前书源" }
+    BottomSheet(sheetBg, onDismiss = { ui.panel = null }, maxHeight = 580.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 14.dp)) {
+            SheetHeader("换源", sheetText, onClose = { ui.panel = null }, trailing = {
+                if (!loading) {
+                    Text(
+                        "重新搜索",
+                        color = Accent,
+                        fontSize = 12.sp,
+                        modifier = Modifier.tap { activity.refreshSourceOptions() }.padding(6.dp),
+                    )
+                }
+            })
+            Text(
+                "当前书源：$currentSource",
+                color = sheetText.copy(alpha = 0.65f),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+            when {
+                loading -> Text(
+                    "正在查找同一本书的其他书源…",
+                    color = sheetText.copy(alpha = 0.6f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+                options.isEmpty() -> Text(
+                    "没有找到其他可用书源。可以点右上角「重新搜索」再试一次。",
+                    color = sheetText.copy(alpha = 0.6f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+                else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
+                    itemsIndexed(options) { _, opt ->
+                        Column(
+                            Modifier.fillMaxWidth().tap { activity.switchSource(opt) }.padding(vertical = 10.dp),
+                        ) {
+                            Text(
+                                opt.name.ifBlank { "未命名书源" },
+                                color = sheetText,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (opt.note.isNotBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    opt.note,
+                                    color = sheetText.copy(alpha = 0.55f),
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        DividerLine(sheetText)
+                    }
                 }
             }
         }
