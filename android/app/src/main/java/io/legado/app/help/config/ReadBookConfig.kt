@@ -75,6 +75,8 @@ object ReadBookConfig {
     var footerPaddingBottom: Int by sp.intPref("footerPaddingBottom", 8)
     var showHeaderLine: Boolean by sp.boolPref("showHeaderLine", false)
     var showFooterLine: Boolean by sp.boolPref("showFooterLine", true)
+    var shareLayout: Boolean by sp.boolPref("shareLayout", false)
+    var styleSelect: Int by sp.intPref("styleSelect", 0)
 
     private var cachedBg: ColorDrawable? = null
 
