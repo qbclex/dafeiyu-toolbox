@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,8 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -32,12 +35,18 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
@@ -63,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -88,6 +98,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 小说阅读 —— 对齐鱼儿工具箱 v101：
@@ -205,7 +218,68 @@ private sealed interface NovelStage {
 // 首页
 // ---------------------------------------------------------------------------
 
-private val TABS = listOf("推荐", "书架", "阅读历史", "下载")
+// ---------------------------------------------------------------------------
+// 首页
+// ---------------------------------------------------------------------------
+
+private data class HomeTabSpec(val label: String, val icon: ImageVector)
+
+private val HOME_TABS = listOf(
+    HomeTabSpec("推荐", Icons.Rounded.Explore),
+    HomeTabSpec("书架", Icons.Rounded.Bookmark),
+    HomeTabSpec("历史", Icons.Rounded.History),
+    HomeTabSpec("下载", Icons.Rounded.Download),
+)
+
+/** 无封面书/精选卡的渐变底，按书名哈希稳定取一组，深浅主题下都能衬白字。 */
+private val COVER_GRADIENTS = listOf(
+    listOf(Color(0xFF4D6BFE), Color(0xFF7C4DFF)),
+    listOf(Color(0xFF00897B), Color(0xFF1F6F8B)),
+    listOf(Color(0xFFE65100), Color(0xFFD84315)),
+    listOf(Color(0xFF6A1B9A), Color(0xFF3F51B5)),
+    listOf(Color(0xFF2E7D32), Color(0xFF00695C)),
+    listOf(Color(0xFF283593), Color(0xFF1565C0)),
+    listOf(Color(0xFFAD1457), Color(0xFF6A1B9A)),
+    listOf(Color(0xFF455A64), Color(0xFF546E7A)),
+)
+
+private fun gradientFor(key: String): List<Color> =
+    COVER_GRADIENTS[(key.hashCode() and 0x7fffffff) % COVER_GRADIENTS.size]
+
+private fun relativeTime(at: Long): String {
+    if (at <= 0L) return ""
+    val diff = System.currentTimeMillis() - at
+    return when {
+        diff < 60_000L -> "刚刚"
+        diff < 3_600_000L -> "${diff / 60_000L} 分钟前"
+        diff < 86_400_000L -> "${diff / 3_600_000L} 小时前"
+        diff < 7 * 86_400_000L -> "${diff / 86_400_000L} 天前"
+        else -> SimpleDateFormat("MM-dd", Locale.CHINA).format(Date(at))
+    }
+}
+
+private suspend fun fetchRankList(gender: String, category: String): List<NovelHotListKit.Book> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            NewsNet.get(
+                NovelHotListKit.url(gender, category, NovelHotListKit.RANKS.first().second),
+                readTimeoutMs = 15_000,
+            ).getOrNull()?.let(NovelHotListKit::parse).orEmpty()
+        }.getOrDefault(emptyList())
+    }
+
+/** 女频的「全部」接口会退回默认男频榜，这里直接用女频分类，保证切换后书目真的变化。 */
+private val HOME_MALE_CATES = NovelHotListKit.MALE_CATEGORIES
+private val HOME_FEMALE_CATES = NovelHotListKit.FEMALE_CATEGORIES.filter { it != NovelHotListKit.ALL }
+
+private fun formatHeat(raw: String): String {
+    val n = raw.toLongOrNull() ?: return ""
+    return when {
+        n >= 10_000L -> "热度 ${String.format(Locale.CHINA, "%.1f", n / 10_000f)}万"
+        n > 0L -> "热度 $n"
+        else -> ""
+    }
+}
 
 @Composable
 private fun NovelHome(
@@ -220,351 +294,1043 @@ private fun NovelHome(
     var downloads by remember { mutableStateOf(NovelStore.downloads(context)) }
     var rank by remember { mutableStateOf(NovelStore.rank(context)) }
     var showSourceManager by remember { mutableStateOf(false) }
+    var confirmClearHistory by remember { mutableStateOf(false) }
+    var rankGender by remember { mutableStateOf(NovelHotListKit.GENDER_MALE) }
+    var rankCate by remember { mutableStateOf(NovelHotListKit.ALL) }
+    var rankTick by remember { mutableIntStateOf(0) }
+    var rankLoading by remember { mutableStateOf(false) }
+    var rankFailed by remember { mutableStateOf(false) }
+    var rankKey by remember {
+        mutableStateOf(NovelHotListKit.GENDER_MALE + "|" + NovelHotListKit.ALL)
+    }
+    val sourceCount = remember { SourceRepository.sourceCount(context) }
+    val freshAfter = remember { 30 * 60_000L }
 
-    // 首页排行榜：先用本地缓存立刻显示，30 分钟过期后后台刷新
-    LaunchedEffect(Unit) {
-        if (rank.isEmpty() || System.currentTimeMillis() - NovelStore.rankSavedAt(context) > 30 * 60_000L) {
-            val fresh = withContext(Dispatchers.IO) {
-                runCatching {
-                    NewsNet.get(
-                        NovelHotListKit.url(
-                            NovelHotListKit.GENDER_MALE,
-                            NovelHotListKit.ALL,
-                            NovelHotListKit.RANKS.first().second,
-                        ),
-                        readTimeoutMs = 15_000,
-                    ).getOrNull()?.let(NovelHotListKit::parse).orEmpty()
-                }.getOrDefault(emptyList())
-            }
-            if (fresh.isNotEmpty()) {
-                NovelStore.saveRank(context, fresh)
-                rank = fresh
-            }
+    // 热榜：默认缓存秒开，30 分钟过期后台刷新；切换男/女频或分类时重新拉取。
+    LaunchedEffect(rankGender, rankCate, rankTick) {
+        val key = "$rankGender|$rankCate"
+        val isDefault =
+            rankGender == NovelHotListKit.GENDER_MALE && rankCate == NovelHotListKit.ALL
+        rankFailed = false
+        if (key == rankKey && rank.isNotEmpty()) {
+            val fresh = System.currentTimeMillis() - NovelStore.rankSavedAt(context) <= freshAfter
+            if (fresh || !isDefault) return@LaunchedEffect
         }
+        if (key != rankKey) {
+            rank = emptyList()
+            rankKey = key
+        }
+        rankLoading = true
+        val fresh = fetchRankList(rankGender, rankCate)
+        if (fresh.isNotEmpty()) {
+            rank = fresh
+            if (isDefault) NovelStore.saveRank(context, fresh)
+        } else if (rank.isEmpty()) {
+            rankFailed = true
+        }
+        rankLoading = false
+    }
+
+    fun refreshLists() {
+        shelf = NovelStore.shelf(context)
+        history = NovelStore.history(context)
+        downloads = NovelStore.downloads(context)
     }
 
     SettingsPage("小说", "多源搜索 · 热门推荐 · 在线阅读", onBack) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-            shape = RoundedCornerShape(999.dp),
-            modifier = Modifier.fillMaxWidth().clickable { onSearch("") },
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        // 搜索 + 书源入口
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier.weight(1f).clickable { onSearch("") },
             ) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    NovelKit.SEARCH_HINT,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        NovelKit.SEARCH_HINT,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier.clickable {
+                    showSourceManager = true
+                    Feedback.tap(context)
+                },
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 11.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.Tune,
+                        contentDescription = null,
+                        tint = FishColors.Blue,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text("书源", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "$sourceCount",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-
-        Spacer(Modifier.height(8.dp))
-        Surface(
-            color = FishColors.Blue.copy(alpha = 0.10f),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.clickable {
-                showSourceManager = true
-                Feedback.tap(context)
-            },
-        ) {
-            Text(
-                "书源管理 · 已内嵌 ${SourceRepository.sourceCount(context)} 个（点此更新/开关）",
-                fontSize = 11.sp,
-                color = FishColors.Blue,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
 
         if (showSourceManager) SourceManagerSheet(onDismiss = { showSourceManager = false })
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TABS.forEachIndexed { index, label ->
+        Spacer(Modifier.height(12.dp))
+
+        // 分段式页签
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(4.dp)) {
+                HOME_TABS.forEachIndexed { index, spec ->
                     val on = tab == index
-                    Surface(
-                        color = if (on) FishColors.Blue else MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        shape = RoundedCornerShape(999.dp),
-                        modifier = Modifier.clickable {
-                            tab = index
-                            shelf = NovelStore.shelf(context)
-                            history = NovelStore.history(context)
-                            downloads = NovelStore.downloads(context)
-                            Feedback.tap(context)
-                        },
+                    val count = when (index) {
+                        1 -> shelf.size
+                        2 -> history.size
+                        3 -> downloads.size
+                        else -> 0
+                    }
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (on) FishColors.Blue else Color.Transparent)
+                            .clickable {
+                                tab = index
+                                refreshLists()
+                                if (index == 0 && rank.isEmpty() && !rankLoading) rankTick++
+                                Feedback.tap(context)
+                            }
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Icon(
+                            spec.icon,
+                            contentDescription = null,
+                            tint = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
                         Text(
-                            label,
+                            spec.label,
                             fontSize = 12.sp,
                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
                         )
+                        if (count > 0) {
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                "$count",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (on) Color.White.copy(alpha = 0.8f) else FishColors.Blue,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        when (tab) {
+            0 -> {
+                val cont = history.firstOrNull()
+                if (cont != null) {
+                    ContinueReadingCard(cont) { onOpen(cont.toHit()) }
+                    Spacer(Modifier.height(18.dp))
+                }
+
+                SectionHeader("热门推荐", "编辑精选 · ${NovelKit.HOT.size} 本")
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    NovelKit.HOT.forEach { book -> HotBookCard(book) { onSearch(book.title) } }
+                }
+
+                Spacer(Modifier.height(20.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    SectionHeader("实时热榜", "按分类 · 小说热榜", modifier = Modifier.weight(1f))
+                    GenderSwitch(rankGender) { g ->
+                        if (g != rankGender) {
+                            rankGender = g
+                            val cates = if (g == NovelHotListKit.GENDER_FEMALE) HOME_FEMALE_CATES else HOME_MALE_CATES
+                            if (rankCate !in cates) rankCate = cates.first()
+                            Feedback.tap(context)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                val cates = if (rankGender == NovelHotListKit.GENDER_FEMALE) HOME_FEMALE_CATES else HOME_MALE_CATES
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    cates.forEach { cate ->
+                        val on = rankCate == cate
+                        Surface(
+                            color = if (on) FishColors.Blue.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.clickable {
+                                if (rankCate != cate) {
+                                    rankCate = cate
+                                    Feedback.tap(context)
+                                }
+                            },
+                        ) {
+                            Text(
+                                cate,
+                                fontSize = 12.sp,
+                                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (on) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+
+                when {
+                    rankLoading && rank.isEmpty() -> RankLoadingCard()
+                    rankFailed && rank.isEmpty() -> EmptyState(
+                        icon = Icons.Rounded.LocalFireDepartment,
+                        title = "热榜加载失败",
+                        hint = "网络连接失败或榜单暂时不可用，稍后重试",
+                        action = "重试",
+                        onAction = { rankTick++ },
+                    )
+                    rank.isEmpty() -> EmptyState(
+                        icon = Icons.Rounded.LocalFireDepartment,
+                        title = "榜单暂时没有数据",
+                        hint = "换个性别或榜单试试",
+                        action = "重试",
+                        onAction = { rankTick++ },
+                    )
+                    else -> {
+                        val top = rank.first()
+                        RankHeroCard(top) { onSearch(top.title) }
+                        val rest = rank.drop(1).take(9)
+                        if (rest.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface,
+                                shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(Modifier.padding(vertical = 4.dp)) {
+                                    rest.forEachIndexed { i, book ->
+                                        RankRow(index = i + 2, book = book) { onSearch(book.title) }
+                                        if (i != rest.lastIndex) RankDivider()
+                                    }
+                                }
+                            }
+                        }
+                        if (rankLoading) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                "正在刷新榜单…",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 4.dp),
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            when (tab) {
-                0 -> {
-                    if (rank.isNotEmpty()) {
-                        SettingsGroupTitle("首页排行榜 · 小说热榜热搜榜")
-                        rank.take(10).forEachIndexed { idx, b ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
-                                    .clickable { onSearch(b.title) },
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        "${idx + 1}",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = FishColors.Blue,
-                                        modifier = Modifier.width(24.dp),
-                                    )
-                                    Box(
-                                        Modifier
-                                            .size(42.dp)
-                                            .clip(RoundedCornerShape(9.dp))
-                                            .background(FishColors.Blue.copy(alpha = 0.12f)),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        if (b.icon.isNotBlank()) {
-                                            RemoteThumb(b.icon, Modifier.size(42.dp))
-                                        } else {
-                                            Icon(
-                                                Icons.Rounded.MenuBook,
-                                                contentDescription = null,
-                                                tint = FishColors.Blue,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            b.title,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            listOfNotNull(
-                                                b.author.ifBlank { null },
-                                                b.hotLabel.ifBlank { b.score.ifBlank { null } },
-                                            ).joinToString(" · "),
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    Icon(
-                                        Icons.Rounded.Search,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
+            1 -> {
+                if (shelf.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.Rounded.Bookmark,
+                        title = "书架还是空的",
+                        hint = "搜索想看的书，在详情页点「加入书架」",
+                        action = "去搜索",
+                        onAction = { onSearch("") },
+                    )
+                } else {
+                    val rows = shelf.chunked(3)
                     Text(
-                        "热门推荐 ${NovelKit.HOT.size} 本 · 点击书名即可搜索并阅读",
+                        "共 ${shelf.size} 本 · 长按封面可移出书架",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 6.dp),
+                        modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
                     )
-                    NovelKit.HOT.forEach { book ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 8.dp)
-                                .clickable { onSearch(book.title) },
+                    rows.forEachIndexed { rowIdx, rowItems ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Row(
-                                Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(FishColors.Blue.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.MenuBook,
-                                        contentDescription = null,
-                                        tint = FishColors.Blue,
-                                        modifier = Modifier.size(17.dp),
-                                    )
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(book.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                                    Text(
-                                        "${book.author} · ${book.genre} · 点击搜索",
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Icon(
-                                    Icons.Rounded.Search,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp),
+                            rowItems.forEach { saved ->
+                                ShelfCoverItem(
+                                    saved = saved,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { onOpen(saved.toHit()) },
+                                    onLongClick = {
+                                        NovelStore.removeShelf(context, saved.url)
+                                        refreshLists()
+                                        Feedback.done(context)
+                                    },
                                 )
                             }
+                            repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                         }
+                        if (rowIdx != rows.lastIndex) Spacer(Modifier.height(16.dp))
                     }
                 }
+            }
 
-                1 -> {
-                    if (shelf.isEmpty()) {
-                        EmptyLine("书架还是空的，点搜索找书")
-                    } else {
+            2 -> {
+                if (history.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.Rounded.History,
+                        title = "还没有阅读记录",
+                        hint = "开始阅读后，这里会自动记录读到哪一章",
+                        action = "去搜索",
+                        onAction = { onSearch("") },
+                    )
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
-                            "共 ${shelf.size} 本 · 长按可移出书架",
+                            "共 ${history.size} 条 · 长按可删除单条",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                            modifier = Modifier.weight(1f),
                         )
-                        shelf.forEach { saved ->
-                            ShelfRow(
-                                saved = saved,
-                                badge = "读到 " + saved.chapterTitle.ifBlank { "第 ${saved.chapterIndex + 1} 章" },
-                                onClick = { onOpen(saved.toHit()) },
-                                onLongClick = {
-                                    NovelStore.removeShelf(context, saved.url)
-                                    shelf = NovelStore.shelf(context)
-                                    Feedback.done(context)
-                                },
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
-                }
-
-                2 -> {
-                    if (history.isEmpty()) {
-                        EmptyLine("还没有阅读记录")
-                    } else {
-                        Row(
-                            Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.clickable { confirmClearHistory = true },
                         ) {
-                            Text(
-                                "共 ${history.size} 条记录 · 长按可删除",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
                             Text(
                                 "清空",
                                 fontSize = 11.sp,
-                                color = FishColors.Blue,
-                                modifier = Modifier.clickable {
-                                    NovelStore.clearHistory(context)
-                                    history = NovelStore.history(context)
-                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                             )
-                        }
-                        history.forEach { saved ->
-                            ShelfRow(
-                                saved = saved,
-                                badge = saved.chapterTitle.ifBlank { "第 ${saved.chapterIndex + 1} 章" },
-                                onClick = { onOpen(saved.toHit()) },
-                                onLongClick = {
-                                    NovelStore.removeHistory(context, saved.url)
-                                    history = NovelStore.history(context)
-                                    Feedback.done(context)
-                                },
-                            )
-                            Spacer(Modifier.height(8.dp))
                         }
                     }
-                }
-
-                else -> {
-                    if (downloads.isEmpty()) {
-                        EmptyLine("还没有下载过的小说")
-                    } else {
-                        Text(
-                            "共 ${downloads.size} 本下载 · 文件在应用目录 novel/ 下",
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                    history.forEach { saved ->
+                        HistoryCard(
+                            saved = saved,
+                            onClick = { onOpen(saved.toHit()) },
+                            onLongClick = {
+                                NovelStore.removeHistory(context, saved.url)
+                                refreshLists()
+                                Feedback.done(context)
+                            },
                         )
-                        downloads.forEach { d ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
-                                    .combinedClickable(
-                                        onClick = {
-                                            val f = File(d.path)
-                                            Toast.makeText(
-                                                context,
-                                                if (f.isFile) "已下载：${f.name}" else "文件已不在了",
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        },
-                                        onLongClick = {
-                                            NovelStore.removeDownload(context, d.url)
-                                            downloads = NovelStore.downloads(context)
-                                            Feedback.done(context)
-                                        },
-                                    ),
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
+
+            else -> {
+                if (downloads.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.Rounded.Download,
+                        title = "还没有离线下载",
+                        hint = "在书籍详情页点「下载全本」即可离线缓存",
+                        action = "去搜索",
+                        onAction = { onSearch("") },
+                    )
+                } else {
+                    Text(
+                        "共 ${downloads.size} 本 · 文件保存在应用目录 novel/ 下",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
+                    )
+                    downloads.forEach { d ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .combinedClickable(
+                                    onClick = {
+                                        val f = File(d.path)
+                                        Toast.makeText(
+                                            context,
+                                            if (f.isFile) "已下载：${f.name}" else "文件已不在了",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    },
+                                    onLongClick = {
+                                        NovelStore.removeDownload(context, d.url)
+                                        refreshLists()
+                                        Feedback.done(context)
+                                    },
+                                ),
+                        ) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(FishColors.Green.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         Icons.Rounded.Download,
                                         contentDescription = null,
                                         tint = FishColors.Green,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(d.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                                        Text(
-                                            "${d.done}/${d.total} 章 · ${d.path.substringAfterLast('/')}",
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        d.title,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    val frac = if (d.total > 0) {
+                                        (d.done.toFloat() / d.total).coerceIn(0f, 1f)
+                                    } else 0f
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(4.dp)
+                                            .clip(RoundedCornerShape(99.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    ) {
+                                        if (frac > 0f) {
+                                            Box(
+                                                Modifier
+                                                    .fillMaxWidth(frac.coerceAtLeast(0.03f))
+                                                    .height(4.dp)
+                                                    .clip(RoundedCornerShape(99.dp))
+                                                    .background(FishColors.Green),
+                                            )
+                                        }
                                     }
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        "已下载 ${d.done}/${d.total} 章 · ${d.path.substringAfterLast('/')}",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (confirmClearHistory) {
+        AlertDialog(
+            onDismissRequest = { confirmClearHistory = false },
+            title = { Text("清空阅读历史？") },
+            text = { Text("将删除全部 ${history.size} 条阅读记录，书架里的书不会受影响。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    NovelStore.clearHistory(context)
+                    history = NovelStore.history(context)
+                    confirmClearHistory = false
+                    Feedback.done(context)
+                }) { Text("清空", color = FishColors.Red) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClearHistory = false }) { Text("取消") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, subtitle: String = "", modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(14.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(FishColors.Blue),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        if (subtitle.isNotBlank()) {
+            Spacer(Modifier.width(7.dp))
+            Text(
+                subtitle,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** 书封面：有图用远程图，无图用书名哈希渐变 + 首字，避免列表里一片灰块。 */
+@Composable
+private fun BookCover(
+    cover: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    corner: Dp = 12.dp,
+) {
+    Box(
+        modifier.clip(RoundedCornerShape(corner)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (cover.isNotBlank()) {
+            RemoteThumb(cover, Modifier.fillMaxSize())
+        } else {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.linearGradient(gradientFor(title))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    title.trim().take(1).ifBlank { "书" },
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White.copy(alpha = 0.92f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueReadingCard(saved: NovelStore.Saved, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(FishColors.Blue, FishColors.DeepBlue)))
+            .clickable(onClick = onClick),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(52.dp, 70.dp).clip(RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (saved.cover.isNotBlank()) {
+                    RemoteThumb(saved.cover, Modifier.fillMaxSize())
+                } else {
+                    Box(
+                        Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Rounded.MenuBook,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "继续阅读",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.sp,
+                    color = Color.White.copy(alpha = 0.78f),
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    saved.title,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${saved.author.ifBlank { "佚名" }} · " +
+                        saved.chapterTitle.ifBlank { "第 ${saved.chapterIndex + 1} 章" },
+                    fontSize = 11.sp,
+                    color = Color.White.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.20f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.PlayArrow,
+                    contentDescription = "继续阅读",
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HotBookCard(book: NovelKit.HotBook, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .width(112.dp)
+            .height(154.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.linearGradient(gradientFor(book.title + book.author)))
+            .clickable(onClick = onClick),
+    ) {
+        Text(
+            book.title.take(1),
+            fontSize = 76.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White.copy(alpha = 0.16f),
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 10.dp, y = 12.dp),
+        )
+        Column(Modifier.fillMaxSize().padding(10.dp)) {
+            Surface(
+                color = Color.White.copy(alpha = 0.22f),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(999.dp),
+            ) {
+                Text(
+                    book.genre,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                book.title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 18.sp,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                book.author,
+                fontSize = 10.sp,
+                color = Color.White.copy(alpha = 0.82f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GenderSwitch(value: String, onChange: (String) -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(999.dp),
+    ) {
+        Row(Modifier.padding(3.dp)) {
+            listOf(NovelHotListKit.GENDER_MALE, NovelHotListKit.GENDER_FEMALE).forEach { g ->
+                val on = value == g
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (on) FishColors.Blue else Color.Transparent)
+                        .clickable { if (!on) onChange(g) }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    Text(
+                        g,
+                        fontSize = 11.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun rankDescription(book: NovelHotListKit.Book): String =
+    book.description.replace(Regex("\\s+"), " ").trim().take(80)
+
+@Composable
+private fun RankHeroCard(book: NovelHotListKit.Book, onClick: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    ) {
+        Row(Modifier.padding(14.dp)) {
+            Box(Modifier.size(88.dp, 120.dp)) {
+                BookCover(book.icon, book.title, Modifier.fillMaxSize(), corner = 14.dp)
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(7.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(FishColors.Blue)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    Text("TOP 1", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    book.title,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 24.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        listOf(book.author, book.status).filter { it.isNotBlank() }.joinToString(" · "),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (book.score.toFloatOrNull()?.let { it > 0f } == true) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "★ ${book.score}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = FishColors.Orange,
+                        )
+                    }
+                }
+                val desc = rankDescription(book)
+                if (desc.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        desc,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    color = FishColors.Blue,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(999.dp),
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("搜索阅读", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RankRow(index: Int, book: NovelHotListKit.Book, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "$index",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (index <= 3) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.width(24.dp),
+        )
+        BookCover(book.icon, book.title, Modifier.size(42.dp, 56.dp), corner = 9.dp)
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                book.title,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                listOf(book.author, book.status).filter { it.isNotBlank() }.joinToString(" · "),
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        val right = when {
+            book.score.toFloatOrNull()?.let { it > 0f } == true -> "★ ${book.score}"
+            book.hotLabel.isNotBlank() -> book.hotLabel
+            else -> formatHeat(book.hhHot)
+        }
+        if (right.isNotBlank()) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                right,
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 92.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RankDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 76.dp, end = 12.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
+    )
+}
+
+@Composable
+private fun RankLoadingCard() {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 34.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "正在获取热榜…",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    hint: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(FishColors.Blue.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = FishColors.Blue, modifier = Modifier.size(26.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                hint,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                lineHeight = 16.sp,
+            )
+            if (action != null && onAction != null) {
+                Spacer(Modifier.height(14.dp))
+                Surface(
+                    color = FishColors.Blue,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier.clickable(onClick = onAction),
+                ) {
+                    Text(
+                        action,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShelfCoverItem(
+    saved: NovelStore.Saved,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Column(modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.72f)
+                .clip(RoundedCornerShape(12.dp)),
+        ) {
+            BookCover(saved.cover, saved.title, Modifier.fillMaxSize(), corner = 12.dp)
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f)),
+                        ),
+                    )
+                    .padding(start = 7.dp, end = 7.dp, top = 14.dp, bottom = 6.dp),
+            ) {
+                Text(
+                    saved.chapterTitle.ifBlank { "第 ${saved.chapterIndex + 1} 章" },
+                    fontSize = 9.sp,
+                    color = Color.White.copy(alpha = 0.92f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            saved.title,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = 16.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            saved.author.ifBlank { "佚名" },
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun HistoryCard(saved: NovelStore.Saved, onClick: () -> Unit, onLongClick: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            BookCover(saved.cover, saved.title, Modifier.size(50.dp, 68.dp), corner = 10.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        saved.title,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    val time = relativeTime(saved.updatedAt)
+                    if (time.isNotBlank()) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(time, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "${saved.author.ifBlank { "佚名" }} · ${saved.source}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(7.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(FishColors.Blue.copy(alpha = 0.13f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            "第 ${saved.chapterIndex + 1} 章",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = FishColors.Blue,
+                        )
+                    }
+                    if (saved.chapterTitle.isNotBlank()) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            saved.chapterTitle,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }
