@@ -1225,7 +1225,12 @@ class ReadBookActivity : AppCompatActivity(),
     override val pageFactory: TextPageFactory get() = readView.pageFactory
     override val pageDelegate: PageDelegate? get() = readView.pageDelegate
     override val isScroll: Boolean get() = readView.isScroll
-    override fun onReadScroll(offset: Int) { readView.curPage.scroll(offset) }
+    override fun onReadScroll(offset: Int) {
+        // 滚动偏移已经由 ScrollPageDelegate -> ContentTextView.scroll 处理；
+        // 这里只把可见位置同步进阅读进度，不能再调用 curPage.scroll()，
+        // 否则一次滑动会被递归放大成连续翻页（上下翻页瞬间跳过整章、极不顺畅）。
+        runCatching { readView.updateScrollReadPosition() }
+    }
     override fun upSelectedStart(x: Float, y: Float, top: Float) {
         readView.curPage.selectStartMove(x, y)
     }

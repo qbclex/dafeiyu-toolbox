@@ -65,6 +65,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -164,9 +167,22 @@ fun NovelScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            // Activity 返回后回到详情页
-            DisposableEffect(Unit) {
-                onDispose { stage = NovelStage.Detail(s.hit, s.search) }
+            // 阅读 Activity 返回后必须离开 Read 分支，否则这里不渲染任何内容（退出一片空白）：
+            // 监听 ON_STOP（被阅读页盖住）之后的 ON_RESUME（返回工具箱）切回详情页。
+            val lifecycleOwner = LocalLifecycleOwner.current
+            DisposableEffect(lifecycleOwner) {
+                var wentBackground = false
+                val observer = LifecycleEventObserver { _, event ->
+                    when (event) {
+                        Lifecycle.Event.ON_STOP -> wentBackground = true
+                        Lifecycle.Event.ON_RESUME -> if (wentBackground) {
+                            stage = NovelStage.Detail(s.hit, s.search)
+                        }
+                        else -> Unit
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
         }
     }
