@@ -1,0 +1,77 @@
+name: Build release APK on GitHub runner
+
+# 当本地上传到 releases 的大文件通道受限/断流时，用 GitHub 自己的构建机
+# 重新构建同一版本并直接把 APK 传到对应 Release（下载站随后自动同步）。
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "目标 Release 的 tag（如 v1.9.8）"
+        required: true
+        default: "v1.9.8"
+      asset_name:
+        description: "上传后的资产文件名"
+        required: true
+        default: "dafeiyu-toolbox-1.9.8.apk"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 37
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" || true
+          sdkmanager "build-tools;37.0.0" || true
+          sdkmanager --list_installed | head -40
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.DAFEIYU_KEYSTORE_B64 }}
+        run: |
+          mkdir -p android/app/keystore
+          printf '%s' "$KEYSTORE_B64" | base64 -d > android/app/keystore/dafeiyu-release.jks
+          ls -l android/app/keystore/dafeiyu-release.jks
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          sha256sum "$APK"
+          cp "$APK" "$ASSET"
+          # 清理可能残留的未完成资产（starter 状态会阻止同名上传）
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r name; do
+            gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || true
+          done
+          gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY"
+          # 草稿转正并显式设为 latest（GitHub API 需要 make_latest=true）
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -F draft=false -F make_latest=true --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
+          sleep 8
+          curl -s "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | grep -E '"tag_name"|"digest"' | head -4
