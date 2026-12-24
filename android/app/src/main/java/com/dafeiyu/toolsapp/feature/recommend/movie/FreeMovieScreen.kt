@@ -434,13 +434,18 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
     var gestureHint by remember { mutableStateOf("") }
     var seekHintLeft by remember { mutableStateOf("") }
     var seekHintRight by remember { mutableStateOf("") }
-    var showWarn by remember { mutableStateOf(true) }
+    // 真实播放事件驱动的提示（例如线路异常自动切换），无事件时不占位
+    var notice by remember { mutableStateOf("") }
 
     val currentOnError by rememberUpdatedState {
         if (autoSwitches < movie.variants.size - 1) {
+            val from = movie.variants.getOrNull(variantIndex)?.sourceName.orEmpty().ifBlank { "当前线路" }
             autoSwitches++
             variantIndex = (variantIndex + 1) % movie.variants.size
+            val to = movie.variants.getOrNull(variantIndex)?.sourceName.orEmpty().ifBlank { "下一条线路" }
             episodeIndex = 0
+            failed = false
+            notice = "「$from」播放异常，已自动切换到「$to」"
             retry++
         } else {
             failed = true
@@ -488,7 +493,6 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
         } else {
             val listener = object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    failed = true
                     currentOnError()
                 }
 
@@ -533,6 +537,12 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
             delay(700)
             seekHintLeft = ""
             seekHintRight = ""
+        }
+    }
+    LaunchedEffect(notice) {
+        if (notice.isNotBlank()) {
+            delay(6_000)
+            notice = ""
         }
     }
 
@@ -899,33 +909,26 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                             }
                         }
                     }
+
+                    if (landscape && notice.isNotBlank()) {
+                        PlayerNoticeBar(
+                            text = notice,
+                            onClose = { notice = "" },
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 56.dp, start = 16.dp, end = 16.dp),
+                        )
+                    }
                 }
 
                 if (!landscape) {
-                    // 版权/广告提示条（浅红），可关闭
-                    if (showWarn) {
-                        Row(
-                            Modifier.fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.errorContainer)
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                Icons.Rounded.Warning, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "警告！当前视频可能包含广告，所含广告均由上传者或版权方自行插入",
-                                color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 11.sp,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Icon(
-                                Icons.Rounded.Close, contentDescription = "关闭提示",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp).clickable { showWarn = false },
-                            )
-                        }
+                    // 仅真实播放事件（如线路异常自动切换）出现，不再常驻静态警告
+                    if (notice.isNotBlank()) {
+                        PlayerNoticeBar(
+                            text = notice,
+                            onClose = { notice = "" },
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
                     }
 
                     Column(
@@ -994,6 +997,40 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** 播放事件提示条：中性底色 + 小图标，可手动关闭，6 秒后自动消失。 */
+@Composable
+private fun PlayerNoticeBar(text: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Rounded.Warning, contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.Rounded.Close, contentDescription = "关闭提示",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp),
+                )
             }
         }
     }

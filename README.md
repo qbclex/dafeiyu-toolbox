@@ -24,10 +24,11 @@
 
 ## 下载与安装
 
-在 [Releases](https://github.com/qbclex/dafeiyu-toolbox/releases) 页面下载最新 APK 安装即可；本地构建产物位于 `dist/`。
+- **下载站**：<https://via-it-to-download.app.workbuddy.host/?sharecode=7UVTPGOSX7>（提供最新安装包下载）
+- **GitHub Releases**：[Releases](https://github.com/qbclex/dafeiyu-toolbox/releases) 页面下载最新 APK 安装即可；本地构建产物位于 `dist/`。
 
 ```bash
-adb install -r dist/dafeiyu-toolbox-1.7.7.apk
+adb install -r dist/dafeiyu-toolbox-1.9.6.apk
 adb shell am start -n com.dafeiyu.toolbox/com.dafeiyu.toolsapp.MainActivity
 ```
 
