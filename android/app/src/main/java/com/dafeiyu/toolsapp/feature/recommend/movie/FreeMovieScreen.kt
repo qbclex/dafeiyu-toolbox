@@ -68,6 +68,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -436,6 +437,8 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
     var seekHintRight by remember { mutableStateOf("") }
     // 真实播放事件驱动的提示（例如线路异常自动切换），无事件时不占位
     var notice by remember { mutableStateOf("") }
+    // 网络片源广告风险提醒：每次进入播放器默认展示，可手动关闭
+    var showAdWarning by remember { mutableStateOf(true) }
 
     val currentOnError by rememberUpdatedState {
         if (autoSwitches < movie.variants.size - 1) {
@@ -922,12 +925,19 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                 }
 
                 if (!landscape) {
-                    // 仅真实播放事件（如线路异常自动切换）出现，不再常驻静态警告
+                    // 网络片源广告风险提醒（完整文案 + 标题 + 关闭按钮，不再截断）
+                    if (showAdWarning) {
+                        AdWarningCard(
+                            onClose = { showAdWarning = false },
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                        )
+                    }
+                    // 仅真实播放事件（如线路异常自动切换）出现
                     if (notice.isNotBlank()) {
                         PlayerNoticeBar(
                             text = notice,
                             onClose = { notice = "" },
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp),
                         )
                     }
 
@@ -997,6 +1007,55 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 网络片源广告风险提醒卡。
+ * 影视片源来自第三方采集站，视频本身可能被上传者或剪辑方插入广告，
+ * 因此在播放器内明确提醒用户；文案完整展示，支持点击「知道了」收起。
+ */
+@Composable
+private fun AdWarningCard(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+        ) {
+            Icon(
+                Icons.Rounded.Warning, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.padding(top = 1.dp).size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "广告提醒",
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "当前视频来自网络片源，可能包含上传者或剪辑方自行插入的广告，请注意甄别，谨防误导。",
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontSize = 12.sp, lineHeight = 17.sp,
+                )
+            }
+            TextButton(
+                onClick = onClose,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                modifier = Modifier.height(30.dp),
+            ) {
+                Text(
+                    "知道了",
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
