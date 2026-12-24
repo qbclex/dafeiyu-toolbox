@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.view.WindowManager
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -104,6 +103,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.VideoSize
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -431,7 +431,9 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
     var controlsVisible by remember { mutableStateOf(true) }
     var episodesPanel by remember { mutableStateOf(false) }
     var speed by remember { mutableFloatStateOf(1f) }
-    var landscape by remember { mutableStateOf(false) }
+    var fullscreen by remember { mutableStateOf(false) }
+    // 视频本身是否为竖屏（短剧/竖屏短片），全屏时按视频方向决定是否转横屏
+    var portraitVideo by remember { mutableStateOf(false) }
     var gestureHint by remember { mutableStateOf("") }
     var seekHintLeft by remember { mutableStateOf("") }
     var seekHintRight by remember { mutableStateOf("") }
@@ -509,6 +511,12 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                     durationMs = player.duration.coerceAtLeast(0L)
                     if (playbackState == Player.STATE_ENDED) currentOnEnded()
                 }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    val w = videoSize.width
+                    val h = videoSize.height
+                    if (w > 0 && h > 0) portraitVideo = h > w
+                }
             }
             player.addListener(listener)
             onDispose {
@@ -555,12 +563,12 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
     LaunchedEffect(Unit) {
         dialogWindow = (dialogView.parent as? DialogWindowProvider)?.window
     }
-    LaunchedEffect(dialogWindow, landscape) {
+    LaunchedEffect(dialogWindow, fullscreen) {
         val w = dialogWindow ?: return@LaunchedEffect
         WindowCompat.setDecorFitsSystemWindows(w, false)
         w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
         val controller = WindowCompat.getInsetsController(w, w.decorView)
-        if (landscape) {
+        if (fullscreen) {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -602,19 +610,30 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
         player?.playbackParameters = PlaybackParameters(next)
     }
 
-    fun toggleOrientation() {
-        landscape = !landscape
-        // 点全屏就切横屏；退出全屏恢复竖屏（系统自动旋转仍然可用）
-        activity?.requestedOrientation = if (landscape)
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    fun toggleFullscreen() {
+        fullscreen = !fullscreen
+        // 横屏视频全屏时转横屏；竖屏视频则保持竖屏铺满，不强行旋转
+        activity?.requestedOrientation = when {
+            !fullscreen -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            portraitVideo -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+    }
+    // 视频尺寸解析出来后若方向与当前全屏方向不一致（如点全屏时还没解析到画面），自动修正
+    LaunchedEffect(fullscreen, portraitVideo) {
+        if (fullscreen) {
+            activity?.requestedOrientation = if (portraitVideo)
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
     }
 
-    BackHandler {
+    // 返回键由 Dialog 统一回调到这里：关闭选集 → 退出全屏 → 关闭播放器
+    fun handleBack() {
         when {
             episodesPanel -> episodesPanel = false
-            // 横屏观影时先退出全屏，再按一次才关闭播放器（和主流影视 App 一致）
-            landscape -> toggleOrientation()
+            // 全屏观影时先退出全屏，再按一次才关闭播放器（和主流影视 App 一致）
+            fullscreen -> toggleFullscreen()
             else -> {
                 activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 onDismiss()
@@ -623,15 +642,18 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        onDismissRequest = { handleBack() },
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
     ) {
         Surface(
             Modifier.fillMaxSize(),
-            color = if (landscape) Color.Black else MaterialTheme.colorScheme.background,
+            color = if (fullscreen) Color.Black else MaterialTheme.colorScheme.background,
         ) {
             Column(Modifier.fillMaxSize()) {
-                if (!landscape) {
+                if (!fullscreen) {
                     PlayerTopBar(
                         title = movie.name,
                         dark = false,
@@ -646,8 +668,8 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                     Modifier
                         .fillMaxWidth()
                         .then(
-                            if (landscape) Modifier.weight(1f)
-                            else Modifier.aspectRatio(16f / 9f),
+                            if (fullscreen) Modifier.weight(1f)
+                            else Modifier.aspectRatio(if (portraitVideo) 3f / 4f else 16f / 9f),
                         )
                         .background(Color.Black),
                 ) {
@@ -800,7 +822,7 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                         )
                     }
 
-                    if (landscape) {
+                    if (fullscreen) {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = controlsVisible,
                             enter = fadeIn(),
@@ -829,7 +851,7 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                             positionMs = positionMs,
                             durationMs = durationMs,
                             speed = speed,
-                            landscape = landscape,
+                            fullscreen = fullscreen,
                             onTogglePlay = { player?.let { if (it.isPlaying) it.pause() else it.play() } },
                             onSpeed = { cycleSpeed() },
                             onSeekFraction = { fraction ->
@@ -842,11 +864,11 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                                     }
                                 }
                             },
-                            onFullscreen = { toggleOrientation() },
+                            onFullscreen = { toggleFullscreen() },
                         )
                     }
 
-                    if (landscape && episodesPanel) {
+                    if (fullscreen && episodesPanel) {
                         Surface(
                             color = Color(0xE614181C),
                             shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
@@ -913,7 +935,7 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                         }
                     }
 
-                    if (landscape && notice.isNotBlank()) {
+                    if (fullscreen && notice.isNotBlank()) {
                         PlayerNoticeBar(
                             text = notice,
                             onClose = { notice = "" },
@@ -924,7 +946,7 @@ private fun FreeMoviePlayerDialog(movie: FreeMovieKit.Movie, onDismiss: () -> Un
                     }
                 }
 
-                if (!landscape) {
+                if (!fullscreen) {
                     // 网络片源广告风险提醒（完整文案 + 标题 + 关闭按钮，不再截断）
                     if (showAdWarning) {
                         AdWarningCard(
@@ -1141,7 +1163,7 @@ private fun VideoControlBar(
     positionMs: Long,
     durationMs: Long,
     speed: Float,
-    landscape: Boolean,
+    fullscreen: Boolean,
     onTogglePlay: () -> Unit,
     onSeekFraction: (Float) -> Unit,
     onSpeed: () -> Unit,
@@ -1226,7 +1248,7 @@ private fun VideoControlBar(
         Spacer(Modifier.width(4.dp))
         IconButton(onClick = onFullscreen, modifier = Modifier.size(38.dp)) {
             Icon(
-                if (landscape) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
                 contentDescription = "全屏",
                 tint = Color.White,
                 modifier = Modifier.size(22.dp),
