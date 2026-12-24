@@ -69,12 +69,18 @@ jobs:
           ls -l "$APK"
           sha256sum "$APK"
           cp "$APK" "$ASSET"
-          # 清理可能残留的未完成资产（starter 状态会阻止同名上传）
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r name; do
-            gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || true
+          # 草稿 Release 无法通过 releases/tags/<tag> 获取（会 404），改从列表按 tag 找 ID
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          echo "release id: $ID"
+          [ -n "$ID" ]
+          # 清理残留资产（starter 状态或旧资产会阻止同名上传）
+          for aid in $(gh api "repos/$GITHUB_REPOSITORY/releases/$ID/assets" --jq '.[].id'); do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$aid" >/dev/null || true
           done
-          gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY"
+          gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$ASSET" \
+            -H "Content-Type: application/octet-stream" --input "$ASSET" > upload.json
+          python3 -c "import json;d=json.load(open('upload.json'));print('uploaded:',d.get('name'),d.get('size'),d.get('state'),d.get('digest'))"
           # 草稿转正并显式设为 latest（GitHub API 需要 make_latest=true）
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -F draft=false -F make_latest=true --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -F make_latest=true -f name="大肥鱼工具箱 1.9.8：竖屏短剧/短片全屏保持竖屏" --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
           sleep 8
           curl -s "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | grep -E '"tag_name"|"digest"' | head -4
