@@ -480,9 +480,9 @@ object MusicHubKit {
  */
 val HOME_KEYWORDS = listOf(
     // 排行榜
-    "热门歌曲", "飙升", "新歌", "抖音 热歌", "华语 经典",
+    "热门歌曲", "新歌", "飙升", "抖音 热歌", "华语 经典",
     // 推荐歌单
-    "伤感 情歌", "校园 青春", "华语 青春", "K-POP 热门", "英文 放松", "粤语 经典",
+    "韩语 热歌", "伤感 情歌", "华语 青春", "粤语 经典", "英文 放松", "古风 戏腔", "校园 青春",
 )
 
 /** 一首歌的 JSON 往返（首页缓存用，字段与最近播放一致）。 */
@@ -519,7 +519,7 @@ private fun songFromJson(o: JSONObject): Song {
  */
 object HomeCache {
     private const val PREFS = "music_hub"
-    private const val KEY = "home_board_v2"
+    private const val KEY = "home_board_v4"
     private const val KEY_STAMP = "home_board_at"
     private const val FRESH_MS = 30 * 60_000L   // 30 分钟内不必重拉
     private const val RETRY_MS = 10 * 60_000L   // 缺封面的重试间隔
