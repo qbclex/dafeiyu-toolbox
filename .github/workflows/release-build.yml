@@ -6,13 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "目标 Release 的 tag（如 v1.9.8）"
+        description: "目标 Release 的 tag（如 v1.9.9）"
         required: true
-        default: "v1.9.8"
+        default: "v1.9.9"
       asset_name:
         description: "上传后的资产文件名"
         required: true
-        default: "dafeiyu-toolbox-1.9.8.apk"
+        default: "dafeiyu-toolbox-1.9.9.apk"
+      title:
+        description: "转正后的 Release 标题"
+        required: false
+        default: "大肥鱼工具箱 1.9.9：音乐音源更新（网易云直连 + 长青源 + 过滤试听片段）"
 
 permissions:
   contents: write
@@ -63,6 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           ASSET: ${{ inputs.asset_name }}
+          TITLE: ${{ inputs.title }}
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/release/app-release.apk
@@ -81,6 +86,6 @@ jobs:
             -H "Content-Type: application/octet-stream" --input "$ASSET" > upload.json
           python3 -c "import json;d=json.load(open('upload.json'));print('uploaded:',d.get('name'),d.get('size'),d.get('state'),d.get('digest'))"
           # 草稿转正并显式设为 latest（GitHub API 需要 make_latest=true）
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -F make_latest=true -f name="大肥鱼工具箱 1.9.8：竖屏短剧/短片全屏保持竖屏" --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -F make_latest=true -f name="$TITLE" --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
           sleep 8
           curl -s "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | grep -E '"tag_name"|"digest"' | head -4

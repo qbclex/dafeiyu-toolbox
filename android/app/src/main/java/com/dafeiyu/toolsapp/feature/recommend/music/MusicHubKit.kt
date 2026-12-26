@@ -27,6 +27,16 @@ import java.util.concurrent.ConcurrentHashMap
  * 它服务端自己持有会员凭证，返回的是**整首**文件的直链（320k 约 6–13MB，
  * 无损 FLAC 更大），不是试听片段；实测 8/8 首热门歌都能拿到完整版。
  * 少数平台独占曲仍可能返回空 URL，这时按 999 → 320 → 128 逐级降级再试。
+ *
+ * 2026-12 更新（旧聚合接口 gdstudio 返回 521、单靠它搜索/歌词/封面全部失效）：
+ *   - 搜索/歌词/封面 改为网易云官方公开接口（cloudsearch/pc、song/lyric、song/detail），
+ *     返回结果直接带专辑封面，不再依赖公益聚合；
+ *   - 下线的聚合接口不再作为可选音源；现有 3 个可用音源：
+ *       Meting 1（api.qijieya.cn，实测返回整首 FLAC）、
+ *       Meting 2（api.injahow.cn，整首 320k，部分会员曲只给试听片段）、
+ *       长青（175.27.166.236，来自用户提供的 LX 音源脚本，standard/exhigh 整首）。
+ *   - 每个 302 源先探测跳转并过滤 `musicrep-ts` 试听片段，避免播放 30 秒试听；
+ *   - 自动模式按所选音质挑顺序：无损先 Meting 1（FLAC），标准/高品质先长青，再依次降级。
  */
 object MusicHubKit {
     const val TITLE = "音乐"
@@ -44,20 +54,22 @@ object MusicHubKit {
 
     private const val BASE = "https://music-api.gdstudio.xyz/api.php"
     private const val SOURCE = "netease"
+    private const val NETEASE = "https://music.163.com/api"
+    private const val CHANGQING_WY = "http://175.27.166.236/wy1/wy.php"
 
     /**
-     * 三个互不相同的音源（都按网易云 songId 取直链）：
-     *   gd  GDStudio 聚合接口，返回 JSON（可判空，优先用）
-     *   m1  Meting 实例一（302 直接跳 mp3）
-     *   m2  Meting 实例二（302 直接跳 mp3）
+     * 三个可用音源（都按网易云 songId 取直链）：
+     *   m1  Meting 实例一（qijieya，实测返回整首 FLAC）
+     *   m2  Meting 实例二（injahow，整首 320k，部分会员曲是试听片段会被过滤）
+     *   cq  长青 SVIP（175.27.166.236，标准/高品质整首）
      * 一个挂了自动换下一个，播放出错也会继续往后试。
      */
     data class Source(val code: String, val label: String)
 
     val SOURCES = listOf(
-        Source("gd", "聚合A"),
-        Source("m1", "源B"),
-        Source("m2", "源C"),
+        Source("m1", "Meting 1"),
+        Source("m2", "Meting 2"),
+        Source("cq", "长青"),
     )
 
     /** 音质档位 → 接口 br 参数（128 标准 / 320 高品质 / 999 无损） */
@@ -119,8 +131,21 @@ object MusicHubKit {
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
+    /** 旧聚合搜索（仅作备用，2026-12 实测 521）。 */
     fun searchUrl(keyword: String, count: Int = 40): String =
         "$BASE?types=search&source=$SOURCE&name=${enc(keyword)}&count=$count&pages=1"
+
+    /** 网易云官方云搜索：一次请求同时拿到歌手、时长、专辑名与封面。 */
+    fun cloudSearchUrl(keyword: String, count: Int = 40): String =
+        "$NETEASE/cloudsearch/pc?s=${enc(keyword)}&type=1&limit=${count.coerceIn(1, 50)}&offset=0"
+
+    fun neteaseLyricUrl(songId: String): String = "$NETEASE/song/lyric?id=$songId&lv=1&kv=1&tv=-1"
+
+    fun neteaseDetailUrl(songId: String): String = "$NETEASE/song/detail?ids=[$songId]"
+
+    /** 长青 SVIP 直链：level = standard(128k) / exhigh(320k) / lossless(无损)。 */
+    fun changqingUrl(urlId: String, level: String): String =
+        "$CHANGQING_WY?type=mp3&id=${enc(urlId)}&level=$level"
 
     fun songsUrl(pid: Long): String =
         searchUrl(TAG_KEYWORDS.getOrElse(pid.toInt()) { TAG_KEYWORDS[0] })
@@ -141,6 +166,64 @@ object MusicHubKit {
     fun picUrl(picId: String): String = "$BASE?types=pic&source=$SOURCE&id=$picId"
 
     // ------------------------------------------------------------ 解析
+
+    /** 网易云云搜索返回：result.songs[]（ar / al / dt / id）。 */
+    fun parseCloudSearch(json: String): List<Song> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
+        val arr = root.optJSONObject("result")?.optJSONArray("songs") ?: return emptyList()
+        val out = ArrayList<Song>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val name = o.optString("name").trim()
+            if (name.isEmpty()) continue
+            val id = o.optLong("id", 0L)
+            val idText = if (id > 0) id.toString() else o.optString("id")
+            val artist = buildString {
+                val ar = o.optJSONArray("ar")
+                if (ar != null) {
+                    for (j in 0 until ar.length()) {
+                        val n = ar.optJSONObject(j)?.optString("name").orEmpty().trim()
+                        if (n.isNotEmpty()) {
+                            if (isNotEmpty()) append("、")
+                            append(n)
+                        }
+                    }
+                }
+            }
+            val al = o.optJSONObject("al")
+            val pic = al?.optString("picUrl").orEmpty().let {
+                if (it.startsWith("http://")) "https://" + it.substring(7) else it
+            }
+            out.add(
+                Song(
+                    rid = id,
+                    name = name,
+                    artist = artist,
+                    album = al?.optString("name").orEmpty(),
+                    duration = (o.optLong("dt", 0L) / 1000L).toInt(),
+                    pic = pic,
+                    urlId = idText,
+                    lyricId = idText,
+                    picId = al?.optString("picId").orEmpty(),
+                ),
+            )
+        }
+        return out
+    }
+
+    /**
+     * 搜歌：优先网易云官方云搜索（带封面）；失败再退旧聚合接口。
+     * 同步阻塞调用，调用方放在 IO 线程。
+     */
+    fun search(keyword: String, count: Int = 40): List<Song> {
+        val kw = keyword.trim()
+        if (kw.isEmpty()) return emptyList()
+        val fromOfficial = NewsNet.get(cloudSearchUrl(kw, count), readTimeoutMs = 8_000)
+            .getOrNull()?.let { parseCloudSearch(it) }.orEmpty()
+        if (fromOfficial.isNotEmpty()) return fromOfficial
+        return NewsNet.get(searchUrl(kw, count), readTimeoutMs = 8_000)
+            .getOrNull()?.let { parseSongs(it) }.orEmpty()
+    }
 
     fun parseSongs(json: String): List<Song> {
         val arr = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
@@ -227,12 +310,25 @@ object MusicHubKit {
         return out.sortedBy { it.timeMs }
     }
 
-    /** 取歌词：走公益接口的 lyric_id，失败返回空（不影响播放）。 */
+    /** 取歌词：优先网易云官方歌词接口（按歌曲 id），失败再退回旧聚合接口；失败返回空（不影响播放）。 */
     fun findLyrics(song: Song): List<LrcLine> {
-        if (song.lyricId.isBlank()) return emptyList()
+        if (song.rid <= 0L && song.lyricId.isBlank()) return emptyList()
         lrcCache[song.rid]?.let { return it }
         var lines = emptyList<LrcLine>()
-        NewsNet.get(lyricUrl(song.lyricId)).onSuccess { body ->
+        val sid = if (song.rid > 0L) song.rid.toString() else song.lyricId
+        NewsNet.get(neteaseLyricUrl(sid), readTimeoutMs = 8_000).onSuccess { body ->
+            val text = runCatching {
+                JSONObject(body).optJSONObject("lrc")?.optString("lyric").orEmpty()
+            }.getOrDefault("")
+            val parsed = parseLrc(text)
+            if (parsed.isNotEmpty()) {
+                lrcCache[song.rid] = parsed
+                lines = parsed
+            }
+        }
+        if (lines.isNotEmpty() || song.lyricId.isBlank()) return lines
+        // 旧聚合接口兜底
+        NewsNet.get(lyricUrl(song.lyricId), readTimeoutMs = 8_000).onSuccess { body ->
             val text = runCatching {
                 JSONObject(body).optString("lyric").ifBlank { JSONObject(body).optString("tlyric") }
             }.getOrDefault("")
@@ -248,12 +344,30 @@ object MusicHubKit {
     /** 已经拉过的封面（最近播放列表用，避免再发一次请求）。 */
     fun cachedCover(rid: Long): String = picCache[rid].orEmpty()
 
-    /** 取封面：走 pic_id，列表里不预拉（40 首 = 40 次请求），只在播放时取一次。 */
+    /** 取封面：搜索结果已带图直接用；缺图时查网易云歌曲详情；最后才退回旧聚合接口。 */
     fun findCover(song: Song): String {
-        if (song.picId.isBlank()) return ""
+        if (song.pic.isNotBlank()) {
+            picCache[song.rid] = song.pic
+            return song.pic
+        }
         picCache[song.rid]?.let { return it }
         var cover = ""
-        NewsNet.get(picUrl(song.picId)).onSuccess { body ->
+        val sid = if (song.rid > 0L) song.rid.toString() else song.picId
+        if (sid.isNotBlank()) {
+            NewsNet.get(neteaseDetailUrl(sid), readTimeoutMs = 8_000).onSuccess { body ->
+                val u = runCatching {
+                    JSONObject(body).optJSONArray("songs")?.optJSONObject(0)
+                        ?.optJSONObject("album")?.optString("picUrl").orEmpty()
+                }.getOrDefault("")
+                if (u.startsWith("http")) {
+                    val fixed = if (u.startsWith("http://")) "https://" + u.substring(7) else u
+                    picCache[song.rid] = fixed
+                    cover = fixed
+                }
+            }
+        }
+        if (cover.isNotBlank() || song.picId.isBlank()) return cover
+        NewsNet.get(picUrl(song.picId), readTimeoutMs = 8_000).onSuccess { body ->
             parsePic(body)?.let {
                 picCache[song.rid] = it
                 cover = it
@@ -263,23 +377,84 @@ object MusicHubKit {
     }
 
     /**
-     * 解析完整直链：先按音质档位降级试「聚合A」，再退到两个 Meting 实例。
-     * 返回 (直链, 实际 br, 音源标签)；全空则返回 null。
+     * 探测一个会 302 跳转的解析接口：有可用跳转返回最终地址，空壳/报错返回 null。
+     * 很多接口对无版权/会员曲会返回 200 空页面或 JSON 错误，直接交给播放器会白等一次报错。
+     * 另外网易云对只能试听的会员曲会跳到路径带 `musicrep-ts` 的 30 秒片段（约 480KB），
+     * 这类地址一律当作不可用跳过，避免「每首歌只放 29 秒」。
+     */
+    private fun probeRedirect(url: String): String? {
+        var conn: java.net.HttpURLConnection? = null
+        return try {
+            conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 5_000
+                readTimeout = 8_000
+                instanceFollowRedirects = false
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", NewsNet.UA_MOBILE)
+                setRequestProperty("Accept", "*/*")
+            }
+            val code = conn.responseCode
+            val loc = conn.getHeaderField("Location")
+            if (code !in 300..399 || loc == null || !loc.startsWith("http")) return null
+            if (loc.contains("musicrep-ts")) null else loc
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { conn?.disconnect() }
+        }
+    }
+
+    /** 从最终直链推断实际音质：.flac / 无损 = 999，mp3 高品质 = 320，标准 = 128。 */
+    private fun brFromLocation(loc: String): Int {
+        val lower = loc.lowercase()
+        return when {
+            lower.contains(".flac") || lower.contains("level=lossless") || lower.contains("level=hires") -> BR_LOSSLESS
+            lower.contains("level=standard") -> BR_STD
+            lower.contains("level=exhigh") || lower.contains(".mp3") -> BR_HQ
+            else -> 0
+        }
+    }
+
+    /**
+     * 自动模式按所选音质挑音源顺序：
+     *   无损   → Meting 1（整首 FLAC）→ 长青（lossless，失败退回 exhigh）→ Meting 2；
+     *   其它   → 长青（标准/高品质整首）→ Meting 2 → Meting 1（FLAC 兜底）。
+     * 显式选单个音源时只试该源。
+     */
+    private fun autoOrder(qualityCode: String): List<Source> {
+        val codes = if (qualityCode == "flac") listOf("m1", "cq", "m2") else listOf("cq", "m2", "m1")
+        return codes.mapNotNull { c -> SOURCES.firstOrNull { it.code == c } }
+    }
+
+    /**
+     * 解析完整直链：
+     *   m1  Meting 1（qijieya）：忽略 br，直接给整首 FLAC；
+     *   m2  Meting 2（injahow）：整首 320k，部分会员曲是 30 秒试听会被 probeRedirect 过滤；
+     *   cq  长青（175.27.166.236）：standard 128k / exhigh 320k，lossless 有的歌回 FLAC、
+     *       有的歌回 exhigh 或试听片段，所以按档位依次尝试，试听片段自动跳到下一档。
+     * 返回 (直链, 实际 br, 音源标签)；全空返回 null。
      */
     fun resolve(song: Song, qualityCode: String, only: String = "auto"): Triple<String, Int, String>? {
-        if (song.urlId.isBlank()) return null
-        val order = if (only == "auto") SOURCES else SOURCES.filter { it.code == only }
+        val id = song.urlId.ifBlank { if (song.rid > 0L) song.rid.toString() else "" }
+        if (id.isBlank()) return null
+        val order = if (only == "auto") autoOrder(qualityCode) else SOURCES.filter { it.code == only }
         for (src in order) {
-            if (src.code == "gd") {
-                for (br in brChain(qualityCode)) {
-                    val body = NewsNet.get(playUrl(song.urlId, br), readTimeoutMs = 25_000)
-                        .getOrNull() ?: continue
-                    val url = parsePlayUrl(body)
-                    if (url != null) return Triple(url, br, src.label)
+            when (src.code) {
+                "m1", "m2" -> {
+                    val loc = probeRedirect(metingUrl(src.code, id, brOf(qualityCode))) ?: continue
+                    return Triple(loc, brFromLocation(loc), src.label)
                 }
-            } else {
-                // 302 源无法预判有没有货，交给播放器；播不出来会继续走下一个源
-                return Triple(metingUrl(src.code, song.urlId, brOf(qualityCode)), brOf(qualityCode), src.label)
+                "cq" -> {
+                    val levels = when (qualityCode) {
+                        "flac" -> listOf("lossless", "exhigh")
+                        "128k" -> listOf("standard", "exhigh")
+                        else -> listOf("exhigh", "standard")
+                    }
+                    for (level in levels) {
+                        val loc = probeRedirect(changqingUrl(id, level)) ?: continue
+                        return Triple(loc, brFromLocation(loc), src.label)
+                    }
+                }
             }
         }
         return null
@@ -344,9 +519,8 @@ private fun songFromJson(o: JSONObject): Song {
  */
 object HomeCache {
     private const val PREFS = "music_hub"
-    private const val KEY = "home_board_v1"
+    private const val KEY = "home_board_v2"
     private const val KEY_STAMP = "home_board_at"
-    private const val KEY_COVER = "cover_"      // cover_<picId> = 封面直链
     private const val FRESH_MS = 30 * 60_000L   // 30 分钟内不必重拉
     private const val RETRY_MS = 10 * 60_000L   // 缺封面的重试间隔
 
@@ -394,29 +568,9 @@ object HomeCache {
             .apply()
     }
 
-    private fun coverKey(picId: String) = KEY_COVER + picId
-
-    private fun cachedCover(context: android.content.Context, picId: String): String {
-        if (picId.isBlank()) return ""
-        return context.getSharedPreferences(PREFS, 0).getString(coverKey(picId), "").orEmpty()
-    }
-
-    /** 封面直链按 picId 长期记住，刷新时能省掉一半接口调用。 */
-    private fun rememberCover(context: android.content.Context, picId: String, url: String) {
-        if (picId.isBlank() || url.isBlank()) return
-        val prefs = context.getSharedPreferences(PREFS, 0)
-        val editor = prefs.edit().putString(coverKey(picId), url)
-        val old = prefs.all.keys.filter { it.startsWith(KEY_COVER) }
-        if (old.size > 120) old.take(old.size - 100).forEach { editor.remove(it) }
-        editor.apply()
-    }
-
     /**
-     * 拉每个榜单/歌单的前三首，并给首曲补上封面直链。
-     *
-     * 聚合接口按 IP 限流：11 个搜索一次性并发会有几个直接返回空/1015，
-     * 所以按 4 个一批、批间留间隔；空的再补搜一次。
-     * 封面同理（`types=pic` 更容易触发），串行 + 1.5 秒间隔最稳。
+     * 拉每个榜单/歌单的前三首（搜索结果自带封面，无需再逐首补图）。
+     * 分 4 个一批并发、批间留间隔，空的隔 1.5 秒补搜一次，避免触发风控。
      */
     suspend fun refresh(context: android.content.Context, keywords: List<String>): Map<String, List<Song>> {
         val lists = LinkedHashMap<String, List<Song>>()
@@ -427,47 +581,14 @@ object HomeCache {
             part.forEach { (kw, list) -> lists[kw] = list }
             delay(700L)
         }
-        // 空榜补搜：限流是短时窗口，隔几秒通常会恢复
         for (kw in lists.filterValues { it.isEmpty() }.keys.toList()) {
             delay(1_500L)
             val again = searchTop(kw)
             if (again.isNotEmpty()) lists[kw] = again
         }
-
-        val picIds = lists.values.mapNotNull { it.firstOrNull()?.picId?.takeIf(String::isNotBlank) }
-            .distinct()
-        val covers = HashMap<String, String>()
-        picIds.forEach { id ->
-            val hit = cachedCover(context, id)
-            if (hit.isNotBlank()) covers[id] = hit
-        }
-        for (id in picIds) {
-            if (covers.containsKey(id)) continue
-            val url = fetchCover(id)
-            if (url.isNotBlank()) {
-                covers[id] = url
-                rememberCover(context, id, url)
-            }
-            delay(1_500L)
-        }
-
-        return lists.mapValues { (_, list) ->
-            list.mapIndexed { i, s -> if (i == 0) s.copy(pic = covers[s.picId].orEmpty()) else s }
-        }
+        return lists
     }
 
-    private fun searchTop(keyword: String): List<Song> =
-        NewsNet.get(searchUrl(keyword, 3), readTimeoutMs = 20_000)
-            .getOrNull()?.let { parseSongs(it) }.orEmpty()
-
-    private suspend fun fetchCover(picId: String): String {
-        repeat(3) { attempt ->
-            val url = NewsNet.get(picUrl(picId), readTimeoutMs = 12_000)
-                .getOrNull()?.let { parsePic(it) }.orEmpty()
-            if (url.isNotBlank()) return url
-            delay(6_000L * (attempt + 1))
-        }
-        return ""
-    }
+    private fun searchTop(keyword: String): List<Song> = search(keyword, 3)
 }
 }

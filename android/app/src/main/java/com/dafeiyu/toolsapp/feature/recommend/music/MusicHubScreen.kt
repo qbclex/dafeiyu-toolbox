@@ -140,7 +140,10 @@ fun MusicHubScreen() {
     var playlist by remember { mutableStateOf<Playlist?>(null) }
 
     var quality by remember { mutableStateOf(prefs.getString("quality", "320k") ?: "320k") }
-    var sourceMode by remember { mutableStateOf(prefs.getString("source", "auto") ?: "auto") }
+    var sourceMode by remember {
+        val saved = prefs.getString("source", "auto") ?: "auto"
+        mutableStateOf(if (saved == "auto" || MusicHubKit.SOURCES.any { it.code == saved }) saved else "auto")
+    }
 
     var songs by remember { mutableStateOf<List<MusicHubKit.Song>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -222,7 +225,7 @@ fun MusicHubScreen() {
                     put("urlId", s.urlId)
                     put("lyricId", s.lyricId)
                     put("picId", s.picId)
-                    put("pic", MusicHubKit.cachedCover(s.rid))
+                    put("pic", s.pic.ifBlank { MusicHubKit.cachedCover(s.rid) })
                 },
             )
         }
@@ -276,7 +279,7 @@ fun MusicHubScreen() {
         nowSong = song
         nowTitle = song.name
         nowArtist = song.artist
-        coverPic = ""
+        coverPic = song.pic
         recent = withRecent(song)
     }
 
@@ -356,8 +359,7 @@ fun MusicHubScreen() {
         error = ""
         songs = emptyList()
         val result = withContext(Dispatchers.IO) {
-            NewsNet.get(MusicHubKit.searchUrl(kw, 40), readTimeoutMs = 4_000)
-                .map { MusicHubKit.parseSongs(it) }
+            runCatching { MusicHubKit.search(kw, 40) }
         }
         loading = false
         result.onSuccess { songs = it }.onFailure { error = MusicHubKit.CONNECT_FAIL }
