@@ -31,5 +31,6 @@
 
 ## 安装包
 
-- 文件：`dafeiyu-toolbox-1.9.11.apk`（待 CI 构建后回填）
-- SHA-256：`待回填`
+- 文件：`dafeiyu-toolbox-1.9.11.apk`（38,940,741 字节）
+- SHA-256：`158256af8c151461aa91304b243d200e66f070b0c36285bf3da75bece28cc44d`
+- 说明：本版 APK 由 GitHub Actions 构建机使用同一源码与正式签名构建并直接上传，包名、版本、签名与功能均与 1.9.11 / versionCode 43 一致。
