@@ -1,0 +1,220 @@
+package com.dafeiyu.toolsapp.ui.shell
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dafeiyu.toolsapp.navigation.FeatureCatalog
+import com.dafeiyu.toolsapp.navigation.FeatureEntry
+
+/** 分类 / 工具图标的点缀色：跟 FeatureCatalog 的分组顺序绑定，同一分类永远是同一个颜色。 */
+internal val toolPalette = listOf(
+    FishColors.Blue, FishColors.Orange, FishColors.Green, FishColors.Red,
+    Color(0xFF7C6BD6), Color(0xFF3C9AA8), Color(0xFFC98A3C), Color(0xFFB05D82),
+)
+
+fun groupColor(group: String?): Color {
+    val index = FeatureCatalog.groups.indexOf(group)
+    return toolPalette[(if (index < 0) 0 else index).mod(toolPalette.size)]
+}
+
+/** 小节标题：左边标题，右边可选的动作文字。 */
+@Composable
+fun SectionTitle(
+    title: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.weight(1f))
+        if (action != null && onAction != null) {
+            Text(
+                action,
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onAction)
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+/**
+ * 工具快捷格：上图标、下名字，和手机桌面应用图标同一种读法。
+ * 工作台的最近使用 / 收藏 / 推荐和分类页右侧网格共用这一枚。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ToolChipCell(
+    entry: FeatureEntry,
+    favorited: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = entry.title,
+    glyphSize: Dp = 46.dp,
+    corner: Dp = 15.dp,
+    labelSize: TextUnit = 12.sp,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    val clickModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+    } else {
+        Modifier.clickable(onClick = onClick)
+    }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(clickModifier)
+            .padding(top = 4.dp, bottom = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box {
+            ToolGlyph(
+                route = entry.route,
+                group = entry.group,
+                color = groupColor(entry.group),
+                size = glyphSize,
+                corner = corner,
+                title = entry.title,
+            )
+            if (favorited) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 6.dp, y = (-6).dp)
+                        .size(17.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.Star,
+                        contentDescription = "已收藏",
+                        tint = Color(0xFFF0A93C),
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(
+            label,
+            fontSize = labelSize,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 2.dp),
+        )
+    }
+}
+
+/** 一排四个的图标卡：把一组工具塞进一张圆角卡里，按 4 列排开。 */
+@Composable
+fun ToolGridCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
+            content()
+        }
+    }
+}
+
+/** 把一串条目按每行 [columns] 个拆成若干行；每格等宽。 */
+@Composable
+fun ToolRows(
+    entries: List<FeatureEntry>,
+    columns: Int,
+    favorites: List<String>,
+    onOpenRoute: (String) -> Unit,
+    onToggleFavorite: (FeatureEntry) -> Unit,
+    labels: Map<String, String> = emptyMap(),
+    glyphSize: Dp = 46.dp,
+    corner: Dp = 15.dp,
+    labelSize: TextUnit = 12.sp,
+) {
+    entries.chunked(columns).forEach { row ->
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            row.forEach { entry ->
+                ToolChipCell(
+                    entry = entry,
+                    favorited = favorites.contains(entry.route),
+                    onClick = { onOpenRoute(entry.route) },
+                    label = labels[entry.route] ?: entry.title,
+                    glyphSize = glyphSize,
+                    corner = corner,
+                    labelSize = labelSize,
+                    onLongClick = { onToggleFavorite(entry) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+/** 允许「长按」的提示里统一用的收藏/取消收藏动作。 */
+fun favoriteAction(context: android.content.Context, entry: FeatureEntry): Boolean {
+    val added = ShellPrefs.toggleFavorite(context, entry.route)
+    if (added) Feedback.done(context) else Feedback.tap(context)
+    android.widget.Toast.makeText(
+        context,
+        if (added) "已收藏「${entry.title}」" else "已取消收藏「${entry.title}」",
+        android.widget.Toast.LENGTH_SHORT,
+    ).show()
+    return added
+}
+
+/** 兼容工具磁贴里用到的自适应宽度小间距。 */
+internal val ChipGap = 2.dp

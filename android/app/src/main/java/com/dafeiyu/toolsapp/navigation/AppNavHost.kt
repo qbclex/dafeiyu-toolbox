@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -333,6 +334,13 @@ fun AppNavHost(
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     val currentRoute = current?.destination?.route
+    // 打开任意工具时记一笔「最近使用」，工作台顶部会按打开顺序展示
+    LaunchedEffect(currentRoute) {
+        val route = currentRoute ?: return@LaunchedEffect
+        if (FeatureCatalog.byRoute.containsKey(route)) {
+            ShellPrefs.recordRecentTool(nav.context, route)
+        }
+    }
     val density = LocalDensity.current
     // 键盘弹出时收起底栏，并让内容整体上移到键盘上沿（否则会在底部留一大片空白）
     val imeVisible = WindowInsets.ime.getBottom(density) > 0

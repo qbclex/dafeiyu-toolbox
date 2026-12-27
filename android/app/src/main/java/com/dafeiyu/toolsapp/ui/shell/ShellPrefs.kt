@@ -27,6 +27,12 @@ object ShellPrefs {
     private const val KEY_CABIN_MOOD = "cabin_mood"
     private const val KEY_STAR_LOGIN = "star_login"
     private const val KEY_STAR_AT = "star_at"
+    private const val KEY_RECENT_TOOLS = "recent_tools"
+    private const val SEARCH_PREFS = "function_search"
+    private const val KEY_SEARCH_RECENT = "recent"
+
+    /** 首页「最近使用」保留的最大个数。 */
+    const val RECENT_LIMIT = 12
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -60,6 +66,43 @@ object ShellPrefs {
 
     fun clearFavorites(context: Context) {
         prefs(context).edit().remove(KEY_FAVORITES).apply()
+    }
+
+    // ---------------------------------------------------------------- 最近使用 / 搜索记录
+
+    /** 最近打开过的工具路由，新的在前。 */
+    fun recentTools(context: Context): List<String> =
+        prefs(context).getString(KEY_RECENT_TOOLS, "").orEmpty()
+            .split('|').filter { it.isNotBlank() }
+
+    /** 打开工具时记一笔：去重后放到最前，最多保留 [RECENT_LIMIT] 个。 */
+    fun recordRecentTool(context: Context, route: String) {
+        if (route.isBlank() || route.startsWith("__")) return
+        val list = recentTools(context).toMutableList()
+        list.remove(route)
+        list.add(0, route)
+        while (list.size > RECENT_LIMIT) list.removeAt(list.lastIndex)
+        prefs(context).edit().putString(KEY_RECENT_TOOLS, list.joinToString("|")).apply()
+    }
+
+    fun clearRecentTools(context: Context) {
+        prefs(context).edit().remove(KEY_RECENT_TOOLS).apply()
+    }
+
+    /** 工作台搜索框的历史关键词（旧的在前，新的在末尾）。 */
+    fun searchHistory(context: Context): List<String> =
+        context.getSharedPreferences(SEARCH_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SEARCH_RECENT, "").orEmpty()
+            .split('\n').filter { it.isNotBlank() }
+
+    fun saveSearchHistory(context: Context, keywords: List<String>) {
+        context.getSharedPreferences(SEARCH_PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_SEARCH_RECENT, keywords.joinToString("\n")).apply()
+    }
+
+    fun clearSearchHistory(context: Context) {
+        context.getSharedPreferences(SEARCH_PREFS, Context.MODE_PRIVATE)
+            .edit().remove(KEY_SEARCH_RECENT).apply()
     }
 
     // ---------------------------------------------------------------- 主题外观

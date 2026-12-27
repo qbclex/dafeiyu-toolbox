@@ -1,24 +1,15 @@
 package com.dafeiyu.toolsapp.ui.shell
 
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,15 +19,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,9 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,349 +53,269 @@ import androidx.compose.ui.unit.sp
 import com.dafeiyu.toolsapp.navigation.FeatureCatalog
 import com.dafeiyu.toolsapp.navigation.FeatureEntry
 
-private val categoryColors = listOf(
-    FishColors.Blue, FishColors.Orange, FishColors.Green, FishColors.Red,
-    Color(0xFF7C6BD6), Color(0xFF3C9AA8), Color(0xFFC98A3C), Color(0xFFB05D82),
-)
-
 private const val ALL_TOOLS = "__all"
 
-private fun groupColor(group: String): Color =
-    categoryColors[FeatureCatalog.groups.indexOf(group).mod(categoryColors.size)]
-
 /**
- * 分类：先给一层紧凑索引（25 行，一屏能看到七八个分类），
- * 点进去是两列磁贴。索引行和磁贴都带功能图标，跟着设置换样式。
+ * 分类：左边一条分类栏、右边直接摊开工具图标网格。
+ * 进分类页就能一眼看完全部分类，点左边换组、点图标即开，不用一层层往下钻。
  */
 @Composable
 fun CategoryScreen(onOpenRoute: (String) -> Unit) {
-    // 用 rememberSaveable：从工具页返回到 __categories 时，composable 会重新组合，
-    // 普通 remember 会丢掉选中的分类，导致直接退回总分类页；这里让状态随返回栈恢复。
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = selected != null) { selected = null }
+    val context = LocalContext.current
+    // 从工具页返回到 __categories 时组合会重建，用 rememberSaveable 保住选中的分类
+    var selected by rememberSaveable { mutableStateOf(ALL_TOOLS) }
+    var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val searchFocus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+
     val groups = remember {
         FeatureCatalog.groups.mapNotNull { group ->
-            val items = FeatureCatalog.entries.filter { it.group == group }
-            if (items.isEmpty()) null else group to items
+            val entries = FeatureCatalog.entries.filter { it.group == group }
+            if (entries.isEmpty()) null else group to entries
         }
     }
-    val forward = selected != null
-    AnimatedContent(
-        targetState = selected,
-        transitionSpec = {
-            val slide = tween<androidx.compose.ui.unit.IntOffset>(230, easing = FastOutSlowInEasing)
-            val appear = tween<Float>(190, easing = FastOutSlowInEasing)
-            val disappear = tween<Float>(150)
-            if (forward) {
-                (slideInHorizontally(initialOffsetX = { it / 18 }, animationSpec = slide) + fadeIn(appear)) togetherWith
-                    (slideOutHorizontally(targetOffsetX = { -it / 22 }, animationSpec = slide) + fadeOut(disappear))
-            } else {
-                (slideInHorizontally(initialOffsetX = { -it / 22 }, animationSpec = slide) + fadeIn(appear)) togetherWith
-                    (slideOutHorizontally(targetOffsetX = { it / 18 }, animationSpec = slide) + fadeOut(disappear))
-            }
-        },
-        label = "categoryPage",
-        modifier = Modifier.fillMaxSize(),
-    ) { target ->
-        when (val picked = target) {
-            null -> CategoryIndex(
-                groups = groups,
-                onPick = { selected = it },
-                onOpenAll = { selected = ALL_TOOLS },
-                onOpenRoute = onOpenRoute,
-            )
-            ALL_TOOLS -> CategoryDetail(
-                group = "全部工具",
-                entries = FeatureCatalog.entries,
-                onBack = { selected = null },
-                onOpenRoute = onOpenRoute,
-            )
-            else -> CategoryDetail(
-                group = picked,
-                entries = groups.firstOrNull { it.first == picked }?.second.orEmpty(),
-                onBack = { selected = null },
-                onOpenRoute = onOpenRoute,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CategoryIndex(
-    groups: List<Pair<String, List<FeatureEntry>>>,
-    onPick: (String) -> Unit,
-    onOpenAll: () -> Unit,
-    onOpenRoute: (String) -> Unit,
-) {
     val toolCount = FeatureCatalog.entries.size
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp),
-    ) {
-        item {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("分类", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            "${groups.size} 个分类 · $toolCount 个工具",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp,
-                        )
-                    }
-                    WhaleMark(size = 60.dp)
-                }
-                Spacer(Modifier.height(14.dp))
-                Surface(
-                    onClick = { onOpenRoute("FunctionSearch") },
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(22.dp),
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Rounded.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "直接搜工具名 / 描述",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                // 第一行：全部工具，省得为了找个东西先进分类
-                Surface(
-                    onClick = onOpenAll,
-                    color = lerp(MaterialTheme.colorScheme.surface, FishColors.Blue, 0.07f),
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    GroupRow(
-                        glyph = {
-                            FeatureGlyph(
-                                glyph = FeatureGlyphMap.of(null, null, "全部工具"),
-                                color = FishColors.Blue,
-                                size = 38.dp,
-                                corner = 13.dp,
-                            )
-                        },
-                        title = "全部工具",
-                        subtitle = "$toolCount 个工具 · 一个大网格，慢慢逛",
-                        color = FishColors.Blue,
-                        trailing = "$toolCount",
+
+    fun closeSearch() {
+        if (searchOpen) keyboard?.hide()
+        searchOpen = false
+        query = ""
+    }
+
+    fun toggleFavorite(entry: FeatureEntry) {
+        favoriteAction(context, entry)
+        favorites = ShellPrefs.favorites(context)
+    }
+
+    SearchFocusEffect(searchOpen, searchFocus, keyboard)
+    SearchBackHandler(searchOpen) { closeSearch() }
+
+    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+        if (searchOpen) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                Spacer(Modifier.height(10.dp))
+                ShellSearchBar(
+                    query = query,
+                    active = true,
+                    onQueryChange = { query = it },
+                    onActivate = {},
+                    onClearOrCancel = { closeSearch() },
+                    focusRequester = searchFocus,
+                    placeholder = "搜索工具名 / 描述 / 分类",
+                )
+                Spacer(Modifier.height(10.dp))
+                SearchResultsPanel(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onOpenRoute = { route ->
+                        closeSearch()
+                        onOpenRoute(route)
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            return@Box
+        }
+
+        Column(Modifier.fillMaxSize()) {
+            // 顶部：标题 + 计数 + 搜索按钮
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 10.dp, top = 12.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("分类", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${groups.size} 个分类 · $toolCount 个工具",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
+                IconButton(onClick = { searchOpen = true }) {
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = "搜索工具",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
-        }
-        items(groups) { (group, entries) ->
-            val color = groupColor(group)
-            Surface(
-                onClick = { onPick(group) },
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+
+            Row(
+                Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp, bottom = 10.dp),
             ) {
-                GroupRow(
-                    glyph = {
-                        FeatureGlyph(
-                            glyph = groupGlyph(group),
-                            color = color,
-                            size = 38.dp,
-                            corner = 13.dp,
+                // 左侧分类栏
+                LazyColumn(
+                    Modifier.width(92.dp).fillMaxHeight(),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    item {
+                        RailItem(
+                            label = "全部",
+                            selected = selected == ALL_TOOLS,
+                            accent = MaterialTheme.colorScheme.primary,
+                            onClick = { selected = ALL_TOOLS },
                         )
-                    },
-                    title = group,
-                    subtitle = entries.take(3).joinToString("、") { it.title },
-                    color = color,
-                    trailing = "${entries.size}",
-                )
+                    }
+                    items(groups) { (group, _) ->
+                        RailItem(
+                            label = group,
+                            selected = selected == group,
+                            accent = groupColor(group),
+                            onClick = { selected = group },
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                // 右侧工具网格
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                ) {
+                    if (selected == ALL_TOOLS) {
+                        AllToolsGrid(
+                            groups = groups,
+                            favorites = favorites,
+                            onOpenRoute = onOpenRoute,
+                            onToggleFavorite = { toggleFavorite(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        val entries = groups.firstOrNull { it.first == selected }?.second.orEmpty()
+                        GroupGrid(
+                            group = selected,
+                            entries = entries,
+                            favorites = favorites,
+                            onOpenRoute = onOpenRoute,
+                            onToggleFavorite = { toggleFavorite(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
             }
         }
-        item {
-            Text(
-                "长按任意磁贴可以收藏，收藏会出现在工作台顶部",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 8.dp, start = 2.dp),
-            )
-        }
     }
 }
 
+/** 左侧分类栏的一行：选中时整行铺一层淡主色、文字加粗。 */
 @Composable
-private fun GroupRow(
-    glyph: @Composable () -> Unit,
-    title: String,
-    subtitle: String,
-    color: Color,
-    trailing: String,
+private fun RailItem(
+    label: String,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.surface.luminance() < 0.45f
+    val bg = if (selected) lerp(scheme.surface, accent, if (dark) 0.26f else 0.14f) else Color.Transparent
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        glyph()
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(
-                subtitle,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
         Text(
-            trailing,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Icon(
-            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
+            label,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) accent else scheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CategoryDetail(
+private fun GroupGrid(
     group: String,
     entries: List<FeatureEntry>,
-    onBack: () -> Unit,
+    favorites: List<String>,
     onOpenRoute: (String) -> Unit,
+    onToggleFavorite: (FeatureEntry) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
-    val color = if (group == "全部工具") FishColors.Blue else groupColor(group)
-
-    fun toggle(entry: FeatureEntry) {
-        val added = ShellPrefs.toggleFavorite(context, entry.route)
-        favorites = ShellPrefs.favorites(context)
-        if (added) Feedback.done(context) else Feedback.tap(context)
-        Toast.makeText(
-            context,
-            if (added) "已收藏「${entry.title}」" else "已取消收藏「${entry.title}」",
-            Toast.LENGTH_SHORT,
-        ).show()
-    }
-
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回分类")
-            }
-            Column(Modifier.weight(1f)) {
-                Text(group, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "${entries.size} 个工具 · 长按收藏",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                )
-            }
-            FeatureGlyph(
-                glyph = FeatureGlyphMap.of(null, if (group == "全部工具") null else group, group),
-                color = color,
-                size = 36.dp,
-                corner = 12.dp,
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = modifier,
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            GroupHeader(title = group, count = entries.size, accent = groupColor(group))
+        }
+        items(entries, key = { it.route }) { entry ->
+            ToolChipCell(
+                entry = entry,
+                favorited = favorites.contains(entry.route),
+                onClick = { onOpenRoute(entry.route) },
+                onLongClick = { onToggleFavorite(entry) },
+                glyphSize = 46.dp,
+                corner = 15.dp,
+                labelSize = 11.5.sp,
             )
         }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+    }
+}
+
+/** 「全部」：按分类分组铺开，每组一个小标题，滑到哪都知道自己在哪一类。 */
+@Composable
+private fun AllToolsGrid(
+    groups: List<Pair<String, List<FeatureEntry>>>,
+    favorites: List<String>,
+    onOpenRoute: (String) -> Unit,
+    onToggleFavorite: (FeatureEntry) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = modifier,
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        groups.forEach { (group, entries) ->
+            item(span = { GridItemSpan(maxLineSpan) }, key = "header_$group") {
+                GroupHeader(title = group, count = entries.size, accent = groupColor(group))
+            }
             items(entries, key = { it.route }) { entry ->
-                ToolTile(
+                ToolChipCell(
                     entry = entry,
                     favorited = favorites.contains(entry.route),
                     onClick = { onOpenRoute(entry.route) },
-                    onLongClick = { toggle(entry) },
-                    color = groupColor(entry.group),
+                    onLongClick = { onToggleFavorite(entry) },
+                    glyphSize = 44.dp,
+                    corner = 14.dp,
+                    labelSize = 11.5.sp,
                 )
             }
         }
     }
 }
 
-/** 分类里的一枚工具磁贴：图形在上、名字在下，右上角一枚收藏星。 */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ToolTile(
-    entry: FeatureEntry,
-    favorited: Boolean,
-    color: Color,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(20.dp)
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = shape,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(112.dp)
-            .clip(shape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+private fun GroupHeader(title: String, count: Int, accent: Color) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 9.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                ToolGlyph(
-                    route = entry.route,
-                    group = entry.group,
-                    color = color,
-                    size = 36.dp,
-                    corner = 12.dp,
-                    title = entry.title,
-                )
-                Spacer(Modifier.weight(1f))
-                if (favorited) {
-                    Icon(
-                        Icons.Rounded.Star,
-                        contentDescription = "已收藏",
-                        tint = Color(0xFFF0A93C),
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                entry.title,
-                fontSize = 13.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                entry.description,
-                fontSize = 10.sp,
-                lineHeight = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Box(
+            Modifier.size(width = 3.dp, height = 13.dp).clip(RoundedCornerShape(2.dp)).background(accent),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            "$count",
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
