@@ -44,6 +44,6 @@
 
 ## 安装包
 
-- 文件：`dafeiyu-toolbox-1.11.0.apk`（大小待回填）
-- SHA-256：`待回填`
+- 文件：`dafeiyu-toolbox-1.11.0.apk`（19,279,338 字节）
+- SHA-256：`108b7fe60b925e0174ae826723d4684d20cd95a8ad7645ed37337318729f860c`
 - 说明：本版 APK 由 GitHub Actions 构建机使用同一源码与正式签名构建并直接上传，包名、版本、签名与功能均与 1.11.0 / versionCode 51 一致。
