@@ -121,7 +121,7 @@ private fun SectionHeader(title: String, count: Int? = null) {
     }
 }
 
-private class SharedMovieSourceBackend(context: Context) : MovieSourceBackend {
+internal class SharedMovieSourceBackend(context: Context) : MovieSourceBackend {
     private val prefs = context.getSharedPreferences("movie_source_prefs", Context.MODE_PRIVATE)
 
     override fun readDisabled(): Set<String> =

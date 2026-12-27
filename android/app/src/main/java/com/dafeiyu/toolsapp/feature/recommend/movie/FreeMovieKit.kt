@@ -32,13 +32,17 @@ object FreeMovieKit {
         "xinlang", "hongniu", "subo", "ikun", "maoyan", "dzzy", "uku", "dytt",
     )
 
-    /** 并发搜索的源：优先稳定源，再补默认启用的其余接口源。 */
-    val searchSources: List<MovieSource> = buildList {
-        priorityIds.forEach { id -> MovieSourceCatalog.byId(id)?.let { add(it) } }
-        MovieSourceCatalog.apis
-            .filter { it.searchable && it.defaultEnabled && it.id !in priorityIds }
-            .forEach { add(it) }
-    }
+    // 注意：必须声明在 searchableSources 之前，否则对象初始化顺序会让排序读到 null
+    private val sourceRank = priorityIds.withIndex().associate { it.value to it.index }
+
+    /** 可参与聚合搜索的 MacCMS 接口源（是否启用由「影视源管理」里保存的开关决定）。 */
+    val searchableSources: List<MovieSource> = MovieSourceCatalog.apis
+        .filter { it.searchable }
+        .sortedBy { sourceRank[it.id] ?: 100 }
+
+    /** 当前启用的搜索源，保持默认优先级顺序（稳定源在前）。 */
+    fun enabledSources(enabledIds: Set<String>): List<MovieSource> =
+        searchableSources.filter { it.id in enabledIds }
 
     data class Episode(val name: String, val url: String)
 
@@ -117,8 +121,6 @@ object FreeMovieKit {
         else -> ""
     }
 
-    private val sourceRank = priorityIds.withIndex().associate { it.value to it.index }
-
     private fun sortedVariants(variants: List<Variant>): List<Variant> =
         variants.sortedBy { sourceRank[it.sourceId] ?: 100 }
 
@@ -177,28 +179,45 @@ object FreeMovieKit {
     }
 
     /**
-     * 并发搜索，源一有结果就回调；总等待上限 12s，超出即用已有结果收尾。
+     * 逐源并发搜索：每个源返回后回调一次 `onSource(source, movies)`（没有结果也会回调，便于统计进度）；
+     * 全部返回或超过总等待上限（默认 12s）即结束，未返回的源直接取消。
      */
-    suspend fun searchStreaming(
+    suspend fun searchBySource(
         keyword: String,
-        onBatch: (sourceName: String, movies: List<Movie>) -> Unit,
-    ): Unit = supervisorScope {
+        sources: List<MovieSource>,
+        timeoutMs: Long = 12_000,
+        onSource: (MovieSource, List<Movie>) -> Unit,
+    ) = supervisorScope {
+        if (sources.isEmpty()) return@supervisorScope
         val channel = Channel<Pair<MovieSource, List<Movie>>>(Channel.UNLIMITED)
-        val workers = searchSources.map { source ->
+        val workers = sources.map { source ->
             launch(Dispatchers.IO) {
                 val movies = runCatching { querySource(source, keyword) }.getOrDefault(emptyList())
                 channel.send(source to movies)
             }
         }
         var received = 0
-        val deadline = System.currentTimeMillis() + 12_000
-        while (received < searchSources.size) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (received < sources.size) {
             val remain = deadline - System.currentTimeMillis()
             if (remain <= 0) break
             val pair = withTimeoutOrNull(remain) { channel.receive() } ?: break
             received++
-            if (pair.second.isNotEmpty()) onBatch(pair.first.name, pair.second)
+            onSource(pair.first, pair.second)
         }
         workers.forEach { it.cancel() }
+    }
+
+    /** 一次性拿到合并后的搜索结果（同名跨源合并线路），用于从观看历史恢复播放。 */
+    suspend fun searchMerged(
+        keyword: String,
+        sources: List<MovieSource>,
+        timeoutMs: Long = 10_000,
+    ): List<Movie> {
+        var merged = emptyList<Movie>()
+        searchBySource(keyword, sources, timeoutMs) { _, movies ->
+            if (movies.isNotEmpty()) merged = merge(merged, movies)
+        }
+        return merged
     }
 }
