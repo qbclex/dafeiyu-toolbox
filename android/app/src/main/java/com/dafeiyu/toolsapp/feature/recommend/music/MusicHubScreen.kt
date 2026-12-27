@@ -123,7 +123,9 @@ import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -253,6 +255,16 @@ private fun localPlaylistsJson(list: List<LocalPlaylist>): String {
     return arr.toString()
 }
 
+/** 记录某一路播放器当前预载/装载的曲目，用于切歌时直接复用已缓冲的播放器。 */
+private data class LoadedSlot(
+    val key: String,
+    val quality: String,
+    val only: String,
+    val br: Int,
+    val sourceLabel: String,
+    val readyAt: Long,
+)
+
 /** 列表页通用的行回调，避免把 5 个 lambda 逐页传递。 */
 private class RowHandlers(
     val onPlayAt: (List<MusicHubKit.Song>, Int) -> Unit,
@@ -312,15 +324,28 @@ fun MusicHubScreen() {
     var searchLoading by remember { mutableStateOf(false) }
     var searchError by remember { mutableStateOf("") }
 
-    // 播放状态
-    val player = remember {
+    // 播放状态：三路 ExoPlayer 分别轮转当前曲目 / 上一首预载 / 下一首预载，
+    // 点上一首、下一首直接切到已缓冲好的播放器，不再重新解析与等待缓冲。
+    val mediaSourceFactory = remember {
         val dataSource = DefaultHttpDataSource.Factory()
             .setUserAgent(NewsNet.UA_MOBILE)
             .setAllowCrossProtocolRedirects(true)
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
-            .build()
+        DefaultMediaSourceFactory(dataSource)
     }
+    val players = remember {
+        List(3) {
+            // LoadControl 带状态，必须每一路独立创建
+            val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15_000, 30_000, 800, 1_200)
+                .build()
+            ExoPlayer.Builder(context)
+                .setMediaSourceFactory(mediaSourceFactory)
+                .setLoadControl(loadControl)
+                .build()
+        }
+    }
+    var activePlayer by remember { mutableIntStateOf(0) }
+    fun mainPlayer(): ExoPlayer = players[activePlayer]
     var playing by remember { mutableStateOf(false) }
     var queue by remember { mutableStateOf<List<MusicHubKit.Song>>(emptyList()) }
     var queueIndex by remember { mutableIntStateOf(-1) }
@@ -350,15 +375,46 @@ fun MusicHubScreen() {
     var speed by remember { mutableFloatStateOf(1f) }
     var sleepEndAt by remember { mutableLongStateOf(0L) }
     var sleepNow by remember { mutableLongStateOf(0L) }
+    var playToken by remember { mutableIntStateOf(0) }
+    var preloadJob by remember { mutableStateOf<Job?>(null) }
+    var preloadGen by remember { mutableIntStateOf(0) }
+    var plannedNextIndex by remember { mutableIntStateOf(-1) }
+    val slotMeta = remember { arrayOfNulls<LoadedSlot>(3) }
     val sleepLabel = if (sleepEndAt > sleepNow) "${((sleepEndAt - sleepNow + 59_999) / 60_000).toInt()}分" else ""
     val speedText = String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.') + "x"
+
+    fun songKey(song: MusicHubKit.Song): String = "${song.rid}|${song.urlId}"
+    fun mediaItemFor(song: MusicHubKit.Song, url: String): MediaItem = MediaItem.Builder()
+        .setUri(url)
+        .setMediaId(song.rid.toString())
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(song.name)
+                .setArtist(song.artist)
+                .build(),
+        )
+        .build()
+
+    /** 找出已经预载并缓冲好目标曲目的播放器，可直接切换出声。 */
+    fun preloadedSlotFor(index: Int, list: List<MusicHubKit.Song>, qualityCode: String, only: String): Int? {
+        val song = list.getOrNull(index) ?: return null
+        val key = songKey(song)
+        return (0 until players.size).firstOrNull { i ->
+            if (i == activePlayer) return@firstOrNull false
+            val m = slotMeta[i] ?: return@firstOrNull false
+            val p = players[i]
+            m.key == key && m.quality == qualityCode && m.only == only &&
+                System.currentTimeMillis() - m.readyAt < 4 * 60_000L &&
+                p.mediaItemCount > 0 && p.playerError == null
+        }
+    }
 
     LaunchedEffect(sleepEndAt) {
         if (sleepEndAt <= 0L) return@LaunchedEffect
         while (true) {
             val remain = sleepEndAt - System.currentTimeMillis()
             if (remain <= 0L) {
-                player.pause()
+                mainPlayer().pause()
                 playing = false
                 sleepEndAt = 0L
                 sleepNow = 0L
@@ -563,75 +619,187 @@ fun MusicHubScreen() {
         }
     }
 
-    /** 后台预热相邻曲目直链，让连续点上一首/下一首几乎零等待。 */
-    fun prefetchNeighbors(index: Int, list: List<MusicHubKit.Song>) {
-        scope.launch(Dispatchers.IO) {
-            listOf(index - 1, index + 1).forEach { i ->
-                list.getOrNull(i)?.let { runCatching { MusicHubKit.resolveFast(it, quality, sourceMode) } }
+    fun randomIndex(): Int {
+        if (queue.size <= 1) return queueIndex
+        var n = (0 until queue.size).random()
+        if (n == queueIndex) n = (n + 1) % queue.size
+        return n
+    }
+
+    /** 后台把上一首/下一首预载进另两路播放器并缓冲好，切歌时直接切换出声。 */
+    fun warmNeighbors(index: Int, list: List<MusicHubKit.Song>, only: String) {
+        preloadJob?.cancel()
+        val gen = ++preloadGen
+        if (list.size <= 1) return
+        val qualityCode = quality
+        val targets = mutableListOf<Pair<Int, Int>>()
+        val taken = mutableSetOf(activePlayer)
+        val candidates = buildList {
+            if (shuffle) {
+                val nextIdx = plannedNextIndex.takeIf { it in list.indices && it != index }
+                    ?: randomIndex()
+                plannedNextIndex = nextIdx
+                add(nextIdx)
+            } else {
+                if (index + 1 in list.indices) add(index + 1)
+                if (index - 1 in list.indices) add(index - 1)
+            }
+        }
+        for (i in candidates) {
+            preloadedSlotFor(i, list, qualityCode, only)?.let { taken.add(it) }
+        }
+        for (i in candidates) {
+            if (preloadedSlotFor(i, list, qualityCode, only) != null) continue
+            val slot = (0 until players.size).firstOrNull { it !in taken } ?: continue
+            taken.add(slot)
+            targets.add(i to slot)
+        }
+        if (targets.isEmpty()) return
+        preloadJob = scope.launch {
+            val results = coroutineScope {
+                targets.map { (trackIdx, slot) ->
+                    val song = list.getOrNull(trackIdx)
+                    async<Pair<Pair<Int, Int>, Triple<String, Int, String>?>>(Dispatchers.IO) {
+                        val resolved = if (song != null) {
+                            runCatching { MusicHubKit.resolveFast(song, qualityCode, only) }.getOrNull()
+                        } else null
+                        (trackIdx to slot) to resolved
+                    }
+                }.awaitAll()
+            }
+            if (gen != preloadGen) return@launch
+            results.forEach { (pos, resolved) ->
+                val (trackIdx, slot) = pos
+                val song = list.getOrNull(trackIdx) ?: return@forEach
+                if (resolved == null || slot == activePlayer) return@forEach
+                val p = players[slot]
+                val ok = runCatching {
+                    p.pause()
+                    p.stop()
+                    p.setMediaItem(mediaItemFor(song, resolved.first), 0L)
+                    p.playWhenReady = false
+                    p.prepare()
+                }.isSuccess
+                if (ok) {
+                    slotMeta[slot] = LoadedSlot(
+                        key = songKey(song),
+                        quality = qualityCode,
+                        only = only,
+                        br = resolved.second,
+                        sourceLabel = resolved.third,
+                        readyAt = System.currentTimeMillis(),
+                    )
+                }
             }
         }
     }
 
     suspend fun playAt(index: Int, list: List<MusicHubKit.Song>, only: String) {
         val song = list.getOrNull(index) ?: return
-        // 先立即切界面与停掉旧音频，不把点击阻塞在网络解析上
-        player.stop()
+        val token = ++playToken
+        val qualityCode = quality
+        val oldActive = activePlayer
+        val oldSong = nowSong
+        val oldMeta = slotMeta[oldActive]
+        val oldBr = actualBr
+        val oldSource = activeSource
+        // 先立即切界面，不把点击阻塞在网络解析或缓冲上
         queue = list
         queueIndex = index
         nowSong = song
         coverPic = song.pic
         positionMs = 0L
-        durationMs = 0L
+        durationMs = song.duration.coerceAtLeast(0) * 1000L
         actualBr = 0
         activeSource = ""
         attempts = 0
-        resolving = true
         withRecent(song)
 
-        val resolved = withContext(Dispatchers.IO) { MusicHubKit.resolveFast(song, quality, only) }
-        if (nowSong != song) return
+        // 命中预载：直接换到已缓冲好的那一路播放器，立刻出声
+        val hitSlot = preloadedSlotFor(index, list, qualityCode, only)
+        if (hitSlot != null) {
+            val hitMeta = slotMeta[hitSlot]
+            val oldPlayer = players[oldActive]
+            oldPlayer.pause()
+            if (oldSong != null && oldPlayer.mediaItemCount > 0 && oldPlayer.playerError == null) {
+                slotMeta[oldActive] = LoadedSlot(
+                    key = songKey(oldSong),
+                    quality = oldMeta?.quality ?: qualityCode,
+                    only = oldMeta?.only ?: only,
+                    br = oldMeta?.br ?: oldBr,
+                    sourceLabel = oldMeta?.sourceLabel ?: oldSource,
+                    readyAt = System.currentTimeMillis(),
+                )
+                // 暂停后立刻回到开头在后台重新缓冲，下次再按“上一首/下一首”回来时可以直接出声
+                runCatching { oldPlayer.seekTo(0L) }
+            }
+            activePlayer = hitSlot
+            val target = players[hitSlot]
+            runCatching {
+                target.seekTo(0L)
+                target.setPlaybackSpeed(speed)
+                target.playWhenReady = true
+                target.play()
+            }
+            actualBr = hitMeta?.br ?: 0
+            activeSource = hitMeta?.sourceLabel.orEmpty()
+            resolving = false
+            if (shuffle) plannedNextIndex = randomIndex()
+            warmNeighbors(index, list, only)
+            return
+        }
+
+        // 未预载：暂停旧曲（保留在另一路里作为上一首），把新曲解析后装进空闲播放器
+        val oldPlayer = players[oldActive]
+        oldPlayer.pause()
+        if (oldSong != null && oldPlayer.mediaItemCount > 0 && oldPlayer.playerError == null) {
+            runCatching { oldPlayer.seekTo(0L) }
+        }
+        resolving = true
+        val resolved = withContext(Dispatchers.IO) { MusicHubKit.resolveFast(song, qualityCode, only) }
+        if (token != playToken) return
         resolving = false
         if (resolved == null) {
             toast(MusicHubKit.RESOLVE_FAIL)
             return
         }
-        val item = MediaItem.Builder()
-            .setUri(resolved.first)
-            .setMediaId(song.rid.toString())
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(song.name)
-                    .setArtist(song.artist)
-                    .build(),
-            )
-            .build()
-        player.setMediaItem(item, 0L)
-        player.prepare()
-        player.playWhenReady = true
+        if (nowSong != song || queueIndex != index) return
+        val loadSlot = (0 until players.size).firstOrNull { it != oldActive } ?: oldActive
+        val p = players[loadSlot]
+        runCatching {
+            p.pause()
+            p.stop()
+            p.setMediaItem(mediaItemFor(song, resolved.first), 0L)
+            p.prepare()
+            p.setPlaybackSpeed(speed)
+            p.playWhenReady = true
+        }
+        activePlayer = loadSlot
+        slotMeta[loadSlot] = LoadedSlot(
+            key = songKey(song),
+            quality = qualityCode,
+            only = only,
+            br = resolved.second,
+            sourceLabel = resolved.third,
+            readyAt = System.currentTimeMillis(),
+        )
         actualBr = resolved.second
         activeSource = resolved.third
-        prefetchNeighbors(index, list)
+        if (shuffle) plannedNextIndex = randomIndex()
+        warmNeighbors(index, list, only)
     }
 
-    /** 切歌：取消上一次尚未完成的解析，避免快速连点后旧任务抢播。 */
+    /** 切歌：只取消旧任务不等待，旧解析结果由 playToken 丢弃，避免连点卡顿。 */
     fun switchTo(index: Int, list: List<MusicHubKit.Song>, only: String) {
-        val prevJob = switchJob
-        switchJob = scope.launch {
-            prevJob?.cancelAndJoin()
-            if (index in list.indices && index != queueIndex) playAt(index, list, only)
-        }
+        if (index !in list.indices || index == queueIndex) return
+        preloadJob?.cancel()
+        switchJob?.cancel()
+        switchJob = scope.launch { playAt(index, list, only) }
     }
 
     fun togglePlay() {
         if (nowSong == null) return
-        if (playing) player.pause() else player.play()
-    }
-
-    fun randomIndex(): Int {
-        if (queue.size <= 1) return queueIndex
-        var n = (0 until queue.size).random()
-        if (n == queueIndex) n = (n + 1) % queue.size
-        return n
+        if (playing) mainPlayer().pause() else mainPlayer().play()
     }
 
     fun playPrev() {
@@ -640,7 +808,11 @@ fun MusicHubScreen() {
     }
 
     fun playNext() {
-        val target = if (shuffle) randomIndex() else queueIndex + 1
+        val target = if (shuffle) {
+            plannedNextIndex.takeIf { it in queue.indices && it != queueIndex } ?: randomIndex()
+        } else {
+            queueIndex + 1
+        }
         switchTo(target, queue, sourceMode)
     }
 
@@ -687,32 +859,40 @@ fun MusicHubScreen() {
         }
     }
 
-    // ---- 播放器监听 ----
-    DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                playing = isPlaying
-            }
+    // ---- 播放器监听（三路播放器共用，只认当前在播那一路的状态） ----
+    DisposableEffect(Unit) {
+        val listeners = players.mapIndexed { idx, pl ->
+            val listener = object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (idx != activePlayer) return
+                    playing = isPlaying
+                }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                durationMs = player.duration.coerceAtLeast(0L)
-                if (playbackState == Player.STATE_ENDED) endedTick++
-            }
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (idx != activePlayer) return
+                    durationMs = pl.duration.coerceAtLeast(0L)
+                    if (playbackState == Player.STATE_ENDED) endedTick++
+                }
 
-            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                errorTick++
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    if (idx == activePlayer) errorTick++
+                }
             }
+            pl.addListener(listener)
+            listener
         }
-        player.addListener(listener)
         onDispose {
-            player.removeListener(listener)
-            player.release()
+            players.forEachIndexed { idx, pl ->
+                pl.removeListener(listeners[idx])
+                pl.release()
+            }
         }
     }
     LaunchedEffect(playing) {
         while (playing) {
-            positionMs = player.currentPosition.coerceAtLeast(0L)
-            durationMs = player.duration.coerceAtLeast(0L)
+            val p = mainPlayer()
+            positionMs = p.currentPosition.coerceAtLeast(0L)
+            durationMs = p.duration.coerceAtLeast(0L)
             delay(500)
         }
     }
@@ -831,10 +1011,14 @@ fun MusicHubScreen() {
     LaunchedEffect(endedTick) {
         if (endedTick > 0 && queueIndex in queue.indices) {
             if (repeatOne) {
-                player.seekTo(0L)
-                player.play()
+                mainPlayer().seekTo(0L)
+                mainPlayer().play()
             } else {
-                val next = if (shuffle) randomIndex() else (queueIndex + 1) % queue.size
+                val next = if (shuffle) {
+                    plannedNextIndex.takeIf { it in queue.indices && it != queueIndex } ?: randomIndex()
+                } else {
+                    (queueIndex + 1) % queue.size
+                }
                 if (next in queue.indices) switchTo(next, queue, sourceMode)
             }
         }
@@ -847,11 +1031,9 @@ fun MusicHubScreen() {
         if (next != null && attempts < 2 && queueIndex >= 0) {
             attempts++
             queue.getOrNull(queueIndex)?.let { MusicHubKit.invalidateResolve(it, quality, next.code) }
-            val prevJob = switchJob
-            switchJob = scope.launch {
-                prevJob?.cancelAndJoin()
-                playAt(queueIndex, queue, next.code)
-            }
+            preloadJob?.cancel()
+            switchJob?.cancel()
+            switchJob = scope.launch { playAt(queueIndex, queue, next.code) }
         } else {
             error = MusicHubKit.RESOLVE_FAIL
         }
@@ -1230,7 +1412,7 @@ fun MusicHubScreen() {
                 onSeek = { fraction ->
                     if (durationMs > 0) {
                         val target = (durationMs * fraction).toLong()
-                        player.seekTo(target)
+                        mainPlayer().seekTo(target)
                         positionMs = target
                     }
                 },
@@ -1238,8 +1420,8 @@ fun MusicHubScreen() {
                 onCover = { coverSong = s },
                 onDownload = { download(s) },
                 onStop = {
-                    player.pause()
-                    player.seekTo(0L)
+                    mainPlayer().pause()
+                    mainPlayer().seekTo(0L)
                     positionMs = 0L
                     playerOpen = false
                 },
@@ -1253,6 +1435,8 @@ fun MusicHubScreen() {
                 onShuffle = {
                     shuffle = !shuffle
                     prefs.edit().putBoolean("shuffle", shuffle).apply()
+                    plannedNextIndex = -1
+                    if (queueIndex in queue.indices) warmNeighbors(queueIndex, queue, sourceMode)
                 },
                 onRepeat = {
                     repeatOne = !repeatOne
@@ -1284,7 +1468,7 @@ fun MusicHubScreen() {
                 onCollapse = { lyricsOpen = false },
                 onExit = { lyricsOpen = false },
                 onSeekTo = { ms ->
-                    player.seekTo(ms)
+                    mainPlayer().seekTo(ms)
                     positionMs = ms
                 },
             )
@@ -1299,7 +1483,7 @@ fun MusicHubScreen() {
             selectedValue = String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.'),
             onPick = { _, value ->
                 speed = value.toFloatOrNull() ?: 1f
-                player.setPlaybackSpeed(speed)
+                mainPlayer().setPlaybackSpeed(speed)
                 speedMenuOpen = false
             },
             onDismiss = { speedMenuOpen = false },

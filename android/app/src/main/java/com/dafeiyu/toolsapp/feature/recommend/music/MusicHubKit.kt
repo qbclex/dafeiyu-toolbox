@@ -483,6 +483,7 @@ object MusicHubKit {
     }
     private data class CachedLink(val value: Triple<String, Int, String>, val at: Long)
     private val resolveCache = ConcurrentHashMap<String, CachedLink>()
+    private val resolveInFlight = ConcurrentHashMap<String, CompletableFuture<Triple<String, Int, String>?>>()
     private const val RESOLVE_TTL_MS = 5 * 60_000L
 
     private fun resolveKey(song: Song, qualityCode: String, only: String): String =
@@ -541,28 +542,56 @@ object MusicHubKit {
         readTimeoutMs: Int = 3_500,
     ): Triple<String, Int, String>? {
         cachedResolve(song, qualityCode, only)?.let { return it }
-        val list = candidates(song, qualityCode, only)
-        if (list.isEmpty()) return null
-        val winner = CompletableFuture<Triple<String, Int, String>>()
-        val tasks = list.map { (url, label) ->
-            CompletableFuture.runAsync({
-                if (winner.isDone) return@runAsync
-                val loc = probeRedirect(url, connectTimeoutMs, readTimeoutMs)
-                if (loc != null) winner.complete(Triple(loc, brFromLocation(loc), label))
-            }, fastResolveExecutor)
+        val key = resolveKey(song, qualityCode, only)
+        // 同一首歌正在解析（预载与点击同时触发）时共用一次任务，避免重复探测与互相等待
+        resolveInFlight[key]?.let { running ->
+            return try {
+                running.get(6_000L, TimeUnit.MILLISECONDS)
+            } catch (_: Exception) {
+                null
+            }
         }
-        CompletableFuture.allOf(*tasks.toTypedArray()).whenComplete { _, _ -> winner.complete(null) }
-        val result = try {
-            winner.get(readTimeoutMs + 1_500L, TimeUnit.MILLISECONDS)
-        } catch (_: Exception) {
-            null
+        val promise = CompletableFuture<Triple<String, Int, String>?>()
+        val existing = resolveInFlight.putIfAbsent(key, promise)
+        if (existing != null) {
+            return try {
+                existing.get(6_000L, TimeUnit.MILLISECONDS)
+            } catch (_: Exception) {
+                null
+            }
         }
-        tasks.forEach { it.cancel(true) }
-        if (result != null) {
-            resolveCache[resolveKey(song, qualityCode, only)] =
-                CachedLink(result, System.currentTimeMillis())
+        try {
+            val list = candidates(song, qualityCode, only)
+            if (list.isEmpty()) {
+                promise.complete(null)
+                return null
+            }
+            val winner = CompletableFuture<Triple<String, Int, String>>()
+            val tasks = list.map { (url, label) ->
+                CompletableFuture.runAsync({
+                    if (winner.isDone) return@runAsync
+                    val loc = probeRedirect(url, connectTimeoutMs, readTimeoutMs)
+                    if (loc != null) winner.complete(Triple(loc, brFromLocation(loc), label))
+                }, fastResolveExecutor)
+            }
+            CompletableFuture.allOf(*tasks.toTypedArray()).whenComplete { _, _ -> winner.complete(null) }
+            val result = try {
+                winner.get(readTimeoutMs + 1_500L, TimeUnit.MILLISECONDS)
+            } catch (_: Exception) {
+                null
+            }
+            tasks.forEach { it.cancel(true) }
+            if (result != null) {
+                resolveCache[key] = CachedLink(result, System.currentTimeMillis())
+            }
+            promise.complete(result)
+            return result
+        } catch (t: Throwable) {
+            promise.complete(null)
+            return null
+        } finally {
+            resolveInFlight.remove(key, promise)
         }
-        return result
     }
 
     /** 播放失败后要换的下一个音源；没有则 null。 */
