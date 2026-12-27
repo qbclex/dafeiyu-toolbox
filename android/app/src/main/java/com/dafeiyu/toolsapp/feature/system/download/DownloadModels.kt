@@ -11,6 +11,19 @@ import java.util.Locale
  * 而是从 `ContentResolver.getPersistedUriPermissions()` 中筛选
  * authority=`com.android.externalstorage.documents` 且 documentId=`primary:Download/大肥鱼`。
  */
+/** 下载管理收录的目录：各工具把文件分别保存在这几个「大肥鱼」专属文件夹里。 */
+enum class DownloadSource(val key: String, val label: String, val location: String) {
+    DOWNLOAD("download", "下载", "Download/大肥鱼"),
+    MUSIC("music", "音乐", "Music/大肥鱼工具箱"),
+    PICTURES("pictures", "图片", "Pictures/大肥鱼"),
+    CABIN("cabin", "截图", "Pictures/大肥鱼工具箱"),
+    ;
+
+    companion object {
+        fun of(key: String?): DownloadSource = entries.firstOrNull { it.key == key } ?: DOWNLOAD
+    }
+}
+
 data class DownloadFileItem(
     val id: Long,
     val name: String,
@@ -22,6 +35,9 @@ data class DownloadFileItem(
     val sourceTaskId: String? = null,
     val available: Boolean = true,
     val actualLocation: String? = null,
+    val source: DownloadSource = DownloadSource.DOWNLOAD,
+    /** 保存该文件的工具名（DownloadCenter 记录），历史旧文件为 null。 */
+    val toolLabel: String? = null,
 ) {
     /** `ae3.a()`：列表选中与删除都以此键识别。 */
     fun key(): String = uri ?: path ?: "id_$id"

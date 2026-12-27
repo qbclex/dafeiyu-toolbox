@@ -92,6 +92,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.dafeiyu.toolsapp.ui.shell.LocalAppDark
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -280,6 +281,8 @@ private class RowHandlers(
 @Composable
 fun MusicHubScreen() {
     val context = LocalContext.current
+    val appDark = LocalAppDark.current
+    androidx.compose.runtime.SideEffect { HubColors.applyLight(!appDark) }
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("music_hub", 0) }
     val view = LocalView.current
@@ -1376,7 +1379,7 @@ fun MusicHubScreen() {
                     .clip(RoundedCornerShape(16.dp)).background(Color(0xE63A1E1B))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
-                Text(error, color = Color(0xFFFFB4A8), fontSize = 13.sp)
+                Text(error, color = HubColors.Error, fontSize = 13.sp)
             }
         }
 
@@ -1614,7 +1617,7 @@ private fun HomeContent(
                     }
                     DropdownMenu(
                         expanded = menu, onDismissRequest = { menu = false },
-                        containerColor = Color(0xFF1D2220), shape = RoundedCornerShape(18.dp),
+                        containerColor = HubColors.SurfaceHi, shape = RoundedCornerShape(18.dp),
                     ) {
                         DropdownMenuItem(
                             text = { Text("管理音源", color = HubColors.Ink, fontSize = 15.sp) },
@@ -1744,12 +1747,12 @@ private fun HomeContent(
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        s.name, color = if (cur) Color.White else HubColors.Ink, fontSize = 15.5.sp,
+                                        s.name, color = if (cur) HubColors.OnSelected else HubColors.Ink, fontSize = 15.5.sp,
                                         fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                     Spacer(Modifier.height(3.dp))
                                     Text(
-                                        s.artist, color = if (cur) Color.White.copy(alpha = 0.82f) else HubColors.InkSoft,
+                                        s.artist, color = if (cur) HubColors.OnSelected.copy(alpha = 0.82f) else HubColors.InkSoft,
                                         fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }
@@ -1761,7 +1764,7 @@ private fun HomeContent(
                                         Icon(
                                             if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                             contentDescription = if (playing) MusicHubKit.PAUSE else MusicHubKit.PLAY,
-                                            tint = Color(0xFF143024), modifier = Modifier.size(23.dp),
+                                            tint = HubColors.ButtonInk, modifier = Modifier.size(23.dp),
                                         )
                                     }
                                 }
@@ -1798,12 +1801,12 @@ private fun HomeContent(
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        s.name, color = if (cur) Color.White else HubColors.Ink, fontSize = 15.5.sp,
+                                        s.name, color = if (cur) HubColors.OnSelected else HubColors.Ink, fontSize = 15.5.sp,
                                         fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                     Spacer(Modifier.height(3.dp))
                                     Text(
-                                        s.artist, color = if (cur) Color.White.copy(alpha = 0.82f) else HubColors.InkSoft,
+                                        s.artist, color = if (cur) HubColors.OnSelected.copy(alpha = 0.82f) else HubColors.InkSoft,
                                         fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }
@@ -1941,7 +1944,7 @@ private fun DetailPage(
                             Icon(Icons.Rounded.Shuffle, contentDescription = "随机播放", tint = Color.White, modifier = Modifier.size(22.dp))
                         }
                         Row(
-                            Modifier.clip(RoundedCornerShape(50)).background(HubColors.Peach)
+                            Modifier.clip(RoundedCornerShape(50)).background(HubColors.PeachStrong)
                                 .clickable(onClick = onPlayAll).padding(horizontal = 26.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -2054,7 +2057,7 @@ private fun PlazaPage(
                 ) {
                     Text(
                         if (c == "最热") "全部" else c,
-                        color = if (selected) Color(0xFF143024) else HubColors.InkSoft,
+                        color = if (selected) HubColors.ButtonInk else HubColors.InkSoft,
                         fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     )
                 }
@@ -2180,7 +2183,7 @@ private fun ArtistDetailPage(
             item {
                 Column(
                     Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(heroTop, HubColors.Bg)))
+                        .background(Brush.verticalGradient(listOf(heroTop, if (HubColors.isLight) Color(0xFF1D2B24) else HubColors.Bg)))
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -2352,7 +2355,7 @@ private fun CollectionPage(
                         Row(
                             Modifier.clip(RoundedCornerShape(16.dp))
                                 .background(if (selected) HubColors.MintDeep else Color.Transparent)
-                                .then(if (selected) Modifier else Modifier.border(1.dp, Color(0xFF2A302D), RoundedCornerShape(16.dp)))
+                                .then(if (selected) Modifier else Modifier.border(1.dp, HubColors.Divider, RoundedCornerShape(16.dp)))
                                 .clickable { tab = i }
                                 .padding(horizontal = 14.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -2405,9 +2408,9 @@ private fun CollectionPage(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF143024), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = HubColors.ButtonInk, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("全部播放", color = Color(0xFF143024), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text("全部播放", color = HubColors.ButtonInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.width(10.dp))
                             Row(
@@ -2428,7 +2431,7 @@ private fun CollectionPage(
             item {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(50.dp)
-                        .clip(RoundedCornerShape(50)).border(1.dp, Color(0xFF2A302D), RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50)).border(1.dp, HubColors.Divider, RoundedCornerShape(50))
                         .clickable(onClick = onSearch).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -2512,7 +2515,7 @@ private fun MyPlaylistsPage(
                             "创建第一份歌单",
                             Modifier.clip(RoundedCornerShape(50)).background(HubColors.Mint)
                                 .clickable(onClick = onCreate).padding(horizontal = 26.dp, vertical = 12.dp),
-                            color = Color(0xFF143024), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = HubColors.ButtonInk, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         )
                     }
                 }
@@ -2592,9 +2595,9 @@ private fun LocalPlaylistPage(
                                 .padding(horizontal = 16.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF143024), modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = HubColors.ButtonInk, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(3.dp))
-                            Text("全部播放", color = Color(0xFF143024), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                            Text("全部播放", color = HubColors.ButtonInk, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -2632,10 +2635,10 @@ private fun AddToPlaylistDialog(
     ) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 28.dp)
-                .clip(RoundedCornerShape(26.dp)).background(Color(0xFF1D2220)).padding(18.dp),
+                .clip(RoundedCornerShape(26.dp)).background(HubColors.SurfaceHi).padding(18.dp),
         ) {
             Column(Modifier.fillMaxWidth()) {
-                Text("加入歌单", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("加入歌单", color = HubColors.Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "${song.name} · ${song.artist}", color = HubColors.InkSoft, fontSize = 12.5.sp,

@@ -16,5 +16,7 @@
     <external-files-path name="app_downloads" path="Download/" />
     <external-path name="legacy_downloads" path="Download/大肥鱼/" />
     <external-path name="legacy_pictures" path="Pictures/大肥鱼/" />
+    <external-path name="legacy_music" path="Music/大肥鱼工具箱/" />
+    <external-path name="legacy_cabin" path="Pictures/大肥鱼工具箱/" />
     <external-path name="legacy_weather" path="Pictures/中央气象台/" />
 </paths>

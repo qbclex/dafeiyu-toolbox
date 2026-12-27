@@ -31,7 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -258,6 +258,7 @@ private fun saveStream(context: Context, name: String, mime: String, write: (Out
     val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
         ?: error("无法创建文件")
     context.contentResolver.openOutputStream(uri)?.use(write) ?: error("无法写入文件")
+    com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, name, "PDF 工具")
 }
 
 private fun saveBytes(context: Context, name: String, mime: String, bytes: ByteArray) {

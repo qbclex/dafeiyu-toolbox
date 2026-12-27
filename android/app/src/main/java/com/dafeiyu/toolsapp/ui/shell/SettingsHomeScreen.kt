@@ -26,9 +26,11 @@ import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -257,6 +259,14 @@ fun SettingsHomeScreen(
         SettingsGroupTitle("通用")
         SettingsGroup {
             SettingsRow(
+                icon = Icons.Rounded.Download,
+                tint = FishColors.SeaDeep,
+                title = "下载管理",
+                subtitle = "各工具保存的文件 · 下载 / 音乐 / 图片",
+                onClick = { onOpenRoute("DownloadManager") },
+            )
+            SettingsDivider()
+            SettingsRow(
                 icon = Icons.Rounded.CleaningServices,
                 tint = FishColors.Orange,
                 title = "清理使用记录",
@@ -303,40 +313,9 @@ fun SettingsHomeScreen(
             QuickRow(Icons.Rounded.Groups, FishColors.Red, "加入官群", "反馈问题、催更、一起摸鱼") {
                 onOpenRoute("OfficialGroups")
             }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AnimatedWhale(size = 34.dp, phasePeriod = 4600)
-                    Spacer(Modifier.width(8.dp))
-                    Text("大肥鱼工具箱", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "v$versionName",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "鲸鱼娘形象：上善无形「溟月」· 二创 ZipZipPipe · 修复 QYQCAMIAO，以 CC BY-NC-SA 4.0 授权使用。仅供学习与个人使用，不用于任何商业用途；工具数据来自公开接口，请遵守各平台的服务条款。",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "主题、功能图标与表格底色取自开源项目 dsh-Go 的同类设置。",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                )
+            QuickDivider()
+            QuickRow(Icons.Rounded.Info, FishColors.SeaDeep, "关于大肥鱼工具箱", "v$versionName · 形象署名与使用声明") {
+                onOpenRoute("__about")
             }
         }
 

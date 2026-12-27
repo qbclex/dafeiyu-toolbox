@@ -81,6 +81,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -109,37 +110,70 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.feature.recommend.ui.fetchThumb
+import com.dafeiyu.toolsapp.ui.shell.FishColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------- 配色（仿暮光工具箱 4.1.2 音乐 · 深色）
 
 internal object HubColors {
-    val Bg = Color(0xFF0B0D0C)
-    val Surface = Color(0xFF151917)
-    val SurfaceRow = Color(0xFF141816)
-    val SurfaceHi = Color(0xFF1F2422)
+    /**
+     * 壳层（首页 / 榜单 / 歌单 / 搜索 / 下载列表）跟随工具箱明暗主题；播放页、歌词页、
+     * 播放队列使用封面取色的深色渐变，不受此开关影响，始终保持深色。
+     */
+    private var light by mutableStateOf(false)
+    val isLight: Boolean get() = light
+
+    fun applyLight(enable: Boolean) {
+        if (light != enable) light = enable
+    }
+
+    // 固定深色（深色主题 & 深色渐变头卡使用）
+    private val DarkBg = Color(0xFF0B0D0C)
+    private val DarkSurface = Color(0xFF151917)
+    private val DarkSurfaceRow = Color(0xFF141816)
+    private val DarkSurfaceHi = Color(0xFF1F2422)
+    private val DarkInk = Color(0xFFF2F5F3)
+    private val DarkInkSoft = Color(0xFF98A39D)
+    private val DarkInkFaint = Color(0xFF6B7670)
+    private val DarkMint = Color(0xFFA9D8BE)
+    private val DarkMintBright = Color(0xFFC9E8D3)
+    private val DarkMintDeep = Color(0xFF24382D)
+    private val DarkPillBg = Color(0xFF1F2C25)
+    private val DarkSelected = Color(0xFF3E5C49)
+    private val DarkDivider = Color(0xFF202624)
+
+    val Bg: Color get() = if (light) Color(0xFFF6F2EA) else DarkBg
+    val Surface: Color get() = if (light) Color(0xFFFFFFFF) else DarkSurface
+    val SurfaceRow: Color get() = if (light) Color(0xFFFFFEFB) else DarkSurfaceRow
+    val SurfaceHi: Color get() = if (light) Color(0xFFF1ECE2) else DarkSurfaceHi
+    /** 置顶渐变头卡保持深色，让白色文案始终可读。 */
     val HeroTop = Color(0xFF37533F)
     val HeroBottom = Color(0xFF233729)
-    val Selected = Color(0xFF3E5C49)
-    val Ink = Color(0xFFF2F5F3)
-    val InkSoft = Color(0xFF98A39D)
-    val InkFaint = Color(0xFF6B7670)
-    val Mint = Color(0xFFA9D8BE)
-    val MintBright = Color(0xFFC9E8D3)
-    val MintDeep = Color(0xFF24382D)
-    val PillBg = Color(0xFF1F2C25)
-    val Peach = Color(0xFFF2A283)
+    val Selected: Color get() = if (light) FishColors.Accent.copy(alpha = 0.14f) else DarkSelected
+    /** 选中行上的文字颜色（深色选中底用白字，浅色浅底用主色字）。 */
+    val OnSelected: Color get() = if (light) lerp(FishColors.Accent, Color.Black, 0.18f) else Color.White
+    val Ink: Color get() = if (light) Color(0xFF1E2422) else DarkInk
+    val InkSoft: Color get() = if (light) Color(0xFF5E6862) else DarkInkSoft
+    val InkFaint: Color get() = if (light) Color(0xFF8D9691) else DarkInkFaint
+    val Mint: Color get() = if (light) lerp(FishColors.Accent, Color.Black, 0.16f) else DarkMint
+    /** 亮色按钮底：浅色下用主色，文字用 [ButtonInk]。 */
+    val MintBright: Color get() = if (light) FishColors.Accent else DarkMintBright
+    val ButtonInk: Color get() = if (light) Color.White else Color(0xFF143024)
+    val MintDeep: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.84f) else DarkMintDeep
+    val PillBg: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.88f) else DarkPillBg
+    val Peach: Color get() = if (light) Color(0xFFD9654A) else Color(0xFFF2A283)
     val PeachStrong = Color(0xFFF09A7A)
     val Periwinkle = Color(0xFF7E91EE)
-    val BlueMedia = Color(0xFF4E63E6)
+    val BlueMedia: Color get() = FishColors.Accent
     val TagBg = Color(0xFFD5E3B4)
     val TagInk = Color(0xFF3D4A22)
-    val Divider = Color(0xFF202624)
+    val Divider: Color get() = if (light) Color(0xFFE5DFD3) else DarkDivider
+    // 音源管理等暖色深色子页固定深色，不随明暗切换
     val WarmBg = Color(0xFF181411)
     val WarmCard = Color(0xFF25201D)
     val FallbackWarm = Color(0xFF9A6238)
-    val Error = Color(0xFFFF8A80)
+    val Error: Color get() = if (light) Color(0xFFBA1A1A) else Color(0xFFFF8A80)
 }
 
 // ---------------------------------------------------------------- 数据模型
@@ -296,7 +330,7 @@ internal fun HubCover(
     pic: String,
     size: Dp,
     corner: Dp = 14.dp,
-    fallback: Color = Color(0xFF243029),
+    fallback: Color = HubColors.SurfaceHi,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -474,7 +508,7 @@ internal fun PlaylistFeatureRow(
             Modifier.size(48.dp).clip(CircleShape).background(HubColors.MintBright).clickable(onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = "播放${pl.title}", tint = Color(0xFF143024), modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = "播放${pl.title}", tint = HubColors.ButtonInk, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -624,7 +658,7 @@ internal fun SongRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                song.name, color = if (isCurrent) Color.White else HubColors.Ink,
+                song.name, color = if (isCurrent) HubColors.OnSelected else HubColors.Ink,
                 fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(6.dp))
@@ -635,7 +669,7 @@ internal fun SongRow(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     song.artist,
-                    color = if (isCurrent) Color.White.copy(alpha = 0.88f) else HubColors.InkSoft,
+                    color = if (isCurrent) HubColors.OnSelected.copy(alpha = 0.88f) else HubColors.InkSoft,
                     fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -659,7 +693,7 @@ internal fun SongRow(
             }
             DropdownMenu(
                 expanded = menu, onDismissRequest = { menu = false },
-                containerColor = Color(0xFF1D2220), shape = RoundedCornerShape(18.dp),
+                containerColor = HubColors.SurfaceHi, shape = RoundedCornerShape(18.dp),
             ) {
                 DropdownMenuItem(text = { Text("播放", color = HubColors.Ink, fontSize = 15.sp) }, onClick = { menu = false; onClick() })
                 if (onAddToPlaylist != null) {
@@ -686,7 +720,7 @@ internal fun EmptyBadge(icon: ImageVector, title: String, subtitle: String, modi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(92.dp).clip(CircleShape).background(HubColors.MintDeep), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color(0xFFB9D4C3), modifier = Modifier.size(38.dp))
+            Icon(icon, contentDescription = null, tint = HubColors.Mint, modifier = Modifier.size(38.dp))
         }
         Spacer(Modifier.height(18.dp))
         Text(title, color = HubColors.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -727,9 +761,9 @@ internal fun HubMiniPlayer(
             if (song != null) {
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = HubColors.InkSoft, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = Color(0xFF98A39D), modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(song.artist, color = HubColors.InkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(song.artist, color = Color(0xFF98A39D), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -1247,7 +1281,7 @@ internal fun QueueSheet(
                 )
                 if (queue.isEmpty()) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 36.dp), contentAlignment = Alignment.Center) {
-                        Text("播放列表是空的", color = HubColors.InkSoft, fontSize = 14.sp)
+                        Text("播放列表是空的", color = Color(0xFF98A39D), fontSize = 14.sp)
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
@@ -1281,7 +1315,7 @@ internal fun QueueSheet(
                                     Spacer(Modifier.height(3.dp))
                                     Text(
                                         song.artist,
-                                        color = if (active) Color.White.copy(alpha = 0.85f) else HubColors.InkSoft,
+                                        color = if (active) Color.White.copy(alpha = 0.85f) else Color(0xFF98A39D),
                                         fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }

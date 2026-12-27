@@ -315,6 +315,7 @@ import com.dafeiyu.toolsapp.ui.PlaceholderScreen
 import com.dafeiyu.toolsapp.ui.shell.AccentPalette
 import com.dafeiyu.toolsapp.ui.shell.AppearanceScreen
 import com.dafeiyu.toolsapp.ui.shell.CategoryScreen
+import com.dafeiyu.toolsapp.ui.shell.AboutScreen
 import com.dafeiyu.toolsapp.ui.shell.SettingsHomeScreen
 import com.dafeiyu.toolsapp.ui.shell.ShellBottomBar
 import com.dafeiyu.toolsapp.ui.shell.ShellPrefs
@@ -344,6 +345,26 @@ fun AppNavHost(
     val density = LocalDensity.current
     // 键盘弹出时收起底栏，并让内容整体上移到键盘上沿（否则会在底部留一大片空白）
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
+    // 外壳三个页签统一从这里切换：回工作台一律 popBackStack 退回起始页，
+    // 避免「从工作台点全部分类压入分类页后，再点工作台页签导航变空操作」的卡死
+    fun switchTab(target: String) {
+        // 每次调用时现查栈顶，避免闭包捕获旧的 currentRoute
+        if (target == nav.currentBackStackEntry?.destination?.route) return
+        if (target == startRoute) {
+            if (!nav.popBackStack(startRoute, inclusive = false)) {
+                nav.navigate(startRoute) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+            return
+        }
+        nav.navigate(target) {
+            popUpTo(startRoute) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -379,7 +400,7 @@ fun AppNavHost(
         composable("__workbench") {
             WorkbenchScreen(
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
-                onOpenCategories = { nav.navigate("__categories") { launchSingleTop = true } },
+                onOpenCategories = { switchTab("__categories") },
             )
         }
         composable("__categories") {
@@ -416,6 +437,9 @@ fun AppNavHost(
                 onBack = { nav.popBackStack() },
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
             )
+        }
+        composable("__about") {
+            AboutScreen(onBack = { nav.popBackStack() })
         }
         // 从鱼儿工具箱 v101 迁移来的三件套（小说 / 学习 / 单词本），
         // 不走 RouteRegistry（那份表是 APK 注册表 1:1 还原，不含新功能）。
@@ -539,7 +563,7 @@ fun AppNavHost(
                     "Donate" -> DonateScreen()
                     "DouyinAvatar" -> DouyinAvatarScreen()
                     "DouyinParse" -> DouyinParseScreen()
-                    "DownloadManager" -> DownloadScreen()
+                    "DownloadManager" -> DownloadScreen(onBack = { nav.popBackStack() })
                     "DrawingBoard" -> DrawingBoardScreen()
                     "DrumPad" -> DrumPadScreen()
                     "EarthquakeCatalog" -> QuakeScreen()
@@ -808,13 +832,7 @@ fun AppNavHost(
             }
             if (currentRoute in shellTabRoutes && !imeVisible) {
                 Box(Modifier.navigationBarsPadding()) {
-                    ShellBottomBar(current = currentRoute) { target ->
-                        nav.navigate(target) {
-                            popUpTo(startRoute) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    ShellBottomBar(current = currentRoute) { target -> switchTab(target) }
                 }
             }
         }

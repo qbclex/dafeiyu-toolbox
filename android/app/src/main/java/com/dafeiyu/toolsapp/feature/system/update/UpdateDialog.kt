@@ -240,6 +240,21 @@ fun UpdateCompleteDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        "安装提示：荣耀/华为等机型若弹出“安全模式提醒 / 未验证应用”，是系统安装器对未上架应用的提示，应用本身无法绕过。" +
+                            "可在「应用市场 › 我的 › 安全检测 › 右上角设置」关闭安全模式，或安装时先断网；" +
+                            "详细步骤见「设置 › 支持与关于 › 帮助中心」。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(10.dp),
+                    )
+                }
                 Spacer(Modifier.height(16.dp))
                 Row(
                     Modifier.fillMaxWidth(),

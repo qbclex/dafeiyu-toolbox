@@ -62,6 +62,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,6 +87,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dafeiyu.toolsapp.feature.recommend.douban.DoubanKit
 import com.dafeiyu.toolsapp.feature.recommend.ui.fetchThumb
+import androidx.compose.ui.graphics.lerp
+import com.dafeiyu.toolsapp.ui.shell.FishColors
 import com.dafeiyu.toolsapp.feature.recommend.ui.openLink
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSource
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceCatalog
@@ -94,6 +98,44 @@ import kotlinx.coroutines.withContext
 
 /** 影视中心深色配色（取自暮光工具箱 4.1.2 影视模块）。 */
 internal object MovieColors {
+    /**
+     * 壳层（推荐 / 筛选 / 番剧 / 排行 / 历史 / 搜索 / 影视源）跟随工具箱明暗主题与主色；
+     * 播放器（FreeMoviePlayer）使用固定深色的 [PlayerColors]，始终保持深色。
+     */
+    private var light by mutableStateOf(false)
+    val isLight: Boolean get() = light
+
+    fun applyLight(enable: Boolean) {
+        if (light != enable) light = enable
+    }
+
+    val Bg: Color get() = if (light) Color(0xFFF6F2EA) else Color(0xFF0B0F0C)
+    val Panel: Color get() = if (light) Color(0xFFF9F6EF) else Color(0xFF0F1510)
+    val Card: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF151B16)
+    val CardHi: Color get() = if (light) Color(0xFFF3EEE3) else Color(0xFF1A211B)
+    val Selected: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.80f) else Color(0xFF2D4031)
+    val SelectedSoft: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.86f) else Color(0xFF23382C)
+    val Green: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.72f) else Color(0xFF355A40)
+    val Mint: Color get() = if (light) lerp(FishColors.Accent, Color.Black, 0.10f) else Color(0xFFA7D0AF)
+    val MintBright: Color get() = if (light) lerp(FishColors.Accent, Color.Black, 0.16f) else Color(0xFFC3EECB)
+    val MintSoft: Color get() = if (light) lerp(FishColors.Accent, Color.Black, 0.18f) else Color(0xFFAFC5B1)
+    val MintDeep: Color get() = if (light) lerp(FishColors.Accent, Color.White, 0.84f) else Color(0xFF23482F)
+    val Ink: Color get() = if (light) Color(0xFF1E2422) else Color(0xFFDFE8DD)
+    val InkSoft: Color get() = if (light) Color(0xFF5E6862) else Color(0xFFA4ADA4)
+    val InkFaint: Color get() = if (light) Color(0xFF8D9691) else Color(0xFF77807A)
+    val Stroke: Color get() = if (light) Color(0xFFE5DFD3) else Color(0xFF2A342C)
+    val StrokeHi: Color get() = if (light) Color(0xFFD6CFC2) else Color(0xFF424A42)
+    /** 开关滑块 / 选中角标上的深色文字（浅色主题改用白色）。 */
+    val SwitchThumb: Color get() = if (light) Color.White else Color(0xFF102016)
+    val BadgeBg = Color(0xE6253A2D)
+    val DangerBg = Color(0xFF3A1B1B)
+    val DangerInk = Color(0xFFFFDAD6)
+    val DangerAccent = Color(0xFFFFB4AB)
+    val Scrim = Color(0x99000000)
+}
+
+/** 播放器专用固定深色配色：播放页始终保持深色，不随明暗主题变化。 */
+internal object PlayerColors {
     val Bg = Color(0xFF0B0F0C)
     val Panel = Color(0xFF0F1510)
     val Card = Color(0xFF151B16)
@@ -240,7 +282,7 @@ internal fun MoviePosterCard(
                 Modifier.align(Alignment.TopEnd).padding(7.dp).clip(RoundedCornerShape(8.dp))
                     .background(MovieColors.BadgeBg).padding(horizontal = 7.dp, vertical = 3.dp),
             ) {
-                Text(item.rating, color = MovieColors.MintBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(item.rating, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 9.dp, vertical = 9.dp)) {
@@ -427,7 +469,7 @@ internal fun MovieBottomBar(activeTab: Int, onTab: (Int) -> Unit) {
                 animationSpec = tween(200), label = "movieTabPill",
             )
             val iconTint by animateColorAsState(
-                targetValue = if (selected) MovieColors.Mint else Color(0xFFD5DAD6),
+                targetValue = if (selected) MovieColors.Mint else MovieColors.InkSoft,
                 animationSpec = tween(200), label = "movieTabIcon",
             )
             val textTint by animateColorAsState(
@@ -507,7 +549,7 @@ internal fun MovieFilterSheet(
             ) {
                 Box(
                     Modifier.padding(top = 10.dp).align(Alignment.CenterHorizontally)
-                        .width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A443C)),
+                        .width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(MovieColors.StrokeHi),
                 )
                 Text(
                     "筛选条件",
@@ -920,7 +962,7 @@ internal fun MovieSearchPage(
                                     ) {
                                         Text(
                                             bySource[name].orEmpty().size.toString(),
-                                            color = if (selected) Color(0xFF122018) else MovieColors.InkSoft,
+                                            color = if (selected) MovieColors.SwitchThumb else MovieColors.InkSoft,
                                             fontSize = 10.sp,
                                         )
                                     }
@@ -1026,7 +1068,7 @@ private fun MovieSourceRow(source: MovieSource, checked: Boolean, onChecked: (Bo
                 checked = checked,
                 onCheckedChange = onChecked,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color(0xFF102016),
+                    checkedThumbColor = MovieColors.SwitchThumb,
                     checkedTrackColor = MovieColors.Mint,
                     checkedBorderColor = MovieColors.Mint,
                     uncheckedThumbColor = MovieColors.InkSoft,
@@ -1082,14 +1124,14 @@ internal fun MovieSourcesPage(
                                 Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(Color(0x55A7D0AF)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Rounded.LiveTv, contentDescription = null, tint = MovieColors.MintBright, modifier = Modifier.size(38.dp))
+                                Icon(Icons.Rounded.LiveTv, contentDescription = null, tint = Color(0xFFC3EECB), modifier = Modifier.size(38.dp))
                             }
                             Spacer(Modifier.height(12.dp))
-                            Text("选择搜索源", color = MovieColors.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("选择搜索源", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 "已启用 ${enabledIds.size} / ${MovieSourceCatalog.all.size} 个源。关闭的源不会出现在影视搜索结果中。",
-                                color = MovieColors.InkSoft,
+                                color = Color.White.copy(alpha = 0.78f),
                                 fontSize = 13.sp,
                                 lineHeight = 19.sp,
                                 textAlign = TextAlign.Center,

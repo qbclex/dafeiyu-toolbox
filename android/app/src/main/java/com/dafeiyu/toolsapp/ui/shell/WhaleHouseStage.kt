@@ -264,6 +264,7 @@ internal class WhaleSceneBridge(private val appContext: Context) {
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
+            com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(appContext, uri, name, "鲸鱼小屋")
             true
         }.getOrDefault(false)
 

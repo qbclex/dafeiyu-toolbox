@@ -88,6 +88,7 @@ internal object MusicDownloader {
             }
             val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             resolver.update(uri, done, null, null)
+            com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, displayName, "音乐下载")
         } catch (t: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
             throw t

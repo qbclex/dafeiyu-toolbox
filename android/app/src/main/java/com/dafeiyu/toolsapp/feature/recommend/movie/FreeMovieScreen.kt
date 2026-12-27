@@ -56,6 +56,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.dafeiyu.toolsapp.ui.shell.LocalAppDark
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -168,6 +169,8 @@ private fun saveRecentSearches(prefs: SharedPreferences, list: List<String>) {
 @Composable
 fun FreeMovieScreen() {
     val context = LocalContext.current
+    val appDark = LocalAppDark.current
+    androidx.compose.runtime.SideEffect { MovieColors.applyLight(!appDark) }
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("movie_hub", Context.MODE_PRIVATE) }

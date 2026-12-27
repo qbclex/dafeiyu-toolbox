@@ -29,7 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -246,6 +246,7 @@ private fun saveImage(context: android.content.Context, name: String, mime: Stri
         val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: error("无法创建文件")
         context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+        com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, name, "图片格式转换")
         ImageFormatKit.SAVE_OK
     }.getOrElse { "保存失败：${it.message}" }
 }

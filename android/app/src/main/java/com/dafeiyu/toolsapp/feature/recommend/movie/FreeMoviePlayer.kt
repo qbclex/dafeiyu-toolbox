@@ -387,7 +387,7 @@ internal fun FreeMoviePlayer(
             decorFitsSystemWindows = false,
         ),
     ) {
-        Box(Modifier.fillMaxSize().background(if (fullscreen) Color.Black else MovieColors.Bg)) {
+        Box(Modifier.fillMaxSize().background(if (fullscreen) Color.Black else PlayerColors.Bg)) {
             Column(Modifier.fillMaxSize()) {
                 if (!fullscreen) {
                     MovieTopBar(
@@ -400,7 +400,7 @@ internal fun FreeMoviePlayer(
                             if (episode != null) {
                                 Text(
                                     episode.name,
-                                    color = MovieColors.InkSoft,
+                                    color = PlayerColors.InkSoft,
                                     fontSize = 13.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -552,7 +552,7 @@ internal fun FreeMoviePlayer(
                             ) {
                                 CircularProgressIndicator(
                                     Modifier.size(26.dp),
-                                    color = MovieColors.Mint,
+                                    color = PlayerColors.Mint,
                                     strokeWidth = 2.5.dp,
                                 )
                             }
@@ -625,7 +625,7 @@ internal fun FreeMoviePlayer(
                                     Text("重试", color = Color.White, fontSize = 14.sp)
                                 }
                                 Box(
-                                    Modifier.clip(RoundedCornerShape(18.dp)).background(MovieColors.Mint)
+                                    Modifier.clip(RoundedCornerShape(18.dp)).background(PlayerColors.Mint)
                                         .clickable {
                                             failed = false
                                             autoSwitches = 0
@@ -678,11 +678,11 @@ internal fun FreeMoviePlayer(
                         }
                         item(key = "source_head") {
                             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
-                                Text("线路选择", color = MovieColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text("线路选择", color = PlayerColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(3.dp))
                                 Text(
                                     "部分线路可能无法使用，超过10秒无法播放就更换线路或源",
-                                    color = MovieColors.InkSoft,
+                                    color = PlayerColors.InkSoft,
                                     fontSize = 12.sp,
                                 )
                                 Spacer(Modifier.height(10.dp))
@@ -716,15 +716,15 @@ internal fun FreeMoviePlayer(
                                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("剧集列表", color = MovieColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text("共 ${episodes.size} 集", color = MovieColors.InkSoft, fontSize = 12.sp)
+                                Text("剧集列表", color = PlayerColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text("共 ${episodes.size} 集", color = PlayerColors.InkSoft, fontSize = 12.sp)
                             }
                         }
                         if (episodes.isEmpty()) {
                             item(key = "episode_empty") {
                                 Text(
                                     "该线路暂无可用剧集",
-                                    color = MovieColors.InkFaint,
+                                    color = PlayerColors.InkFaint,
                                     fontSize = 13.sp,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                 )
@@ -824,10 +824,10 @@ private fun PlayerControlBar(
         ) {
             Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF)))
             Box(
-                Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(MovieColors.Mint),
+                Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.Mint),
             )
             Box(Modifier.fillMaxWidth(fraction).height(16.dp), contentAlignment = Alignment.CenterEnd) {
-                Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(MovieColors.MintBright))
+                Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.MintBright))
             }
         }
         Text(fmtPlayTime(durationMs), color = Color.White, fontSize = 12.sp)
@@ -856,13 +856,13 @@ private fun MovieSourceChip(label: String, count: Int, selected: Boolean, onClic
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick)) {
         Row(
             Modifier.clip(RoundedCornerShape(18.dp))
-                .background(if (selected) MovieColors.Selected else MovieColors.Card)
+                .background(if (selected) PlayerColors.Selected else PlayerColors.Card)
                 .padding(start = 14.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 label,
-                color = if (selected) MovieColors.MintBright else MovieColors.InkSoft,
+                color = if (selected) PlayerColors.MintBright else PlayerColors.InkSoft,
                 fontSize = 13.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
@@ -872,16 +872,16 @@ private fun MovieSourceChip(label: String, count: Int, selected: Boolean, onClic
             Spacer(Modifier.width(6.dp))
             Box(
                 Modifier.size(20.dp).clip(CircleShape)
-                    .background(if (selected) MovieColors.MintDeep else MovieColors.CardHi),
+                    .background(if (selected) PlayerColors.MintDeep else PlayerColors.CardHi),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(count.toString(), color = MovieColors.Mint, fontSize = 10.sp)
+                Text(count.toString(), color = PlayerColors.Mint, fontSize = 10.sp)
             }
         }
         Box(
             Modifier.padding(top = 5.dp).width(if (selected) 34.dp else 0.dp).height(2.dp)
                 .clip(RoundedCornerShape(1.dp))
-                .background(if (selected) MovieColors.Mint else Color.Transparent),
+                .background(if (selected) PlayerColors.Mint else Color.Transparent),
         )
     }
 }
@@ -896,13 +896,13 @@ private fun MovieEpisodeChip(
 ) {
     Box(
         modifier.height(40.dp).clip(RoundedCornerShape(10.dp))
-            .background(if (selected) MovieColors.Mint else MovieColors.Card)
+            .background(if (selected) PlayerColors.Mint else PlayerColors.Card)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
-            color = if (selected) Color(0xFF102116) else MovieColors.InkSoft,
+            color = if (selected) Color(0xFF102116) else PlayerColors.InkSoft,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
@@ -920,29 +920,29 @@ private fun MovieEpisodeChip(
 @Composable
 private fun MovieAdWarningCard(onClose: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MovieColors.DangerBg)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(PlayerColors.DangerBg)
             .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
     ) {
         Icon(
             Icons.Rounded.Warning,
             contentDescription = null,
-            tint = MovieColors.DangerAccent,
+            tint = PlayerColors.DangerAccent,
             modifier = Modifier.padding(top = 1.dp).size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text("广告提醒", color = MovieColors.DangerInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("广告提醒", color = PlayerColors.DangerInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Spacer(Modifier.height(2.dp))
             Text(
                 "当前视频来自网络片源，可能包含上传者或剪辑方自行插入的广告，请注意甄别，谨防误导。",
-                color = MovieColors.DangerInk,
+                color = PlayerColors.DangerInk,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
             )
         }
         Text(
             "知道了",
-            color = MovieColors.DangerAccent,
+            color = PlayerColors.DangerAccent,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.CenterVertically)
@@ -956,15 +956,15 @@ private fun MovieAdWarningCard(onClose: () -> Unit, modifier: Modifier = Modifie
 @Composable
 private fun MovieNoticeBar(text: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MovieColors.CardHi)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(PlayerColors.CardHi)
             .padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Warning, contentDescription = null, tint = MovieColors.Mint, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.Warning, contentDescription = null, tint = PlayerColors.Mint, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = MovieColors.InkSoft, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(1f))
+        Text(text, color = PlayerColors.InkSoft, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(1f))
         IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Rounded.Close, contentDescription = "关闭提示", tint = MovieColors.InkSoft, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Close, contentDescription = "关闭提示", tint = PlayerColors.InkSoft, modifier = Modifier.size(16.dp))
         }
     }
 }

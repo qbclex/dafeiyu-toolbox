@@ -18,7 +18,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -146,6 +146,7 @@ private fun exportHtml(context: android.content.Context, html: String): String =
         val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: return "导出失败: 无法创建文件"
         context.contentResolver.openOutputStream(uri)?.use { it.write(html.toByteArray()) }
+        com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, fileName, "网页源码")
         "已导出到 Download/大肥鱼"
     } else {
         "导出失败: 当前系统版本不支持"

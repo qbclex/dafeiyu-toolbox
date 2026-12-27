@@ -61,6 +61,7 @@ object ImageIo {
         }
         val uri = context.contentResolver.insert(collection, values) ?: return null
         context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+        com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, displayName, "图片工具")
         return uri.toString()
     }
 

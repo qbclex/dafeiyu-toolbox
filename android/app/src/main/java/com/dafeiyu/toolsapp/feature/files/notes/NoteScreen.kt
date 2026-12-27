@@ -27,7 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -327,6 +327,7 @@ private fun saveText(context: Context, name: String, text: String): String {
         val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: error("无法创建文件")
         context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, name, "笔记")
         NoteKit.EXPORT_OK
     }.getOrElse { NoteKit.EXPORT_FAIL + (it.message ?: "") }
 }

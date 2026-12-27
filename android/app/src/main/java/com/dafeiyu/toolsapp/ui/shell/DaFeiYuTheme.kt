@@ -4,14 +4,26 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** 当前是否为深色主题（音乐、影视等自绘页面需要据此决定壳层明暗）。 */
+val LocalAppDark = staticCompositionLocalOf { false }
 
 /** 明暗：浅色 / 深色 / 跟随系统。 */
 enum class ThemeMode(val key: String, val label: String) {
@@ -100,42 +112,112 @@ private fun sanitizeAccent(raw: Color): Color {
     return Color.hsv(hsv[0], hsv[1].coerceIn(0.35f, 0.85f), hsv[2].coerceIn(0.45f, 0.92f))
 }
 
-private fun lightScheme(seed: Color) = lightColorScheme(
-    primary = seed,
-    onPrimary = Color.White,
-    primaryContainer = lerp(seed, Color.White, 0.80f),
-    onPrimaryContainer = lerp(seed, Color.Black, 0.52f),
-    secondary = FishColors.Orange,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFE2CB),
-    onSecondaryContainer = Color(0xFF4A2400),
-    tertiary = FishColors.Green,
-    onTertiary = Color.White,
-    background = lerp(FishColors.Cream, seed, 0.05f),
-    onBackground = Color(0xFF2A2620),
-    surface = lerp(Color.White, seed, 0.02f),
-    onSurface = Color(0xFF2A2620),
-    surfaceVariant = lerp(FishColors.Sand, seed, 0.06f),
-    onSurfaceVariant = Color(0xFF6B6459),
-    outline = lerp(Color(0xFFD8D0C0), seed, 0.12f),
+private fun lightScheme(seed: Color): androidx.compose.material3.ColorScheme {
+    val background = lerp(FishColors.Cream, seed, 0.05f)
+    val surface = lerp(Color.White, seed, 0.02f)
+    val surfaceVariant = lerp(FishColors.Sand, seed, 0.06f)
+    return lightColorScheme(
+        primary = seed,
+        onPrimary = Color.White,
+        primaryContainer = lerp(seed, Color.White, 0.80f),
+        onPrimaryContainer = lerp(seed, Color.Black, 0.52f),
+        inversePrimary = lerp(seed, Color.White, 0.46f),
+        secondary = FishColors.Orange,
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFFFE2CB),
+        onSecondaryContainer = Color(0xFF4A2400),
+        tertiary = FishColors.Green,
+        onTertiary = Color.White,
+        tertiaryContainer = lerp(FishColors.Green, Color.White, 0.78f),
+        onTertiaryContainer = lerp(FishColors.Green, Color.Black, 0.52f),
+        error = Color(0xFFBA1A1A),
+        onError = Color.White,
+        errorContainer = Color(0xFFFFDAD6),
+        onErrorContainer = Color(0xFF410002),
+        background = background,
+        onBackground = Color(0xFF2A2620),
+        surface = surface,
+        onSurface = Color(0xFF2A2620),
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = Color(0xFF6B6459),
+        surfaceTint = seed,
+        inverseSurface = Color(0xFF332F2A),
+        inverseOnSurface = Color(0xFFF7F0E7),
+        outline = lerp(Color(0xFFD8D0C0), seed, 0.12f),
+        outlineVariant = lerp(Color(0xFFE8E1D3), seed, 0.08f),
+        scrim = Color(0xFF000000),
+        surfaceBright = lerp(surface, Color.White, 0.5f),
+        surfaceDim = lerp(background, Color(0xFF7A756C), 0.12f),
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = lerp(surface, surfaceVariant, 0.35f),
+        surfaceContainer = lerp(surface, surfaceVariant, 0.55f),
+        surfaceContainerHigh = lerp(surface, surfaceVariant, 0.8f),
+        surfaceContainerHighest = surfaceVariant,
+    )
+}
+
+private fun darkScheme(seed: Color): androidx.compose.material3.ColorScheme {
+    val primary = lerp(seed, Color.White, 0.34f)
+    return darkColorScheme(
+        primary = primary,
+        onPrimary = Color(0xFF08131F),
+        primaryContainer = lerp(seed, Color.Black, 0.52f),
+        onPrimaryContainer = lerp(seed, Color.White, 0.82f),
+        inversePrimary = lerp(seed, Color.Black, 0.05f),
+        secondary = Color(0xFFFFB077),
+        onSecondary = Color(0xFF3A1E00),
+        secondaryContainer = Color(0xFF5E2F00),
+        onSecondaryContainer = Color(0xFFFFDCC4),
+        tertiary = Color(0xFF9CCFAF),
+        onTertiary = Color(0xFF0C3320),
+        tertiaryContainer = Color(0xFF234F33),
+        onTertiaryContainer = Color(0xFFB7F2C8),
+        error = Color(0xFFFFB4AB),
+        onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A),
+        onErrorContainer = Color(0xFFFFDAD6),
+        background = lerp(Color(0xFF111318), seed, 0.07f),
+        onBackground = Color(0xFFEDE9E0),
+        surface = lerp(Color(0xFF1A1D22), seed, 0.09f),
+        onSurface = Color(0xFFEDE9E0),
+        surfaceVariant = lerp(Color(0xFF262A2F), seed, 0.10f),
+        onSurfaceVariant = Color(0xFFB7B1A6),
+        surfaceTint = primary,
+        inverseSurface = Color(0xFFEDE9E0),
+        inverseOnSurface = Color(0xFF1F1B16),
+        outline = lerp(Color(0xFF3A3F45), seed, 0.14f),
+        outlineVariant = lerp(Color(0xFF2C3036), seed, 0.08f),
+        scrim = Color(0xFF000000),
+        surfaceBright = lerp(Color(0xFF363B43), seed, 0.10f),
+        surfaceDim = lerp(Color(0xFF111318), seed, 0.07f),
+        surfaceContainerLowest = lerp(Color(0xFF14171C), seed, 0.08f),
+        surfaceContainerLow = lerp(Color(0xFF1C1F25), seed, 0.09f),
+        surfaceContainer = lerp(Color(0xFF20242A), seed, 0.09f),
+        surfaceContainerHigh = lerp(Color(0xFF262A31), seed, 0.10f),
+        surfaceContainerHighest = lerp(Color(0xFF2C3038), seed, 0.10f),
+    )
+}
+
+private val AppTypography = Typography(
+    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.2).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.1).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 17.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp),
 )
 
-private fun darkScheme(seed: Color) = darkColorScheme(
-    primary = lerp(seed, Color.White, 0.34f),
-    onPrimary = Color(0xFF08131F),
-    primaryContainer = lerp(seed, Color.Black, 0.52f),
-    onPrimaryContainer = lerp(seed, Color.White, 0.82f),
-    secondary = Color(0xFFFFB077),
-    onSecondary = Color(0xFF3A1E00),
-    tertiary = Color(0xFF9CCFAF),
-    onTertiary = Color(0xFF0C3320),
-    background = lerp(Color(0xFF111318), seed, 0.07f),
-    onBackground = Color(0xFFEDE9E0),
-    surface = lerp(Color(0xFF1A1D22), seed, 0.09f),
-    onSurface = Color(0xFFEDE9E0),
-    surfaceVariant = lerp(Color(0xFF262A2F), seed, 0.10f),
-    onSurfaceVariant = Color(0xFFB7B1A6),
-    outline = lerp(Color(0xFF3A3F45), seed, 0.14f),
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -150,8 +232,12 @@ fun DaFeiYuTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     SideEffect { FishColors.setAccent(accent) }
-    MaterialTheme(
-        colorScheme = if (dark) darkScheme(accent) else lightScheme(accent),
-        content = content,
-    )
+    CompositionLocalProvider(LocalAppDark provides dark) {
+        MaterialTheme(
+            colorScheme = if (dark) darkScheme(accent) else lightScheme(accent),
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }

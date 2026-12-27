@@ -42,7 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -327,6 +327,7 @@ private fun saveDownload(context: Context, name: String, mime: String, bytes: By
     }
     val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
     context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+    com.dafeiyu.toolsapp.feature.system.download.DownloadCenter.record(context, uri, name, "应用管理")
     return true
 }
 
