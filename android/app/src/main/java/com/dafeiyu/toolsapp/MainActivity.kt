@@ -20,6 +20,7 @@ import com.dafeiyu.toolsapp.feature.system.update.AppUpdate
 import com.dafeiyu.toolsapp.feature.system.update.UpdateCompleteDialog
 import com.dafeiyu.toolsapp.feature.system.update.UpdateDialog
 import com.dafeiyu.toolsapp.navigation.AppNavHost
+import com.dafeiyu.toolsapp.ui.shell.AppStyle
 import com.dafeiyu.toolsapp.ui.shell.DaFeiYuTheme
 import com.dafeiyu.toolsapp.ui.shell.Feedback
 import com.dafeiyu.toolsapp.ui.shell.IconStyleState
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
             remember { IconTintState.load(context) }
             var mode by remember { mutableStateOf(ShellPrefs.themeMode(context)) }
             var accent by remember { mutableStateOf(resolveAccent(context)) }
+            var appStyle by remember { mutableStateOf(ShellPrefs.appStyle(context)) }
             var updateInfo by remember { mutableStateOf<AppUpdate.Info?>(null) }
             val completedUpdate by AppUpdate.BackgroundDownload.completed.collectAsState()
             val systemDark = isSystemInDarkTheme()
@@ -88,13 +90,15 @@ class MainActivity : ComponentActivity() {
                 controller.isAppearanceLightStatusBars = !dark
                 controller.isAppearanceLightNavigationBars = !dark
             }
-            DaFeiYuTheme(mode = mode, accent = accent) {
+            DaFeiYuTheme(mode = mode, accent = accent, style = appStyle) {
                 AppNavHost(
                     startRoute = deepRoute,
                     themeMode = mode,
                     accent = accent,
+                    appStyle = appStyle,
                     onThemeModeChange = { next -> mode = next },
                     onAccentChange = { color: Color -> accent = color },
+                    onAppStyleChange = { next: AppStyle -> appStyle = next },
                 )
                 updateInfo?.let { info ->
                     UpdateDialog(info = info, onDismiss = { updateInfo = null })

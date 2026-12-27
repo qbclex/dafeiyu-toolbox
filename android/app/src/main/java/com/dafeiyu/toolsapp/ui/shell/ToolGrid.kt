@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +62,15 @@ fun SectionTitle(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (LocalAppStyle.current == AppStyle.MINIMAL) {
+            Box(
+                Modifier.width(3.dp).height(14.dp).clip(RoundedCornerShape(1.dp))
+                    .background(MaterialTheme.colorScheme.onSurface),
+            )
+        } else {
+            WhaleBadge(20.dp, corner = 6.dp)
+        }
+        Spacer(Modifier.width(6.dp))
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         if (action != null && onAction != null) {
@@ -90,12 +100,12 @@ fun ToolChipCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String = entry.title,
-    glyphSize: Dp = 46.dp,
-    corner: Dp = 15.dp,
-    labelSize: TextUnit = 12.sp,
+    glyphSize: Dp = 54.dp,
+    corner: Dp = 18.dp,
+    labelSize: TextUnit = 12.5.sp,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     val clickModifier = if (onLongClick != null) {
         Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
     } else {
@@ -106,7 +116,7 @@ fun ToolChipCell(
             .fillMaxWidth()
             .clip(shape)
             .then(clickModifier)
-            .padding(top = 4.dp, bottom = 4.dp),
+            .padding(top = 7.dp, bottom = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
@@ -137,11 +147,11 @@ fun ToolChipCell(
                 }
             }
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             label,
             fontSize = labelSize,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -151,19 +161,33 @@ fun ToolChipCell(
     }
 }
 
-/** 一排四个的图标卡：把一组工具塞进一张圆角卡里，按 4 列排开。 */
+/**
+ * 一排四个的图标卡：把一组工具塞进一张卡片里，按 4 列排开。
+ * 卡片跟随界面风格（极简细边 / 标准圆角 / 液态玻璃），右下角压一枚很淡的胖鲸水印。
+ */
 @Composable
 fun ToolGridCard(
     modifier: Modifier = Modifier,
+    watermark: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
-            content()
+    Box(modifier.fillMaxWidth()) {
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp)) {
+                content()
+            }
+        }
+        if (watermark && LocalAppStyle.current != AppStyle.MINIMAL) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(com.dafeiyu.toolsapp.R.drawable.dafeiyu_mascot),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 10.dp, bottom = 6.dp)
+                    .size(58.dp)
+                    .alpha(0.08f),
+            )
         }
     }
 }
@@ -177,9 +201,9 @@ fun ToolRows(
     onOpenRoute: (String) -> Unit,
     onToggleFavorite: (FeatureEntry) -> Unit,
     labels: Map<String, String> = emptyMap(),
-    glyphSize: Dp = 46.dp,
-    corner: Dp = 15.dp,
-    labelSize: TextUnit = 12.sp,
+    glyphSize: Dp = 54.dp,
+    corner: Dp = 18.dp,
+    labelSize: TextUnit = 12.5.sp,
 ) {
     entries.chunked(columns).forEach { row ->
         Row(

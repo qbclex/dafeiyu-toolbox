@@ -320,6 +320,8 @@ import com.dafeiyu.toolsapp.ui.shell.SettingsHomeScreen
 import com.dafeiyu.toolsapp.ui.shell.ShellBottomBar
 import com.dafeiyu.toolsapp.ui.shell.ShellPrefs
 import com.dafeiyu.toolsapp.ui.shell.ThemeMode
+import com.dafeiyu.toolsapp.ui.shell.AppBackground
+import com.dafeiyu.toolsapp.ui.shell.AppStyle
 import com.dafeiyu.toolsapp.ui.shell.FishCabinScreen
 import com.dafeiyu.toolsapp.ui.shell.WorkbenchScreen
 import com.dafeiyu.toolsapp.ui.shell.shellTabRoutes
@@ -329,8 +331,10 @@ fun AppNavHost(
     startRoute: String = "__workbench",
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     accent: Color = AccentPalette.MIST.seed,
+    appStyle: AppStyle = AppStyle.STANDARD,
     onThemeModeChange: (ThemeMode) -> Unit = {},
     onAccentChange: (Color) -> Unit = {},
+    onAppStyleChange: (AppStyle) -> Unit = {},
 ) {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
@@ -365,7 +369,9 @@ fun AppNavHost(
             restoreState = true
         }
     }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Box(Modifier.fillMaxSize()) {
+        // 页面背景：极简 / 标准是纯色底，液态玻璃在底色上铺彩色流光，玻璃卡片叠在上面
+        AppBackground(Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 NavHost(
@@ -410,6 +416,7 @@ fun AppNavHost(
             SettingsHomeScreen(
                 themeMode = themeMode,
                 accent = accent,
+                appStyle = appStyle,
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
                 onThemeModeChange = { mode ->
                     ShellPrefs.setThemeMode(nav.context, mode)
@@ -418,18 +425,27 @@ fun AppNavHost(
                 onAccentChange = { color ->
                     onAccentChange(color)
                 },
+                onAppStyleChange = { style ->
+                    ShellPrefs.setAppStyle(nav.context, style)
+                    onAppStyleChange(style)
+                },
             )
         }
         composable("__appearance") {
             AppearanceScreen(
                 themeMode = themeMode,
                 accent = accent,
+                appStyle = appStyle,
                 onBack = { nav.popBackStack() },
                 onThemeModeChange = { mode ->
                     ShellPrefs.setThemeMode(nav.context, mode)
                     onThemeModeChange(mode)
                 },
                 onAccentChange = { color -> onAccentChange(color) },
+                onAppStyleChange = { style ->
+                    ShellPrefs.setAppStyle(nav.context, style)
+                    onAppStyleChange(style)
+                },
             )
         }
         composable("__cabin") {

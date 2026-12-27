@@ -73,15 +73,9 @@ fun ShellSearchBar(
     placeholder: String = "搜索工具、功能一站直达",
 ) {
     val scheme = MaterialTheme.colorScheme
+    val style = LocalAppStyle.current
     val emphasis by animateFloatAsState(if (active) 1f else 0f, label = "searchBarActive")
-    Surface(
-        onClick = { if (!active) onActivate() },
-        color = scheme.surface,
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(
-            width = if (active) 1.5.dp else 0.8.dp,
-            color = if (active) scheme.primary else scheme.outline.copy(alpha = 0.55f),
-        ),
+    AppSurface(
         modifier = modifier
             .fillMaxWidth()
             .height(46.dp)
@@ -89,9 +83,18 @@ fun ShellSearchBar(
                 scaleX = 1f + 0.012f * emphasis
                 scaleY = 1f + 0.012f * emphasis
             },
+        shape = RoundedCornerShape(if (style == AppStyle.MINIMAL) 13.dp else 24.dp),
+        border = BorderStroke(
+            width = if (active) 1.5.dp else 0.8.dp,
+            color = if (active) scheme.primary else scheme.outline.copy(alpha = if (style == AppStyle.MINIMAL) 0.9f else 0.55f),
+        ),
+        shadowElevation = 0.dp,
     ) {
         Row(
-            Modifier.fillMaxSize().padding(start = 14.dp, end = 4.dp),
+            Modifier
+                .fillMaxSize()
+                .clickable(enabled = !active) { onActivate() }
+                .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -146,7 +149,8 @@ fun ShellSearchBar(
 
 /**
  * 全局搜索结果：紧贴搜索胶囊下沿展开，一直铺到键盘上沿。
- * 结果是一张表（表头 + 隔行浅底 + 细分隔线），底色跟设置里的「表格底色」一致。
+ * 结果是一张表（表头 + 每行文字），画哪些线由设置里的「表格底线」决定（完整网格 / 仅行底线 / 仅表头底线 / 无底线），
+ * 表身不铺任何底色。
  */
 @Composable
 fun SearchResultsPanel(
@@ -156,8 +160,8 @@ fun SearchResultsPanel(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val tableTint = ShellPrefs.tableTint(context)
-    val fills = tableFills(tableTint)
+    val tableLine = ShellPrefs.tableLine(context)
+    val lines = tableLines(tableLine)
     var recent by remember { mutableStateOf(ShellPrefs.searchHistory(context)) }
 
     val results = remember(query) {
@@ -178,19 +182,12 @@ fun SearchResultsPanel(
         ShellPrefs.saveSearchHistory(context, list)
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
-        shadowElevation = 2.dp,
-        border = BorderStroke(0.8.dp, fills.line),
-        modifier = modifier.fillMaxSize(),
-    ) {
+    AppCard(modifier = modifier.fillMaxSize(), corner = 20.dp) {
         Column(Modifier.fillMaxSize()) {
-            // 表头：主色薄压的一档底色，和表身的分隔线一起把整块读成一张表
+            // 表头：不铺底色，只在需要时在下方画一根底线
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(fills.header)
                     .padding(start = 16.dp, end = 14.dp, top = 11.dp, bottom = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -231,7 +228,9 @@ fun SearchResultsPanel(
                     textAlign = TextAlign.End,
                 )
             }
-            HorizontalDivider(color = fills.line, thickness = 0.6.dp)
+            if (lines.headerLine) {
+                Box(Modifier.fillMaxWidth().height(0.7.dp).background(lines.color))
+            }
             LazyColumn(Modifier.fillMaxSize()) {
                 if (query.isBlank() && recent.isNotEmpty()) {
                     item {
@@ -285,8 +284,8 @@ fun SearchResultsPanel(
                     }
                 }
                 itemsIndexed(shown) { index, entry ->
-                    SearchTableRow(index = index, fills = fills, isLast = index == shown.lastIndex) {
-                        SearchResultRow(entry, fills) {
+                    SearchTableRow(index = index, lines = lines, isLast = index == shown.lastIndex) {
+                        SearchResultRow(entry, lines) {
                             commitRecent(query)
                             Feedback.done(context)
                             onOpenRoute(entry.route)
@@ -298,11 +297,11 @@ fun SearchResultsPanel(
     }
 }
 
-/** 表格行：整行铺满、方角，隔行一档淡底，行尾一根细线。 */
+/** 表格行：整行铺满、不铺底色，按「表格底线」档位决定行尾是否画一根细线。 */
 @Composable
 private fun SearchTableRow(
     index: Int,
-    fills: TableFills,
+    lines: TableLines,
     isLast: Boolean,
     content: @Composable () -> Unit,
 ) {
@@ -320,19 +319,18 @@ private fun SearchTableRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .graphicsLayer { this.alpha = alpha; translationY = offsetY }
-            .background(if (index % 2 == 1) fills.stripe ?: Color.Transparent else Color.Transparent),
+            .graphicsLayer { this.alpha = alpha; translationY = offsetY },
     ) {
         content()
-        if (!isLast) {
-            Box(Modifier.fillMaxWidth().height(0.6.dp).background(fills.line))
+        if (lines.rowLine && !isLast) {
+            Box(Modifier.fillMaxWidth().height(0.7.dp).background(lines.color))
         }
     }
 }
 
-/** 一行两列：左边图形 + 名称/描述，右边分类；中间一根竖向网格线。 */
+/** 一行两列：左边图形 + 名称/描述，右边分类；只有「完整网格」才画中间的列分隔竖线。 */
 @Composable
-private fun SearchResultRow(entry: FeatureEntry, fills: TableFills, onClick: () -> Unit) {
+private fun SearchResultRow(entry: FeatureEntry, lines: TableLines, onClick: () -> Unit) {
     val color = groupColor(entry.group)
     Row(
         Modifier
@@ -349,8 +347,8 @@ private fun SearchResultRow(entry: FeatureEntry, fills: TableFills, onClick: () 
                 route = entry.route,
                 group = entry.group,
                 color = color,
-                size = 32.dp,
-                corner = 11.dp,
+                size = 36.dp,
+                corner = 12.dp,
                 title = entry.title,
             )
             Spacer(Modifier.width(10.dp))
@@ -372,7 +370,9 @@ private fun SearchResultRow(entry: FeatureEntry, fills: TableFills, onClick: () 
                 )
             }
         }
-        Box(Modifier.width(0.6.dp).fillMaxHeight().background(fills.column))
+        if (lines.columnLine) {
+            Box(Modifier.width(0.7.dp).fillMaxHeight().background(lines.color))
+        }
         Box(Modifier.width(70.dp).padding(end = 14.dp), contentAlignment = Alignment.CenterEnd) {
             Text(
                 entry.group,

@@ -2,14 +2,18 @@ package com.dafeiyu.toolsapp.ui.shell
 
 import android.content.Context
 
-/** 列表/表格的底色档位。 */
-enum class TableTint(val label: String, val hint: String) {
-    FOLLOW("只有表头带底", "表头一层浅底，表身留白"),
-    FILL("隔行铺底色", "表头一档、隔行一档，行多时更好扫"),
-    NONE("完全不铺", "只剩分隔线和文字"),
+/**
+ * 表格底线档位：只控制表格里画哪些线（表头线 / 行底线 / 列分隔线），不铺任何底色。
+ * 之前误做成「表格底色」，这里改回真正的底线设置。
+ */
+enum class TableLine(val label: String, val hint: String) {
+    GRID("完整网格", "每行底线 + 列分隔线，最像表格"),
+    ROWS("仅行底线", "行与行之间一条细线，不画竖线"),
+    HEADER("仅表头底线", "只留表头下方一根线，表身留白"),
+    NONE("无底线", "一条线都不画，只靠间距区分"),
 }
 
-/** 外壳偏好：收藏（保序）、主题外观、功能图标、表格底色。 */
+/** 外壳偏好：收藏（保序）、主题外观、功能图标、表格底线。 */
 object ShellPrefs {
     private const val PREFS = "dafeiyu_shell"
     private const val KEY_FAVORITES = "favorites"
@@ -21,6 +25,8 @@ object ShellPrefs {
     private const val KEY_ICON_TILE_WALLPAPER = "icon_tile_wallpaper"
     private const val KEY_TABLE_TINT = "table_tint"
     private const val KEY_TABLE_TINT_MODE = "table_tint_mode"
+    private const val KEY_TABLE_LINE_MODE = "table_line_mode"
+    private const val KEY_APP_STYLE = "app_style"
     private const val KEY_WHALE_NO = "whale_no"
     private const val KEY_CABIN_BOND = "cabin_bond"
     private const val KEY_CABIN_VISIT = "cabin_visit"
@@ -157,21 +163,38 @@ object ShellPrefs {
         prefs(context).edit().putBoolean(KEY_ICON_TILE_WALLPAPER, value).apply()
     }
 
-    /**
-     * 表格底色三档：
-     * FOLLOW 只有表头一浅底、FILL 表头 + 隔行、NONE 全不铺只剩线。
-     */
-    fun tableTint(context: Context): TableTint {
-        val p = prefs(context)
-        p.getString(KEY_TABLE_TINT_MODE, null)?.let { stored ->
-            return runCatching { TableTint.valueOf(stored) }.getOrDefault(TableTint.FILL)
-        }
-        // 旧版是布尔开关，按旧值搬一次
-        return if (p.getBoolean(KEY_TABLE_TINT, true)) TableTint.FILL else TableTint.NONE
+    /** 界面风格：极简 / 标准 / 液态玻璃。 */
+    fun appStyle(context: Context): AppStyle =
+        AppStyle.of(prefs(context).getString(KEY_APP_STYLE, null))
+
+    fun setAppStyle(context: Context, value: AppStyle) {
+        prefs(context).edit().putString(KEY_APP_STYLE, value.key).apply()
     }
 
-    fun setTableTint(context: Context, value: TableTint) {
-        prefs(context).edit().putString(KEY_TABLE_TINT_MODE, value.name).apply()
+    /**
+     * 表格底线四档；旧版「表格底色」的值顺手迁移过来：
+     * 隔行铺底 → 完整网格，只有表头带底 → 仅表头底线，完全不铺 → 无底线。
+     */
+    fun tableLine(context: Context): TableLine {
+        val p = prefs(context)
+        p.getString(KEY_TABLE_LINE_MODE, null)?.let { stored ->
+            return runCatching { TableLine.valueOf(stored) }.getOrDefault(TableLine.GRID)
+        }
+        p.getString(KEY_TABLE_TINT_MODE, null)?.let { legacy ->
+            return when (legacy) {
+                "FOLLOW" -> TableLine.HEADER
+                "NONE" -> TableLine.NONE
+                else -> TableLine.GRID
+            }
+        }
+        return if (p.getBoolean(KEY_TABLE_TINT, true)) TableLine.GRID else TableLine.NONE
+    }
+
+    fun setTableLine(context: Context, value: TableLine) {
+        prefs(context).edit()
+            .putString(KEY_TABLE_LINE_MODE, value.name)
+            .remove(KEY_TABLE_TINT_MODE)
+            .apply()
     }
 
     // ------------------------------------------------------------------ 肥鱼小屋

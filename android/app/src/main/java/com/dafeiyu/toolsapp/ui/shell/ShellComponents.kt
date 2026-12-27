@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -75,6 +76,33 @@ fun WhaleMark(size: Dp, modifier: Modifier = Modifier) {
     )
 }
 
+/**
+ * 带圆角底托的胖鲸徽章：胖鲸原图自带奶油底色，放进圆角小方块里就当一枚品牌 Logo 用，
+ * 放在白卡片或彩色渐变上都不会露出一个生硬的方角。
+ */
+@Composable
+fun WhaleBadge(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f) {
+    val bg = if (LocalAppStyle.current == AppStyle.MINIMAL) {
+        MaterialTheme.colorScheme.surfaceVariant
+    } else {
+        Color(0xFFF7F2E8)
+    }
+    Box(
+        modifier
+            .size(size)
+            .clip(RoundedCornerShape(corner))
+            .background(bg),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.dafeiyu_mascot),
+            contentDescription = "大肥鱼",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
 private data class ShellTab(val route: String, val label: String, val icon: ImageVector)
 
 private val shellTabs = listOf(
@@ -96,11 +124,18 @@ fun ShellBottomBar(current: String?, onSelect: (String) -> Unit) {
     )
     val gap = 4.dp
     val edge = 6.dp
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(30.dp),
-        shadowElevation = 12.dp,
+    val style = LocalAppStyle.current
+    val pillBrush: androidx.compose.ui.graphics.Brush = if (style == AppStyle.LIQUID) {
+        androidx.compose.ui.graphics.Brush.linearGradient(
+            listOf(FishColors.Accent, androidx.compose.ui.graphics.lerp(FishColors.Accent, Color(0xFF2B9BB5), 0.55f)),
+        )
+    } else {
+        androidx.compose.ui.graphics.SolidColor(FishColors.Blue)
+    }
+    AppSurface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(30.dp),
+        shadowElevation = if (style == AppStyle.STANDARD) 10.dp else 0.dp,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val tabWidth = (maxWidth - edge * 2 - gap * (shellTabs.size - 1)) / shellTabs.size
@@ -110,7 +145,7 @@ fun ShellBottomBar(current: String?, onSelect: (String) -> Unit) {
                     .width(tabWidth)
                     .height(46.dp)
                     .clip(RoundedCornerShape(23.dp))
-                    .background(FishColors.Blue),
+                    .background(pillBrush),
             )
             Row(
                 Modifier.padding(edge),

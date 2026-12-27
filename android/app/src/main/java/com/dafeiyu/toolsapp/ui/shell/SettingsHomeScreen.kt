@@ -3,6 +3,7 @@ package com.dafeiyu.toolsapp.ui.shell
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush as GraphicsBrush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,16 +66,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 设置首页：只留真正会改的几组——外观（明暗/配色/更多外观）、常用（清理记录/检查更新）、
- * 支持与关于。原先重复的深色开关、表格底色、统计卡和大黑卡都收进子页或去掉。
+ * 设置首页：最上面是肥鱼小屋，下面依次是外观（界面风格 / 明暗 / 配色 / 更多外观）、
+ * 通用（下载管理 / 清理记录 / 检查更新）、支持与关于。
  */
 @Composable
 fun SettingsHomeScreen(
     themeMode: ThemeMode,
     accent: Color,
+    appStyle: AppStyle,
     onOpenRoute: (String) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onAccentChange: (Color) -> Unit,
+    onAppStyleChange: (AppStyle) -> Unit,
 ) {
     val context = LocalContext.current
     val versionName = remember {
@@ -104,7 +108,11 @@ fun SettingsHomeScreen(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("设置", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WhaleBadge(28.dp, corner = 8.dp)
+                    Spacer(Modifier.width(5.dp))
+                    Text("设置", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "大肥鱼工具箱 v$versionName · ${FeatureCatalog.entries.size} 个工具 · $groupCount 个分类",
@@ -113,12 +121,108 @@ fun SettingsHomeScreen(
                 )
             }
             Spacer(Modifier.width(10.dp))
-            AnimatedWhaleGirlFace(size = 44.dp, corner = 14.dp, bubbles = false)
+            WhaleGirlFace(size = 44.dp, corner = 14.dp)
+        }
+
+        // ------------------------------------------------------------ 肥鱼小屋（置顶）
+        Spacer(Modifier.height(12.dp))
+        Surface(
+            color = Color.Transparent,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .clickable {
+                    Feedback.tap(context)
+                    onOpenRoute("__cabin")
+                },
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        GraphicsBrush.linearGradient(
+                            listOf(accent, accent.copy(alpha = 0.80f), Color(0xFF1D3B5C)),
+                        ),
+                    )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                // 右侧两团淡气泡，给置顶的肥鱼小屋一点海里的氛围
+                androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.10f),
+                        radius = size.height * 0.9f,
+                        center = Offset(size.width * 0.82f, size.height * 0.2f),
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.12f),
+                        radius = size.height * 0.26f,
+                        center = Offset(size.width * 0.62f, size.height * 0.86f),
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Rounded.Explore,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(17.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("肥鱼小屋", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            if (whaleNo == 0) "看板娘的家 · 给仓库点 Star 才能开门领编号"
+                            else "看板娘的家 · 门牌 No.%04d".format(whaleNo),
+                            color = Color.White.copy(alpha = 0.88f),
+                            fontSize = 11.5.sp,
+                        )
+                    }
+                    WhaleBadge(size = 54.dp, corner = 16.dp)
+                    Icon(
+                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.9f),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
         }
 
         // ------------------------------------------------------------ 外观
         SettingsGroupTitle("外观")
         SettingsGroup {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("界面风格", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "整套界面与卡片的画法，和明暗、配色互相独立",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                        )
+                    }
+                    Text(
+                        appStyle.label,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                AppStylePicker(
+                    current = appStyle,
+                    onSelect = { next ->
+                        if (next != appStyle) {
+                            Feedback.tap(context)
+                            onAppStyleChange(next)
+                        }
+                    },
+                )
+            }
+            SettingsDivider()
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text("明暗模式", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(2.dp))
@@ -150,11 +254,7 @@ fun SettingsHomeScreen(
                     Text("主题配色", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.weight(1f))
                     Text(
-                        if (paletteKey == AccentPalette.CUSTOM.key || paletteKey == AccentPalette.WALLPAPER.key) {
-                            palette.label
-                        } else {
-                            "${palette.label}"
-                        },
+                        palette.label,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                     )
@@ -162,17 +262,23 @@ fun SettingsHomeScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AccentPalette.builtIn.forEach { item ->
                         val active = paletteKey == item.key
                         Box(
                             Modifier
-                                .weight(1f)
-                                .height(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(item.seed.copy(alpha = if (active) 1f else 0.86f))
+                                .size(42.dp)
+                                .then(
+                                    if (active) {
+                                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape).padding(3.5.dp)
+                                    } else {
+                                        Modifier.padding(3.dp)
+                                    },
+                                )
+                                .clip(CircleShape)
+                                .background(item.seed)
                                 .clickable {
                                     if (!active) {
                                         Feedback.tap(context)
@@ -187,11 +293,19 @@ fun SettingsHomeScreen(
                                     Icons.Rounded.Check,
                                     contentDescription = "当前配色",
                                     tint = Color.White,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(17.dp),
                                 )
                             }
                         }
                     }
+                }
+                if (appStyle == AppStyle.MINIMAL) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "极简风格统一用黑白灰，切到标准或液态玻璃后配色才会生效",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                        fontSize = 11.sp,
+                    )
                 }
             }
             SettingsDivider()
@@ -199,60 +313,9 @@ fun SettingsHomeScreen(
                 icon = Icons.Rounded.Brush,
                 tint = FishColors.Blue,
                 title = "更多外观",
-                subtitle = "自定义配色 · 跟随壁纸 · 功能图标 · 表格底色",
+                subtitle = "界面风格 · 自定义配色 · 功能图标 · 表格底线",
                 onClick = { onOpenRoute("__appearance") },
             )
-        }
-
-        // ------------------------------------------------------------ 肥鱼小屋
-        Spacer(Modifier.height(16.dp))
-        Surface(
-            color = Color.Transparent,
-            shape = RoundedCornerShape(22.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .clickable {
-                    Feedback.tap(context)
-                    onOpenRoute("__cabin")
-                },
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(
-                        GraphicsBrush.linearGradient(
-                            listOf(accent, accent.copy(alpha = 0.78f), Color(0xFF1D3B5C)),
-                        ),
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Rounded.Explore,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("肥鱼小屋", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            if (whaleNo == 0) "看板娘的家 · 给仓库点 Star 才能开门领编号"
-                            else "看板娘的家 · 门牌 No.%04d".format(whaleNo),
-                            color = Color.White.copy(alpha = 0.85f),
-                            fontSize = 11.sp,
-                        )
-                    }
-                    AnimatedWhale(size = 40.dp)
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
         }
 
         // ------------------------------------------------------------ 通用

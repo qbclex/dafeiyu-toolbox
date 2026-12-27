@@ -100,14 +100,10 @@ fun SettingsGroupTitle(text: String) {
     )
 }
 
-/** 一组设置卡片。 */
+/** 一组设置卡片：跟随界面风格（极简细边 / 标准圆角 / 液态玻璃）。 */
 @Composable
 fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    AppCard(Modifier.fillMaxWidth(), corner = 22.dp) {
         Column(content = content)
     }
 }

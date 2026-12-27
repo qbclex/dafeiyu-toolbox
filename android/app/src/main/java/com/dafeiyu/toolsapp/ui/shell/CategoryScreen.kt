@@ -126,7 +126,11 @@ fun CategoryScreen(onOpenRoute: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("分类", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        WhaleBadge(26.dp, corner = 8.dp)
+                        Spacer(Modifier.width(5.dp))
+                        Text("分类", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    }
                     Text(
                         "${groups.size} 个分类 · $toolCount 个工具",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -169,11 +173,10 @@ fun CategoryScreen(onOpenRoute: (String) -> Unit) {
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                // 右侧工具网格
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(22.dp),
+                // 右侧工具网格：卡片跟随界面风格（极简细边 / 标准圆角 / 液态玻璃）
+                AppCard(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
+                    corner = 26.dp,
                 ) {
                     if (selected == ALL_TOOLS) {
                         AllToolsGrid(
@@ -244,9 +247,9 @@ private fun GroupGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = modifier,
-        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             GroupHeader(title = group, count = entries.size, accent = groupColor(group))
@@ -257,9 +260,9 @@ private fun GroupGrid(
                 favorited = favorites.contains(entry.route),
                 onClick = { onOpenRoute(entry.route) },
                 onLongClick = { onToggleFavorite(entry) },
-                glyphSize = 46.dp,
-                corner = 15.dp,
-                labelSize = 11.5.sp,
+                glyphSize = 54.dp,
+                corner = 18.dp,
+                labelSize = 12.5.sp,
             )
         }
     }
@@ -277,9 +280,9 @@ private fun AllToolsGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = modifier,
-        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         groups.forEach { (group, entries) ->
             item(span = { GridItemSpan(maxLineSpan) }, key = "header_$group") {
@@ -291,9 +294,9 @@ private fun AllToolsGrid(
                     favorited = favorites.contains(entry.route),
                     onClick = { onOpenRoute(entry.route) },
                     onLongClick = { onToggleFavorite(entry) },
-                    glyphSize = 44.dp,
-                    corner = 14.dp,
-                    labelSize = 11.5.sp,
+                    glyphSize = 52.dp,
+                    corner = 17.dp,
+                    labelSize = 12.sp,
                 )
             }
         }
