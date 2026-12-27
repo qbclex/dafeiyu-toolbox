@@ -57,18 +57,20 @@ fun SettingsPage(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "返回",
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(21.dp),
                 )
             }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
                 Text(
                     subtitle,
                     fontSize = 12.sp,
@@ -89,21 +91,34 @@ fun SettingsPage(
     }
 }
 
+/** 设置分组小标题：主题色竖条 + 字距略宽的说明文字。 */
 @Composable
 fun SettingsGroupTitle(text: String) {
-    Text(
-        text,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
-    )
+    Row(
+        Modifier.fillMaxWidth().padding(start = 6.dp, top = 20.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(width = 3.dp, height = 12.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.6.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** 一组设置卡片：跟随界面风格（极简细边 / 标准圆角 / 液态玻璃）。 */
 @Composable
 fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), corner = 22.dp) {
+    AppCard(Modifier.fillMaxWidth(), corner = 24.dp) {
         Column(content = content)
     }
 }
@@ -115,17 +130,18 @@ fun SettingsDivider() {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp)
             .height(1.dp)
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
     )
 }
 
+/** 设置行左侧的图标容器：圆角方形 + 主题色淡底，比纯圆更现代。 */
 @Composable
 fun SettingsIcon(icon: ImageVector, tint: Color) {
     Box(
-        Modifier.size(34.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)),
+        Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.13f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -143,13 +159,13 @@ fun SettingsRow(
         Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SettingsIcon(icon, tint)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(title, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
             if (subtitle != null) {
                 Text(
                     subtitle,

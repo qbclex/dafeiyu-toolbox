@@ -103,6 +103,51 @@ fun WhaleBadge(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28
     }
 }
 
+/**
+ * 品牌头像徽章：主题色渐变描边 + 白色内衬 + 鲸鱼娘头像，右下角一枚在线小绿点。
+ * 工作台抬头与设置页抬头共用，尺寸随页面主次调整。
+ */
+@Composable
+fun BrandAvatar(size: Dp = 58.dp, modifier: Modifier = Modifier, online: Boolean = true) {
+    val style = LocalAppStyle.current
+    val dark = LocalAppDark.current
+    val accent = MaterialTheme.colorScheme.primary
+    val ring = if (style == AppStyle.MINIMAL) {
+        listOf(Color(0xFF3A3A3E), Color(0xFF77777C))
+    } else {
+        listOf(accent, FishColors.SeaLight, FishColors.Orange)
+    }
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(RoundedCornerShape(size * 0.32f))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(ring)),
+        )
+        Box(
+            Modifier
+                .size(size * 0.88f)
+                .clip(RoundedCornerShape(size * 0.27f))
+                .background(if (dark) Color(0xFF1B1D22) else Color.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            WhaleGirlFace(size = size * 0.82f, corner = size * 0.24f)
+        }
+        if (online) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(size * 0.24f)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(if (dark) Color(0xFF1B1D22) else Color.White)
+                    .padding(size * 0.035f)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xFF4CC26A)),
+            )
+        }
+    }
+}
+
 private data class ShellTab(val route: String, val label: String, val icon: ImageVector)
 
 private val shellTabs = listOf(

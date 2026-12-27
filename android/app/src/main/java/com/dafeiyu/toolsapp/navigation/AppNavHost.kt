@@ -21,6 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -349,6 +352,8 @@ fun AppNavHost(
         }
     }
     val density = LocalDensity.current
+    // 分类页当前选中的分类提升到这里：工作台「分类速览」点某个分类可直接定位过去
+    var categoryGroup by rememberSaveable { mutableStateOf<String?>(null) }
     // 键盘弹出时收起底栏，并让内容整体上移到键盘上沿（否则会在底部留一大片空白）
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
     // 外壳三个页签统一从这里切换：回工作台一律 popBackStack 退回起始页，
@@ -410,11 +415,22 @@ fun AppNavHost(
         composable("__workbench") {
             WorkbenchScreen(
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
-                onOpenCategories = { switchTab("__categories") },
+                onOpenCategories = {
+                    categoryGroup = null
+                    switchTab("__categories")
+                },
+                onOpenCategory = { group ->
+                    categoryGroup = group
+                    switchTab("__categories")
+                },
             )
         }
         composable("__categories") {
-            CategoryScreen(onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } })
+            CategoryScreen(
+                onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
+                selectedGroup = categoryGroup,
+                onSelectGroup = { group -> categoryGroup = group },
+            )
         }
         composable("__settings") {
             SettingsHomeScreen(

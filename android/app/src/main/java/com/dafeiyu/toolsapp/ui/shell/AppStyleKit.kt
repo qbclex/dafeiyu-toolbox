@@ -53,12 +53,37 @@ import androidx.compose.ui.unit.sp
 fun AppBackground(modifier: Modifier = Modifier) {
     val style = LocalAppStyle.current
     val scheme = MaterialTheme.colorScheme
-    if (style != AppStyle.LIQUID) {
+    val dark = LocalAppDark.current
+    val accent = FishColors.Accent
+    if (style == AppStyle.MINIMAL) {
         Box(modifier.drawBehind { drawRect(scheme.background) })
         return
     }
-    val dark = LocalAppDark.current
-    val accent = FishColors.Accent
+    if (style == AppStyle.STANDARD) {
+        // 标准风格：奶油底色上叠两团极淡的主题色 / 海青柔光，给纯色底一点空气感（静态绘制，不耗电）
+        Canvas(modifier) {
+            drawRect(scheme.background)
+            val w = size.width
+            val h = size.height
+            fun glow(color: Color, cx: Float, cy: Float, radiusFraction: Float, alpha: Float) {
+                val r = w * radiusFraction
+                val c = Offset(cx * w, cy * h)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(color.copy(alpha = alpha), color.copy(alpha = alpha * 0.35f), Color.Transparent),
+                        center = c,
+                        radius = r,
+                    ),
+                    radius = r,
+                    center = c,
+                )
+            }
+            glow(accent, 0.04f, 0.02f, 0.72f, if (dark) 0.13f else 0.09f)
+            glow(FishColors.SeaLight, 0.98f, 0.10f, 0.58f, if (dark) 0.08f else 0.22f)
+            glow(FishColors.Orange, 0.0f, 0.96f, 0.55f, if (dark) 0.05f else 0.08f)
+        }
+        return
+    }
     Canvas(modifier) {
         drawRect(scheme.background)
         val w = size.width

@@ -109,11 +109,11 @@ fun SettingsHomeScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    WhaleBadge(28.dp, corner = 8.dp)
-                    Spacer(Modifier.width(5.dp))
-                    Text("设置", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    WhaleBadge(30.dp, corner = 8.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("设置", fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
                 }
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     "大肥鱼工具箱 v$versionName · ${FeatureCatalog.entries.size} 个工具 · $groupCount 个分类",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -121,17 +121,17 @@ fun SettingsHomeScreen(
                 )
             }
             Spacer(Modifier.width(10.dp))
-            WhaleGirlFace(size = 44.dp, corner = 14.dp)
+            BrandAvatar(size = 52.dp)
         }
 
         // ------------------------------------------------------------ 肥鱼小屋（置顶）
         Spacer(Modifier.height(12.dp))
         Surface(
             color = Color.Transparent,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(26.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(26.dp))
                 .clickable {
                     Feedback.tap(context)
                     onOpenRoute("__cabin")
@@ -145,7 +145,7 @@ fun SettingsHomeScreen(
                             listOf(accent, accent.copy(alpha = 0.80f), Color(0xFF1D3B5C)),
                         ),
                     )
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
             ) {
                 // 右侧两团淡气泡，给置顶的肥鱼小屋一点海里的氛围
                 androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
@@ -170,23 +170,29 @@ fun SettingsHomeScreen(
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("肥鱼小屋", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("肥鱼小屋", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(3.dp))
                         Text(
                             if (whaleNo == 0) "看板娘的家 · 给仓库点 Star 才能开门领编号"
                             else "看板娘的家 · 门牌 No.%04d".format(whaleNo),
                             color = Color.White.copy(alpha = 0.88f),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                         )
                     }
-                    WhaleBadge(size = 54.dp, corner = 16.dp)
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.size(22.dp),
-                    )
+                    WhaleBadge(size = 52.dp, corner = 15.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }
@@ -365,21 +371,37 @@ fun SettingsHomeScreen(
         // ------------------------------------------------------------ 支持与关于
         SettingsGroupTitle("支持与关于")
         SettingsGroup {
-            QuickRow(Icons.Rounded.HelpOutline, FishColors.Orange, "帮助中心", "使用说明与常见问题") {
-                onOpenRoute("Help")
-            }
-            QuickDivider()
-            QuickRow(Icons.Rounded.Article, FishColors.Green, "开源许可", "依赖库与素材的许可证") {
-                onOpenRoute("License")
-            }
-            QuickDivider()
-            QuickRow(Icons.Rounded.Groups, FishColors.Red, "加入官群", "反馈问题、催更、一起摸鱼") {
-                onOpenRoute("OfficialGroups")
-            }
-            QuickDivider()
-            QuickRow(Icons.Rounded.Info, FishColors.SeaDeep, "关于大肥鱼工具箱", "v$versionName · 形象署名与使用声明") {
-                onOpenRoute("__about")
-            }
+            SettingsRow(
+                icon = Icons.Rounded.HelpOutline,
+                tint = FishColors.Orange,
+                title = "帮助中心",
+                subtitle = "使用说明与常见问题",
+                onClick = { onOpenRoute("Help") },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Article,
+                tint = FishColors.Green,
+                title = "开源许可",
+                subtitle = "依赖库与素材的许可证",
+                onClick = { onOpenRoute("License") },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Groups,
+                tint = FishColors.Red,
+                title = "加入官群",
+                subtitle = "反馈问题、催更、一起摸鱼",
+                onClick = { onOpenRoute("OfficialGroups") },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Info,
+                tint = FishColors.SeaDeep,
+                title = "关于大肥鱼工具箱",
+                subtitle = "v$versionName · 形象署名与使用声明",
+                onClick = { onOpenRoute("__about") },
+            )
         }
 
         Spacer(Modifier.height(14.dp))
@@ -465,48 +487,4 @@ private fun SegmentedPicker(
             }
         }
     }
-}
-
-@Composable
-private fun QuickRow(icon: ImageVector, color: Color, title: String, subtitle: String, onClick: () -> Unit) {
-    val context = LocalContext.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable {
-                Feedback.tap(context)
-                onClick()
-            }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 16.sp)
-        }
-        Icon(
-            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
-
-@Composable
-private fun QuickDivider() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(1.dp)
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-    )
 }

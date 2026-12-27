@@ -334,33 +334,31 @@ object FeatureGlyphMap {
     )
 
     private val byGroup: Map<String, ImageVector> = mapOf(
-        "推荐" to Icons.Rounded.AutoAwesome,
-        "玩机" to Icons.Rounded.PhoneAndroid,
-        "解析" to Icons.Rounded.Download,
-        "时讯" to Icons.Rounded.Newspaper,
-        "游戏" to Icons.Rounded.SportsEsports,
-        "查询百科" to Icons.Rounded.MenuBook,
-        "学习" to Icons.Rounded.School,
-        "资讯文娱" to Icons.Rounded.LiveTv,
-        "文本与编码" to Icons.Rounded.Code,
-        "文案灵感" to Icons.Rounded.FormatQuote,
-        "图片处理" to Icons.Rounded.PhotoLibrary,
+        "精选" to Icons.Rounded.AutoAwesome,
+        "视频解析" to Icons.Rounded.Download,
+        "新闻资讯" to Icons.Rounded.Newspaper,
+        "阅读追番" to Icons.Rounded.MenuBook,
+        "学习成长" to Icons.Rounded.School,
+        "百科查询" to Icons.Rounded.LibraryBooks,
+        "文本办公" to Icons.Rounded.Code,
+        "图片工具" to Icons.Rounded.PhotoLibrary,
         "绘画拼贴" to Icons.Rounded.Draw,
-        "颜色设计" to Icons.Rounded.Palette,
-        "文件与阅读" to Icons.Rounded.Folder,
-        "影音媒体" to Icons.Rounded.GraphicEq,
+        "色彩设计" to Icons.Rounded.Palette,
+        "创意工坊" to Icons.Rounded.Bolt,
+        "影音工具" to Icons.Rounded.GraphicEq,
+        "壁纸头像" to Icons.Rounded.Wallpaper,
         "设备工具" to Icons.Rounded.Devices,
-        "设备测评" to Icons.Rounded.Insights,
-        "生成工具" to Icons.Rounded.Bolt,
-        "日常生活" to Icons.Rounded.WbSunny,
-        "时间日历" to Icons.Rounded.Schedule,
+        "生活日常" to Icons.Rounded.WbSunny,
+        "时间历法" to Icons.Rounded.Schedule,
         "计算换算" to Icons.Rounded.Calculate,
-        "测量感应" to Icons.Rounded.Sensors,
-        "小游戏" to Icons.Rounded.Casino,
-        "壁纸" to Icons.Rounded.Wallpaper,
+        "游戏娱乐" to Icons.Rounded.SportsEsports,
+        "文案灵感" to Icons.Rounded.FormatQuote,
         "实验室" to Icons.Rounded.Science,
         "关于" to Icons.Rounded.Groups,
     )
+
+    /** 分组图标：分类页左侧导航栏与分类标题使用；未知分组兜底为九宫格。 */
+    fun groupGlyph(group: String?): ImageVector = byGroup[group] ?: Icons.Rounded.Apps
 
     /** 标题里出现这些词就用这个词的图形，兜住没有精确映射的工具。 */
     private val keywords: List<Pair<String, ImageVector>> = listOf(
@@ -632,5 +630,5 @@ fun IconStylePicker(
     }
 }
 
-/** 分类索引行用：分类名 → 图形。 */
-fun groupGlyph(group: String): ImageVector = FeatureGlyphMap.of(null, group, group)
+/** 分类索引行、分类导航栏用：分类名 → 图形（直接查新分类表，不走关键词兜底）。 */
+fun groupGlyph(group: String): ImageVector = FeatureGlyphMap.groupGlyph(group)

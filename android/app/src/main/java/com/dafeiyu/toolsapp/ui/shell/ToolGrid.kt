@@ -1,5 +1,6 @@
 package com.dafeiyu.toolsapp.ui.shell
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,14 +52,19 @@ fun groupColor(group: String?): Color {
     return toolPalette[(if (index < 0) 0 else index).mod(toolPalette.size)]
 }
 
-/** 小节标题：左边标题，右边可选的动作文字。 */
+/**
+ * 小节标题（Material 3 的 section header 写法）：
+ * 左侧品牌胖鲸 / 极简竖条 + 标题 + 可选计数胶囊，右侧是带箭头的文字动作。
+ */
 @Composable
 fun SectionTitle(
     title: String,
     action: String? = null,
     onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    count: Int? = null,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -72,18 +79,97 @@ fun SectionTitle(
         }
         Spacer(Modifier.width(6.dp))
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        if (count != null) {
+            Spacer(Modifier.width(6.dp))
+            CountBadge(count.toString())
+        }
         Spacer(Modifier.weight(1f))
         if (action != null && onAction != null) {
-            Text(
-                action,
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
+            Row(
+                Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .clickable(onClick = onAction)
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-            )
+                    .padding(start = 8.dp, end = 2.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    action,
+                    color = scheme.primary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+/** 计数小胶囊：分类名后面、小节标题后面统一用它，比裸数字更精致。 */
+@Composable
+fun CountBadge(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(color.copy(alpha = 0.10f))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            lineHeight = 12.sp,
+        )
+    }
+}
+
+/**
+ * 工作台「分类速览」里的一枚分类胶囊：分类色圆点 + 分类名 + 工具数。
+ * 排成一横排可滑动，点一下直接跳到分类页的对应分类。
+ */
+@Composable
+fun CategoryChip(
+    group: String,
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val style = LocalAppStyle.current
+    AppSurface(
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        border = if (style == AppStyle.MINIMAL) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
+        shadowElevation = if (style == AppStyle.STANDARD) 1.dp else 0.dp,
+    ) {
+        Row(
+            Modifier.padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(groupColor(group)))
+            Spacer(Modifier.width(7.dp))
+            Column {
+                Text(
+                    group,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                )
+                Text(
+                    "$count 个工具",
+                    fontSize = 10.sp,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    lineHeight = 12.sp,
+                )
+            }
         }
     }
 }
@@ -100,8 +186,8 @@ fun ToolChipCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String = entry.title,
-    glyphSize: Dp = 54.dp,
-    corner: Dp = 18.dp,
+    glyphSize: Dp = 56.dp,
+    corner: Dp = 19.dp,
     labelSize: TextUnit = 12.5.sp,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -116,7 +202,7 @@ fun ToolChipCell(
             .fillMaxWidth()
             .clip(shape)
             .then(clickModifier)
-            .padding(top = 7.dp, bottom = 7.dp),
+            .padding(top = 6.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
@@ -173,7 +259,7 @@ fun ToolGridCard(
 ) {
     Box(modifier.fillMaxWidth()) {
         AppCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp)) {
+            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 content()
             }
         }
@@ -184,8 +270,8 @@ fun ToolGridCard(
                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 10.dp, bottom = 6.dp)
-                    .size(58.dp)
+                    .padding(end = 8.dp, bottom = 4.dp)
+                    .size(54.dp)
                     .alpha(0.08f),
             )
         }
@@ -201,14 +287,14 @@ fun ToolRows(
     onOpenRoute: (String) -> Unit,
     onToggleFavorite: (FeatureEntry) -> Unit,
     labels: Map<String, String> = emptyMap(),
-    glyphSize: Dp = 54.dp,
-    corner: Dp = 18.dp,
+    glyphSize: Dp = 56.dp,
+    corner: Dp = 19.dp,
     labelSize: TextUnit = 12.5.sp,
 ) {
     entries.chunked(columns).forEach { row ->
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             row.forEach { entry ->
                 ToolChipCell(

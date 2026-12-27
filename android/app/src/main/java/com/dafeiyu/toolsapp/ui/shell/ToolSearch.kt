@@ -78,7 +78,7 @@ fun ShellSearchBar(
     AppSurface(
         modifier = modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(48.dp)
             .graphicsLayer {
                 scaleX = 1f + 0.012f * emphasis
                 scaleY = 1f + 0.012f * emphasis

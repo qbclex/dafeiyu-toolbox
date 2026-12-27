@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -42,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dafeiyu.toolsapp.navigation.FeatureCatalog
+import com.dafeiyu.toolsapp.navigation.FeatureEntry
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -63,13 +69,15 @@ private val recommendedShortNames = listOf(
 private const val RECENT_ONE_ROW = 4
 
 /**
- * 工作台：从上到下依次是大肥鱼品牌抬头 + 问候 + 搜索、最近使用（固定一排）、我的收藏、大肥鱼推荐。
- * 卡片跟随界面风格（极简 / 标准 / 液态玻璃），工具格放大到 54dp，并点缀胖鲸与水墨气泡。
+ * 工作台（Material 3 大标题首页结构）：
+ * 品牌抬头 → 全局搜索 → 分类速览（横向胶囊）→ 最近使用（固定一排）→ 我的收藏 → 大肥鱼推荐 → 品牌页脚。
+ * 所有卡片跟随界面风格（极简细边 / 标准奶油圆角 / 液态玻璃），并点缀胖鲸与气泡。
  */
 @Composable
 fun WorkbenchScreen(
     onOpenRoute: (String) -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenCategory: (String?) -> Unit = { onOpenCategories() },
 ) {
     val context = LocalContext.current
     var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
@@ -77,7 +85,12 @@ fun WorkbenchScreen(
         .mapNotNull { FeatureCatalog.byRoute[it] }
         .take(RECENT_ONE_ROW)
     val toolCount = FeatureCatalog.entries.size
-    val groupCount = FeatureCatalog.groups.count { g -> FeatureCatalog.entries.any { it.group == g } }
+    val groups = remember {
+        FeatureCatalog.groups.mapNotNull { group ->
+            val entries = FeatureCatalog.entries.filter { it.group == group }
+            if (entries.isEmpty()) null else group to entries
+        }
+    }
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     val searchFocus = remember { FocusRequester() }
@@ -100,9 +113,9 @@ fun WorkbenchScreen(
 
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(10.dp))
-            WorkbenchGreeting(toolCount = toolCount)
             Spacer(Modifier.height(12.dp))
+            WorkbenchHeader(toolCount = toolCount)
+            Spacer(Modifier.height(14.dp))
             ShellSearchBar(
                 query = query,
                 active = searchOpen,
@@ -110,8 +123,9 @@ fun WorkbenchScreen(
                 onActivate = { searchOpen = true },
                 onClearOrCancel = { closeSearch() },
                 focusRequester = searchFocus,
+                placeholder = "搜索 $toolCount 个工具 · 分类 · 功能",
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             if (searchOpen) {
                 SearchResultsPanel(
                     query = query,
@@ -129,9 +143,35 @@ fun WorkbenchScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(bottom = 16.dp),
                 ) {
+                    // ---------------------------------------------------- 分类速览
+                    SectionTitle(
+                        title = "分类速览",
+                        action = "全部",
+                        onAction = { onOpenCategory(null) },
+                        count = groups.size,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(
+                        Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(groups, key = { it.first }) { (group, entries) ->
+                            CategoryChip(
+                                group = group,
+                                count = entries.size,
+                                onClick = {
+                                    Feedback.tap(context)
+                                    onOpenCategory(group)
+                                },
+                            )
+                        }
+                    }
+
+                    // ---------------------------------------------------- 最近使用（固定一排）
                     if (recentRoutes.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        SectionTitle("最近使用")
+                        Spacer(Modifier.height(16.dp))
+                        SectionTitle("最近使用", count = recentRoutes.size)
                         Spacer(Modifier.height(6.dp))
                         ToolGridCard(watermark = false) {
                             ToolRows(
@@ -144,14 +184,16 @@ fun WorkbenchScreen(
                         }
                     }
 
+                    // ---------------------------------------------------- 我的收藏
                     Spacer(Modifier.height(16.dp))
+                    val favoriteEntries = favorites.mapNotNull { FeatureCatalog.byRoute[it] }
                     SectionTitle(
                         title = "我的收藏",
                         action = if (favorites.isEmpty()) null else "去分类添加",
                         onAction = onOpenCategories,
+                        count = favoriteEntries.size.takeIf { it > 0 },
                     )
                     Spacer(Modifier.height(6.dp))
-                    val favoriteEntries = favorites.mapNotNull { FeatureCatalog.byRoute[it] }
                     if (favoriteEntries.isEmpty()) {
                         EmptyFavoritesHint(onOpenCategories)
                     } else {
@@ -166,12 +208,18 @@ fun WorkbenchScreen(
                         }
                     }
 
+                    // ---------------------------------------------------- 大肥鱼推荐
                     Spacer(Modifier.height(16.dp))
-                    SectionTitle("大肥鱼推荐", "全部分类", onOpenCategories)
-                    Spacer(Modifier.height(6.dp))
                     val recommended = recommendedShortNames.mapNotNull { (route, short) ->
                         FeatureCatalog.byRoute[route]?.let { it to short }
                     }
+                    SectionTitle(
+                        title = "大肥鱼推荐",
+                        action = "全部工具",
+                        onAction = onOpenCategories,
+                        count = recommended.size,
+                    )
+                    Spacer(Modifier.height(6.dp))
                     ToolGridCard {
                         ToolRows(
                             entries = recommended.map { it.first },
@@ -183,16 +231,17 @@ fun WorkbenchScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(16.dp))
-                    BrandFooter(toolCount = toolCount, groupCount = groupCount)
+                    Spacer(Modifier.height(18.dp))
+                    BrandFooter(toolCount = toolCount, groupCount = groups.size)
                 }
             }
         }
     }
 }
 
+/** 品牌抬头：左上是品牌行、问候与日期，右侧是渐变描边的鲸鱼娘头像徽章。 */
 @Composable
-private fun WorkbenchGreeting(toolCount: Int) {
+private fun WorkbenchHeader(toolCount: Int) {
     val hour = LocalTime.now().hour
     val greeting = when (hour) {
         in 5..10 -> "早上好"
@@ -204,6 +253,7 @@ private fun WorkbenchGreeting(toolCount: Int) {
     val style = LocalAppStyle.current
     val dark = LocalAppDark.current
     val accent = MaterialTheme.colorScheme.primary
+    val scheme = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth()) {
         // 抬头右侧两团淡水泡，给「大肥鱼」一点海里的味道（极简风格不加装饰）
         if (style != AppStyle.MINIMAL) {
@@ -221,7 +271,7 @@ private fun WorkbenchGreeting(toolCount: Int) {
                     center = Offset(w * 0.80f, h * 0.88f),
                 )
                 drawCircle(
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = Color.White.copy(alpha = if (dark) 0.06f else 0.55f),
                     radius = h * 0.10f,
                     center = Offset(w * 0.70f, h * 0.18f),
                 )
@@ -230,54 +280,42 @@ private fun WorkbenchGreeting(toolCount: Int) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    WhaleBadge(20.dp, corner = 6.dp)
-                    Spacer(Modifier.width(5.dp))
+                    WhaleBadge(22.dp, corner = 7.dp)
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         "大肥鱼工具箱",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.6.sp,
-                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 0.8.sp,
+                        color = accent,
                     )
                 }
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     "$greeting，我是大肥鱼",
-                    fontSize = 23.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = scheme.onBackground,
                 )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    "$date · $toolCount 个工具待命",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                )
+                Spacer(Modifier.height(5.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Rounded.CalendarMonth,
+                        contentDescription = null,
+                        tint = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "$date · $toolCount 个工具待命",
+                        color = scheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
+                }
             }
             Spacer(Modifier.width(12.dp))
-            // 头像外套一圈主题色渐变描边，像品牌徽章一样
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(
-                        Brush.linearGradient(
-                            if (style == AppStyle.MINIMAL) {
-                                listOf(Color(0xFF3A3A3E), Color(0xFF77777C))
-                            } else {
-                                listOf(accent, FishColors.SeaLight, FishColors.Orange)
-                            },
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                // 静态头像：工作台常驻首屏，不做逐帧动画，省电也避免低端机 / 模拟器掉帧
-                WhaleGirlFace(
-                    size = 50.dp,
-                    corner = 16.dp,
-                    modifier = Modifier,
-                )
-            }
+            BrandAvatar(size = 58.dp)
         }
     }
 }
@@ -301,35 +339,56 @@ private fun BrandFooter(toolCount: Int, groupCount: Int) {
     }
 }
 
-/** 收藏为空时的一条细提示，不再占一大张卡片。 */
+/** 收藏为空时的一条引导卡：图标容器 + 两行文案 + 右侧「去逛逛」。 */
 @Composable
 private fun EmptyFavoritesHint(onOpenCategories: () -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), corner = 18.dp) {
+    val scheme = MaterialTheme.colorScheme
+    AppCard(Modifier.fillMaxWidth(), corner = 20.dp) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onOpenCategories).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().clickable(onClick = onOpenCategories).padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                Icons.Rounded.Star,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.size(18.dp),
-            )
-            Column(Modifier.weight(1f)) {
-                Text("还没有收藏的工具", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                Text(
-                    "长按任意工具图标即可收藏，会出现在这里",
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Box(
+                Modifier.size(38.dp).clip(CircleShape).background(scheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Star,
+                    contentDescription = null,
+                    tint = scheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    modifier = Modifier.size(19.dp),
                 )
             }
-            Text(
-                "去逛逛 →",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("还没有收藏的工具", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    "长按任意工具图标即可收藏，会出现在这里",
+                    fontSize = 11.5.sp,
+                    lineHeight = 16.sp,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "去逛逛",
+                    color = scheme.primary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
+
+/** 分类速览中单个分类的计数：工作台与分类页共用 FeatureCatalog 的同一份数据。 */
+internal fun groupEntries(group: String): List<FeatureEntry> =
+    FeatureCatalog.entries.filter { it.group == group }
