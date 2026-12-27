@@ -16,7 +16,6 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
-import java.time.LocalDate
 
 /**
  * 工具箱版本检查与应用内更新：从国内下载站同步 GitHub 最新发布版本。
@@ -52,8 +51,6 @@ object AppUpdate {
     private const val APK_DOWNLOAD =
         "https://via-it-to-download.app.workbuddy.host/download?app=toolbox&sharecode=7UVTPGOSX7"
 
-    private const val PREFS = "dafeiyu_update"
-    private const val KEY_LAST_CHECK_DAY = "last_check_day"
     private const val APK_DIR = "update"
 
     /** 下载站偶发 502/超时：单个地址/整轮失败后的重试次数与等待间隔。 */
@@ -89,38 +86,16 @@ object AppUpdate {
         data class Failed(val message: String) : InstallResult
     }
 
-    /** 今天是否还没有在后台自动检查过。检查前先落盘，失败也不重复请求。 */
-    fun shouldCheckToday(context: Context): Boolean {
-        val today = LocalDate.now().toString()
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getString(KEY_LAST_CHECK_DAY, null) == today) return false
-        prefs.edit().putString(KEY_LAST_CHECK_DAY, today).apply()
-        return true
-    }
-
     /**
-     * 每天首次打开时用：未检查过且确有新版才返回信息。
-     * 只有真正拿到结果（已最新/有新版本）才记为今天已检查；下载站偶发 502 等失败时不落盘，
-     * 下次打开应用会自动再试，不会因为一次失败就整天收不到更新提示。
+     * 每次打开工具箱检查一次：确有新版才返回信息；已是最新或网络失败返回 null。
+     * 不再按自然日去重，失败时下次打开会自动再试。
      */
-    suspend fun checkIfDue(context: Context): Info? {
-        val today = LocalDate.now().toString()
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getString(KEY_LAST_CHECK_DAY, null) == today) return null
-        return when (val result = check(context)) {
-            is Result.Available -> {
-                prefs.edit().putString(KEY_LAST_CHECK_DAY, today).apply()
-                result.info
-            }
-            is Result.UpToDate -> {
-                prefs.edit().putString(KEY_LAST_CHECK_DAY, today).apply()
-                null
-            }
-            is Result.Failed -> null
-        }
+    suspend fun checkIfDue(context: Context): Info? = when (val result = check(context)) {
+        is Result.Available -> result.info
+        else -> null
     }
 
-    /** 主动检查（设置页按钮），也不改变「今天已检查」的既有记录。失败自动重试。 */
+    /** 主动检查（设置页按钮）。失败自动重试。 */
     suspend fun check(context: Context): Result = withContext(Dispatchers.IO) {
         try {
             val body = retryIo(CHECK_TRIES) { requestReleaseBody() }
@@ -171,6 +146,34 @@ object AppUpdate {
     }
 
     /**
+     * 已下载完成、可直接安装的安装包路径。
+     * 文件名按版本号固定，所以即使用户点了「稍后安装」、关掉弹窗或重启工具箱，
+     * 再次点更新时也能直接复用，不必重新下载。
+     */
+    private fun apkFile(context: Context, info: Info): File {
+        val dir = File(context.cacheDir, APK_DIR).apply { if (!exists()) mkdirs() }
+        val safeVersion = info.version.filter { it.isLetterOrDigit() || it == '.' || it == '-' }
+            .ifBlank { "latest" }
+        val stable = File(dir, "dafeiyu-toolbox-$safeVersion.apk")
+        val legacyName = info.name.substringAfterLast('/').takeIf { it.endsWith(".apk", ignoreCase = true) }
+        val legacy = legacyName?.let { File(dir, it) }
+        return if (legacy != null && isValidApk(legacy, info)) legacy else stable
+    }
+
+    /** 校验缓存安装包：存在、体积达标、大小与接口一致、ZIP/APK 文件头正确。 */
+    private fun isValidApk(file: File, info: Info): Boolean {
+        if (!file.exists() || file.length() < 1024 * 1024) return false
+        if (info.size > 0 && file.length() != info.size) return false
+        return runCatching {
+            file.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
+        }.getOrDefault(false)
+    }
+
+    /** 当前版本是否已有下载好的安装包，可直接拉起安装而无需联网。 */
+    fun readyApk(context: Context, info: Info): File? =
+        apkFile(context, info).takeIf { isValidApk(it, info) }
+
+    /**
      * 应用内更新：下载新版 APK 到应用私有缓存，完成后经 FileProvider 拉起系统安装器。
      * 全程在 App 内完成，不跳转浏览器。下载先后尝试国内中转、接口返回的直链兜底。
      *
@@ -190,11 +193,13 @@ object AppUpdate {
         isCancelled: () -> Boolean = { false },
         autoInstall: Boolean = true,
     ): InstallResult = withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, APK_DIR).apply { if (!exists()) mkdirs() }
-        val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
-            .substringAfterLast('/').ifBlank { "update.apk" }
-        val apk = File(dir, fileName)
-        val tmp = File(dir, "$fileName.downloading")
+        val apk = apkFile(context, info)
+        // 已下好的包直接复用：用户点「稍后安装」后再点更新，不重复下载
+        if (isValidApk(apk, info)) {
+            onProgress(1f)
+            return@withContext InstallResult.Downloaded
+        }
+        val tmp = File(apk.parentFile, "${apk.name}.downloading")
 
         val urls = linkedSetOf(info.downloadUrl, info.fallbackUrl).filter { it.isNotBlank() }
         if (urls.isEmpty()) {
@@ -368,11 +373,8 @@ object AppUpdate {
 
     /** 把已下载好的安装包交给系统安装器；供后台下载完成通知调用。 */
     fun installDownloaded(context: Context, info: Info): InstallResult {
-        val dir = File(context.cacheDir, APK_DIR)
-        val fileName = info.name.ifBlank { "dafeiyu-toolbox-${info.version}.apk" }
-            .substringAfterLast('/').ifBlank { "update.apk" }
-        val apk = File(dir, fileName)
-        if (!apk.exists() || apk.length() < 1024 * 1024) {
+        val apk = apkFile(context, info)
+        if (!isValidApk(apk, info)) {
             return InstallResult.Failed("安装包不存在或已损坏，请重新下载。")
         }
         val uri: Uri = try {

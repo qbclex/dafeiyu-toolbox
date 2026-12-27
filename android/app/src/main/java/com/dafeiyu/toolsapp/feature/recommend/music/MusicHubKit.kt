@@ -9,7 +9,10 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * 音乐：Meting / GDStudio 聚合接口（多源自动降级）。
@@ -392,12 +395,16 @@ object MusicHubKit {
      * 另外网易云对只能试听的会员曲会跳到路径带 `musicrep-ts` 的 30 秒片段（约 480KB），
      * 这类地址一律当作不可用跳过，避免「每首歌只放 29 秒」。
      */
-    private fun probeRedirect(url: String): String? {
+    private fun probeRedirect(
+        url: String,
+        connectTimeoutMs: Int = 5_000,
+        readTimeoutMs: Int = 8_000,
+    ): String? {
         var conn: java.net.HttpURLConnection? = null
         return try {
             conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-                connectTimeout = 5_000
-                readTimeout = 8_000
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
                 requestMethod = "GET"
                 setRequestProperty("User-Agent", NewsNet.UA_MOBILE)
@@ -468,6 +475,94 @@ object MusicHubKit {
             }
         }
         return null
+    }
+
+    // ---- 切歌快速解析：短超时 + 并发抢通 + 短时缓存，避免上一首/下一首卡在网络探测 ----
+    private val fastResolveExecutor = Executors.newCachedThreadPool { r ->
+        Thread(r, "music-fast-resolve").apply { isDaemon = true }
+    }
+    private data class CachedLink(val value: Triple<String, Int, String>, val at: Long)
+    private val resolveCache = ConcurrentHashMap<String, CachedLink>()
+    private const val RESOLVE_TTL_MS = 5 * 60_000L
+
+    private fun resolveKey(song: Song, qualityCode: String, only: String): String =
+        "${song.urlId.ifBlank { if (song.rid > 0L) song.rid.toString() else "" }}|$qualityCode|$only"
+
+    private fun candidates(song: Song, qualityCode: String, only: String): List<Pair<String, String>> {
+        val id = song.urlId.ifBlank { if (song.rid > 0L) song.rid.toString() else "" }
+        if (id.isBlank()) return emptyList()
+        val order = if (only == "auto") autoOrder(qualityCode) else SOURCES.filter { it.code == only }
+        val out = mutableListOf<Pair<String, String>>()
+        for (src in order) {
+            when (src.code) {
+                "m1", "m2" -> out += metingUrl(src.code, id, brOf(qualityCode)) to src.label
+                "cq" -> {
+                    val levels = when (qualityCode) {
+                        "flac" -> listOf("lossless", "exhigh")
+                        "128k" -> listOf("standard", "exhigh")
+                        else -> listOf("exhigh", "standard")
+                    }
+                    for (level in levels) out += changqingUrl(id, level) to src.label
+                }
+            }
+        }
+        return out
+    }
+
+    /** 已缓存的直链（5 分钟内有效），切歌/预加载都会先读这里。 */
+    fun cachedResolve(
+        song: Song,
+        qualityCode: String,
+        only: String = "auto",
+    ): Triple<String, Int, String>? {
+        val key = resolveKey(song, qualityCode, only)
+        val hit = resolveCache[key] ?: return null
+        if (System.currentTimeMillis() - hit.at > RESOLVE_TTL_MS) {
+            resolveCache.remove(key, hit)
+            return null
+        }
+        return hit.value
+    }
+
+    /** 播放报错换源时清掉旧直链，避免继续命中失效地址。 */
+    fun invalidateResolve(song: Song, qualityCode: String, only: String = "auto") {
+        resolveCache.remove(resolveKey(song, qualityCode, only))
+    }
+
+    /**
+     * 切歌专用解析：所有候选地址同时探测，谁先返回可用直链就立刻起播；
+     * 单个请求最多等 [connectTimeoutMs] + [readTimeoutMs] 毫秒，全部失败也立即结束。
+     */
+    fun resolveFast(
+        song: Song,
+        qualityCode: String,
+        only: String = "auto",
+        connectTimeoutMs: Int = 2_500,
+        readTimeoutMs: Int = 3_500,
+    ): Triple<String, Int, String>? {
+        cachedResolve(song, qualityCode, only)?.let { return it }
+        val list = candidates(song, qualityCode, only)
+        if (list.isEmpty()) return null
+        val winner = CompletableFuture<Triple<String, Int, String>>()
+        val tasks = list.map { (url, label) ->
+            CompletableFuture.runAsync({
+                if (winner.isDone) return@runAsync
+                val loc = probeRedirect(url, connectTimeoutMs, readTimeoutMs)
+                if (loc != null) winner.complete(Triple(loc, brFromLocation(loc), label))
+            }, fastResolveExecutor)
+        }
+        CompletableFuture.allOf(*tasks.toTypedArray()).whenComplete { _, _ -> winner.complete(null) }
+        val result = try {
+            winner.get(readTimeoutMs + 1_500L, TimeUnit.MILLISECONDS)
+        } catch (_: Exception) {
+            null
+        }
+        tasks.forEach { it.cancel(true) }
+        if (result != null) {
+            resolveCache[resolveKey(song, qualityCode, only)] =
+                CachedLink(result, System.currentTimeMillis())
+        }
+        return result
     }
 
     /** 播放失败后要换的下一个音源；没有则 null。 */

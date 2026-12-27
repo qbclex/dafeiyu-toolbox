@@ -7,6 +7,14 @@ import android.content.SharedPreferences
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -171,6 +179,7 @@ fun FreeMovieScreen() {
 
     // ---------- 页面与弹层 ----------
     var tab by remember { mutableIntStateOf(0) }
+    var tabForward by remember { mutableStateOf(true) }
     var menuOpen by remember { mutableStateOf(false) }
     var sourcesOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
@@ -467,7 +476,24 @@ fun FreeMovieScreen() {
                         },
                     )
                     Box(Modifier.fillMaxWidth().weight(1f)) {
-                        when (tab) {
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                val slide = tween<androidx.compose.ui.unit.IntOffset>(230, easing = FastOutSlowInEasing)
+                                val appear = tween<Float>(190, easing = FastOutSlowInEasing)
+                                val disappear = tween<Float>(150)
+                                if (tabForward) {
+                                    (slideInHorizontally(initialOffsetX = { it / 18 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                                        (slideOutHorizontally(targetOffsetX = { -it / 22 }, animationSpec = slide) + fadeOut(disappear))
+                                } else {
+                                    (slideInHorizontally(initialOffsetX = { -it / 22 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                                        (slideOutHorizontally(targetOffsetX = { it / 18 }, animationSpec = slide) + fadeOut(disappear))
+                                }
+                            },
+                            label = "movieTab",
+                            modifier = Modifier.fillMaxSize(),
+                        ) { targetTab ->
+                        when (targetTab) {
                             0 -> HomeTab(
                                 items = homeItems,
                                 loading = homeLoading,
@@ -503,6 +529,7 @@ fun FreeMovieScreen() {
                                 onPick = { openMovie(it) },
                             )
                         }
+                        }
                         if (tab == 1) {
                             MovieFilterFab(
                                 onClick = { showFilter = true },
@@ -510,7 +537,10 @@ fun FreeMovieScreen() {
                             )
                         }
                     }
-                    MovieBottomBar(activeTab = tab, onTab = { tab = it })
+                    MovieBottomBar(activeTab = tab, onTab = { next ->
+                        tabForward = next > tab
+                        tab = next
+                    })
                 }
 
                 if (showFilter) {

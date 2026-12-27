@@ -2,6 +2,14 @@ package com.dafeiyu.toolsapp.ui.shell
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -79,25 +87,44 @@ fun CategoryScreen(onOpenRoute: (String) -> Unit) {
             if (items.isEmpty()) null else group to items
         }
     }
-    when (val picked = selected) {
-        null -> CategoryIndex(
-            groups = groups,
-            onPick = { selected = it },
-            onOpenAll = { selected = ALL_TOOLS },
-            onOpenRoute = onOpenRoute,
-        )
-        ALL_TOOLS -> CategoryDetail(
-            group = "全部工具",
-            entries = FeatureCatalog.entries,
-            onBack = { selected = null },
-            onOpenRoute = onOpenRoute,
-        )
-        else -> CategoryDetail(
-            group = picked,
-            entries = groups.firstOrNull { it.first == picked }?.second.orEmpty(),
-            onBack = { selected = null },
-            onOpenRoute = onOpenRoute,
-        )
+    val forward = selected != null
+    AnimatedContent(
+        targetState = selected,
+        transitionSpec = {
+            val slide = tween<androidx.compose.ui.unit.IntOffset>(230, easing = FastOutSlowInEasing)
+            val appear = tween<Float>(190, easing = FastOutSlowInEasing)
+            val disappear = tween<Float>(150)
+            if (forward) {
+                (slideInHorizontally(initialOffsetX = { it / 18 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                    (slideOutHorizontally(targetOffsetX = { -it / 22 }, animationSpec = slide) + fadeOut(disappear))
+            } else {
+                (slideInHorizontally(initialOffsetX = { -it / 22 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                    (slideOutHorizontally(targetOffsetX = { it / 18 }, animationSpec = slide) + fadeOut(disappear))
+            }
+        },
+        label = "categoryPage",
+        modifier = Modifier.fillMaxSize(),
+    ) { target ->
+        when (val picked = target) {
+            null -> CategoryIndex(
+                groups = groups,
+                onPick = { selected = it },
+                onOpenAll = { selected = ALL_TOOLS },
+                onOpenRoute = onOpenRoute,
+            )
+            ALL_TOOLS -> CategoryDetail(
+                group = "全部工具",
+                entries = FeatureCatalog.entries,
+                onBack = { selected = null },
+                onOpenRoute = onOpenRoute,
+            )
+            else -> CategoryDetail(
+                group = picked,
+                entries = groups.firstOrNull { it.first == picked }?.second.orEmpty(),
+                onBack = { selected = null },
+                onOpenRoute = onOpenRoute,
+            )
+        }
     }
 }
 

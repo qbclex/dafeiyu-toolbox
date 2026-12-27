@@ -1,5 +1,7 @@
 package com.dafeiyu.toolsapp.feature.recommend.movie
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -420,6 +422,18 @@ internal fun MovieBottomBar(activeTab: Int, onTab: (Int) -> Unit) {
     ) {
         tabs.forEachIndexed { i, (label, icon) ->
             val selected = i == activeTab
+            val pillColor by animateColorAsState(
+                targetValue = if (selected) MovieColors.SelectedSoft else Color.Transparent,
+                animationSpec = tween(200), label = "movieTabPill",
+            )
+            val iconTint by animateColorAsState(
+                targetValue = if (selected) MovieColors.Mint else Color(0xFFD5DAD6),
+                animationSpec = tween(200), label = "movieTabIcon",
+            )
+            val textTint by animateColorAsState(
+                targetValue = if (selected) MovieColors.Mint else MovieColors.InkSoft,
+                animationSpec = tween(200), label = "movieTabText",
+            )
             Column(
                 Modifier.weight(1f).clickable { onTab(i) },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -427,18 +441,18 @@ internal fun MovieBottomBar(activeTab: Int, onTab: (Int) -> Unit) {
             ) {
                 Box(
                     Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) MovieColors.SelectedSoft else Color.Transparent),
+                        .background(pillColor),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         icon,
                         contentDescription = label,
-                        tint = if (selected) MovieColors.Mint else Color(0xFFD5DAD6),
+                        tint = iconTint,
                         modifier = Modifier.size(22.dp),
                     )
                 }
                 Spacer(Modifier.height(3.dp))
-                Text(label, color = if (selected) MovieColors.Mint else MovieColors.InkSoft, fontSize = 11.sp)
+                Text(label, color = textTint, fontSize = 11.sp)
             }
         }
     }

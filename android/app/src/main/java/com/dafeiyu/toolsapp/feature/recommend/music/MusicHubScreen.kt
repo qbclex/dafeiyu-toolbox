@@ -1,5 +1,14 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -113,6 +122,8 @@ import com.dafeiyu.toolsapp.feature.news.NewsNet
 import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -265,6 +276,7 @@ fun MusicHubScreen() {
     // 页面栈（首页在栈底）
     val stack = remember { mutableStateListOf<HubPage>(HubPage.Home) }
     val page = stack.last()
+    var forward by remember { mutableStateOf(true) }
 
     var quality by remember { mutableStateOf(prefs.getString("quality", "320k") ?: "320k") }
     var sourceMode by remember {
@@ -313,6 +325,7 @@ fun MusicHubScreen() {
     var queue by remember { mutableStateOf<List<MusicHubKit.Song>>(emptyList()) }
     var queueIndex by remember { mutableIntStateOf(-1) }
     var resolving by remember { mutableStateOf(false) }
+    var switchJob by remember { mutableStateOf<Job?>(null) }
     var positionMs by remember { mutableLongStateOf(0L) }
     var durationMs by remember { mutableLongStateOf(0L) }
     var actualBr by remember { mutableIntStateOf(0) }
@@ -358,15 +371,22 @@ fun MusicHubScreen() {
     }
 
     fun push(p: HubPage) {
+        forward = true
         stack.add(p)
     }
 
     fun pop() {
-        if (stack.size > 1) stack.removeAt(stack.lastIndex)
+        if (stack.size > 1) {
+            forward = false
+            stack.removeAt(stack.lastIndex)
+        }
     }
 
     fun resetToHome() {
-        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        if (stack.size > 1) {
+            forward = false
+            while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        }
     }
 
     fun goBack() {
@@ -543,13 +563,35 @@ fun MusicHubScreen() {
         }
     }
 
+    /** 后台预热相邻曲目直链，让连续点上一首/下一首几乎零等待。 */
+    fun prefetchNeighbors(index: Int, list: List<MusicHubKit.Song>) {
+        scope.launch(Dispatchers.IO) {
+            listOf(index - 1, index + 1).forEach { i ->
+                list.getOrNull(i)?.let { runCatching { MusicHubKit.resolveFast(it, quality, sourceMode) } }
+            }
+        }
+    }
+
     suspend fun playAt(index: Int, list: List<MusicHubKit.Song>, only: String) {
         val song = list.getOrNull(index) ?: return
+        // 先立即切界面与停掉旧音频，不把点击阻塞在网络解析上
+        player.stop()
+        queue = list
+        queueIndex = index
+        nowSong = song
+        coverPic = song.pic
+        positionMs = 0L
+        durationMs = 0L
+        actualBr = 0
+        activeSource = ""
+        attempts = 0
         resolving = true
-        val resolved = withContext(Dispatchers.IO) { MusicHubKit.resolve(song, quality, only) }
+        withRecent(song)
+
+        val resolved = withContext(Dispatchers.IO) { MusicHubKit.resolveFast(song, quality, only) }
+        if (nowSong != song) return
         resolving = false
         if (resolved == null) {
-            actualBr = 0
             toast(MusicHubKit.RESOLVE_FAIL)
             return
         }
@@ -566,16 +608,18 @@ fun MusicHubScreen() {
         player.setMediaItem(item, 0L)
         player.prepare()
         player.playWhenReady = true
-        queue = list
-        queueIndex = index
-        positionMs = 0L
-        durationMs = 0L
         actualBr = resolved.second
         activeSource = resolved.third
-        attempts = 0
-        nowSong = song
-        coverPic = song.pic
-        withRecent(song)
+        prefetchNeighbors(index, list)
+    }
+
+    /** 切歌：取消上一次尚未完成的解析，避免快速连点后旧任务抢播。 */
+    fun switchTo(index: Int, list: List<MusicHubKit.Song>, only: String) {
+        val prevJob = switchJob
+        switchJob = scope.launch {
+            prevJob?.cancelAndJoin()
+            if (index in list.indices && index != queueIndex) playAt(index, list, only)
+        }
     }
 
     fun togglePlay() {
@@ -592,12 +636,12 @@ fun MusicHubScreen() {
 
     fun playPrev() {
         val target = if (shuffle) randomIndex() else queueIndex - 1
-        scope.launch { if (target in queue.indices && target != queueIndex) playAt(target, queue, sourceMode) }
+        switchTo(target, queue, sourceMode)
     }
 
     fun playNext() {
         val target = if (shuffle) randomIndex() else queueIndex + 1
-        scope.launch { if (target in queue.indices && target != queueIndex) playAt(target, queue, sourceMode) }
+        switchTo(target, queue, sourceMode)
     }
 
     /** 搜索一个关键词后直接从第 index 首开始播放（首页歌单大卡的播放按钮用）。 */
@@ -791,7 +835,7 @@ fun MusicHubScreen() {
                 player.play()
             } else {
                 val next = if (shuffle) randomIndex() else (queueIndex + 1) % queue.size
-                if (next in queue.indices) playAt(next, queue, sourceMode)
+                if (next in queue.indices) switchTo(next, queue, sourceMode)
             }
         }
     }
@@ -802,7 +846,12 @@ fun MusicHubScreen() {
         val next = MusicHubKit.nextSource(activeSource)
         if (next != null && attempts < 2 && queueIndex >= 0) {
             attempts++
-            playAt(queueIndex, queue, next.code)
+            queue.getOrNull(queueIndex)?.let { MusicHubKit.invalidateResolve(it, quality, next.code) }
+            val prevJob = switchJob
+            switchJob = scope.launch {
+                prevJob?.cancelAndJoin()
+                playAt(queueIndex, queue, next.code)
+            }
         } else {
             error = MusicHubKit.RESOLVE_FAIL
         }
@@ -828,7 +877,24 @@ fun MusicHubScreen() {
     Box(Modifier.fillMaxSize().background(HubColors.Bg)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (val p = page) {
+                AnimatedContent(
+                    targetState = page,
+                    transitionSpec = {
+                        val slide = tween<androidx.compose.ui.unit.IntOffset>(240, easing = FastOutSlowInEasing)
+                        val appear = tween<Float>(200, easing = FastOutSlowInEasing)
+                        val disappear = tween<Float>(160)
+                        if (forward) {
+                            (slideInHorizontally(initialOffsetX = { it / 18 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                                (slideOutHorizontally(targetOffsetX = { -it / 22 }, animationSpec = slide) + fadeOut(disappear))
+                        } else {
+                            (slideInHorizontally(initialOffsetX = { -it / 22 }, animationSpec = slide) + fadeIn(appear)) togetherWith
+                                (slideOutHorizontally(targetOffsetX = { it / 18 }, animationSpec = slide) + fadeOut(disappear))
+                        }
+                    },
+                    label = "musicPage",
+                    modifier = Modifier.fillMaxSize(),
+                ) { targetPage ->
+                when (val p = targetPage) {
                     HubPage.Home -> HomeContent(
                         chartTop = chartTop,
                         homeLoading = homeLoading,
@@ -1104,6 +1170,7 @@ fun MusicHubScreen() {
                         },
                         onBack = { pop() },
                     )
+                }
                 }
             }
 

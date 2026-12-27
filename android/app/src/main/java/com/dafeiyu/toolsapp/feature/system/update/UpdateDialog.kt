@@ -52,8 +52,24 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
     val bgProgress by AppUpdate.BackgroundDownload.progress.collectAsState()
     val bgError by AppUpdate.BackgroundDownload.error.collectAsState()
 
+    /** 已下载好的安装包直接安装，不再走网络。 */
+    var apkReady by remember { mutableStateOf(AppUpdate.readyApk(context, info) != null) }
+
+    fun installReadyApk() {
+        when (val result = AppUpdate.installDownloaded(context, info)) {
+            is AppUpdate.InstallResult.Failed -> Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+            else -> Unit
+        }
+        onDismiss()
+    }
+
     /** @param background true = 启动后关闭弹窗、进度转到后台；false = 留在弹窗看进度。 */
     fun startDownload(background: Boolean) {
+        if (AppUpdate.readyApk(context, info) != null) {
+            apkReady = true
+            installReadyApk()
+            return
+        }
         AppUpdate.BackgroundDownload.error.value = null
         UpdateDownloadService.start(context, info, autoInstall = false)
         if (background) {
@@ -123,7 +139,10 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "点击「立即更新」开始下载，全程在应用内完成；下载时可取消或转到后台。",
+                            if (apkReady)
+                                "v${info.version} 的安装包已下载完成，点击「立即安装」即可，无需重新下载。"
+                            else
+                                "点击「立即更新」开始下载，全程在应用内完成；下载时可取消或转到后台。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -133,7 +152,9 @@ fun UpdateDialog(info: AppUpdate.Info, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.End,
                         ) {
                             TextButton(onClick = onDismiss) { Text("稍后再说") }
-                            Button(onClick = { startDownload(background = false) }) { Text("立即更新") }
+                            Button(onClick = { startDownload(background = false) }) {
+                                Text(if (apkReady) "立即安装" else "立即更新")
+                            }
                         }
                     }
 

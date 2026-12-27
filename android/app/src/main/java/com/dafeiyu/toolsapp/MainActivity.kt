@@ -67,10 +67,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            // 每天首次打开：后台检查一次版本，发现新版才弹窗提醒
+            // 每次打开工具箱：后台检查一次版本；若上次已下好安装包则直接提示安装，不重复下载
             LaunchedEffect(Unit) {
                 val info = withContext(Dispatchers.IO) { AppUpdate.checkIfDue(context) }
-                if (info != null) updateInfo = info
+                if (info != null) {
+                    if (AppUpdate.readyApk(context, info) != null) {
+                        AppUpdate.BackgroundDownload.completed.value = info
+                    } else {
+                        updateInfo = info
+                    }
+                }
             }
             LaunchedEffect(mode, accent) {
                 val dark = when (mode) {

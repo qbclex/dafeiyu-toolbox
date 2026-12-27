@@ -2,10 +2,13 @@ package com.dafeiyu.toolsapp.ui.shell
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -16,12 +19,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -410,41 +415,65 @@ val shellTabRoutes = shellTabs.map { it.route }.toSet()
 
 @Composable
 fun ShellBottomBar(current: String?, onSelect: (String) -> Unit) {
+    val selectedIndex = shellTabs.indexOfFirst { it.route == current }.coerceAtLeast(0)
+    // 选中胶囊用弹簧平滑滑到目标页签，图标与文字颜色同步渐变
+    val pill by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+        label = "shellTabPill",
+    )
+    val gap = 4.dp
+    val edge = 6.dp
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(30.dp),
         shadowElevation = 12.dp,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Row(
-            Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            shellTabs.forEach { tab ->
-                val selected = current == tab.route
-                Row(
-                    Modifier
-                        .weight(1f)
-                        .height(46.dp)
-                        .clip(RoundedCornerShape(23.dp))
-                        .background(if (selected) FishColors.Blue else Color.Transparent)
-                        .clickable { onSelect(tab.route) },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        tab.icon,
-                        contentDescription = tab.label,
-                        tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val tabWidth = (maxWidth - edge * 2 - gap * (shellTabs.size - 1)) / shellTabs.size
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .offset(x = edge + (tabWidth + gap) * pill)
+                    .width(tabWidth)
+                    .height(46.dp)
+                    .clip(RoundedCornerShape(23.dp))
+                    .background(FishColors.Blue),
+            )
+            Row(
+                Modifier.padding(edge),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                shellTabs.forEach { tab ->
+                    val selected = current == tab.route
+                    val contentTint by animateColorAsState(
+                        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(180),
+                        label = "shellTabTint",
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        tab.label,
-                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    )
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                            .clip(RoundedCornerShape(23.dp))
+                            .clickable { onSelect(tab.route) },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            tab.icon,
+                            contentDescription = tab.label,
+                            tint = contentTint,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            tab.label,
+                            color = contentTint,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        )
+                    }
                 }
             }
         }

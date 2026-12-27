@@ -1,5 +1,11 @@
 package com.dafeiyu.toolsapp.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -333,7 +339,35 @@ fun AppNavHost(
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                NavHost(navController = nav, startDestination = startRoute) {
+                NavHost(
+                    navController = nav,
+                    startDestination = startRoute,
+                    // 暮光式轻量转场：前进向右进入、返回向左退回，配合短淡入淡出，避免硬切
+                    enterTransition = {
+                        slideInHorizontally(
+                            initialOffsetX = { it / 16 },
+                            animationSpec = tween(260, easing = FastOutSlowInEasing),
+                        ) + fadeIn(animationSpec = tween(220, easing = FastOutSlowInEasing))
+                    },
+                    exitTransition = {
+                        slideOutHorizontally(
+                            targetOffsetX = { -it / 20 },
+                            animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        ) + fadeOut(animationSpec = tween(180))
+                    },
+                    popEnterTransition = {
+                        slideInHorizontally(
+                            initialOffsetX = { -it / 20 },
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                        ) + fadeIn(animationSpec = tween(200, easing = FastOutSlowInEasing))
+                    },
+                    popExitTransition = {
+                        slideOutHorizontally(
+                            targetOffsetX = { it / 16 },
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                        ) + fadeOut(animationSpec = tween(180))
+                    },
+                ) {
         composable("__workbench") {
             WorkbenchScreen(
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
