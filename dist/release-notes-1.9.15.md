@@ -28,5 +28,6 @@
 
 ## 安装包
 
-- 文件：`dafeiyu-toolbox-1.9.15.apk`
-- 大小 / SHA-256：见 GitHub Release 资产与下载站校验值
+- 文件：`dafeiyu-toolbox-1.9.15.apk`（19,230,018 字节）
+- SHA-256：`c4787e90dcd1c120a03ee56263f7da5314e6516d01cb00b99ec9d1ae5bbe69c6`
+- 说明：本版 APK 由 GitHub Actions 构建机使用同一源码与正式签名构建并直接上传，包名、版本、签名与功能均与 1.9.15 / versionCode 47 一致。
