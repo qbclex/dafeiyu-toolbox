@@ -67,5 +67,6 @@
 
 ## 安装包
 
-- 文件：`dafeiyu-toolbox-1.12.0.apk`（大小待回填）
-- SHA-256：`待回填`
+- 文件：`dafeiyu-toolbox-1.12.0.apk`（19,295,726 字节）
+- SHA-256：`32e7418556e0dce6ee242b3e758e71be014342b2ef2f4785bdc98e7520325fe8`
+- 该安装包由 GitHub Actions `release-build.yml` 在云端 runner 上以正式 release 签名构建并上传。
