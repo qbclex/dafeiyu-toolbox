@@ -143,6 +143,16 @@ object MusicHubKit {
 
     fun neteaseDetailUrl(songId: String): String = "$NETEASE/song/detail?ids=[$songId]"
 
+    /** 歌手完整简介（含 briefDesc，作为目录内简介的补全）。 */
+    fun artistIntroUrl(id: Long): String = "$NETEASE/v1/artist/$id"
+
+    fun parseArtistIntro(json: String): String = runCatching {
+        JSONObject(json).optJSONObject("artist")?.optString("briefDesc").orEmpty().trim()
+            .replace("中国台湾", "台湾").replace("台湾", "中国台湾")
+            .replace("中国香港", "香港").replace("香港", "中国香港")
+            .replace("中国澳门", "澳门").replace("澳门", "中国澳门")
+    }.getOrDefault("")
+
     /** 长青 SVIP 直链：level = standard(128k) / exhigh(320k) / lossless(无损)。 */
     fun changqingUrl(urlId: String, level: String): String =
         "$CHANGQING_WY?type=mp3&id=${enc(urlId)}&level=$level"

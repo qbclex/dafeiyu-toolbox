@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
@@ -50,6 +52,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
@@ -57,6 +60,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.StopCircle
@@ -182,21 +186,6 @@ internal val PLAYLISTS = listOf(
 )
 
 internal val PLAZA_CATS = listOf("最热", "华语", "流行", "韩语", "欧美", "DJ", "古风")
-
-internal val ARTISTS: List<Pair<String, Color>> = listOf(
-    "周杰伦" to Color(0xFF7A5638),
-    "林俊杰" to Color(0xFF4A5E7A),
-    "陈奕迅" to Color(0xFF4C4A48),
-    "周深" to Color(0xFF3E5F63),
-    "薛之谦" to Color(0xFF6A4C5E),
-    "邓紫棋" to Color(0xFF7A4A3C),
-    "王力宏" to Color(0xFF5C4C7A),
-    "张学友" to Color(0xFF3F5B49),
-    "刘德华" to Color(0xFF5A4E3A),
-    "孙燕姿" to Color(0xFF7A5A3E),
-    "毛不易" to Color(0xFF46564E),
-    "林宥嘉" to Color(0xFF544E6B),
-)
 
 // ---------------------------------------------------------------- 颜色工具
 
@@ -553,7 +542,7 @@ internal fun PlaylistGridCell(
 
 @Composable
 internal fun ArtistCell(
-    name: String,
+    artist: ArtistDirectory.Entry,
     tint: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -567,11 +556,27 @@ internal fun ArtistCell(
                 .background(Brush.linearGradient(listOf(lightAccent(tint, 0.18f), shade(tint, 0.62f)))),
             contentAlignment = Alignment.Center,
         ) {
-            Text(name.take(1), color = Color.White.copy(alpha = 0.94f), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            if (artist.pic.isNotBlank()) {
+                key(artist.pic) { RemoteThumb(artist.pic, Modifier.fillMaxSize()) }
+            } else {
+                Text(artist.name.take(1), color = Color.White.copy(alpha = 0.94f), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Spacer(Modifier.height(8.dp))
-        Text(name, color = HubColors.Ink, fontSize = 13.5.sp, maxLines = 1)
+        Text(artist.name, color = HubColors.Ink, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(2.dp))
+        Text("${artist.songCount} 首", color = HubColors.InkSoft, fontSize = 11.5.sp, maxLines = 1)
     }
+}
+
+internal fun artistTint(artist: ArtistDirectory.Entry): Color {
+    var hash = 0
+    for (ch in artist.name) hash = hash * 31 + ch.code
+    return listOf(
+        Color(0xFF7A5638), Color(0xFF4A5E7A), Color(0xFF4C4A48), Color(0xFF3E5F63),
+        Color(0xFF6A4C5E), Color(0xFF7A4A3C), Color(0xFF5C4C7A), Color(0xFF3F5B49),
+        Color(0xFF5A4E3A), Color(0xFF6E5C4A),
+    )[kotlin.math.abs(hash) % 10]
 }
 
 @Composable
@@ -804,14 +809,35 @@ private fun PlayerCircleButton(icon: ImageVector, desc: String, size: Dp, onClic
 }
 
 @Composable
-private fun PlayerDockIcon(
+private fun PlayerDockCard(
     icon: ImageVector,
     desc: String,
-    tint: Color = Color.White.copy(alpha = 0.95f),
+    modifier: Modifier = Modifier,
+    badge: String = "",
+    badgeAccent: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(25.dp))
+    Box(
+        modifier.clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = desc, tint = Color.White.copy(alpha = 0.95f), modifier = Modifier.size(24.dp))
+        if (badge.isNotBlank()) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = 2.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (badgeAccent) HubColors.Peach else Color.White.copy(alpha = 0.24f))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    badge,
+                    color = if (badgeAccent) Color(0xFF3A1B10) else Color.White,
+                    fontSize = 9.5.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
 
@@ -841,6 +867,8 @@ internal fun MusicPlayerOverlay(
     queueSize: Int,
     shuffle: Boolean,
     repeatOne: Boolean,
+    speedText: String,
+    sleepLabel: String,
     onCollapse: () -> Unit,
     onToggle: () -> Unit,
     onPrev: () -> Unit,
@@ -851,6 +879,9 @@ internal fun MusicPlayerOverlay(
     onDownload: () -> Unit,
     onStop: () -> Unit,
     onLyrics: () -> Unit,
+    onKaraoke: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onSpeed: () -> Unit,
     onQueue: () -> Unit,
     onQuality: () -> Unit,
     onSource: () -> Unit,
@@ -893,7 +924,7 @@ internal fun MusicPlayerOverlay(
                 Spacer(Modifier.height(10.dp))
                 Box(
                     Modifier.size(coverSize).clip(RoundedCornerShape(28.dp))
-                        .shadow(16.dp, RoundedCornerShape(28.dp)).clickable(onClick = onCover),
+                        .shadow(16.dp, RoundedCornerShape(28.dp)).clickable(onClick = onLyrics),
                     contentAlignment = Alignment.Center,
                 ) {
                     HubCover(cover.ifBlank { song.pic }, coverSize, 28.dp, fallback = base)
@@ -923,12 +954,14 @@ internal fun MusicPlayerOverlay(
                             expanded = menu, onDismissRequest = { menu = false },
                             containerColor = Color(0xFF1E2321), shape = RoundedCornerShape(18.dp),
                         ) {
+                            PlayerMenuItem(Icons.Rounded.Lyrics, "查看歌词") { menu = false; onLyrics() }
                             PlayerMenuItem(Icons.Rounded.Image, "查看封面") { menu = false; onCover() }
                             PlayerMenuItem(
                                 if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                 if (favorite) "取消收藏" else "收藏歌曲",
                             ) { menu = false; onFavorite() }
                             PlayerMenuItem(Icons.Rounded.Download, "下载歌曲") { menu = false; onDownload() }
+                            PlayerMenuItem(Icons.Rounded.Tune, "管理音源") { menu = false; onSource() }
                             PlayerMenuItem(Icons.Rounded.StopCircle, "停止播放") { menu = false; onStop() }
                         }
                     }
@@ -1006,27 +1039,32 @@ internal fun MusicPlayerOverlay(
                 )
                 Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(28.dp))
-                        .background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    Modifier.fillMaxWidth().height(62.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    PlayerDockIcon(Icons.Rounded.Lyrics, "歌词", onClick = onLyrics)
-                    Box {
-                        PlayerDockIcon(Icons.AutoMirrored.Rounded.QueueMusic, "播放列表", tint = HubColors.Peach, onClick = onQueue)
-                        if (queueSize > 0) {
-                            Box(
-                                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-1).dp)
-                                    .clip(RoundedCornerShape(10.dp)).background(HubColors.Peach)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
-                            ) {
-                                Text(queueSize.toString(), color = Color(0xFF3A1B10), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                    PlayerDockIcon(Icons.Rounded.GraphicEq, "音质", onClick = onQuality)
-                    PlayerDockIcon(Icons.Rounded.Tune, "音源", onClick = onSource)
-                    PlayerDockIcon(Icons.Rounded.Download, "下载歌曲", onClick = onDownload)
+                    PlayerDockCard(
+                        Icons.Rounded.Lyrics, "查看歌词",
+                        Modifier.weight(1f).fillMaxHeight(), onClick = onLyrics,
+                    )
+                    PlayerDockCard(
+                        Icons.Rounded.Mic, "卡拉 OK",
+                        Modifier.weight(1f).fillMaxHeight(), onClick = onKaraoke,
+                    )
+                    PlayerDockCard(
+                        Icons.Rounded.Bedtime, "睡眠定时",
+                        Modifier.weight(1f).fillMaxHeight(), badge = sleepLabel, onClick = onSleepTimer,
+                    )
+                    PlayerDockCard(
+                        Icons.Rounded.Speed, "播放速度 $speedText",
+                        Modifier.weight(1f).fillMaxHeight(),
+                        badge = if (speedText == "1x") "" else speedText, onClick = onSpeed,
+                    )
+                    PlayerDockCard(
+                        Icons.AutoMirrored.Rounded.QueueMusic, "播放列表",
+                        Modifier.weight(1f).fillMaxHeight(),
+                        badge = if (queueSize > 0) queueSize.toString() else "",
+                        badgeAccent = true, onClick = onQueue,
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -1042,6 +1080,8 @@ internal fun MusicLyricsOverlay(
     lyrics: List<MusicHubKit.LrcLine>,
     loading: Boolean,
     positionMs: Long,
+    karaoke: Boolean,
+    onToggleKaraoke: () -> Unit,
     favorite: Boolean,
     onFavorite: () -> Unit,
     onCollapse: () -> Unit,
@@ -1089,6 +1129,18 @@ internal fun MusicLyricsOverlay(
                         )
                     }
                 }
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape)
+                        .background(if (karaoke) HubColors.Peach.copy(alpha = 0.22f) else Color.Transparent)
+                        .clickable(onClick = onToggleKaraoke),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.Mic, contentDescription = if (karaoke) "退出卡拉 OK" else "切换卡拉 OK",
+                        tint = if (karaoke) HubColors.Peach else Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
                 Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onFavorite), contentAlignment = Alignment.Center) {
                     Icon(
                         if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -1097,6 +1149,13 @@ internal fun MusicLyricsOverlay(
                         modifier = Modifier.size(24.dp),
                     )
                 }
+            }
+            if (karaoke) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "卡拉 OK 模式 · 点击歌词可跳转", color = HubColors.Peach,
+                    fontSize = 11.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
             Spacer(Modifier.height(12.dp))
             when {
@@ -1109,8 +1168,8 @@ internal fun MusicLyricsOverlay(
                 else -> {
                     val current = lyrics.indexOfLast { it.timeMs <= positionMs }.coerceAtLeast(0)
                     val state = rememberLazyListState()
-                    LaunchedEffect(current, lyrics.size) {
-                        state.animateScrollToItem((current - 2).coerceAtLeast(0))
+                    LaunchedEffect(current, lyrics.size, karaoke) {
+                        state.animateScrollToItem((current - if (karaoke) 3 else 2).coerceAtLeast(0))
                     }
                     LazyColumn(
                         state = state,
@@ -1121,18 +1180,19 @@ internal fun MusicLyricsOverlay(
                             val active = i == current
                             Text(
                                 line.text,
-                                color = Color.White.copy(
+                                color = if (karaoke && active) HubColors.Peach else Color.White.copy(
                                     alpha = when {
                                         active -> 1f
                                         i < current -> 0.22f
                                         else -> 0.34f
                                     },
                                 ),
-                                fontSize = if (active) 26.sp else 22.sp,
+                                fontSize = if (karaoke) (if (active) 30.sp else 24.sp) else (if (active) 26.sp else 22.sp),
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                lineHeight = if (active) 36.sp else 32.sp,
+                                lineHeight = if (karaoke) (if (active) 42.sp else 34.sp) else (if (active) 36.sp else 32.sp),
+                                textAlign = if (karaoke) TextAlign.Center else TextAlign.Start,
                                 modifier = Modifier.fillMaxWidth().clickable { onSeekTo(line.timeMs) }
-                                    .padding(horizontal = 6.dp, vertical = 15.dp),
+                                    .padding(horizontal = if (karaoke) 16.dp else 6.dp, vertical = if (karaoke) 20.dp else 15.dp),
                             )
                         }
                     }

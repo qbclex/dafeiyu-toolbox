@@ -72,6 +72,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -97,6 +99,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.media3.common.MediaItem
@@ -107,6 +110,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.dafeiyu.toolsapp.feature.news.NewsNet
+import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.feature.recommend.ui.preloadThumbs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -114,6 +118,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 // ---------------------------------------------------------------- JSON 小工具
 
@@ -193,7 +198,7 @@ private sealed interface HubPage {
     object Plaza : HubPage
     data class PlaylistDetail(val pl: Playlist) : HubPage
     object Artists : HubPage
-    data class ArtistDetail(val name: String) : HubPage
+    data class ArtistDetail(val artist: ArtistDirectory.Entry) : HubPage
     object Recent : HubPage
     object Favorites : HubPage
     object MyPlaylists : HubPage
@@ -286,6 +291,7 @@ fun MusicHubScreen() {
     var colLoading by remember { mutableStateOf(false) }
     var colError by remember { mutableStateOf("") }
     var colReload by remember { mutableIntStateOf(0) }
+    var artistDesc by remember { mutableStateOf("") }
 
     // 搜索
     var searchKeyword by remember { mutableStateOf("") }
@@ -322,9 +328,34 @@ fun MusicHubScreen() {
     var lyricsLoading by remember { mutableStateOf(false) }
     var playerOpen by remember { mutableStateOf(false) }
     var lyricsOpen by remember { mutableStateOf(false) }
+    var karaoke by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
+    var speedMenuOpen by remember { mutableStateOf(false) }
+    var sleepMenuOpen by remember { mutableStateOf(false) }
     var coverSong by remember { mutableStateOf<MusicHubKit.Song?>(null) }
     var error by remember { mutableStateOf("") }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var sleepEndAt by remember { mutableLongStateOf(0L) }
+    var sleepNow by remember { mutableLongStateOf(0L) }
+    val sleepLabel = if (sleepEndAt > sleepNow) "${((sleepEndAt - sleepNow + 59_999) / 60_000).toInt()}分" else ""
+    val speedText = String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.') + "x"
+
+    LaunchedEffect(sleepEndAt) {
+        if (sleepEndAt <= 0L) return@LaunchedEffect
+        while (true) {
+            val remain = sleepEndAt - System.currentTimeMillis()
+            if (remain <= 0L) {
+                player.pause()
+                playing = false
+                sleepEndAt = 0L
+                sleepNow = 0L
+                Toast.makeText(context, "睡眠定时已到，已暂停播放", Toast.LENGTH_SHORT).show()
+                break
+            }
+            sleepNow = System.currentTimeMillis()
+            delay(minOf(10_000L, remain))
+        }
+    }
 
     fun push(p: HubPage) {
         stack.add(p)
@@ -341,6 +372,8 @@ fun MusicHubScreen() {
     fun goBack() {
         when {
             coverSong != null -> coverSong = null
+            speedMenuOpen -> speedMenuOpen = false
+            sleepMenuOpen -> sleepMenuOpen = false
             lyricsOpen -> lyricsOpen = false
             playerOpen -> playerOpen = false
             queueOpen -> queueOpen = false
@@ -701,7 +734,7 @@ fun MusicHubScreen() {
     val colKeyword: String? = when (val p = page) {
         is HubPage.ChartDetail -> p.chart.keyword
         is HubPage.PlaylistDetail -> p.pl.keyword
-        is HubPage.ArtistDetail -> p.name
+        is HubPage.ArtistDetail -> p.artist.name
         else -> null
     }
     LaunchedEffect(colKeyword, colReload) {
@@ -712,6 +745,20 @@ fun MusicHubScreen() {
         val res = withContext(Dispatchers.IO) { runCatching { MusicHubKit.search(kw, 40) } }
         colLoading = false
         res.onSuccess { colSongs = it }.onFailure { colError = MusicHubKit.CONNECT_FAIL }
+    }
+
+    // 歌手简介：先显示目录内置简介，再异步补全完整简介
+    val artistInfo = (page as? HubPage.ArtistDetail)?.artist
+    LaunchedEffect(artistInfo?.id) {
+        val a = artistInfo ?: return@LaunchedEffect
+        artistDesc = a.desc
+        val full = withContext(Dispatchers.IO) {
+            runCatching {
+                NewsNet.get(MusicHubKit.artistIntroUrl(a.id), readTimeoutMs = 6_000)
+                    .getOrNull()?.let { MusicHubKit.parseArtistIntro(it) }.orEmpty()
+            }.getOrDefault("")
+        }
+        if (full.length > artistDesc.length) artistDesc = full
     }
 
     // 当前歌曲的歌词与封面
@@ -902,7 +949,8 @@ fun MusicHubScreen() {
                     )
 
                     is HubPage.ArtistDetail -> ArtistDetailPage(
-                        name = p.name,
+                        artist = p.artist,
+                        desc = artistDesc,
                         songs = colSongs,
                         loading = colLoading,
                         errorMsg = colError,
@@ -915,6 +963,12 @@ fun MusicHubScreen() {
                         onPlayAll = {
                             if (colSongs.isNotEmpty()) scope.launch { playAt(0, colSongs, sourceMode) }
                         },
+                        onShufflePlay = {
+                            if (colSongs.isNotEmpty()) {
+                                scope.launch { playAt((colSongs.indices).random(), colSongs, sourceMode) }
+                            }
+                        },
+                        onFavoriteAll = { favoriteAll(colSongs) },
                     )
 
                     HubPage.Recent -> CollectionPage(
@@ -1100,6 +1154,8 @@ fun MusicHubScreen() {
                 queueSize = queue.size,
                 shuffle = shuffle,
                 repeatOne = repeatOne,
+                speedText = speedText,
+                sleepLabel = sleepLabel,
                 onCollapse = { playerOpen = false },
                 onToggle = { togglePlay() },
                 onPrev = { playPrev() },
@@ -1120,7 +1176,10 @@ fun MusicHubScreen() {
                     positionMs = 0L
                     playerOpen = false
                 },
-                onLyrics = { lyricsOpen = true },
+                onLyrics = { karaoke = false; lyricsOpen = true },
+                onKaraoke = { karaoke = true; lyricsOpen = true },
+                onSleepTimer = { sleepMenuOpen = true },
+                onSpeed = { speedMenuOpen = true },
                 onQueue = { queueOpen = true },
                 onQuality = { playerOpen = false; push(HubPage.Sources) },
                 onSource = { playerOpen = false; push(HubPage.Sources) },
@@ -1151,6 +1210,8 @@ fun MusicHubScreen() {
                 lyrics = lyrics,
                 loading = lyricsLoading,
                 positionMs = positionMs,
+                karaoke = karaoke,
+                onToggleKaraoke = { karaoke = !karaoke },
                 favorite = favorites.any { sameSong(it, s) },
                 onFavorite = { toggleFavorite(s) },
                 onCollapse = { lyricsOpen = false },
@@ -1161,6 +1222,42 @@ fun MusicHubScreen() {
                 },
             )
         }
+    }
+
+    // 播放速度弹层
+    if (speedMenuOpen) {
+        PlayerOptionDialog(
+            title = "播放速度",
+            options = listOf("0.75x" to "0.75", "1.0x" to "1", "1.25x" to "1.25", "1.5x" to "1.5", "2.0x" to "2"),
+            selectedValue = String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.'),
+            onPick = { _, value ->
+                speed = value.toFloatOrNull() ?: 1f
+                player.setPlaybackSpeed(speed)
+                speedMenuOpen = false
+            },
+            onDismiss = { speedMenuOpen = false },
+        )
+    }
+
+    // 睡眠定时弹层
+    if (sleepMenuOpen) {
+        PlayerOptionDialog(
+            title = "睡眠定时",
+            options = listOf(
+                "关闭定时" to "0", "10 分钟" to "10", "20 分钟" to "20",
+                "30 分钟" to "30", "45 分钟" to "45", "60 分钟" to "60",
+            ),
+            selectedValue = if (sleepEndAt <= sleepNow) "0" else
+                ((sleepEndAt - sleepNow + 59_999) / 60_000).toString(),
+            onPick = { label, value ->
+                val minutes = value.toIntOrNull() ?: 0
+                sleepEndAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+                sleepNow = sleepEndAt
+                sleepMenuOpen = false
+                toast(if (minutes > 0) "已设置睡眠定时：$label" else "已关闭睡眠定时")
+            },
+            onDismiss = { sleepMenuOpen = false },
+        )
     }
 
     // 播放列表底部弹层
@@ -1233,7 +1330,7 @@ private fun HomeContent(
     onOpenPlaylist: (Playlist) -> Unit,
     onPlayPlaylist: (Playlist) -> Unit,
     onOpenArtists: () -> Unit,
-    onOpenArtist: (String) -> Unit,
+    onOpenArtist: (ArtistDirectory.Entry) -> Unit,
     onOpenRecent: () -> Unit,
     onOpenFavorites: () -> Unit,
     onPlayRecent: (Int) -> Unit,
@@ -1360,10 +1457,10 @@ private fun HomeContent(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    items(ARTISTS) { pair ->
+                    items(ArtistDirectory.hot(), key = { it.id }) { artist ->
                         ArtistCell(
-                            name = pair.first, tint = pair.second,
-                            onClick = { onOpenArtist(pair.first) }, modifier = Modifier.width(86.dp),
+                            artist = artist, tint = artistTint(artist),
+                            onClick = { onOpenArtist(artist) }, modifier = Modifier.width(86.dp),
                         )
                     }
                 }
@@ -1732,42 +1829,74 @@ private fun PlazaPage(
 // ---------------------------------------------------------------- 歌手
 
 @Composable
-private fun ArtistsPage(onOpenArtist: (String) -> Unit, onBack: () -> Unit) {
-    val cats = listOf("全部", "华语男", "华语女", "华语组合", "日韩男", "日韩女")
-    var cat by remember { mutableStateOf(cats[0]) }
+private fun ArtistsPage(onOpenArtist: (ArtistDirectory.Entry) -> Unit, onBack: () -> Unit) {
+    var cat by remember { mutableStateOf(ArtistDirectory.CATEGORIES[0]) }
+    var letter by remember { mutableStateOf("热") }
+    val list = remember(cat, letter) { ArtistDirectory.byCategory(cat, letter) }
     Column(Modifier.fillMaxSize()) {
         HubTopBar("歌手", onBack)
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            cats.forEach { c ->
+            ArtistDirectory.CATEGORIES.forEach { c ->
                 val selected = c == cat
-                Box(
-                    Modifier.clip(RoundedCornerShape(50))
-                        .background(if (selected) HubColors.Mint else HubColors.Surface)
-                        .clickable { cat = c }.padding(horizontal = 14.dp, vertical = 7.dp),
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clickable { cat = c; letter = "热" }.padding(bottom = 8.dp),
                 ) {
                     Text(
-                        c, color = if (selected) Color(0xFF143024) else HubColors.InkSoft,
-                        fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        c, color = if (selected) HubColors.Ink else HubColors.InkSoft,
+                        fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Box(
+                        Modifier.width(22.dp).height(2.5.dp).clip(RoundedCornerShape(2.dp))
+                            .background(if (selected) HubColors.Mint else Color.Transparent),
                     )
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 16.dp)) {
-            items(ARTISTS.chunked(3)) { row ->
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Box(Modifier.fillMaxWidth().height(1.dp).background(HubColors.Divider))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ArtistDirectory.LETTERS.forEach { l ->
+                val selected = l == letter
+                Box(
+                    Modifier.clip(RoundedCornerShape(50)).background(if (selected) HubColors.MintDeep else Color.Transparent)
+                        .clickable { letter = l }.padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
-                    row.forEach { pair ->
-                        ArtistCell(
-                            name = pair.first, tint = pair.second,
-                            onClick = { onOpenArtist(pair.first) }, modifier = Modifier.weight(1f),
-                        )
+                    Text(
+                        l, color = if (selected) HubColors.Mint else HubColors.InkSoft,
+                        fontSize = 12.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    )
+                }
+            }
+        }
+        if (list.isEmpty()) {
+            Box(Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.Center) {
+                Text("$cat · $letter 暂无歌手，换个字母试试", color = HubColors.InkSoft, fontSize = 13.sp)
+            }
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 16.dp),
+            ) {
+                items(list.chunked(3), key = { row -> row.joinToString { it.id.toString() } }) { row ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        row.forEach { artist ->
+                            ArtistCell(
+                                artist = artist, tint = artistTint(artist),
+                                onClick = { onOpenArtist(artist) }, modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -1776,7 +1905,8 @@ private fun ArtistsPage(onOpenArtist: (String) -> Unit, onBack: () -> Unit) {
 
 @Composable
 private fun ArtistDetailPage(
-    name: String,
+    artist: ArtistDirectory.Entry,
+    desc: String,
     songs: List<MusicHubKit.Song>,
     loading: Boolean,
     errorMsg: String,
@@ -1787,44 +1917,101 @@ private fun ArtistDetailPage(
     onBack: () -> Unit,
     onReload: () -> Unit,
     onPlayAll: () -> Unit,
+    onShufflePlay: () -> Unit,
+    onFavoriteAll: () -> Unit,
 ) {
-    val tint = ARTISTS.firstOrNull { it.first == name }?.second ?: Color(0xFF4A5E7A)
+    val (base, _) = rememberBackdrop(artist.pic)
+    val tint = artistTint(artist)
+    val heroTop = vivid(base, 1.04f, 0.70f, 0.22f)
     Column(Modifier.fillMaxSize()) {
-        HubTopBar(name, onBack)
+        HubTopBar(artist.name, onBack)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(heroTop, HubColors.Bg)))
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
-                        Modifier.size(76.dp).clip(CircleShape)
+                        Modifier.size(124.dp).clip(CircleShape)
                             .background(Brush.linearGradient(listOf(lightAccent(tint, 0.18f), shade(tint, 0.62f)))),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(name.take(1), color = Color.White.copy(alpha = 0.94f), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        if (artist.pic.isNotBlank()) {
+                            key(artist.pic) { RemoteThumb(artist.pic, Modifier.fillMaxSize()) }
+                        } else {
+                            Text(artist.name.take(1), color = Color.White.copy(alpha = 0.94f), fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(name, color = HubColors.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (loading) "正在加载…" else "歌手 · ${songs.size} 首歌曲",
-                            color = HubColors.InkSoft, fontSize = 12.5.sp,
-                        )
-                    }
-                    if (songs.isNotEmpty()) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(50)).background(HubColors.Mint).clickable(onClick = onPlayAll)
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                    Spacer(Modifier.height(12.dp))
+                    Text(artist.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "${artist.songCount} 首歌曲 · ${artist.category}",
+                        color = Color.White.copy(alpha = 0.72f), fontSize = 12.5.sp,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    val fullDesc = desc.ifBlank { artist.desc }
+                    if (fullDesc.isNotBlank()) {
+                        var expanded by remember { mutableStateOf(false) }
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                .background(Color.White.copy(alpha = 0.07f))
+                                .clickable { expanded = !expanded }.padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF143024), modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("播放", color = Color(0xFF143024), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                fullDesc, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 19.sp,
+                                maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                if (expanded) "收起" else "展开",
+                                color = HubColors.Peach, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.align(Alignment.End),
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            Modifier.size(52.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
+                                .clickable(onClick = onShufflePlay),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Shuffle, contentDescription = "随机播放", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        Box(
+                            Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(50))
+                                .background(HubColors.PeachStrong).clickable(onClick = onPlayAll),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF3A1B10), modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("播放全部", color = Color(0xFF3A1B10), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        Box(
+                            Modifier.size(52.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
+                                .clickable(onClick = onFavoriteAll),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.FavoriteBorder, contentDescription = "收藏全部", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
                 }
+            }
+            item {
+                Text(
+                    "热门歌曲${if (!loading && songs.isNotEmpty()) " · 已载入 ${songs.size} 首" else ""}",
+                    color = HubColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
             }
             when {
                 loading -> item {
@@ -2456,6 +2643,48 @@ private fun SearchPage(
                         onDownload = { handlers.onDownload(s) },
                         onAddToPlaylist = { handlers.onAddPlaylist(s) },
                     )
+                }
+            }
+        }
+    }
+}
+
+/** 播放速度 / 睡眠定时等播放器选项弹层。 */
+@Composable
+private fun PlayerOptionDialog(
+    title: String,
+    options: List<Pair<String, String>>,
+    selectedValue: String,
+    onPick: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .background(HubColors.Surface).padding(horizontal = 12.dp, vertical = 14.dp),
+        ) {
+            Text(
+                title, color = HubColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+            options.forEach { (label, value) ->
+                val selected = value == selectedValue
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) HubColors.MintDeep else Color.Transparent)
+                        .clickable { onPick(label, value) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        label, color = if (selected) HubColors.Mint else HubColors.Ink,
+                        fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selected) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, tint = HubColors.Mint, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }
