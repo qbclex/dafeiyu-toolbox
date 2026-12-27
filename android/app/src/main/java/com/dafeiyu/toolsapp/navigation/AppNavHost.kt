@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -372,6 +374,8 @@ fun AppNavHost(
     Box(Modifier.fillMaxSize()) {
         // 页面背景：极简 / 标准是纯色底，液态玻璃在底色上铺彩色流光，玻璃卡片叠在上面
         AppBackground(Modifier.matchParentSize())
+        // 根布局不再用 Surface，这里补上内容色，避免没写 color 的标题/正文在深色下仍是纯黑
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 NavHost(
@@ -851,6 +855,7 @@ fun AppNavHost(
                     ShellBottomBar(current = currentRoute) { target -> switchTab(target) }
                 }
             }
+        }
         }
     }
 }

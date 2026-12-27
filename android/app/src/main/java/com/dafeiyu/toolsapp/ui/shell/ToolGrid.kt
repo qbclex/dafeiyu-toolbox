@@ -177,7 +177,7 @@ fun ToolGridCard(
                 content()
             }
         }
-        if (watermark && LocalAppStyle.current != AppStyle.MINIMAL) {
+        if (watermark && LocalAppStyle.current != AppStyle.MINIMAL && !LocalAppDark.current) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(com.dafeiyu.toolsapp.R.drawable.dafeiyu_mascot),
                 contentDescription = null,
