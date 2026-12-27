@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "1.9.12"
+        versionCode = 45
+        versionName = "1.9.13"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // 原包 4 个 ABI 都有原生库，此处保持
@@ -40,7 +40,7 @@ android {
         compose = true
         buildConfig = true
     }
-    androidResources { noCompress += listOf("arsc", "jpg", "png", "so", "glb") }
+    androidResources { noCompress += listOf("arsc", "jpg", "png", "so") }
     packaging { jniLibs { useLegacyPackaging = false } }
     // 离线环境没有 lint 依赖；release 打包不做 lint 阻塞
     lint {

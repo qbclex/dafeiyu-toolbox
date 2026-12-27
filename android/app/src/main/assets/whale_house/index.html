@@ -92,6 +92,7 @@
 
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
 <script src="character.js"></script>
 <script>
 /* ============================================================
@@ -489,7 +490,7 @@ tube(hut,[[-3.9,3.45,-2.75],[-1.9,3.18,-2.75],[0,3.32,-2.75],[1.9,3.18,-2.75],[3
 // 挂画：角色立绘（明确为 2D 装饰画，不冒充 3D 模型）
 var loader=new THREE.TextureLoader();
 try{
-  loader.load('assets/character_art.png',function(t){
+  loader.load('assets/character_art.webp',function(t){
     t.colorSpace=THREE.SRGBColorSpace;
     var pm=new THREE.MeshStandardMaterial({map:t,roughness:.9});
     var pic=mesh(new THREE.PlaneGeometry(.95,1.55),pm,hut,-3.97,2.2,-1.5);
@@ -616,7 +617,11 @@ function loadGLB(file,onLoad,onError){
     xhr.responseType='arraybuffer';
     xhr.onload=function(){
       if(xhr.status!==200&&xhr.status!==0){if(onError)onError(new Error('HTTP '+xhr.status));return;}
-      try{new THREE.GLTFLoader().parse(xhr.response,'',onLoad,onError||function(){});}
+      try{
+        var ldr=new THREE.GLTFLoader();
+        if(window.MeshoptDecoder)ldr.setMeshoptDecoder(window.MeshoptDecoder);
+        ldr.parse(xhr.response,'',onLoad,onError||function(){});
+      }
       catch(e){if(onError)onError(e);}
     };
     xhr.onerror=function(){if(onError)onError(new Error('xhr failed'));};
