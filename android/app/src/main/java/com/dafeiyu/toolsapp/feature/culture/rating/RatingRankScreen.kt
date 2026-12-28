@@ -18,6 +18,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,11 +54,15 @@ fun RatingRankScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(RatingRankKit.TITLE, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = { reload += 1 }) { Text("刷新") }
-        }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(RatingRankKit.TITLE) },
+                actions = { TextButton(onClick = { reload += 1 }) { Text("刷新") } },
+            )
+        },
+    ) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         if (groups.isNotEmpty()) {
             LazyRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -115,5 +121,6 @@ fun RatingRankScreen() {
                 }
             }
         }
+    }
     }
 }

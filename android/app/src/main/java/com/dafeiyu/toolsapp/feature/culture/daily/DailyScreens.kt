@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,11 +46,11 @@ fun DailyBriefScreen() {
         loading = false
     }
 
+    Scaffold(topBar = { TopAppBar(title = { Text(DailyBriefKit.TITLE) }) }) { inner ->
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(DailyBriefKit.TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         val current = brief
         when {
             loading -> Text("加载中…")
@@ -75,6 +77,7 @@ fun DailyBriefScreen() {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -97,11 +100,11 @@ fun DailyNewsScreen() {
         loading = false
     }
 
+    Scaffold(topBar = { TopAppBar(title = { Text(DailyNewsKit.TITLE) }) }) { inner ->
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(DailyNewsKit.TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(DailyNewsKit.SUBTITLE, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
             loading -> Text("加载中…")
@@ -116,5 +119,6 @@ fun DailyNewsScreen() {
                 }
             }
         }
+    }
     }
 }

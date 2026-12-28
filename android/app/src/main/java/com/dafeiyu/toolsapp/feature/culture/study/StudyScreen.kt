@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dafeiyu.toolsapp.feature.recommend.ui.openLink
+import com.dafeiyu.toolsapp.ui.shell.AppCard
 import com.dafeiyu.toolsapp.ui.shell.Feedback
 import com.dafeiyu.toolsapp.ui.shell.FishColors
 import com.dafeiyu.toolsapp.ui.shell.SettingsGroup
@@ -489,13 +490,12 @@ fun StudyScreen(onBack: () -> Unit, section: String = "all") {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 row.forEach { res ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(14.dp),
+                    AppCard(
                         modifier = Modifier.weight(1f).clickable {
                             Feedback.tap(context)
                             openLink(context, res.url)
                         },
+                        corner = 14.dp,
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -541,7 +541,7 @@ fun StudyScreen(onBack: () -> Unit, section: String = "all") {
 
 @Composable
 private fun StatCard(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), modifier = modifier) {
+    AppCard(modifier = modifier, corner = 16.dp) {
         Column(Modifier.padding(vertical = 12.dp, horizontal = 10.dp)) {
             Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

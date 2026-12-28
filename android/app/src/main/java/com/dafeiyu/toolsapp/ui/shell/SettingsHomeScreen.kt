@@ -3,7 +3,6 @@ package com.dafeiyu.toolsapp.ui.shell
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
@@ -66,7 +64,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 设置首页：最上面是肥鱼小屋，下面依次是外观（界面风格 / 明暗 / 配色 / 更多外观）、
+ * 设置首页：最上面是肥鱼小屋，下面依次是外观（界面风格 / 明暗 / 更多外观）、
  * 通用（下载管理 / 清理记录 / 检查更新）、支持与关于。
  */
 @Composable
@@ -76,7 +74,6 @@ fun SettingsHomeScreen(
     appStyle: AppStyle,
     onOpenRoute: (String) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onAccentChange: (Color) -> Unit,
     onAppStyleChange: (AppStyle) -> Unit,
 ) {
     val context = LocalContext.current
@@ -89,8 +86,6 @@ fun SettingsHomeScreen(
     val scope = rememberCoroutineScope()
     var whaleNo by remember { mutableStateOf(ShellPrefs.whaleNo(context)) }
     var tick by remember { mutableIntStateOf(0) }
-    val paletteKey = ShellPrefs.accent(context)
-    val palette = AccentPalette.of(paletteKey)
     val groupCount = remember {
         FeatureCatalog.groups.count { group -> FeatureCatalog.entries.any { it.group == group } }
     }
@@ -255,71 +250,11 @@ fun SettingsHomeScreen(
                 )
             }
             SettingsDivider()
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("主题配色", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        palette.label,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AccentPalette.builtIn.forEach { item ->
-                        val active = paletteKey == item.key
-                        Box(
-                            Modifier
-                                .size(42.dp)
-                                .then(
-                                    if (active) {
-                                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape).padding(3.5.dp)
-                                    } else {
-                                        Modifier.padding(3.dp)
-                                    },
-                                )
-                                .clip(CircleShape)
-                                .background(item.seed)
-                                .clickable {
-                                    if (!active) {
-                                        Feedback.tap(context)
-                                        ShellPrefs.setAccent(context, item)
-                                        onAccentChange(resolveAccent(context))
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (active) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = "当前配色",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(17.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-                if (appStyle == AppStyle.MINIMAL) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "极简风格统一用黑白灰，切到标准或液态玻璃后配色才会生效",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                        fontSize = 11.sp,
-                    )
-                }
-            }
-            SettingsDivider()
             SettingsRow(
                 icon = Icons.Rounded.Brush,
                 tint = FishColors.Blue,
                 title = "更多外观",
-                subtitle = "界面风格 · 自定义配色 · 功能图标 · 背景纹理",
+                subtitle = "主题配色 · 功能图标 · 背景纹理",
                 onClick = { onOpenRoute("__appearance") },
             )
         }

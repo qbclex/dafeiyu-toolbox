@@ -13,7 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.dafeiyu.toolsapp.ui.design.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.dafeiyu.toolsapp.ui.design.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.dafeiyu.toolsapp.ui.design.TopAppBar

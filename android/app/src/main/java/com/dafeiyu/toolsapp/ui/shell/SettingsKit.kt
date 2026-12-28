@@ -223,7 +223,7 @@ fun SettingsSwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = FishColors.Blue),
+            colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
     }
 }
@@ -243,7 +243,7 @@ fun ChoiceChips(
         options.forEach { (key, label) ->
             val active = key == selectedKey
             Surface(
-                color = if (active) FishColors.Blue else MaterialTheme.colorScheme.surfaceVariant,
+                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(999.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -255,7 +255,7 @@ fun ChoiceChips(
                         label,
                         fontSize = 13.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

@@ -18,6 +18,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,7 +70,8 @@ fun AvatarListScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(AvatarListKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         LazyRow(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -123,5 +126,6 @@ fun AvatarListScreen() {
                 }
             }
         }
+    }
     }
 }

@@ -18,6 +18,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,22 +58,26 @@ fun BoxOfficeScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(BoxOfficeKit.TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                val nation = payload?.nation
-                if (nation != null) {
-                    Text("${BoxOfficeKit.NATIONAL} ${nation.box}", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        listOf(nation.splitBox, nation.showCount, nation.viewCount, nation.updateTime)
-                            .filter { it.isNotBlank() && it != "--" }.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(BoxOfficeKit.TITLE) },
+                actions = { TextButton(onClick = { reload += 1 }) { Text("刷新") } },
+            )
+        },
+    ) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
+        val nation = payload?.nation
+        if (nation != null) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                Text("${BoxOfficeKit.NATIONAL} ${nation.box}", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    listOf(nation.splitBox, nation.showCount, nation.viewCount, nation.updateTime)
+                        .filter { it.isNotBlank() && it != "--" }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            TextButton(onClick = { reload += 1 }) { Text("刷新") }
         }
         Box(Modifier.fillMaxSize()) {
             when {
@@ -107,6 +113,7 @@ fun BoxOfficeScreen() {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -134,9 +141,10 @@ fun ChinaBoxOfficeScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(ChinaBoxOfficeKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         LazyRow(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(ChinaBoxOfficeKit.YEARS.size + 1) { index ->
@@ -188,5 +196,6 @@ fun ChinaBoxOfficeScreen() {
                 }
             }
         }
+    }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -61,8 +62,8 @@ private val recommendedShortNames = listOf(
     "AiModelRanking" to "AI 排行",
 )
 
-/** 最近使用固定只显示一排（4 个），再多就留在偏好里不撑高首页。 */
-private const val RECENT_ONE_ROW = 4
+/** 最近使用最多展示 10 个，始终保持一排，超出首屏可横向滑动。 */
+private const val RECENT_LIMIT = 10
 
 /**
  * 工作台（Material 3 大标题首页结构）：
@@ -78,7 +79,7 @@ fun WorkbenchScreen(
     var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
     val recentRoutes = ShellPrefs.recentTools(context)
         .mapNotNull { FeatureCatalog.byRoute[it] }
-        .take(RECENT_ONE_ROW)
+        .take(RECENT_LIMIT)
     val toolCount = FeatureCatalog.entries.size
     val groupCount = FeatureCatalog.groups.size
     var searchOpen by remember { mutableStateOf(false) }
@@ -133,19 +134,24 @@ fun WorkbenchScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(bottom = 16.dp),
                 ) {
-                    // ---------------------------------------------------- 最近使用（固定一排）
+                    // ---------------------------------------------------- 最近使用（10 个，单排横滑）
                     if (recentRoutes.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
                         SectionTitle("最近使用", count = recentRoutes.size)
                         Spacer(Modifier.height(6.dp))
                         ToolGridCard(watermark = false) {
-                            ToolRows(
-                                entries = recentRoutes,
-                                columns = 4,
-                                favorites = favorites,
-                                onOpenRoute = onOpenRoute,
-                                onToggleFavorite = { toggleFavorite(it.route) },
-                            )
+                            LazyRow(Modifier.fillMaxWidth()) {
+                                items(recentRoutes.size) { index ->
+                                    val entry = recentRoutes[index]
+                                    ToolChipCell(
+                                        entry = entry,
+                                        favorited = entry.route in favorites,
+                                        onClick = { onOpenRoute(entry.route) },
+                                        onLongClick = { toggleFavorite(entry.route) },
+                                        modifier = Modifier.width(84.dp),
+                                    )
+                                }
+                            }
                         }
                     }
 

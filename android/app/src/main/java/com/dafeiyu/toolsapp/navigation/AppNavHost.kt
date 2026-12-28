@@ -438,9 +438,6 @@ fun AppNavHost(
                     ShellPrefs.setThemeMode(nav.context, mode)
                     onThemeModeChange(mode)
                 },
-                onAccentChange = { color ->
-                    onAccentChange(color)
-                },
                 onAppStyleChange = { style ->
                     ShellPrefs.setAppStyle(nav.context, style)
                     onAppStyleChange(style)

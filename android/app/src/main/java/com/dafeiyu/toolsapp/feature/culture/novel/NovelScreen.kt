@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.sp
 import com.dafeiyu.toolsapp.feature.culture.novel.legado.source.SourceRepository
 import com.dafeiyu.toolsapp.feature.news.NewsNet
 import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
+import com.dafeiyu.toolsapp.ui.shell.AppCard
 import com.dafeiyu.toolsapp.ui.shell.Feedback
 import com.dafeiyu.toolsapp.ui.shell.FishColors
 import com.dafeiyu.toolsapp.ui.shell.SettingsGroup
@@ -401,10 +402,9 @@ private fun NovelHome(
         Spacer(Modifier.height(12.dp))
 
         // 分段式页签
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-            shape = RoundedCornerShape(16.dp),
+        AppCard(
             modifier = Modifier.fillMaxWidth(),
+            corner = 16.dp,
         ) {
             Row(Modifier.padding(4.dp)) {
                 HOME_TABS.forEachIndexed { index, spec ->
@@ -541,10 +541,9 @@ private fun NovelHome(
                         val rest = rank.drop(1).take(9)
                         if (rest.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(20.dp),
+                            AppCard(
                                 modifier = Modifier.fillMaxWidth(),
+                                corner = 20.dp,
                             ) {
                                 Column(Modifier.padding(vertical = 4.dp)) {
                                     rest.forEachIndexed { i, book ->
@@ -673,9 +672,7 @@ private fun NovelHome(
                         modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
                     )
                     downloads.forEach { d ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(20.dp),
+                        AppCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp)
@@ -694,6 +691,7 @@ private fun NovelHome(
                                         Feedback.done(context)
                                     },
                                 ),
+                            corner = 20.dp,
                         ) {
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(
@@ -993,10 +991,9 @@ private fun rankDescription(book: NovelHotListKit.Book): String =
 
 @Composable
 private fun RankHeroCard(book: NovelHotListKit.Book, onClick: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        corner = 22.dp,
     ) {
         Row(Modifier.padding(14.dp)) {
             Box(Modifier.size(88.dp, 120.dp)) {
@@ -1138,10 +1135,9 @@ private fun RankDivider() {
 
 @Composable
 private fun RankLoadingCard() {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
+        corner = 22.dp,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(vertical = 34.dp),
@@ -1167,10 +1163,9 @@ private fun EmptyState(
     action: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
+        corner = 22.dp,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 30.dp),
@@ -1272,10 +1267,9 @@ private fun ShelfCoverItem(
 
 @Composable
 private fun HistoryCard(saved: NovelStore.Saved, onClick: () -> Unit, onLongClick: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        corner = 20.dp,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             BookCover(saved.cover, saved.title, Modifier.size(50.dp, 68.dp), corner = 10.dp)
@@ -1418,8 +1412,7 @@ private fun NovelSearchScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .background(MaterialTheme.colorScheme.background),
+            .statusBarsPadding(),
     ) {
         // 顶部：返回 + 搜索框 + 搜索按钮（对应 legado 的 TitleBar + SearchView）
         Row(
@@ -1666,10 +1659,9 @@ private fun NovelSearchScreen(
 
 @Composable
 private fun EmptyLine(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
+        corner = 16.dp,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 34.dp),
@@ -1832,10 +1824,9 @@ private fun ShelfRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(18.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        corner = 18.dp,
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             CoverBox(saved.cover, 48.dp, 64.dp)

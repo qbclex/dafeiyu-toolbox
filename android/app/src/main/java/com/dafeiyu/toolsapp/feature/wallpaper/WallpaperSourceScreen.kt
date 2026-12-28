@@ -20,6 +20,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,12 +85,18 @@ fun WallpaperSourceScreen(route: String) {
         loadingMore = false
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(site.title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = { openLink(context, WallpaperKit.sourceOf(site).site) }) { Text(WallpaperKit.OPEN_SITE) }
-            TextButton(onClick = { reload += 1 }) { Text(WallpaperKit.REFRESH) }
-        }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(site.title) },
+                actions = {
+                    TextButton(onClick = { openLink(context, WallpaperKit.sourceOf(site).site) }) { Text(WallpaperKit.OPEN_SITE) }
+                    TextButton(onClick = { reload += 1 }) { Text(WallpaperKit.REFRESH) }
+                },
+            )
+        },
+    ) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         if (site.tabs.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -111,7 +119,7 @@ fun WallpaperSourceScreen(route: String) {
             images.isEmpty() -> Text(WallpaperKit.EMPTY, Modifier.padding(16.dp))
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(bottom = 8.dp),
                 contentPadding = PaddingValues(8.dp),
             ) {
                 itemsIndexed(images) { index, url ->
@@ -141,5 +149,6 @@ fun WallpaperSourceScreen(route: String) {
                 }
             }
         }
+    }
     }
 }

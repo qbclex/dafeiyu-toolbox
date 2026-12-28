@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +34,7 @@ import com.dafeiyu.toolsapp.ui.design.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.dafeiyu.toolsapp.ui.design.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.dafeiyu.toolsapp.ui.design.TopAppBar

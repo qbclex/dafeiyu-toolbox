@@ -175,7 +175,8 @@ fun ShellBottomBar(current: String?, onSelect: (String) -> Unit) {
             listOf(FishColors.Accent, androidx.compose.ui.graphics.lerp(FishColors.Accent, Color(0xFF2B9BB5), 0.55f)),
         )
     } else {
-        androidx.compose.ui.graphics.SolidColor(FishColors.Blue)
+        // 极简深色是白底胶囊，必须搭配 onPrimary 的黑字，不能继续写死白字。
+        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
     }
     AppSurface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -199,7 +200,7 @@ fun ShellBottomBar(current: String?, onSelect: (String) -> Unit) {
                 shellTabs.forEach { tab ->
                     val selected = current == tab.route
                     val contentTint by animateColorAsState(
-                        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         animationSpec = tween(180),
                         label = "shellTabTint",
                     )

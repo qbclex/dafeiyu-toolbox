@@ -15,7 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,11 +63,18 @@ fun DeltaDailyPasswordScreen() {
         loading = false
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Spacer(Modifier.height(10.dp))
-            Text(DeltaKit.TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(DeltaKit.TITLE) },
+                actions = { TextButton(onClick = { reload += 1 }) { Text("刷新") } },
+            )
+        },
+    ) { inner ->
+    LazyColumn(
+        Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         when {
             loading -> item { Text("加载中…") }
             error != null -> item {
@@ -125,5 +134,6 @@ fun DeltaDailyPasswordScreen() {
             }
         }
         item { Spacer(Modifier.height(12.dp)) }
+    }
     }
 }

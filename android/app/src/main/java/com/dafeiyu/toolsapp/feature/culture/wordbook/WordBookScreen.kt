@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import com.dafeiyu.toolsapp.ui.shell.AppCard
 import com.dafeiyu.toolsapp.ui.shell.Feedback
 import com.dafeiyu.toolsapp.ui.shell.SettingsGroup
 import com.dafeiyu.toolsapp.ui.shell.SettingsGroupTitle
@@ -151,10 +152,9 @@ private fun BookRow(
     marked: Int,
     onClick: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(18.dp),
+    AppCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        corner = 18.dp,
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -455,10 +455,9 @@ private fun WordCard(
     onToggleMark: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
+    AppCard(
         modifier = modifier.fillMaxWidth().clickable(onClick = onReveal),
+        corner = 24.dp,
     ) {
         Column(
             Modifier.fillMaxSize().padding(20.dp),

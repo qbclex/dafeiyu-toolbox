@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import com.dafeiyu.toolsapp.ui.design.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.dafeiyu.toolsapp.ui.design.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.dafeiyu.toolsapp.ui.design.TopAppBar

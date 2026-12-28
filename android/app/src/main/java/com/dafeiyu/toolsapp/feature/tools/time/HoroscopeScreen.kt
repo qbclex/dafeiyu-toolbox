@@ -13,7 +13,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.BackCircleButton
+import com.dafeiyu.toolsapp.ui.design.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.dafeiyu.toolsapp.ui.design.Scaffold
@@ -56,10 +57,12 @@ fun HoroscopeScreen() {
                 title = {
                     Text(if (detailOpen) HoroscopeKit.titleOf(selected) else "星座运势")
                 },
-                navigationIcon = {
-                    if (detailOpen) {
-                        TextButton(onClick = { detailOpen = false }) { Text("返回") }
+                navigationIcon = if (detailOpen) {
+                    {
+                        BackCircleButton(onClick = { detailOpen = false })
                     }
+                } else {
+                    null
                 },
             )
         },

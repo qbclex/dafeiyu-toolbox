@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import com.dafeiyu.toolsapp.ui.design.Scaffold
-import androidx.compose.material3.ScrollableTabRow
+import com.dafeiyu.toolsapp.ui.design.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import com.dafeiyu.toolsapp.ui.design.TopAppBar

@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,14 +36,12 @@ import kotlinx.coroutines.delay
 fun FitnessScreen() {
     var active by remember { mutableStateOf<FitnessKit.Plan?>(null) }
     val plan = active
+    Scaffold(topBar = { TopAppBar(title = { Text(plan?.title ?: FitnessKit.TITLE) }) }) { inner ->
     if (plan == null) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(16.dp),
+            Modifier.fillMaxSize().padding(inner).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Text(FitnessKit.TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            }
             itemsIndexed(FitnessKit.PLANS) { _, item ->
                 Card(Modifier.fillMaxWidth().clickable { active = item }) {
                     Column(Modifier.padding(16.dp)) {
@@ -53,7 +53,7 @@ fun FitnessScreen() {
                 }
             }
         }
-        return
+        return@Scaffold
     }
 
     var index by remember(plan) { mutableIntStateOf(0) }
@@ -69,9 +69,8 @@ fun FitnessScreen() {
         if (index == plan.items.lastIndex) finished = true else index += 1
     }
 
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(plan.title, style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.fillMaxSize().padding(inner).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = { active = null }) { Text(FitnessKit.STOP) }
         }
         Spacer(Modifier.height(24.dp))
@@ -96,5 +95,6 @@ fun FitnessScreen() {
         Button(onClick = { index = (index + 1).coerceAtMost(plan.items.lastIndex) }) {
             Text("下一个")
         }
+    }
     }
 }

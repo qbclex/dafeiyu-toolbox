@@ -45,6 +45,7 @@ import androidx.core.content.FileProvider
 import com.dafeiyu.toolsapp.ui.shell.FishColors
 import com.dafeiyu.toolsapp.ui.shell.SettingsGroup
 import com.dafeiyu.toolsapp.ui.shell.SettingsPage
+import com.dafeiyu.toolsapp.ui.shell.AppCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -132,10 +133,9 @@ fun ZzuPocketScreen(onBack: () -> Unit) {
         ActionButton("使用 ZZUPocket", FishColors.Blue) { askUse = true }
         if (busy) {
             Spacer(Modifier.height(12.dp))
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(16.dp),
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
+                corner = 16.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(

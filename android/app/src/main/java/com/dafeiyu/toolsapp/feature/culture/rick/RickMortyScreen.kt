@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,11 +83,15 @@ fun RickMortyScreen() {
         loadingMore = false
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(RickMortyKit.TITLE, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = { reload += 1 }) { Text(RickMortyKit.RETRY) }
-        }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(RickMortyKit.TITLE) },
+                actions = { TextButton(onClick = { reload += 1 }) { Text(RickMortyKit.RETRY) } },
+            )
+        },
+    ) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         Box(Modifier.fillMaxSize()) {
             when {
                 loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -129,6 +135,7 @@ fun RickMortyScreen() {
                 }
             }
         }
+    }
     }
 }
 

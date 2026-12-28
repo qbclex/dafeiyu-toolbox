@@ -22,6 +22,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -63,15 +65,8 @@ fun CalculatorScreen(
     val tabs = listOf("计算", "图像", "求解", "微积分", "矩阵")
 
     // 页面底色交给全局 AppBackground，背景纹理在工具内部也保持连续
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Text(
-            "科学计算器",
-            color = colors.onBackground,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
-        )
-
+    Scaffold(topBar = { TopAppBar(title = { Text("科学计算器") }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp)) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -96,6 +91,7 @@ fun CalculatorScreen(
             3 -> CalculusPane(viewModel)
             else -> MatrixPane()
         }
+    }
     }
 
     if (showFunctions) {

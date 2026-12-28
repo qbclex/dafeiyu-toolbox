@@ -80,6 +80,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dafeiyu.toolsapp.ui.shell.AppCard
+import com.dafeiyu.toolsapp.ui.shell.AppSurface
 import com.dafeiyu.toolsapp.ui.shell.FishColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -399,9 +401,8 @@ fun DownloadScreen(onBack: () -> Unit = {}) {
         }
 
         // 搜索框（常驻胶囊）
-        Surface(
+        AppSurface(
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         ) {
             Row(
@@ -761,17 +762,18 @@ private fun DownloadCard(
     var menu by remember { mutableStateOf(false) }
     val type = DownloadFileTypes.classify(item.mimeType, item.name)
     val tint = typeTint(type)
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface,
+    AppCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .clip(RoundedCornerShape(16.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        corner = 16.dp,
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier
+                .background(if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (selectionMode) {

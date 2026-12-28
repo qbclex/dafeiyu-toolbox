@@ -14,12 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import com.dafeiyu.toolsapp.ui.design.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.BackCircleButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -39,13 +42,14 @@ fun CookbookScreen() {
     val favorites = remember { mutableStateListOf<Int>() }
 
     detail?.let { recipe ->
-        RecipeDetail(recipe, favorites.contains(recipe.id)) {
+        RecipeDetail(recipe, favorites.contains(recipe.id), onBack = { detail = null }) {
             if (favorites.contains(recipe.id)) favorites.remove(recipe.id) else favorites.add(recipe.id)
         }
         return
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(CookbookKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         LazyRow(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -93,21 +97,29 @@ fun CookbookScreen() {
             item { Spacer(Modifier.height(12.dp)) }
         }
     }
+    }
 }
 
 @Composable
-private fun RecipeDetail(recipe: CookbookKit.Recipe, favorited: Boolean, onToggle: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+private fun RecipeDetail(recipe: CookbookKit.Recipe, favorited: Boolean, onBack: () -> Unit, onToggle: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(recipe.title) },
+                navigationIcon = { BackCircleButton(onClick = onBack) },
+                actions = {
+                    TextButton(onClick = onToggle) {
+                        Text(if (favorited) CookbookKit.FAVORITED else CookbookKit.FAVORITE)
+                    }
+                },
+            )
+        },
+    ) { inner ->
+    LazyColumn(Modifier.fillMaxSize().padding(inner).padding(horizontal = 20.dp)) {
         item {
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(recipe.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("${recipe.minutes} 分钟 · ${recipe.difficulty}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                TextButton(onClick = onToggle) {
-                    Text(if (favorited) CookbookKit.FAVORITED else CookbookKit.FAVORITE)
-                }
+                Text("${recipe.minutes} 分钟 · ${recipe.difficulty}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(12.dp))
             Text("用料", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -124,5 +136,6 @@ private fun RecipeDetail(recipe: CookbookKit.Recipe, favorited: Boolean, onToggl
             }
             Spacer(Modifier.height(20.dp))
         }
+    }
     }
 }

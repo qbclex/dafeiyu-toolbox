@@ -1,6 +1,9 @@
 package com.dafeiyu.toolsapp.ui.shell
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.GridOn
@@ -37,8 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 更多外观：界面风格（极简 / 标准 / 液态玻璃）、自定义配色、功能图标、全局背景纹理。
- * 明暗模式与内置配色在设置首页直接可选，这里不再重复。
+ * 更多外观：界面风格（极简 / 标准 / 液态玻璃）、主题配色、自定义色相、功能图标、全局背景纹理。
+ * 主题配色统一收在这里，设置首页只保留界面风格与明暗快捷设置。
  */
 @Composable
 fun AppearanceScreen(
@@ -94,6 +98,66 @@ fun AppearanceScreen(
         // ---------------------------------------------------------- 配色
         SettingsGroupTitle("配色")
         SettingsGroup {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("主题配色", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        AccentPalette.of(paletteKey).label,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AccentPalette.builtIn.forEach { item ->
+                        val active = paletteKey == item.key
+                        Box(
+                            Modifier
+                                .size(42.dp)
+                                .then(
+                                    if (active) {
+                                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape).padding(3.5.dp)
+                                    } else {
+                                        Modifier.padding(3.dp)
+                                    },
+                                )
+                                .clip(CircleShape)
+                                .background(item.seed)
+                                .clickable {
+                                    if (!active) {
+                                        Feedback.tap(context)
+                                        ShellPrefs.setAccent(context, item)
+                                        onAccentChange(resolveAccent(context))
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (active) {
+                                Icon(
+                                    Icons.Rounded.Check,
+                                    contentDescription = "当前配色",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                if (appStyle == AppStyle.MINIMAL) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "极简风格统一用黑白灰，切到标准或液态玻璃后配色才会生效",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+            SettingsDivider()
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,

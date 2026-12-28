@@ -24,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -102,7 +104,8 @@ fun RadioScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(RadioKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = keyword,
@@ -171,5 +174,6 @@ fun RadioScreen() {
                 }
             }
         }
+    }
     }
 }

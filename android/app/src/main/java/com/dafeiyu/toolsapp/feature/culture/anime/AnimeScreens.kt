@@ -22,6 +22,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dafeiyu.toolsapp.ui.design.Scaffold
+import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,9 +62,10 @@ fun AnimeRankingScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(AnimeRankingKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         LazyRow(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(AnimeRankingKit.TABS.size) { index ->
@@ -104,6 +107,7 @@ fun AnimeRankingScreen() {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -126,11 +130,22 @@ fun AnimeUpdatesScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(AnimeUpdatesKit.TITLE, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            Text("第 $page 页", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(AnimeUpdatesKit.TITLE) },
+                actions = {
+                    Text(
+                        "第 $page 页",
+                        Modifier.padding(end = 16.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+        },
+    ) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         Box(Modifier.fillMaxSize()) {
             when {
                 loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -163,6 +178,7 @@ fun AnimeUpdatesScreen() {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -184,13 +200,8 @@ fun SeasonalAnimeScreen() {
         if (parsed.isNotEmpty()) days = parsed
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Text(
-            SeasonalAnimeKit.TITLE,
-            Modifier.padding(16.dp),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
+    Scaffold(topBar = { TopAppBar(title = { Text(SeasonalAnimeKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         Box(Modifier.fillMaxSize()) {
             when {
                 loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -229,6 +240,7 @@ fun SeasonalAnimeScreen() {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -249,9 +261,10 @@ fun BilibiliAnimeRankScreen() {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Scaffold(topBar = { TopAppBar(title = { Text(BilibiliAnimeRankKit.TITLE) }) }) { inner ->
+    Column(Modifier.fillMaxSize().padding(inner)) {
         LazyRow(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(BilibiliAnimeRankKit.TABS.size) { index ->
@@ -289,5 +302,6 @@ fun BilibiliAnimeRankScreen() {
                 }
             }
         }
+    }
     }
 }

@@ -17,7 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import com.dafeiyu.toolsapp.ui.design.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.dafeiyu.toolsapp.ui.design.TabRow
 import androidx.compose.material3.Text
 import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable
