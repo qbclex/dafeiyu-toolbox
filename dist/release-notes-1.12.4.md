@@ -26,5 +26,6 @@
 
 ## 安装包
 - 版本号：1.12.4（versionCode 56）
-- 文件：`dafeiyu-toolbox-1.12.4.apk`
+- 文件：`dafeiyu-toolbox-1.12.4.apk`（21,779,276 字节）
+- SHA-256：`2c9180b854a39317e91a8aad3d8827dc390ac577cddf21cbcd8a6b1e40650ab6`
 - 安装包由 GitHub Actions `release-build.yml` 以正式 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
