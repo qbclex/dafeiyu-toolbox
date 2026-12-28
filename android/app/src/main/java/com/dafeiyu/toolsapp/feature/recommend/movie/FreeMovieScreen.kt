@@ -68,6 +68,10 @@ import com.dafeiyu.toolsapp.feature.news.NewsNet
 import com.dafeiyu.toolsapp.feature.recommend.douban.DoubanKit
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceIo
 import com.dafeiyu.toolsapp.feature.settings.moviesources.SharedMovieSourceBackend
+import com.dafeiyu.toolsapp.feature.settings.moviesources.TvBoxImporter
+import com.dafeiyu.toolsapp.feature.settings.moviesources.UserMovieSourceStore
+import com.dafeiyu.toolsapp.feature.settings.moviesources.UserLiveStore
+import com.dafeiyu.toolsapp.feature.settings.moviesources.LiveChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -175,6 +179,10 @@ fun FreeMovieScreen() {
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("movie_hub", Context.MODE_PRIVATE) }
     val io = remember(context) { MovieSourceIo(SharedMovieSourceBackend(context)) }
+    val userStore = remember(context) { UserMovieSourceStore(context) }
+    val initialUser = remember { userStore.load() }
+    val liveStore = remember(context) { UserLiveStore(context) }
+    val initialLive = remember { liveStore.load() }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val toast: (String) -> Unit = remember(context) {
         { msg -> Toast.makeText(context, msg, Toast.LENGTH_SHORT).show() }
@@ -187,7 +195,12 @@ fun FreeMovieScreen() {
     var sourcesOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
-    var enabledIds by remember { mutableStateOf(io.loadEnabled()) }
+    var enabledIds by remember { mutableStateOf(io.loadEnabled() + initialUser.map { it.id }) }
+    var userSources by remember { mutableStateOf(initialUser) }
+    var importingTvBox by remember { mutableStateOf(false) }
+    var liveChannels by remember { mutableStateOf(initialLive) }
+    var importingLive by remember { mutableStateOf(false) }
+    var livePlaying by remember { mutableStateOf<LiveChannel?>(null) }
     var playing by remember { mutableStateOf<PlayRequest?>(null) }
     var resolving by remember { mutableStateOf("") }
 
@@ -289,6 +302,57 @@ fun FreeMovieScreen() {
     }
 
     // ---------- 动作 ----------
+    // 把用户导入的 TVBox 源注入聚合搜索
+    LaunchedEffect(Unit) { FreeMovieKit.userSources = initialUser }
+
+    fun importTvBox(url: String) {
+        val u = url.trim()
+        if (u.isEmpty() || importingTvBox) return
+        scope.launch {
+            importingTvBox = true
+            val imported = runCatching { TvBoxImporter.importFromUrl(u) }.getOrDefault(emptyList())
+            importingTvBox = false
+            if (imported.isEmpty()) {
+                toast("未在该接口找到可用的 MacCMS 影视源")
+            } else {
+                val merged = userStore.add(imported)
+                val added = imported.filter { it.id !in userSources.map { s -> s.id } }
+                userSources = merged
+                FreeMovieKit.userSources = merged
+                enabledIds = enabledIds + added.map { it.id }
+                toast("已导入 ${imported.size} 个影视源（去重后新增 ${added.size}）")
+            }
+        }
+    }
+
+    fun removeUserSource(id: String) {
+        userSources = userStore.remove(id)
+        FreeMovieKit.userSources = userSources
+        enabledIds = enabledIds - id
+    }
+
+    fun importLives(url: String) {
+        val u = url.trim()
+        if (u.isEmpty() || importingLive) return
+        scope.launch {
+            importingLive = true
+            val channels = runCatching { TvBoxImporter.importLives(u) }.getOrDefault(emptyList())
+            importingLive = false
+            if (channels.isEmpty()) {
+                toast("未在该接口解析到可用的直播频道")
+            } else {
+                val before = liveChannels.size
+                val merged = liveStore.add(channels)
+                liveChannels = merged
+                toast("已导入 ${channels.size} 个频道（去重后新增 ${merged.size - before}）")
+            }
+        }
+    }
+
+    fun removeLive(url: String) {
+        liveChannels = liveStore.remove(url)
+    }
+
     fun startSearch(raw: String) {
         val kw = raw.trim()
         if (kw.isEmpty()) return
@@ -389,8 +453,17 @@ fun FreeMovieScreen() {
         when {
             sourcesOpen -> MovieSourcesPage(
                 enabledIds = enabledIds,
+                userSources = userSources,
+                importing = importingTvBox,
+                liveChannels = liveChannels,
+                importingLive = importingLive,
                 onToggle = { id, on -> enabledIds = io.setEnabled(id, on) },
                 onSetAll = { on -> enabledIds = io.setAll(on) },
+                onImportTvBox = { importTvBox(it) },
+                onRemoveUserSource = { removeUserSource(it) },
+                onImportLive = { importLives(it) },
+                onRemoveLive = { removeLive(it) },
+                onPlayLive = { livePlaying = it },
                 onBack = { sourcesOpen = false },
             )
 
@@ -589,6 +662,10 @@ fun FreeMovieScreen() {
             onDismiss = { playing = null },
             onSave = { entry -> upsertHistory(entry) },
         )
+    }
+
+    livePlaying?.let { channel ->
+        LivePlayerDialog(channel = channel, onDismiss = { livePlaying = null })
     }
 }
 

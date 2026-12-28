@@ -35,14 +35,17 @@ object FreeMovieKit {
     // 注意：必须声明在 searchableSources 之前，否则对象初始化顺序会让排序读到 null
     private val sourceRank = priorityIds.withIndex().associate { it.value to it.index }
 
-    /** 可参与聚合搜索的 MacCMS 接口源（是否启用由「影视源管理」里保存的开关决定）。 */
-    val searchableSources: List<MovieSource> = MovieSourceCatalog.apis
-        .filter { it.searchable }
-        .sortedBy { sourceRank[it.id] ?: 100 }
+    /** 用户从 TVBox / 影视仓接口导入的自定义源（运行时注入，由影视页加载后赋值）。 */
+    @Volatile var userSources: List<MovieSource> = emptyList()
+
+    /** 可参与聚合搜索的全部 MacCMS 接口源（内置 + 用户导入），稳定源优先。 */
+    fun allSearchable(): List<MovieSource> =
+        (MovieSourceCatalog.apis.filter { it.searchable } + userSources.filter { it.searchable })
+            .sortedBy { sourceRank[it.id] ?: 100 }
 
     /** 当前启用的搜索源，保持默认优先级顺序（稳定源在前）。 */
     fun enabledSources(enabledIds: Set<String>): List<MovieSource> =
-        searchableSources.filter { it.id in enabledIds }
+        allSearchable().filter { it.id in enabledIds }
 
     data class Episode(val name: String, val url: String)
 
