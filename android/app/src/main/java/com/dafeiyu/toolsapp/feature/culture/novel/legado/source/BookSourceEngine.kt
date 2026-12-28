@@ -31,6 +31,14 @@ data class BookInfo(
 
 data class TocChapter(val name: String, val url: String)
 
+/** 可交给 media3 播放的媒体地址及请求头。 */
+data class MediaPlay(
+    val url: String,
+    val headers: Map<String, String> = emptyMap(),
+    /** 书源规则返回的非链接提示（例如“需登录”），用于在播放页直接展示给用户。 */
+    val message: String = "",
+)
+
 private data class RequestSpec(
     val url: String,
     val method: String = "GET",
@@ -94,7 +102,9 @@ object BookSourceEngine {
                 extra = extraMap,
             )
         }.filter { it.url.isNotBlank() }
-    }.getOrDefault(emptyList())
+    }.getOrElse {
+        emptyList()
+    }
 
     fun bookInfo(
         source: BookSource,
@@ -102,7 +112,7 @@ object BookSourceEngine {
         nameHint: String = "",
         extra: Map<String, String> = emptyMap(),
     ): BookInfo = runCatching {
-        val response = LegadoHttp.get(bookUrl, headers(source, bookUrl))
+        val response = fetch(source, bookUrl, source.url)
         val ctx = AnalyzeContext(source).apply {
             baseUrl = response.url
             html = response.body
@@ -111,6 +121,7 @@ object BookSourceEngine {
             book["origin"] = source.url
             book["bookUrl"] = bookUrl
             book["name"] = nameHint
+            book["durChapterIndex"] = 0
             // 透传搜索结果字段：许多书源的目录 URL / 章节 URL 依赖 {{book.kind}} 等
             extra.forEach { (k, v) -> book[k] = v }
         }
@@ -122,14 +133,19 @@ object BookSourceEngine {
         val r = AnalyzeRule.create(ctx)
         val tocUrl = absolute(clean(r.getStringFirst(source.ruleBookInfo["tocUrl"])), response.url)
             .ifBlank { bookUrl }
-        BookInfo(
+        val info = BookInfo(
             name = clean(r.getStringFirst(source.ruleBookInfo["name"])).ifBlank { nameHint }.take(80),
             author = clean(r.getStringFirst(source.ruleBookInfo["author"])).take(40),
             cover = absolute(clean(r.getStringFirst(source.ruleBookInfo["coverUrl"])), response.url),
             intro = clean(r.getString(source.ruleBookInfo["intro"])).take(300),
             tocUrl = tocUrl,
-            chapters = toc(source, tocUrl, response.url, extra),
+            chapters = emptyList(),
         )
+        val bookVars = LinkedHashMap<String, Any?>()
+        bookVars.putAll(extra)
+        bookVars.putAll(ctx.book)
+        bookVars["bookUrl"] = bookUrl
+        info.copy(chapters = toc(source, tocUrl, response.url, extra, bookVars))
     }.getOrElse {
         BookInfo(nameHint, "", "", "", bookUrl, emptyList())
     }
@@ -139,6 +155,7 @@ object BookSourceEngine {
         tocUrl: String,
         base: String = tocUrl,
         extra: Map<String, String> = emptyMap(),
+        bookVars: Map<String, Any?> = emptyMap(),
     ): List<TocChapter> = runCatching {
         val out = LinkedHashMap<String, TocChapter>()
         var next = absolute(tocUrl, base)
@@ -147,12 +164,13 @@ object BookSourceEngine {
         val visited = HashSet<String>()
         repeat(60) {
             if (next.isBlank() || !visited.add(next)) return@repeat
-            val response = LegadoHttp.get(next, headers(source, next))
+            val response = fetch(source, next, base)
             val ctx = AnalyzeContext(source).apply {
                 baseUrl = response.url
                 html = response.body
                 url = response.url
                 result = response.body
+                bookVars.forEach { (k, v) -> book[k] = v }
                 extra.forEach { (k, v) -> book[k] = v }
             }
             source.ruleToc["init"]?.takeIf { it.isNotBlank() }?.let {
@@ -192,22 +210,16 @@ object BookSourceEngine {
         val visited = HashSet<String>()
         repeat(30) {
             if (next.isBlank() || !visited.add(next)) return@repeat
-            // 章节 URL 可能是 "url,{method/body/headers}"，按参数发请求
-            val spec = chapterRequestSpec(next)
-            val baseHeaders = headers(source, spec?.url ?: next)
-            val requestHeaders = if (spec != null) baseHeaders + spec.headers else baseHeaders
-            val response = if (spec != null) {
-                LegadoHttp.request(spec.url, spec.method, emptyMap(), requestHeaders, spec.body)
-            } else {
-                LegadoHttp.get(next, requestHeaders)
-            }
+            val response = fetch(source, next, if (next == chapterUrl) source.url else chapterUrl)
             val ctx = AnalyzeContext(source).apply {
                 baseUrl = response.url
                 html = response.body
                 url = response.url
                 result = response.body
+                this.chapterTitle = chapterTitle
                 book["durChapterTitle"] = chapterTitle
                 book["durChapterUrl"] = chapterUrl
+                book["durChapterIndex"] = 0
             }
             source.ruleContent["init"]?.takeIf { it.isNotBlank() }?.let {
                 ctx.result = AnalyzeRule.create(ctx).get(it)
@@ -231,7 +243,160 @@ object BookSourceEngine {
         sb.toString().trim()
     }.getOrDefault("")
 
+    /**
+     * 解析音频/短剧章节的真实媒体地址（mp3/m4a/m3u8/mp4…）。
+     * Legado 的音频/视频源里，ruleContent 通常返回播放直链，也可能直接是章节 URL 本身。
+     */
+    fun mediaUrl(
+        source: BookSource,
+        chapterUrl: String,
+        chapterTitle: String,
+        bookUrl: String = "",
+        extra: Map<String, String> = emptyMap(),
+    ): MediaPlay = runCatching {
+        val contentRule = source.ruleContent["content"].orEmpty().trim()
+        val sourceRegex = source.ruleContent["sourceRegex"].orEmpty().trim()
+        val spec = chapterRequestSpec(chapterUrl)
+        val rawUrl = spec?.url ?: absolute(chapterUrl, source.url)
+        val baseHeaders = headers(source, rawUrl)
+        val headers = if (spec != null) baseHeaders + spec.headers else baseHeaders
+
+        // 规则为空或只是返回 baseUrl 时，章节 URL 本身就是播放地址（80s 等直链源）
+        if (contentRule.isBlank()) {
+            if (spec == null && isDirectMedia(rawUrl)) return@runCatching MediaPlay(rawUrl, headers)
+            val response = fetch(source, chapterUrl, source.url)
+            val out = extractMediaUrl(response.body, response.url, sourceRegex).ifBlank { rawUrl }
+            return@runCatching MediaPlay(out, headers)
+        }
+        if (spec == null && isDirectMedia(rawUrl) && !contentRule.contains("http") &&
+            !contentRule.contains("java.") && !contentRule.contains("get(")
+        ) {
+            return@runCatching MediaPlay(rawUrl, headers)
+        }
+
+        val response = fetch(source, chapterUrl, source.url)
+        val ctx = AnalyzeContext(source).apply {
+            baseUrl = response.url
+            html = response.body
+            url = response.url
+            result = response.body
+            this.chapterTitle = chapterTitle
+            book["bookUrl"] = bookUrl
+            book["durChapterTitle"] = chapterTitle
+            book["durChapterUrl"] = chapterUrl
+            book["durChapterIndex"] = 0
+            extra.forEach { (k, v) -> book[k] = v }
+        }
+        source.ruleContent["init"]?.takeIf { it.isNotBlank() }?.let {
+            ctx.result = AnalyzeRule.create(ctx).get(it)
+        }
+        val text = AnalyzeRule.create(ctx).getString(contentRule)
+        var url = extractMediaUrl(text, response.url, sourceRegex)
+        if (url.isBlank() && sourceRegex.isNotBlank()) {
+            url = extractMediaUrl(response.body, response.url, sourceRegex)
+        }
+        if (url.isBlank()) {
+            if (text.isNotBlank()) {
+                // 规则明确返回了提示文案（如“需登录”），不要把整段文案继续当作 URL 丢给播放器。
+                val note = text.trim().take(300)
+                return@runCatching MediaPlay("", headers, note)
+            }
+            // 规则没有产出内容时，兜底从播放页 HTML 里找媒体地址
+            url = extractMediaUrl(response.body, response.url, sourceRegex)
+        }
+        MediaPlay(url, headers, if (url.isBlank()) "没有从书源规则中解析到可播放的媒体地址" else "")
+    }.getOrElse { MediaPlay("", emptyMap()) }
+
+    /** 兼容旧命名：取有声书/短剧的播放地址。 */
+    fun mediaPlayUrl(source: BookSource, chapterUrl: String, chapterTitle: String): String =
+        mediaUrl(source, chapterUrl, chapterTitle).url
+
+    private fun isDirectMedia(url: String): Boolean {
+        val path = url.substringBefore('#').substringBefore('?').lowercase()
+        return path.endsWith(".mp3") || path.endsWith(".m4a") || path.endsWith(".aac") ||
+            path.endsWith(".wav") || path.endsWith(".ogg") || path.endsWith(".flac") ||
+            path.endsWith(".mp4") || path.endsWith(".m3u8") || path.endsWith(".flv") ||
+            path.endsWith(".mkv") || path.endsWith(".webm")
+    }
+
+    private fun extractMediaUrl(raw: String, base: String, sourceRegex: String = ""): String {
+        var text = raw.trim()
+        if (text.isBlank()) return ""
+        // JSON 里的转义斜杠：https:\/\/cdn.example.com\/a.m3u8
+        text = text.replace("\\/", "/")
+        if (sourceRegex.isNotBlank()) {
+            runCatching {
+                val m = Regex(sourceRegex).find(text)
+                val hit = m?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() } ?: m?.value.orEmpty()
+                if (hit.isNotBlank()) {
+                    val cleaned = cleanUrlCandidate(hit, base)
+                    if (cleaned.isNotBlank() && !looksLikeImage(cleaned)) return cleaned
+                }
+            }
+        }
+        val candidates = Regex("""https?://[^\s"'<>\\]+""").findAll(text)
+            .map { cleanUrlCandidate(it.value, base) }
+            .filter { it.isNotBlank() && !looksLikeImage(it) && !looksLikePage(it) }
+            .toList()
+        val best = candidates.firstOrNull { c ->
+            val lc = c.substringBefore('?').lowercase()
+            lc.endsWith(".mp3") || lc.endsWith(".m4a") || lc.endsWith(".aac") || lc.endsWith(".wav") ||
+                lc.endsWith(".ogg") || lc.endsWith(".flac") || lc.endsWith(".mp4") || lc.endsWith(".m3u8") ||
+                lc.endsWith(".flv") || lc.endsWith(".mkv") || lc.endsWith(".webm") ||
+                lc.contains("m3u8") || lc.contains("/play") || lc.contains("video")
+        } ?: candidates.firstOrNull()
+        if (best != null) return best
+        // 纯相对路径或整段就是地址
+        val oneLine = text.lines().map { it.trim() }.firstOrNull { it.isNotBlank() && !it.contains('<') }.orEmpty()
+        if (oneLine.startsWith("/") || oneLine.startsWith("http")) return cleanUrlCandidate(oneLine, base)
+        val jsonUrl = Regex("""(?i)"(?:url|playUrl|play_url|src|audio|video|m3u8)"\s*:\s*"([^"]+)" """.trim())
+            .find(text)?.groupValues?.getOrNull(1).orEmpty()
+        if (jsonUrl.isNotBlank()) return cleanUrlCandidate(jsonUrl, base)
+        return ""
+    }
+
+    private fun cleanUrlCandidate(raw: String, base: String): String {
+        var s = raw.trim()
+        // 去掉 Markdown/标点尾巴与书源里常见的 ### 分隔符
+        while (s.isNotEmpty() && (s.last() in "\"'“”‘’）)。，,;；#、]" || s.endsWith("###"))) {
+            if (s.endsWith("###")) { s = s.dropLast(3); continue }
+            s = s.dropLast(1)
+        }
+        if (s.startsWith("//")) s = "https:$s"
+        if (s.startsWith("/")) s = absolute(s, base)
+        return s
+    }
+
+    private fun looksLikeImage(url: String): Boolean {
+        val p = url.substringBefore('?').lowercase()
+        return p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".png") ||
+            p.endsWith(".webp") || p.endsWith(".gif") || p.endsWith(".svg") || p.endsWith(".ico")
+    }
+
+    private fun looksLikePage(url: String): Boolean {
+        val p = url.substringBefore('?').lowercase()
+        return p.endsWith(".html") || p.endsWith(".htm") || p.endsWith(".php") ||
+            p.contains("/api/book/") && !p.contains("play")
+    }
+
     // ------------------------------------------------------------------ URL 规则
+
+    private fun fetch(source: BookSource, rawUrl: String, base: String): com.dafeiyu.toolsapp.feature.culture.novel.legado.rule.HttpResult {
+        val spec = chapterRequestSpec(rawUrl)
+        val resolvedUrl = if (spec != null) {
+            absolute(spec.url, base).also { /* url part of spec */ }
+        } else {
+            absolute(rawUrl, base)
+        }
+        val hs = headers(source, resolvedUrl)
+        if (spec != null) {
+            val merged = LinkedHashMap<String, String>(hs)
+            merged.putAll(spec.headers)
+            val target = if (spec.url.startsWith("http")) spec.url else resolvedUrl
+            return LegadoHttp.request(target, spec.method, emptyMap(), merged, spec.body)
+        }
+        return LegadoHttp.get(resolvedUrl, hs)
+    }
 
     /**
      * 把书源 header 解析成请求头。

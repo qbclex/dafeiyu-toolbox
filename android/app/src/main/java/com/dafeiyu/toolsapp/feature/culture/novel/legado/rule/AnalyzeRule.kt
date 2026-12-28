@@ -23,6 +23,9 @@ class AnalyzeContext(val source: BookSource) {
     var page: Int = 1
     var html: String = ""
     var url: String = ""
+    var chapterIndex: Int = 0
+    var chapterTitle: String = ""
+    var jsLibInjected: Boolean = false
     val store = mutableMapOf<String, Any?>()
     val book = LinkedHashMap<String, Any?>()
     val scope: Scriptable = JsEngine.newScope()
@@ -82,6 +85,32 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
         var text = rule.trim()
         if (text.isEmpty()) return ctx.result
 
+        // @put:{key:path,key2:path2}：把当前条目的字段暂存到 store，供后续 {{@get:{key}}} 或 {{book.xxx}} 使用
+        val putStart = text.indexOf("@put:{")
+        if (putStart >= 0) {
+            val putEnd = text.indexOf('}', putStart + 6)
+            if (putEnd > putStart + 6) {
+                val item = ctx.result
+                text.substring(putStart + 6, putEnd).split(',').forEach { pair ->
+                    val idx = pair.indexOf(':')
+                    if (idx > 0) {
+                        val k = pair.substring(0, idx).trim()
+                        val path = pair.substring(idx + 1).trim()
+                        if (k.isNotEmpty() && path.isNotEmpty()) {
+                            val v = runCatching { AnalyzeRule(ctx).setResult(item).get(path) }.getOrNull()
+                            if (v != null) {
+                                val s = JsEngine.string(v)
+                                ctx.store[k] = v
+                                JsEngine.put(ctx.scope, k, s)
+                            }
+                        }
+                    }
+                }
+                text = (text.substring(0, putStart) + text.substring(putEnd + 1)).trim()
+                if (text.isEmpty()) return item
+            }
+        }
+
         text = templates(text)
 
         // <js> 代码块：先执行，把返回值作为后续规则的输入
@@ -94,14 +123,15 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
             text = rest
         }
 
-        // @js: 后置脚本
+        // @js: 后置脚本：前缀先跑正则替换/选择器链，再把结果交给 JS
         val jsAt = indexOfOutside(text, "@js:")
-        if (jsAt >= 0) {
-            val prefix = text.substring(0, jsAt)
-            val base = if (prefix.isBlank()) ctx.result else chain(prefix)
-            return runJs(text.substring(jsAt + 4), base)
-        }
+        val rulePart = if (jsAt >= 0) text.substring(0, jsAt).trim() else text
+        val base = if (rulePart.isEmpty()) ctx.result else evalRulePart(rulePart)
+        if (jsAt >= 0) return runJs(text.substring(jsAt + 4), base)
+        return base
+    }
 
+    private fun evalRulePart(text: String): Any? {
         // 正则替换：##正则##替换
         val first = text.indexOf("##")
         if (first >= 0) {
@@ -109,12 +139,14 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
             if (second > first) {
                 val prefix = text.substring(0, first).trim()
                 val pattern = text.substring(first + 2, second)
-                val replacement = text.substring(second + 2)
+                var replacement = text.substring(second + 2)
+                // Legado 规则常写成 ##正则##$1###@js:，末尾的 ###/## 只是分隔符
+                if (replacement.endsWith("###")) replacement = replacement.dropLast(3)
+                else if (replacement.endsWith("##")) replacement = replacement.dropLast(2)
                 val base = if (prefix.isEmpty()) ctx.result else chain(prefix)
                 return regexReplace(base, pattern, replacement)
             }
         }
-
         return chain(text)
     }
 
@@ -138,6 +170,14 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
     private fun token(text: String, input: Any?): Any? {
         val t = text.trim()
         if (t.isEmpty()) return input
+
+        if (t.startsWith("get:{")) {
+            val end = t.indexOf('}')
+            if (end > 5) {
+                val key = t.substring(5, end).trim()
+                return ctx.store[key]
+            }
+        }
 
         val orParts = splitTop(t, '|').filter { it.isNotBlank() }
         if (orParts.size > 1) {
@@ -432,6 +472,8 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
                 inner.equals("page", true) -> ctx.page.toString()
                 inner.equals("baseUrl", true) -> ctx.baseUrl
                 inner.startsWith("book.") -> JsEngine.string(ctx.book[inner.removePrefix("book.")])
+                inner.startsWith("@get:{") && inner.endsWith("}") ->
+                    JsEngine.string(ctx.store[inner.removePrefix("@get:{").removeSuffix("}").trim()])
                 inner.startsWith("$") -> {
                     val json = ctx.result
                     val value = AnalyzeRule.create(ctx).setResult(json).get(inner)
@@ -454,13 +496,32 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
             cx.languageVersion = org.mozilla.javascript.Context.VERSION_ES6
             cx.optimizationLevel = -1
             ctx.scope.let { scope ->
+                // 首次运行规则前把书源自带的公共 JS 库（jsLib）注入同一个作用域
+                if (!ctx.jsLibInjected) {
+                    ctx.jsLibInjected = true
+                    val lib = ctx.source.jsLib
+                    if (lib.isNotBlank()) {
+                        runCatching { cx.evaluateString(scope, lib, "jsLib", 1, null) }
+                    }
+                }
                 ScriptableObject.putProperty(scope, "result", toJs(input, scope))
                 ScriptableObject.putProperty(scope, "key", toJs(ctx.key, scope))
                 ScriptableObject.putProperty(scope, "page", toJs(ctx.page, scope))
                 ScriptableObject.putProperty(scope, "baseUrl", toJs(ctx.baseUrl, scope))
                 ScriptableObject.putProperty(scope, "java", toJs(bridge, scope))
                 ScriptableObject.putProperty(scope, "source", JsEngine.objectOf(scope, sourceVars()))
-                ScriptableObject.putProperty(scope, "book", JsEngine.objectOf(scope, ctx.book))
+                val bookVars = LinkedHashMap<String, Any?>(ctx.book)
+                if (!bookVars.containsKey("durChapterIndex")) bookVars["durChapterIndex"] = ctx.chapterIndex
+                if (!bookVars.containsKey("durChapterTitle")) bookVars["durChapterTitle"] = ctx.chapterTitle
+                ScriptableObject.putProperty(scope, "book", JsEngine.objectOf(scope, bookVars))
+                ScriptableObject.putProperty(
+                    scope, "chapter",
+                    JsEngine.objectOf(scope, mapOf(
+                        "index" to ctx.chapterIndex,
+                        "title" to ctx.chapterTitle,
+                        "url" to ctx.baseUrl,
+                    )),
+                )
             }
             // Legado 语义：@js: 脚本的返回值 = 最后一条表达式的值；
             // 若脚本显式给 result 赋值，则优先用 result。
@@ -471,8 +532,12 @@ class AnalyzeRule private constructor(val ctx: AnalyzeContext) {
                 (function(){
                   function Map(k){ return ''; }
                   var __input = result;
-                  var __out = eval($scriptLiteral);
-                  return (typeof result !== 'undefined' && result !== __input) ? result : __out;
+                  try {
+                    var __out = eval($scriptLiteral);
+                    return (typeof result !== 'undefined' && result !== __input) ? result : __out;
+                  } catch (e) {
+                    return __input;
+                  }
                 })()
             """.trimIndent()
             val out = JsEngine.evalRaw(ctx.scope, wrapped)

@@ -1,5 +1,6 @@
 package com.dafeiyu.toolsapp
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,9 +34,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private fun handleExternalImport(intent: Intent?) {
+        val src = intent?.getStringExtra("novel_import_url")?.takeIf { it.isNotBlank() } ?: return
+        com.dafeiyu.toolsapp.feature.culture.novel.NovelImportBridge.offer(src)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleExternalImport(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        handleExternalImport(intent)
         // 验收钩子：adb am start --es start_route Route 可直接进指定工具，平时不带就回工作台
         val deepRoute = intent?.getStringExtra("start_route").orEmpty().ifBlank { "__workbench" }
         setContent {

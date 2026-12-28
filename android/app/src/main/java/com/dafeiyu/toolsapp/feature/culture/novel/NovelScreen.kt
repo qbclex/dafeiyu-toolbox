@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -112,12 +113,18 @@ fun NovelScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var stage by remember { mutableStateOf<NovelStage>(NovelStage.Home) }
+    val pendingImport by NovelImportBridge.pending
+    // 收到网站一键导入时回到首页，由首页自动弹出书源管理并开始导入
+    LaunchedEffect(pendingImport) {
+        if (!pendingImport.isNullOrBlank()) stage = NovelStage.Home
+    }
     // 搜索/详情/阅读页的返回键先回到小说首页，而不是直接退出小说工具
     BackHandler(enabled = stage !is NovelStage.Home) {
         stage = when (val current = stage) {
             is NovelStage.Search -> NovelStage.Home
             is NovelStage.Detail -> NovelStage.Home
             is NovelStage.Read -> NovelStage.Detail(current.hit, current.search)
+            is NovelStage.Media -> NovelStage.Detail(current.hit, current.search)
             NovelStage.Home -> NovelStage.Home
         }
     }
@@ -126,6 +133,7 @@ fun NovelScreen(onBack: () -> Unit) {
             onBack = onBack,
             onOpen = { hit -> stage = NovelStage.Detail(hit) },
             onSearch = { keyword -> stage = NovelStage.Search(keyword) },
+            pendingImport = pendingImport,
         )
 
         is NovelStage.Search -> NovelSearchScreen(
@@ -138,7 +146,11 @@ fun NovelScreen(onBack: () -> Unit) {
             hit = s.hit,
             search = s.search,
             onBack = { stage = NovelStage.Home },
-            onRead = { chapters, index -> stage = NovelStage.Read(s.hit, chapters, index, s.search) },
+            onRead = { chapters, index ->
+                val isMedia = s.hit.mediaType == 1 || s.hit.mediaType == 4
+                stage = if (isMedia) NovelStage.Media(s.hit, chapters, index, s.search)
+                else NovelStage.Read(s.hit, chapters, index, s.search)
+            },
             onSourceChanged = { next ->
                 NovelStore.updateMeta(context, next.url, next.kind, next.extra)
                 stage = NovelStage.Detail(next, s.search)
@@ -199,6 +211,33 @@ fun NovelScreen(onBack: () -> Unit) {
                 onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
         }
+
+        is NovelStage.Media -> {
+            NovelMediaScreen(
+                hit = s.hit,
+                chapters = s.chapters,
+                initialIndex = s.index,
+                onBack = { stage = NovelStage.Detail(s.hit, s.search) },
+                onProgress = { idx ->
+                    NovelStore.markRead(
+                        context,
+                        NovelStore.Saved(
+                            title = s.hit.title,
+                            author = s.hit.author,
+                            source = s.hit.source,
+                            url = s.hit.url,
+                            cover = s.hit.cover,
+                            chapterIndex = idx,
+                            chapterTitle = s.chapters.getOrNull(idx)?.title.orEmpty(),
+                            updatedAt = System.currentTimeMillis(),
+                            sourceKey = s.hit.sourceKey,
+                            kind = s.hit.kind,
+                            extra = s.hit.extra,
+                        ),
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -208,6 +247,12 @@ private sealed interface NovelStage {
     data class Search(val keyword: String = "") : NovelStage
     data class Detail(val hit: NovelKit.Hit, val search: NovelKit.SearchResult? = null) : NovelStage
     data class Read(
+        val hit: NovelKit.Hit,
+        val chapters: List<NovelKit.Chapter>,
+        val index: Int,
+        val search: NovelKit.SearchResult? = null,
+    ) : NovelStage
+    data class Media(
         val hit: NovelKit.Hit,
         val chapters: List<NovelKit.Chapter>,
         val index: Int,
@@ -287,6 +332,7 @@ private fun NovelHome(
     onBack: () -> Unit,
     onOpen: (NovelKit.Hit) -> Unit,
     onSearch: (String) -> Unit,
+    pendingImport: String? = null,
 ) {
     val context = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
@@ -295,7 +341,15 @@ private fun NovelHome(
     var downloads by remember { mutableStateOf(NovelStore.downloads(context)) }
     var rank by remember { mutableStateOf(NovelStore.rank(context)) }
     var showSourceManager by remember { mutableStateOf(false) }
+    var importSheetUrl by remember { mutableStateOf<String?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
+    LaunchedEffect(pendingImport) {
+        if (!pendingImport.isNullOrBlank()) {
+            importSheetUrl = pendingImport
+            showSourceManager = true
+            NovelImportBridge.consume()
+        }
+    }
     var rankGender by remember { mutableStateOf(NovelHotListKit.GENDER_MALE) }
     var rankCate by remember { mutableStateOf(NovelHotListKit.ALL) }
     var rankTick by remember { mutableIntStateOf(0) }
@@ -397,7 +451,10 @@ private fun NovelHome(
             }
         }
 
-        if (showSourceManager) SourceManagerSheet(onDismiss = { showSourceManager = false })
+        if (showSourceManager) SourceManagerSheet(
+            initialImportUrl = importSheetUrl,
+            onDismiss = { showSourceManager = false; importSheetUrl = null },
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -1347,6 +1404,7 @@ private fun NovelSearchScreen(
     var precise by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
     var activeSearch by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var mediaTab by remember { mutableStateOf(NovelKit.MediaTab.NOVEL) }
 
     fun resetToInput() {
         activeSearch?.cancel()
@@ -1357,7 +1415,7 @@ private fun NovelSearchScreen(
         sourceFilter = ""
     }
 
-    fun runSearch(keyword: String) {
+    fun runSearch(keyword: String, type: Int = mediaTab.type) {
         val kw = keyword.trim()
         if (kw.isEmpty()) return
         activeSearch?.cancel()
@@ -1369,7 +1427,7 @@ private fun NovelSearchScreen(
         NovelStore.addRecentSearch(context, kw)
         recent = NovelStore.recentSearches(context)
 
-        val cached = NovelKit.cachedSearch(context, kw)
+        val cached = NovelKit.cachedSearch(context, kw, type)
         if (cached != null) {
             results = NovelKit.SearchResult(
                 cached,
@@ -1384,13 +1442,14 @@ private fun NovelSearchScreen(
             NovelKit.searchStreaming(
                 keyword = kw,
                 context = context,
+                mediaType = type,
                 onBatch = { hits, batchOutcomes ->
                     if (hits.isNotEmpty()) {
                         results = NovelKit.SearchResult(hits, batchOutcomes)
                     }
                 },
                 onDone = { hits, outcomes ->
-                    if (hits.isNotEmpty()) NovelKit.saveSearch(context, kw, hits)
+                    if (hits.isNotEmpty()) NovelKit.saveSearch(context, kw, hits, type)
                     results = NovelKit.SearchResult(hits, outcomes)
                     searching = false
                 },
@@ -1429,7 +1488,7 @@ private fun NovelSearchScreen(
                     if (submitted && text.trim() != resultFor) resetToInput()
                 },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("搜索书名 / 作者", fontSize = 13.sp) },
+                placeholder = { Text(mediaTab.hint, fontSize = 13.sp) },
                 singleLine = true,
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -1444,6 +1503,31 @@ private fun NovelSearchScreen(
             )
             Spacer(Modifier.width(4.dp))
             TextButton(onClick = { runSearch(query) }) { Text("搜索") }
+        }
+        // 资源类型：小说 / 听书 / 短剧
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NovelKit.MediaTab.entries.forEach { tab ->
+                FilterChip(
+                    selected = mediaTab == tab,
+                    onClick = {
+                        if (mediaTab != tab) {
+                            mediaTab = tab
+                            sourceFilter = ""
+                            if (submitted && query.isNotBlank()) runSearch(query, tab.type)
+                            else {
+                                activeSearch?.cancel()
+                                searching = false
+                                results = null
+                            }
+                        }
+                    },
+                    label = { Text(tab.label, fontSize = 12.sp) },
+                )
+            }
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -1571,7 +1655,14 @@ private fun NovelSearchScreen(
                 }
 
                 if (list.isEmpty() && !searching) {
-                    EmptyLine(if (precise) "没有精确匹配的结果，可关掉「精确」再试" else NovelKit.EMPTY)
+                    EmptyLine(
+                        if (precise) "没有精确匹配的结果，可关掉「精确」再试"
+                        else when (mediaTab) {
+                            NovelKit.MediaTab.AUDIO -> "没有找到有声书，可在书源里导入更多听书源"
+                            NovelKit.MediaTab.VIDEO -> "没有找到短剧，可在书源里导入更多短剧源"
+                            else -> NovelKit.EMPTY
+                        },
+                    )
                 } else {
                     LazyColumn(
                         Modifier.fillMaxSize(),
@@ -1708,6 +1799,20 @@ private fun HitRow(hit: NovelKit.Hit, inShelf: Boolean, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(6.dp))
+                if (hit.mediaType != 0) {
+                    Surface(
+                        color = FishColors.Blue.copy(alpha = 0.18f),
+                        shape = RoundedCornerShape(8.dp),
+                    ) {
+                        Text(
+                            if (hit.mediaType == 1) "听书" else "短剧",
+                            fontSize = 10.sp,
+                            color = FishColors.Blue,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(5.dp))
+                }
                 Surface(
                     color = FishColors.Blue.copy(alpha = 0.16f),
                     shape = RoundedCornerShape(8.dp),
@@ -1986,23 +2091,30 @@ private fun NovelDetail(
                         tint = Color.White,
                     )
                 }
+                val detailTitle = when (hit.mediaType) {
+                    1 -> "有声书详情"
+                    4 -> "短剧详情"
+                    else -> "书籍详情"
+                }
                 Text(
-                    "书籍详情",
+                    detailTitle,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    if (downloading) "缓存中…" else "缓存",
-                    fontSize = 12.sp,
-                    color = Color.White,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Color.White.copy(alpha = 0.16f))
-                        .clickable { downloadAll() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                )
+                if (hit.mediaType == 0) {
+                    Text(
+                        if (downloading) "缓存中…" else "缓存",
+                        fontSize = 12.sp,
+                        color = Color.White,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.16f))
+                            .clickable { downloadAll() }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
             }
 
             Column(
@@ -2063,8 +2175,10 @@ private fun NovelDetail(
                 DetailInfoRow("章", "最新", cleanChapter(hit.lastChapter).ifBlank { "暂无最新章节" })
                 DetailInfoRow(
                     glyph = "录",
-                    label = "目录",
-                    value = if (loading) "正在拉取…" else "共 ${chapters.size} 章",
+                    label = if (hit.mediaType == 4) "剧集" else "目录",
+                    value = if (loading) "正在拉取…"
+                    else if (hit.mediaType == 4) "共 ${chapters.size} 集"
+                    else "共 ${chapters.size} 章",
                     action = if (chapters.isNotEmpty()) "查看" else null,
                 ) { showToc = true }
 
@@ -2076,7 +2190,11 @@ private fun NovelDetail(
                     color = Color.White.copy(alpha = 0.85f),
                 )
                 val intro = hit.desc.ifBlank {
-                    "本书来自内置多源搜索，点击「开始阅读」即可进入阅读页；阅读页支持目录、听书、自动阅读、字体、护眼、翻页与背景设置。"
+                    when (hit.mediaType) {
+                        1 -> "来自听书书源，点击「开始聆听」即可在线播放；支持上一章/下一章与后台切集。"
+                        4 -> "来自短剧书源，点击「开始观看」即可在线播放；支持上一集/下一集与自动连播。"
+                        else -> "本书来自内置多源搜索，点击「开始阅读」即可进入阅读页；阅读页支持目录、听书、自动阅读、字体、护眼、翻页与背景设置。"
+                    }
                 }
                 Text(
                     intro,
@@ -2137,8 +2255,16 @@ private fun NovelDetail(
                 PrimaryButton(
                     text = when {
                         loading -> "拉取目录中"
-                        (saved?.chapterIndex ?: 0) > 0 -> "继续阅读"
-                        else -> "开始阅读"
+                        (saved?.chapterIndex ?: 0) > 0 -> when (hit.mediaType) {
+                            1 -> "继续聆听"
+                            4 -> "继续观看"
+                            else -> "继续阅读"
+                        }
+                        else -> when (hit.mediaType) {
+                            1 -> "开始聆听"
+                            4 -> "开始观看"
+                            else -> "开始阅读"
+                        }
                     },
                     enabled = chapters.isNotEmpty(),
                     onClick = {

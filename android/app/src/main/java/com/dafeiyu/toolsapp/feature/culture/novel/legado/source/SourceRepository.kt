@@ -22,20 +22,39 @@ object SourceRepository {
     const val DEFAULT_URL = "https://legado.aoaostar.com/sources/b778fe6b.json"
     const val XIU2_URL = "https://legado.aoaostar.com/sources/71e56d4f.json"
 
-    /** 来自 VLink「华缘社-小说聚合」页（pub.vlinkx.cn/hysxs）的在线阅读/书源分享。 */
-    data class Preset(val name: String, val url: String, val note: String)
+    /** 来自 pub.vlinkx.cn/hysxs 导航页里各具体站点的书源（aoaostar / Yiove / 适配源）。 */
+    data class Preset(
+        val name: String,
+        val url: String,
+        val note: String,
+        val kind: String = "小说",
+        /** 非空时从内置 vlink_curated_sources.json 按 bookSourceGroup 过滤导入。 */
+        val assetFilter: String = "",
+    )
 
     val PRESETS = listOf(
-        Preset("全量综合", DEFAULT_URL, "乐读全量合集，持续更新"),
-        Preset("XIU2 精品", XIU2_URL, "XIU2 精选书源，含起点/笔趣阁等"),
+        Preset("全量综合", DEFAULT_URL, "乐读全量合集，持续更新", "小说"),
+        Preset("XIU2 精品", XIU2_URL, "XIU2 精选书源，含起点/笔趣阁等", "小说"),
+        Preset("破冰书源", "https://legado.aoaostar.com/sources/4dc410d1.json", "aoaostar 破冰合集（128 条）", "小说"),
+        Preset("关耳女频", "https://legado.aoaostar.com/sources/e3e5d620.json", "aoaostar 关耳女频（86 条）", "小说"),
+        Preset("墨阁三源", "https://shuyuan-api.yiove.com/import/book-source-collection/46b8b78b-44bd-4e38-a6aa-94bda69e4f55", "Yiove：墨阁小说/听书/漫画三源合集", "综合"),
+        Preset("墨阁听书", "https://shuyuan-api.yiove.com/import/book-source/c9343a31-a3c0-476d-b0c5-0bbce3cf60e1", "Yiove：墨阁听书（JSON API）", "听书"),
+        Preset("99听书", "https://shuyuan-api.yiove.com/import/book-source/79927ab7-ffc3-4574-b184-cb3eb3be5893", "Yiove：99听书网", "听书"),
+        Preset("懒人听书", "https://shuyuan-api.yiove.com/import/book-source/68568cdc-130b-432b-9065-29be8e263d38", "Yiove：懒人听书", "听书"),
+        Preset("听友FM", "https://shuyuan-api.yiove.com/import/book-source/3f386a91-b69e-4291-8d48-da8bfb79691d", "Yiove：听友FM 听书", "听书"),
+        Preset("喜马拉雅", "https://shuyuan-api.yiove.com/import/book-source/efcab667-ad8c-4a40-a401-9d607685f7c7", "Yiove：喜马拉雅", "听书"),
+        Preset("短剧适配", "", "80s手机电影 + 番茄短剧（按当前站点页面适配，已内置）", "短剧", "VLink短剧"),
+        Preset("听书适配", "", "听友FM（已验证可播）/懒人听书/墨阁/99/喜马拉雅（已内置）", "听书", "VLink听书"),
     )
 
     private const val PREFS = "legado_sources_v1"
     private const val KEY_URL = "subscribe_url"
     private const val KEY_DISABLED = "disabled"
     private const val KEY_COUNT = "source_count"
+    private const val KEY_CURATED = "curated_v6"
+    private const val CURATED_ASSET = "vlink_curated_sources.json"
     /** 随 APK 内嵌的全量书源条数，仅用于首页快速显示，不参与解析。 */
-    private const val EMBEDDED_COUNT = 3893
+    private const val EMBEDDED_COUNT = 2583
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -78,28 +97,51 @@ object SourceRepository {
     fun load(context: Context): List<BookSource> {
         cache?.let { return it }
         val cached = runCatching { parse(dataFile(context).readText()) }.getOrDefault(emptyList())
-        // 全量书源随包内嵌，离线可用，不再依赖首次联网下载
-        val embedded = runCatching {
-            context.assets.open("legado_sources_full.json").bufferedReader().use { it.readText() }
-        }.getOrNull()?.let(::parse).orEmpty()
+        val curated = loadCuratedAsset(context)
+        // 全量 + 适配源随包内嵌，离线可用，不再依赖首次联网下载
+        val embedded = mergeList(loadAsset(context, "legado_sources_full.json"), curated)
         val fallback = if (embedded.isNotEmpty()) embedded else runCatching {
             context.assets.open("legado_sources_fallback.json").bufferedReader().use { it.readText() }
         }.getOrNull()?.let(::parse).orEmpty()
-        // 有本地缓存（包括联网合并后的书源）就优先用；只有从未落盘时才把内嵌全量写入缓存
+        val prefs = context.getSharedPreferences(PREFS, 0)
+        // 有本地缓存（包括联网合并后的书源）就优先用；老版本缓存补合一次新增的适配源
         val parsed = if (cached.isNotEmpty()) {
-            cached
-        } else if (fallback.isNotEmpty()) {
-            runCatching {
-                dataFile(context).writeText(context.assets.open("legado_sources_full.json")
-                    .bufferedReader().use { it.readText() })
+            val migrated = prefs.getBoolean(KEY_CURATED, false)
+            if (migrated || curated.isEmpty()) cached else {
+                val merged = mergeList(cached, curated)
+                runCatching { dataFile(context).writeText(toJson(merged)) }
+                prefs.edit().putBoolean(KEY_CURATED, true).apply()
+                merged
             }
+        } else if (fallback.isNotEmpty()) {
+            runCatching { dataFile(context).writeText(toJson(fallback)) }
+            prefs.edit().putBoolean(KEY_CURATED, true).apply()
             fallback
         } else {
             emptyList()
         }
         cache = parsed
-        context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, parsed.size).apply()
+        prefs.edit().putInt(KEY_COUNT, parsed.size).apply()
         return parsed
+    }
+
+    private fun loadAsset(context: Context, name: String): List<BookSource> = runCatching {
+        context.assets.open(name).bufferedReader().use { it.readText() }
+    }.getOrNull()?.let(::parse).orEmpty()
+
+    private fun loadCuratedAsset(context: Context): List<BookSource> = loadAsset(context, CURATED_ASSET)
+
+    private fun mergeList(base: List<BookSource>, incoming: List<BookSource>): List<BookSource> {
+        val merged = LinkedHashMap<String, BookSource>(base.size + incoming.size)
+        base.forEach { merged[it.key] = it }
+        incoming.forEach { merged[it.key] = it }
+        return merged.values.toList()
+    }
+
+    private fun toJson(list: List<BookSource>): String {
+        val array = JSONArray()
+        list.forEach { array.put(it.raw) }
+        return array.toString()
     }
 
     /** 首页显示用的轻量计数，避免在主线程解析 20MB JSON。 */
@@ -114,40 +156,67 @@ object SourceRepository {
     suspend fun refresh(context: Context, url: String = subscribeUrl(context)): RefreshResult =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = download(url)
-                val incoming = parse(body)
+                val body = download(url.trim())
+                val incoming = if (body.trim().startsWith("[") || body.trim().startsWith("{")) parse(body) else emptyList()
                 if (incoming.isEmpty()) error("书源列表为空")
-                val existing = load(context)
-                val oldKeys = existing.mapTo(HashSet()) { it.key }
-                val newKeys = incoming.mapTo(HashSet()) { it.key }
-                val added = newKeys.count { it !in oldKeys }
-                val updated = newKeys.count { it in oldKeys }
-                val merged = LinkedHashMap<String, BookSource>(existing.size + incoming.size)
-                existing.forEach { merged[it.key] = it }
-                incoming.forEach { merged[it.key] = it }
-                val array = JSONArray()
-                merged.values.forEach { array.put(it.raw) }
-                val tmp = File(store(context), "sources.tmp")
-                tmp.writeText(array.toString())
-                val final = dataFile(context)
-                if (final.exists() && !final.delete()) error("旧书源文件无法覆盖")
-                if (!tmp.renameTo(final)) error("书源文件写入失败")
-                val list = merged.values.toList()
-                cache = list
-                context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, list.size).apply()
-                RefreshResult(list.size, added, updated, null)
-            }.getOrElse { RefreshResult(0, 0, 0, it.message ?: "导入失败") }
+                mergeIncoming(context, incoming)
+            }.getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
         }
 
-    /** 清空联网追加的书源，恢复为随包内嵌的全量书源。 */
+    /** 一键导入/剪贴板中的原始 JSON 或 URL：内容直接解析，否则按订阅地址下载。 */
+    suspend fun importFromText(context: Context, text: String): RefreshResult =
+        withContext(Dispatchers.IO) {
+            val raw = text.trim()
+            if (raw.isEmpty()) return@withContext RefreshResult(0, 0, 0, "导入内容为空")
+            val direct = if (raw.startsWith("[") || raw.startsWith("{")) parse(raw) else emptyList()
+            if (direct.isNotEmpty()) {
+                return@withContext runCatching { mergeIncoming(context, direct) }
+                    .getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
+            }
+            val url = Regex("https?://[^\\s\"'<>]+").find(raw)?.value ?: raw
+            refresh(context, url)
+        }
+
+    /** 导入内置的 VLink 适配源（按 bookSourceGroup 过滤，空则全部）。 */
+    fun importCurated(context: Context, groupFilter: String = ""): RefreshResult = runCatching {
+        val all = loadCuratedAsset(context)
+        val incoming = if (groupFilter.isBlank()) all else all.filter { it.group.contains(groupFilter) }
+        if (incoming.isEmpty()) error("没有可导入的适配源")
+        mergeIncomingSync(context, incoming)
+    }.getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
+
+    private fun mergeIncoming(context: Context, incoming: List<BookSource>): RefreshResult =
+        mergeIncomingSync(context, incoming)
+
+    private fun mergeIncomingSync(context: Context, incoming: List<BookSource>): RefreshResult {
+        val existing = load(context)
+        val oldKeys = existing.mapTo(HashSet()) { it.key }
+        val newKeys = incoming.mapTo(HashSet()) { it.key }
+        val added = newKeys.count { it !in oldKeys }
+        val updated = newKeys.count { it in oldKeys }
+        val merged = mergeList(existing, incoming)
+        val tmp = File(store(context), "sources.tmp")
+        tmp.writeText(toJson(merged))
+        val final = dataFile(context)
+        if (final.exists() && !final.delete()) error("旧书源文件无法覆盖")
+        if (!tmp.renameTo(final)) error("书源文件写入失败")
+        cache = merged
+        context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, merged.size).apply()
+        return RefreshResult(merged.size, added, updated, null)
+    }
+
+    private fun Throwable.errorMessage(): String =
+        message?.takeIf { it.isNotBlank() } ?: "导入失败"
+
+    /** 清空联网追加的书源，恢复为随包内嵌的全量 + 适配源。 */
     fun resetToEmbedded(context: Context): Int = runCatching {
-        val body = context.assets.open("legado_sources_full.json")
-            .bufferedReader().use { it.readText() }
-        val list = parse(body)
+        val list = mergeList(loadAsset(context, "legado_sources_full.json"), loadCuratedAsset(context))
         if (list.isEmpty()) return@runCatching load(context).size
-        dataFile(context).writeText(body)
+        dataFile(context).writeText(toJson(list))
         cache = list
-        context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, list.size).apply()
+        context.getSharedPreferences(PREFS, 0).edit()
+            .putInt(KEY_COUNT, list.size)
+            .putBoolean(KEY_CURATED, true).apply()
         list.size
     }.getOrElse { load(context).size }
 

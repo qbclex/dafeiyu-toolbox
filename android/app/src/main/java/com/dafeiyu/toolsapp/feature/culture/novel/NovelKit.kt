@@ -79,7 +79,16 @@ object NovelKit {
         val kind: String = "",
         /** 最新章节，对应 legado SearchBook.latestChapterTitle。 */
         val lastChapter: String = "",
+        /** 书源媒体类型：0=文本小说，1=有声书，4=短剧/视频。 */
+        val mediaType: Int = 0,
     )
+
+    /** 搜索页的类型切换：小说 / 听书 / 短剧。 */
+    enum class MediaTab(val type: Int, val label: String, val hint: String) {
+        NOVEL(0, "小说", "搜索书名 / 作者"),
+        AUDIO(1, "听书", "搜索有声书 / 播音"),
+        VIDEO(4, "短剧", "搜索短剧 / 影视"),
+    }
 
     data class Chapter(val title: String, val url: String)
 
@@ -117,6 +126,7 @@ object NovelKit {
     suspend fun search(
         keyword: String,
         context: android.content.Context? = null,
+        mediaType: Int = 0,
     ): SearchResult = withContext(Dispatchers.IO) {
         val kw = keyword.trim()
         if (kw.isEmpty()) return@withContext SearchResult(emptyList(), emptyList())
@@ -125,9 +135,9 @@ object NovelKit {
         val legado = if (context != null) {
             SourceRepository.load(context)
                 .filter {
-                    // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
-                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() &&
-                        !JUNK_SOURCE.containsMatchIn(it.name)
+                    it.mediaKind == mediaType && SourceRepository.isEnabled(context, it) &&
+                        it.searchUrl.isNotBlank() &&
+                        (mediaType != 0 || !JUNK_SOURCE.containsMatchIn(it.name))
                 }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
@@ -142,7 +152,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(20_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
+                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter, mediaType = src.mediaKind)
                     }
                     val error = if (books == null) "超时" else null
                     SearchOutcome(src.name, hits, error)
@@ -183,6 +193,7 @@ object NovelKit {
     suspend fun searchStreaming(
         keyword: String,
         context: android.content.Context? = null,
+        mediaType: Int = 0,
         onBatch: (List<Hit>, List<SearchOutcome>) -> Unit,
         onDone: (List<Hit>, List<SearchOutcome>) -> Unit,
     ): Unit = withContext(Dispatchers.IO) {
@@ -192,9 +203,9 @@ object NovelKit {
         val legado = if (context != null) {
             SourceRepository.load(context)
                 .filter {
-                    // 只保留文本小说源：排除视频/漫画/音频源（它们正文取到的是播放链接，无法阅读）
-                    it.type == 0 && SourceRepository.isEnabled(context, it) && it.searchUrl.isNotBlank() &&
-                        !JUNK_SOURCE.containsMatchIn(it.name)
+                    it.mediaKind == mediaType && SourceRepository.isEnabled(context, it) &&
+                        it.searchUrl.isNotBlank() &&
+                        (mediaType != 0 || !JUNK_SOURCE.containsMatchIn(it.name))
                 }
                 .sortedWith(compareBy<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource> { -it.weight }
                     .thenBy { it.order })
@@ -208,7 +219,7 @@ object NovelKit {
                 try {
                     val books = withTimeoutOrNull(30_000L) { BookSourceEngine.search(src, kw) }
                     val hits = books.orEmpty().map { b ->
-                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter)
+                        Hit(b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url, sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter, mediaType = src.mediaKind)
                     }
                     SearchOutcome(src.name, hits, if (books == null) "超时" else null)
                 } catch (t: Throwable) {
@@ -277,11 +288,26 @@ object NovelKit {
      * legado SearchModel.mergeItems 的核心：同名同作者只保留一条，后续书源命中只往
      * origins 里追加来源，UI 右侧的来源数随之增加，列表行数不变。
      */
+    private fun mediaSourcePriority(source: String): Int = when {
+        source.contains("听友FM", true) -> 0
+        source.contains("番茄短剧", true) -> 0
+        source.contains("80s", true) -> 1
+        source.contains("懒人听书", true) -> 2
+        source.contains("喜马拉雅", true) -> 3
+        source.contains("墨阁", true) -> 5
+        else -> 4
+    }
+
     private fun mergeSameBooks(hits: List<Hit>): List<Hit> {
         val byTitle = LinkedHashMap<String, MutableList<Hit>>()
-        hits.forEach { byTitle.getOrPut(titleKey(it.title)) { ArrayList() }.add(it) }
+        val hasMedia = hits.any { it.mediaType != 0 }
+        hitList@ for (h in hits) {
+            byTitle.getOrPut(titleKey(h.title)) { ArrayList() }.add(h)
+        }
         val merged = ArrayList<Hit>()
-        byTitle.values.forEach { group ->
+        byTitle.values.forEach { group0 ->
+            // 听书/短剧同名结果优先保留真正可播放的适配源，避免合并后落到需要登录的源
+            val group = if (hasMedia) group0.sortedBy { mediaSourcePriority(it.source) } else group0
             // 同一书名下，「佚名」与真实作者视为同一本；两个不同真实作者则分成两本。
             val buckets = LinkedHashMap<String, MutableList<Hit>>()
             group.forEach { h ->
@@ -304,6 +330,7 @@ object NovelKit {
                         kind = best.kind.ifBlank { h.kind },
                         lastChapter = best.lastChapter.ifBlank { h.lastChapter },
                         extra = if (best.extra.isEmpty()) h.extra else best.extra,
+                        mediaType = if (best.mediaType != 0) best.mediaType else h.mediaType,
                     )
                 }
                 merged.add(best)
@@ -334,8 +361,10 @@ object NovelKit {
                 else -> 3
             }
         }
+        val isMedia = ranked.any { it.mediaType != 0 }
         return ranked.sortedWith(
-            compareBy<Hit> { tier(it) }
+            compareBy<Hit> { if (isMedia) mediaSourcePriority(it.source) else 0 }
+                .thenBy { tier(it) }
                 .thenByDescending { it.sources.count { c -> c == '/' } + 1 }
                 .thenByDescending { it.desc.length }
         )
@@ -374,6 +403,7 @@ object NovelKit {
         Hit(
             b.name, cleanAuthor(b.author), b.cover, b.intro, src.name, b.url,
             sourceKey = src.key, extra = b.extra, kind = b.kind, lastChapter = b.lastChapter,
+            mediaType = src.mediaKind,
         )
     }
 
@@ -385,6 +415,7 @@ object NovelKit {
         keyword: String,
         context: Context,
         timeoutMs: Long = 12_000L,
+        mediaType: Int = 0,
     ): List<Hit> = withContext(Dispatchers.IO) {
         val kw = keyword.trim()
         if (kw.isEmpty()) return@withContext emptyList()
@@ -398,6 +429,7 @@ object NovelKit {
                 searchStreaming(
                     keyword = kw,
                     context = context,
+                    mediaType = mediaType,
                     onBatch = { _, outcomes ->
                         synchronized(lock) {
                             outcomes.forEach { o ->
@@ -472,13 +504,30 @@ object NovelKit {
     private const val PREFS = "novel_v2"
     private const val KEY_CACHE = "search_cache"
 
+    /** 取音频/短剧章节的真实媒体地址（解析 ruleContent / sourceRegex / 直链）。 */
+    fun resolveMedia(hit: Hit, chapter: Chapter, context: Context): com.dafeiyu.toolsapp.feature.culture.novel.legado.source.MediaPlay {
+        val src = legadoSource(context, hit) ?: return com.dafeiyu.toolsapp.feature.culture.novel.legado.source.MediaPlay("")
+        return runCatching {
+            BookSourceEngine.mediaUrl(
+                source = src,
+                chapterUrl = chapter.url,
+                chapterTitle = chapter.title,
+                bookUrl = hit.url,
+                extra = hit.extra,
+            )
+        }.getOrElse { com.dafeiyu.toolsapp.feature.culture.novel.legado.source.MediaPlay("") }
+    }
+
+    private fun cacheKey(keyword: String, mediaType: Int): String =
+        if (mediaType == 0) normalize(keyword) else normalize(keyword) + "@" + mediaType
+
     /** 空结果只缓存 10 分钟，避免书源临时故障让用户一直看到旧结果。 */
-    fun cachedSearch(context: Context, keyword: String): List<Hit>? {
+    fun cachedSearch(context: Context, keyword: String, mediaType: Int = 0): List<Hit>? {
         val prefs = context.getSharedPreferences(PREFS, 0)
         val raw = prefs.getString(KEY_CACHE, null) ?: return null
         return runCatching {
             val root = JSONObject(raw)
-            val obj = root.optJSONObject(normalize(keyword)) ?: return null
+            val obj = root.optJSONObject(cacheKey(keyword, mediaType)) ?: return null
             val age = System.currentTimeMillis() - obj.optLong("at")
             val ttl = if (obj.optBoolean("empty")) 10 * 60_000L else 24 * 3600_000L
             if (age > ttl) return null
@@ -489,14 +538,14 @@ object NovelKit {
         }.getOrNull()
     }
 
-    fun saveSearch(context: Context, keyword: String, hits: List<Hit>) {
+    fun saveSearch(context: Context, keyword: String, hits: List<Hit>, mediaType: Int = 0) {
         val prefs = context.getSharedPreferences(PREFS, 0)
         val root = runCatching { JSONObject(prefs.getString(KEY_CACHE, null) ?: "{}") }.getOrDefault(JSONObject())
         val obj = JSONObject().put("at", System.currentTimeMillis()).put("empty", hits.isEmpty())
         val arr = JSONArray()
         hits.take(40).forEach { arr.put(hitJson(it)) }
         obj.put("items", arr)
-        root.put(normalize(keyword), obj)
+        root.put(cacheKey(keyword, mediaType), obj)
         prefs.edit().putString(KEY_CACHE, root.toString()).apply()
     }
 
@@ -504,6 +553,7 @@ object NovelKit {
         .put("t", h.title).put("a", h.author).put("c", h.cover)
         .put("d", h.desc).put("s", h.source).put("u", h.url).put("x", h.sources)
         .put("k", h.sourceKey).put("g", h.kind).put("l", h.lastChapter)
+        .put("mt", h.mediaType)
         .put("e", JSONObject().apply { h.extra.forEach { (k, v) -> put(k, v) } })
 
     private fun hitFrom(o: JSONObject): Hit {
@@ -516,6 +566,7 @@ object NovelKit {
             desc = o.optString("d"), source = o.optString("s"), url = o.optString("u"),
             sources = o.optString("x"), sourceKey = o.optString("k"), extra = extra,
             kind = o.optString("g"), lastChapter = o.optString("l"),
+            mediaType = o.optInt("mt", 0),
         )
     }
 

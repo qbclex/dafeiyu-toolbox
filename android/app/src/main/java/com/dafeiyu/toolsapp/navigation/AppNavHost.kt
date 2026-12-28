@@ -344,6 +344,15 @@ fun AppNavHost(
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     val currentRoute = current?.destination?.route
+    // 网站「一键导入」深链：无论当前在哪个页面，都切到小说工具并弹出书源导入
+    val pendingNovelImport by com.dafeiyu.toolsapp.feature.culture.novel.NovelImportBridge.pending
+    LaunchedEffect(pendingNovelImport) {
+        if (!pendingNovelImport.isNullOrBlank() &&
+            nav.currentBackStackEntry?.destination?.route != "Novel"
+        ) {
+            runCatching { nav.navigate("Novel") { launchSingleTop = true } }
+        }
+    }
     // 打开任意工具时记一笔「最近使用」，工作台顶部会按打开顺序展示
     LaunchedEffect(currentRoute) {
         val route = currentRoute ?: return@LaunchedEffect

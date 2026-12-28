@@ -29,14 +29,18 @@ class JavaBridge(
     fun post(url: Any?, options: Any? = null): JsResult = fetch(url, options, "POST")
 
     private fun fetch(url: Any?, options: Any?, method: String): JsResult = runCatching {
-        val opts = when (options) {
-            is Map<*, *> -> options
-            is String -> runCatching { JSONObject(options).toMap() }.getOrDefault(emptyMap())
-            else -> emptyMap()
+        // Rhino 传入的 JS 对象是 NativeObject（Scriptable），不是 Kotlin Map，需先统一转换
+        val converted = JsEngine.toKotlin(options)
+        val opts: Map<*, *> = when (converted) {
+            is Map<*, *> -> converted
+            is String -> runCatching { JSONObject(converted).toMap() }.getOrNull() ?: emptyMap<String, Any?>()
+            else -> emptyMap<String, Any?>()
         }
         val target = JsEngine.string(url).ifBlank { rule.ctx.baseUrl }
-        val headers: Map<String, String> = (opts["headers"] as? Map<*, *>).orEmpty()
-            .map { it.key.toString() to JsEngine.string(it.value) }.toMap()
+        val headerObj = JsEngine.toKotlin(opts["headers"])
+        val headers: Map<String, String> =
+            (headerObj as? Map<*, *>)?.entries?.associate { it.key.toString() to JsEngine.string(it.value) }
+                ?: emptyMap()
         val charset = opts["charset"]?.let { JsEngine.string(it) }?.takeIf { it.isNotBlank() }
         val body = opts["body"]?.let { JsEngine.string(it) }
         val realMethod = opts["method"]?.let { JsEngine.string(it) }?.uppercase()?.takeIf { it.isNotBlank() } ?: method
@@ -67,6 +71,12 @@ class JavaBridge(
     fun removeCookie(key: String) {}
     fun startBrowserAwait(url: String?, msg: String? = null): JsResult = JsResult("")
     fun openBrowser(url: String?) {}
+    fun startBrowser(url: String?, title: String? = null) {}
+    fun timeFormat(time: Any?, pattern: String? = null): String = runCatching {
+        val millis = JsEngine.string(time).toLongOrNull() ?: System.currentTimeMillis()
+        val fmt = pattern?.takeIf { it.isNotBlank() } ?: "yyyy-MM-dd HH:mm"
+        java.text.SimpleDateFormat(fmt, java.util.Locale.getDefault()).format(java.util.Date(millis))
+    }.getOrDefault("")
     fun androidId(): String = ""
     fun getAndroidId(): String = ""
 
@@ -81,6 +91,17 @@ class JavaBridge(
     fun md5Encode(s: Any?): String = runCatching {
         val md = java.security.MessageDigest.getInstance("MD5")
         md.digest(JsEngine.string(s).toByteArray()).joinToString("") { "%02x".format(it) }
+    }.getOrDefault("")
+
+    /** 听姬等书源用 OSS 签名：java.HMacBase64(data, "HMacSHA1", secret) */
+    fun HMacBase64(data: Any?, algorithm: Any?, key: Any?): String = runCatching {
+        val mac = javax.crypto.Mac.getInstance(JsEngine.string(algorithm).ifBlank { "HMacSHA1" })
+        mac.init(javax.crypto.spec.SecretKeySpec(JsEngine.string(key).toByteArray(), mac.algorithm))
+        android.util.Base64.encodeToString(mac.doFinal(JsEngine.string(data).toByteArray()), android.util.Base64.NO_WRAP)
+    }.getOrDefault("")
+
+    fun encodeURI(s: Any?): String = runCatching {
+        java.net.URLEncoder.encode(JsEngine.string(s), "UTF-8").replace("+", "%20")
     }.getOrDefault("")
 
     fun hexDecodeToString(s: Any?): String = runCatching {
