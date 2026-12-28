@@ -19,4 +19,7 @@
 ## 安装包
 - 版本号：1.12.5（versionCode 57）
 - 文件：`dafeiyu-toolbox-1.12.5.apk`
-- 安装包由 GitHub Actions `release-build.yml` 以正式 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
+- 大小：21,800,804 字节（约 20.8 MB）
+- SHA-256：`ca836b5676f01debf0132266384c726d89441dda743eeddcaf01ee50ff2d4990`
+- 签名：`Dafeiyu Toolbox`（CN=Dafeiyu Toolbox, O=Dafeiyu, L=Zhengzhou）
+- 安装包由 `release` 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
