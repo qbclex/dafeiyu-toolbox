@@ -20,6 +20,6 @@
 
 ## 安装包
 - 版本号：1.12.3（versionCode 55）
-- 文件：`dafeiyu-toolbox-1.12.3.apk`（待回填大小）
-- SHA-256：待回填
+- 文件：`dafeiyu-toolbox-1.12.3.apk`（21,729,881 字节）
+- SHA-256：`50ca874993145ecc4134c57b569c23b9d342e0c97e095d47b37d6363530e0bf0`
 - 安装包由 GitHub Actions `release-build.yml` 以正式 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
