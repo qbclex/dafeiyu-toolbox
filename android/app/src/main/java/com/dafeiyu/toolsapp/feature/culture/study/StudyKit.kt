@@ -38,6 +38,23 @@ object StudyKit {
         Res("B站学习区", "按关键词找课程与讲解", "https://search.bilibili.com/all?keyword=%E5%AD%A6%E4%B9%A0", "视频"),
         Res("北京大学公开课", "北大公开课与讲座", "https://opencourse.pku.edu.cn/", "课程"),
         Res("Wikibooks", "开源教科书，中文可读", "https://zh.wikibooks.org/", "教材"),
+        // 以下来自华缘社学习聚合（已筛除自媒体课 / 公众号 / 下载类）
+        Res("本卡风", "四六级、考研、教资资料整理", "https://bkfeng.top/", "考试"),
+        Res("1纳米", "学习网站聚合导航", "http://1nami.com/", "导航"),
+        Res("学吧导航", "综合学习资源导航", "https://www.xue8nav.com/", "导航"),
+        Res("大学资源网", "大学课程视频合集", "https://www.dxzy163.com/", "课程"),
+        Res("电子课本网", "中小学电子教材在线阅读", "http://www.dzkbw.com/", "教材"),
+        Res("UMOOCs", "中国高校外语慕课平台", "https://umoocs.unipus.cn/", "课程"),
+        Res("我要自学网", "办公、设计、编程自学", "https://www.51zxw.net/", "课程"),
+        Res("终身教育平台", "国家开放大学终身学习", "https://le.ouchn.cn/home", "课程"),
+        Res("菜鸟教程", "编程入门与手册大全", "https://www.runoob.com/", "编程"),
+        Res("全栈公开课", "赫尔辛基大学全栈开发课", "https://fullstackopen.com/zh/", "编程"),
+        Res("WPS学堂", "WPS 办公技能教程", "https://www.wps.cn/learning", "工具"),
+        Res("知识麦田", "各类学习资料分享", "https://zhishimt.com/", "资料"),
+        Res("oeasy", "免费艺术设计、编程教程", "http://oeasy.org/", "课程"),
+        Res("职业全能培训库", "职业技能与考试培训", "https://zyk.bjadks.com/", "考试"),
+        Res("吉他社", "吉他谱与乐理教程", "https://www.jitashe.org/", "技能"),
+        Res("Ableton 学乐理", "互动式音乐基础学习", "https://learningmusic.ableton.com/zh-Hans/", "技能"),
     )
 
     data class Formula(val title: String, val body: String)

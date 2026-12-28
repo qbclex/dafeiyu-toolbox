@@ -265,6 +265,8 @@ object FeatureCatalog {
         FeatureEntry("Decibel", "分贝仪", "环境噪音测量", "设备工具", 0),
         FeatureEntry("MetalDetector", "金属探测器", "磁力计金属探测", "设备工具", 0),
         FeatureEntry("Vibrator", "震动器", "无尽 / 定时 / 频率 / 节奏震动", "设备工具", 0),
+        FeatureEntry("NetDiskSearch", "网盘搜索", "夸克 · 阿里 · 百度网盘资源聚合搜索", "设备工具", 64),
+        FeatureEntry("WebTools", "网页工具", "在线工具箱 · 图床 · AI 工具，应用内使用", "设备工具", 64),
         FeatureEntry("Game2048", "2048", "2048数字游戏", "游戏娱乐", 64),
         FeatureEntry("FourInRow", "四子棋", "四子一线 · 三档人机 · 同屏双人", "游戏娱乐", 64),
         FeatureEntry("OneStroke", "一笔画", "120关 · 单向与双线 · 离线解谜", "游戏娱乐", 64),
@@ -272,7 +274,9 @@ object FeatureCatalog {
         FeatureEntry("Dogfight", "最后空战", "一命射击 · 拖动战机 · 历史得分", "游戏娱乐", 64),
         FeatureEntry("Minesweeper", "扫雷", "经典扫雷 · 三档难度 · 最佳用时", "游戏娱乐", 64),
         FeatureEntry("Snake", "贪吃蛇", "经典 · 无界 · 迷宫 · 竞速 · 对战", "游戏娱乐", 64),
+        FeatureEntry("WebGames", "网页小游戏", "H5 休闲 · 红白机 · 桌游在线玩，应用内打开", "游戏娱乐", 64),
         FeatureEntry("AggregatedWallpaper", "壁纸", "全网 24 个来源 · 瀑布流混排", "壁纸头像", 64),
+        FeatureEntry("WallpaperSites", "壁纸网站", "高清 · 动漫 · 手机壁纸站，应用内打开", "壁纸头像", 64),
         FeatureEntry("OfficialGroups", "加入官群", "查看QQ官群 · 复制群号与前往QQ", "关于", 64),
     )
 

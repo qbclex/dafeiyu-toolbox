@@ -85,6 +85,7 @@ import com.dafeiyu.toolsapp.feature.find.history.HistoryScreen
 import com.dafeiyu.toolsapp.feature.find.periodic.PeriodicScreen
 import com.dafeiyu.toolsapp.feature.find.quake.QuakeScreen
 import com.dafeiyu.toolsapp.feature.find.tibo.TiboScreen
+import com.dafeiyu.toolsapp.feature.find.netdisk.NetDiskSearchScreen
 import com.dafeiyu.toolsapp.feature.games.cs2.Cs2Screen
 import com.dafeiyu.toolsapp.feature.games.epic.EpicFreeGamesScreen
 import com.dafeiyu.toolsapp.feature.games.g123.G123Screen
@@ -94,6 +95,7 @@ import com.dafeiyu.toolsapp.feature.games.site.FlingTrainerScreen
 import com.dafeiyu.toolsapp.feature.games.site.RetroGameScreen
 import com.dafeiyu.toolsapp.feature.games.site.Switch520Screen
 import com.dafeiyu.toolsapp.feature.games.snake.SnakeScreen
+import com.dafeiyu.toolsapp.feature.games.webgame.WebGamesScreen
 import com.dafeiyu.toolsapp.feature.inspire.ApiQuoteScreen
 import com.dafeiyu.toolsapp.feature.inspire.ChineseGibberishScreen
 import com.dafeiyu.toolsapp.feature.inspire.HitokotoScreen
@@ -239,6 +241,7 @@ import com.dafeiyu.toolsapp.feature.platform.search.MarketSearchScreen
 import com.dafeiyu.toolsapp.feature.platform.search.ModelLeaderboardScreen
 import com.dafeiyu.toolsapp.feature.platform.search.RssStarredScreen
 import com.dafeiyu.toolsapp.feature.platform.search.Switch520SearchScreen
+import com.dafeiyu.toolsapp.feature.platform.webtools.WebToolsScreen
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourcesScreen
 import com.dafeiyu.toolsapp.feature.system.cache.CacheScreen
 import com.dafeiyu.toolsapp.feature.system.cookie.CookieScreen
@@ -316,6 +319,7 @@ import com.dafeiyu.toolsapp.feature.tools.unit.LengthConvertScreen
 import com.dafeiyu.toolsapp.feature.tools.unit.VolumeConvertScreen
 import com.dafeiyu.toolsapp.feature.tools.unit.WeightConvertScreen
 import com.dafeiyu.toolsapp.feature.wallpaper.WallpaperSourceScreen
+import com.dafeiyu.toolsapp.feature.wallpaper.wallpapersites.WallpaperSitesScreen
 import com.dafeiyu.toolsapp.ui.PlaceholderScreen
 import com.dafeiyu.toolsapp.ui.shell.AccentPalette
 import com.dafeiyu.toolsapp.ui.shell.AppearanceScreen
@@ -844,6 +848,11 @@ fun AppNavHost(
                     "YutuWallpaper" -> WallpaperSourceScreen(route = "YutuWallpaper")
                     "ZeFengWallpaper" -> WallpaperSourceScreen(route = "ZeFengWallpaper")
                     "ZiWei" -> ZiWeiScreen()
+                    // VLink 聚合板块：内嵌网页入口
+                    "NetDiskSearch" -> NetDiskSearchScreen(onBack = { nav.popBackStack() })
+                    "WebGames" -> WebGamesScreen(onBack = { nav.popBackStack() })
+                    "WebTools" -> WebToolsScreen(onBack = { nav.popBackStack() })
+                    "WallpaperSites" -> WallpaperSitesScreen(onBack = { nav.popBackStack() })
                     // 27 个早期漏注册的新增工具
                     "DailyNews" -> DailyNewsScreen()
                     "PolaroidCollage" -> PolaroidStoryScreen()

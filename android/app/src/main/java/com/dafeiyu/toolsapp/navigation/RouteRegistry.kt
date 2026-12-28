@@ -365,6 +365,10 @@ object RouteRegistry {
         RouteEntry("Xiaohua", "笑话语录", "笑话语录生成", "文案灵感", true),
         RouteEntry("Yuanshen", "原神语录", "原神语录", "文案灵感", true),
         RouteEntry("Zhanan", "渣男语录", "渣男语录生成", "文案灵感", true),
+        RouteEntry("NetDiskSearch", "网盘搜索", "夸克 · 阿里 · 百度网盘资源聚合搜索", "设备工具", true),
+        RouteEntry("WebGames", "网页小游戏", "H5 休闲 · 红白机 · 桌游在线玩，应用内打开", "游戏娱乐", true),
+        RouteEntry("WebTools", "网页工具", "在线工具箱 · 图床 · AI 工具，应用内使用", "设备工具", true),
+        RouteEntry("WallpaperSites", "壁纸网站", "高清 · 动漫 · 手机壁纸站，应用内打开", "壁纸头像", true),
     )
 
     val implemented: List<String> = all.filter { it.hasScreen }.map { it.route }

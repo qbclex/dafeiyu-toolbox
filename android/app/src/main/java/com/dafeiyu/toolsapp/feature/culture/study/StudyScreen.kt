@@ -52,7 +52,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dafeiyu.toolsapp.feature.recommend.ui.openLink
+import com.dafeiyu.toolsapp.feature.platform.web.WebViewBody
 import com.dafeiyu.toolsapp.ui.shell.AppCard
 import com.dafeiyu.toolsapp.ui.shell.Feedback
 import com.dafeiyu.toolsapp.ui.shell.FishColors
@@ -89,6 +89,9 @@ private fun fmtClock(seconds: Int): String =
 fun StudyScreen(onBack: () -> Unit, section: String = "all") {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(StudyKit.PREFS, 0) }
+
+    // 学习资源点击后应用内内嵌打开（不跳默认浏览器）
+    var openRes by remember { mutableStateOf<StudyKit.Res?>(null) }
 
     var subject by remember { mutableStateOf(prefs.getString(StudyKit.KEY_SUBJECT, "自习") ?: "自习") }
     var seconds by remember { mutableIntStateOf(0) }
@@ -131,8 +134,14 @@ fun StudyScreen(onBack: () -> Unit, section: String = "all") {
         "focus" -> "专注时刻" to "正计时 · 番茄倒计时 · 近 7 天记录"
         "todo" -> "作业待办" to "点击圆圈完成，长按删除"
         "formula" -> "公式速查" to "高等数学常用公式 · 26 条 · 内置无需联网"
-        "resources" -> "学习资源" to "20 个免登录入口"
+        "resources" -> "学习资源" to "${StudyKit.RESOURCES.size} 个免登录入口 · 应用内打开"
         else -> StudyKit.TITLE to "专注计时 · 待办 · 公式速查 · 免登录学习资源"
+    }
+
+    val openedRes = openRes
+    if (openedRes != null) {
+        WebViewBody(title = openedRes.name, url = openedRes.url, onBack = { openRes = null })
+        return
     }
 
     SettingsPage(
@@ -493,7 +502,7 @@ fun StudyScreen(onBack: () -> Unit, section: String = "all") {
                     AppCard(
                         modifier = Modifier.weight(1f).clickable {
                             Feedback.tap(context)
-                            openLink(context, res.url)
+                            openRes = res
                         },
                         corner = 14.dp,
                     ) {
