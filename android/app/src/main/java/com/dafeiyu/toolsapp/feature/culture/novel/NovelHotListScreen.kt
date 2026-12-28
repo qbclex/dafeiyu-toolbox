@@ -115,7 +115,13 @@ fun NovelHotListScreen() {
                             verticalAlignment = Alignment.Top,
                         ) {
                             Text("${index + 1}", Modifier.width(28.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            RemoteThumb(book.icon, Modifier.size(width = 48.dp, height = 64.dp).clip(RoundedCornerShape(8.dp)))
+                            NovelCoverImage(
+                                book.icon,
+                                book.title,
+                                book.author,
+                                Modifier.size(width = 48.dp, height = 64.dp),
+                                corner = 8.dp,
+                            )
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(book.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                 if (book.author.isNotBlank()) {

@@ -30,30 +30,35 @@ object NovelKit {
     const val CONNECT_FAIL = "书源连接失败，稍后重试"
     const val LOAD_FAIL = "本章加载失败，试试下一章"
 
-    /** 首页「热门推荐」的书，点书名直接按书名搜。 */
-    data class HotBook(val title: String, val author: String, val genre: String)
+    /** 首页「热门推荐」的书，点书名直接按书名搜。coverAsset 为随包内置的封面文件名。 */
+    data class HotBook(
+        val title: String,
+        val author: String,
+        val genre: String,
+        val coverAsset: String = "",
+    )
 
     val HOT: List<HotBook> = listOf(
-        HotBook("斗罗大陆", "唐家三少", "玄幻"),
-        HotBook("斗破苍穹", "天蚕土豆", "玄幻"),
-        HotBook("诡秘之主", "爱潜水的乌贼", "奇幻"),
-        HotBook("遮天", "辰东", "仙侠"),
-        HotBook("凡人修仙传", "忘语", "仙侠"),
-        HotBook("雪中悍刀行", "烽火戏诸侯", "武侠"),
-        HotBook("剑来", "烽火戏诸侯", "仙侠"),
-        HotBook("庆余年", "猫腻", "架空"),
-        HotBook("间客", "猫腻", "科幻"),
-        HotBook("将夜", "猫腻", "玄幻"),
-        HotBook("全职高手", "蝴蝶蓝", "电竞"),
-        HotBook("盗墓笔记", "南派三叔", "悬疑"),
-        HotBook("鬼吹灯", "天下霸唱", "悬疑"),
-        HotBook("三体", "刘慈欣", "科幻"),
-        HotBook("悟空传", "今何在", "仙侠"),
-        HotBook("宠魅", "风凌天下", "玄幻"),
-        HotBook("大主宰", "天蚕土豆", "玄幻"),
-        HotBook("完美世界", "辰东", "玄幻"),
-        HotBook("神墓", "辰东", "玄幻"),
-        HotBook("梦里花落知多少", "郭敬明", "青春"),
+        HotBook("斗罗大陆", "唐家三少", "玄幻", "douluodalu.webp"),
+        HotBook("斗破苍穹", "天蚕土豆", "玄幻", "doupoqiongcang.webp"),
+        HotBook("诡秘之主", "爱潜水的乌贼", "奇幻", "guimizhizhu.webp"),
+        HotBook("遮天", "辰东", "仙侠", "zhetian.webp"),
+        HotBook("凡人修仙传", "忘语", "仙侠", "fanrenxiuxianzhuan.webp"),
+        HotBook("雪中悍刀行", "烽火戏诸侯", "武侠", "xuezhonghandaoxing.webp"),
+        HotBook("剑来", "烽火戏诸侯", "仙侠", "jianlai.webp"),
+        HotBook("庆余年", "猫腻", "架空", "qingyunian.webp"),
+        HotBook("间客", "猫腻", "科幻", "jianke.webp"),
+        HotBook("将夜", "猫腻", "玄幻", "jiangye.webp"),
+        HotBook("全职高手", "蝴蝶蓝", "电竞", "quanzhigaoShou.webp"),
+        HotBook("盗墓笔记", "南派三叔", "悬疑", "daomubiji.webp"),
+        HotBook("鬼吹灯", "天下霸唱", "悬疑", "guichuideng.webp"),
+        HotBook("三体", "刘慈欣", "科幻", "santi.webp"),
+        HotBook("悟空传", "今何在", "仙侠", "wukongzhuan.webp"),
+        HotBook("宠魅", "风凌天下", "玄幻", "chongmei.webp"),
+        HotBook("大主宰", "天蚕土豆", "玄幻", "dazhuzai.webp"),
+        HotBook("完美世界", "辰东", "玄幻", "wanmeishijie.webp"),
+        HotBook("神墓", "辰东", "玄幻", "shenmu.webp"),
+        HotBook("梦里花落知多少", "郭敬明", "青春", "menghualuozhiduoshao.jpg"),
     )
 
     data class Hit(

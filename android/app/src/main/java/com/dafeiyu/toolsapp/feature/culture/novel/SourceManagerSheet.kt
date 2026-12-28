@@ -1,5 +1,6 @@
 package com.dafeiyu.toolsapp.feature.culture.novel
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,13 +46,15 @@ fun SourceManagerSheet(onDismiss: () -> Unit) {
     var sources by remember { mutableStateOf(emptyList<com.dafeiyu.toolsapp.feature.culture.novel.legado.source.BookSource>()) }
     var filter by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("正在载入书源…") }
+    var loaded by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
-        val loaded = withContext(Dispatchers.IO) { SourceRepository.load(context) }
-        sources = loaded
-        status = "已内嵌 ${loaded.size} 个书源，可直接离线使用"
+        val loadedList = withContext(Dispatchers.IO) { SourceRepository.load(context) }
+        sources = loadedList
+        loaded = true
+        status = "已内嵌 ${loadedList.size} 个书源，可直接离线使用"
     }
 
     val shown = remember(sources, filter, revision) {
@@ -61,13 +66,34 @@ fun SourceManagerSheet(onDismiss: () -> Unit) {
         sources.count { SourceRepository.isEnabled(context, it) }
     }
 
+    val runImport: (String) -> Unit = { target ->
+        if (!importing) {
+            val clean = target.trim()
+            url = clean
+            SourceRepository.setSubscribeUrl(context, clean)
+            importing = true
+            status = "正在导入书源…"
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { SourceRepository.refresh(context, clean) }
+                sources = SourceRepository.load(context)
+                revision++
+                status = if (result.error == null) {
+                    "新增 ${result.added} 个，更新 ${result.updated} 个，共 ${result.count} 个书源"
+                } else {
+                    "导入失败：${result.error}"
+                }
+                importing = false
+            }
+        }
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("书源管理", fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 Text(
-                    "共 ${sources.size} 个 · 已启用 $enabledCount 个",
+                    if (loaded) "共 ${sources.size} 个 · 已启用 $enabledCount 个" else "正在载入书源…",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -78,27 +104,48 @@ fun SourceManagerSheet(onDismiss: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 )
+                Text(
+                    "精选订阅 · 来自 VLink 华缘社小说聚合",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = {
-                        SourceRepository.setSubscribeUrl(context, url)
+                    SourceRepository.PRESETS.forEach { preset ->
+                        FilterChip(
+                            selected = url.trim() == preset.url,
+                            enabled = !importing,
+                            onClick = { runImport(preset.url) },
+                            label = { Text(preset.name, fontSize = 12.sp) },
+                        )
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextButton(enabled = !importing, onClick = { runImport(url) }) {
+                        Text(if (importing) "更新中…" else "联网更新")
+                    }
+                    TextButton(enabled = !importing, onClick = {
                         importing = true
-                        status = "正在导入书源…"
+                        status = "正在恢复内置书源…"
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { SourceRepository.refresh(context, url) }
+                            val count = withContext(Dispatchers.IO) {
+                                val restored = SourceRepository.resetToEmbedded(context)
+                                SourceRepository.setSubscribeUrl(context, SourceRepository.DEFAULT_URL)
+                                restored
+                            }
+                            url = SourceRepository.DEFAULT_URL
                             sources = SourceRepository.load(context)
                             revision++
-                            status = if (result.error == null) "已导入 ${result.count} 个书源"
-                            else "导入失败：${result.error}"
+                            status = "已恢复内置全量书源 $count 个"
                             importing = false
                         }
-                    }) { Text(if (importing) "更新中…" else "联网更新") }
-                    TextButton(onClick = {
-                        url = SourceRepository.DEFAULT_URL
-                        SourceRepository.setSubscribeUrl(context, url)
-                    }) { Text("恢复默认") }
+                    }) { Text("恢复内置") }
                 }
                 if (importing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

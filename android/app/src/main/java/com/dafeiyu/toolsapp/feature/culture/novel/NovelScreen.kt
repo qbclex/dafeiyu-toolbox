@@ -800,36 +800,16 @@ private fun SectionHeader(title: String, subtitle: String = "", modifier: Modifi
     }
 }
 
-/** 书封面：有图用远程图，无图用书名哈希渐变 + 首字，避免列表里一片灰块。 */
+/** 书封面：可信图床直接加载；sm.cn 可疑封面先校验，取不到可靠封面时用渐变 + 首字占位。 */
 @Composable
 private fun BookCover(
     cover: String,
     title: String,
     modifier: Modifier = Modifier,
     corner: Dp = 12.dp,
+    author: String = "",
 ) {
-    Box(
-        modifier.clip(RoundedCornerShape(corner)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (cover.isNotBlank()) {
-            RemoteThumb(cover, Modifier.fillMaxSize())
-        } else {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Brush.linearGradient(gradientFor(title))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    title.trim().take(1).ifBlank { "书" },
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.92f),
-                )
-            }
-        }
-    }
+    NovelCoverImage(cover, title, author, modifier, corner)
 }
 
 @Composable
@@ -916,16 +896,29 @@ private fun HotBookCard(book: NovelKit.HotBook, onClick: () -> Unit) {
             .background(Brush.linearGradient(gradientFor(book.title + book.author)))
             .clickable(onClick = onClick),
     ) {
-        Text(
-            book.title.take(1),
-            fontSize = 76.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White.copy(alpha = 0.16f),
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 10.dp, y = 12.dp),
-        )
+        if (book.coverAsset.isNotBlank()) {
+            AssetNovelCover(book.coverAsset, Modifier.fillMaxSize())
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.04f),
+                        0.45f to Color.Black.copy(alpha = 0.12f),
+                        1f to Color.Black.copy(alpha = 0.82f),
+                    )
+                )
+            )
+        } else {
+            Text(
+                book.title.take(1),
+                fontSize = 76.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White.copy(alpha = 0.16f),
+                modifier = Modifier.align(Alignment.BottomEnd).offset(x = 10.dp, y = 12.dp),
+            )
+        }
         Column(Modifier.fillMaxSize().padding(10.dp)) {
             Surface(
-                color = Color.White.copy(alpha = 0.22f),
+                color = Color.Black.copy(alpha = if (book.coverAsset.isNotBlank()) 0.42f else 0.22f),
                 contentColor = Color.White,
                 shape = RoundedCornerShape(999.dp),
             ) {
@@ -950,7 +943,7 @@ private fun HotBookCard(book: NovelKit.HotBook, onClick: () -> Unit) {
             Text(
                 book.author,
                 fontSize = 10.sp,
-                color = Color.White.copy(alpha = 0.82f),
+                color = Color.White.copy(alpha = 0.86f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -997,7 +990,7 @@ private fun RankHeroCard(book: NovelHotListKit.Book, onClick: () -> Unit) {
     ) {
         Row(Modifier.padding(14.dp)) {
             Box(Modifier.size(88.dp, 120.dp)) {
-                BookCover(book.icon, book.title, Modifier.fillMaxSize(), corner = 14.dp)
+                BookCover(book.icon, book.title, Modifier.fillMaxSize(), corner = 14.dp, author = book.author)
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
@@ -1084,7 +1077,7 @@ private fun RankRow(index: Int, book: NovelHotListKit.Book, onClick: () -> Unit)
             color = if (index <= 3) FishColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.width(24.dp),
         )
-        BookCover(book.icon, book.title, Modifier.size(42.dp, 56.dp), corner = 9.dp)
+        BookCover(book.icon, book.title, Modifier.size(42.dp, 56.dp), corner = 9.dp, author = book.author)
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text(

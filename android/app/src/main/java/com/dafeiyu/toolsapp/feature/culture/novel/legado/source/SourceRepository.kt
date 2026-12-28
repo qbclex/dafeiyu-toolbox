@@ -22,12 +22,20 @@ object SourceRepository {
     const val DEFAULT_URL = "https://legado.aoaostar.com/sources/b778fe6b.json"
     const val XIU2_URL = "https://legado.aoaostar.com/sources/71e56d4f.json"
 
+    /** 来自 VLink「华缘社-小说聚合」页（pub.vlinkx.cn/hysxs）的在线阅读/书源分享。 */
+    data class Preset(val name: String, val url: String, val note: String)
+
+    val PRESETS = listOf(
+        Preset("全量综合", DEFAULT_URL, "乐读全量合集，持续更新"),
+        Preset("XIU2 精品", XIU2_URL, "XIU2 精选书源，含起点/笔趣阁等"),
+    )
+
     private const val PREFS = "legado_sources_v1"
     private const val KEY_URL = "subscribe_url"
     private const val KEY_DISABLED = "disabled"
     private const val KEY_COUNT = "source_count"
     /** 随 APK 内嵌的全量书源条数，仅用于首页快速显示，不参与解析。 */
-    private const val EMBEDDED_COUNT = 3894
+    private const val EMBEDDED_COUNT = 3893
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -77,14 +85,18 @@ object SourceRepository {
         val fallback = if (embedded.isNotEmpty()) embedded else runCatching {
             context.assets.open("legado_sources_fallback.json").bufferedReader().use { it.readText() }
         }.getOrNull()?.let(::parse).orEmpty()
-        // 老版本联网导入可能只拿到部分源；内嵌全量更完整时覆盖本地缓存
-        val parsed = if (fallback.size > cached.size) {
+        // 有本地缓存（包括联网合并后的书源）就优先用；只有从未落盘时才把内嵌全量写入缓存
+        val parsed = if (cached.isNotEmpty()) {
+            cached
+        } else if (fallback.isNotEmpty()) {
             runCatching {
                 dataFile(context).writeText(context.assets.open("legado_sources_full.json")
                     .bufferedReader().use { it.readText() })
             }
             fallback
-        } else if (cached.isNotEmpty()) cached else fallback
+        } else {
+            emptyList()
+        }
         cache = parsed
         context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, parsed.size).apply()
         return parsed
@@ -95,24 +107,49 @@ object SourceRepository {
         if (cache != null) cache!!.size
         else context.getSharedPreferences(PREFS, 0).getInt(KEY_COUNT, EMBEDDED_COUNT)
 
-    /** 从订阅地址整包刷新；失败时保留原缓存。 */
+    /**
+     * 从订阅地址导入书源，并与现有书源合并（按 bookSourceUrl 去重，新数据覆盖同源旧数据）。
+     * 不再整包替换，这样导入单一书源或精品订阅时不会弄丢内嵌的全量书源。
+     */
     suspend fun refresh(context: Context, url: String = subscribeUrl(context)): RefreshResult =
         withContext(Dispatchers.IO) {
             runCatching {
                 val body = download(url)
-                val list = parse(body)
-                if (list.isEmpty()) error("书源列表为空")
-                // 先写临时文件再替换，避免中途失败留下半截 JSON
+                val incoming = parse(body)
+                if (incoming.isEmpty()) error("书源列表为空")
+                val existing = load(context)
+                val oldKeys = existing.mapTo(HashSet()) { it.key }
+                val newKeys = incoming.mapTo(HashSet()) { it.key }
+                val added = newKeys.count { it !in oldKeys }
+                val updated = newKeys.count { it in oldKeys }
+                val merged = LinkedHashMap<String, BookSource>(existing.size + incoming.size)
+                existing.forEach { merged[it.key] = it }
+                incoming.forEach { merged[it.key] = it }
+                val array = JSONArray()
+                merged.values.forEach { array.put(it.raw) }
                 val tmp = File(store(context), "sources.tmp")
-                tmp.writeText(body)
+                tmp.writeText(array.toString())
                 val final = dataFile(context)
                 if (final.exists() && !final.delete()) error("旧书源文件无法覆盖")
                 if (!tmp.renameTo(final)) error("书源文件写入失败")
+                val list = merged.values.toList()
                 cache = list
                 context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, list.size).apply()
-                RefreshResult(list.size, null)
-            }.getOrElse { RefreshResult(0, it.message ?: "导入失败") }
+                RefreshResult(list.size, added, updated, null)
+            }.getOrElse { RefreshResult(0, 0, 0, it.message ?: "导入失败") }
         }
+
+    /** 清空联网追加的书源，恢复为随包内嵌的全量书源。 */
+    fun resetToEmbedded(context: Context): Int = runCatching {
+        val body = context.assets.open("legado_sources_full.json")
+            .bufferedReader().use { it.readText() }
+        val list = parse(body)
+        if (list.isEmpty()) return@runCatching load(context).size
+        dataFile(context).writeText(body)
+        cache = list
+        context.getSharedPreferences(PREFS, 0).edit().putInt(KEY_COUNT, list.size).apply()
+        list.size
+    }.getOrElse { load(context).size }
 
     /** 书源包约 20MB，单连接很慢；支持 Range 时并行分段拉取，否则退回单连接。 */
     private suspend fun download(url: String): String {
@@ -192,5 +229,5 @@ object SourceRepository {
         }
     }.getOrDefault(emptyList())
 
-    data class RefreshResult(val count: Int, val error: String?)
+    data class RefreshResult(val count: Int, val added: Int, val updated: Int, val error: String?)
 }

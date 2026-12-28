@@ -139,12 +139,28 @@ val View.isInMultiWindow: Boolean
     get() = false
 
 // ---- View 截图（仿真翻页用）----
+// 与 legado 原版 ViewExtensions.screenshot(bitmap, canvas) 保持一致：
+// 先把 Bitmap 挂到传入的 Canvas 上（delegate 会复用同一个 Canvas），再绘制 View，
+// 绘制完解绑并 prepareToDraw。旧实现漏了 setBitmap，导致仿真翻页拿到的
+// cur/next 两张截图永远是空白，翻起处露不出下一页、背面也没有镜像文字。
 fun View.screenshot(bitmap: Bitmap? = null, canvas: Canvas? = null): Bitmap? {
     if (width <= 0 || height <= 0) return null
-    val bmp = bitmap ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val c = canvas ?: Canvas(bmp)
-    draw(c)
-    return bmp
+    val screenshot = if (bitmap != null && bitmap.width == width && bitmap.height == height) {
+        bitmap.eraseColor(android.graphics.Color.TRANSPARENT)
+        bitmap
+    } else {
+        bitmap?.recycle()
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    }
+    val c = canvas ?: Canvas()
+    c.setBitmap(screenshot)
+    c.save()
+    c.translate(-scrollX.toFloat(), -scrollY.toFloat())
+    this.draw(c)
+    c.restore()
+    c.setBitmap(null)
+    screenshot.prepareToDraw()
+    return screenshot
 }
 fun View.screenshot(picture: Picture): Bitmap? {
     val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
