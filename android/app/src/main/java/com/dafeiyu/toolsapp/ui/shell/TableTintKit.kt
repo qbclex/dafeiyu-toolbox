@@ -1,190 +1,149 @@
 package com.dafeiyu.toolsapp.ui.shell
 
+import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * 表格底线在界面上的具体取值：控制画哪几根线、线的颜色。
- * 只画线、不铺任何底色——底色那块是之前对「表格底线」的误读，已经改回真正的线。
- */
-data class TableLines(
-    val headerLine: Boolean,
-    val rowLine: Boolean,
-    val columnLine: Boolean,
-    val color: Color,
-)
+/** 背景纹理的全局响应式状态：设置页一改，根部背景立即重绘。 */
+object BackdropPatternState {
+    var current by mutableStateOf(BackdropPattern.GRID)
+        private set
 
-/** 按设置里的底线档位算出表格要画的线；颜色统一用主题的弱前景色，深浅色自动适配。 */
-@Composable
-fun tableLines(mode: TableLine): TableLines {
-    val scheme = MaterialTheme.colorScheme
-    val color = scheme.onSurfaceVariant.copy(alpha = 0.34f)
-    return when (mode) {
-        TableLine.GRID -> TableLines(headerLine = true, rowLine = true, columnLine = true, color = color)
-        TableLine.ROWS -> TableLines(headerLine = true, rowLine = true, columnLine = false, color = color)
-        TableLine.HEADER -> TableLines(headerLine = true, rowLine = false, columnLine = false, color = color)
-        TableLine.NONE -> TableLines(headerLine = false, rowLine = false, columnLine = false, color = Color.Transparent)
+    fun load(context: Context) {
+        current = ShellPrefs.backdropPattern(context)
+    }
+
+    fun set(context: Context, value: BackdropPattern) {
+        current = value
+        ShellPrefs.setBackdropPattern(context, value)
     }
 }
 
-/** 一档底线的小样：3 列 × 3 行（表头 + 两行数据）的小表格，只画线、不铺底色。 */
-@Composable
-private fun TableLinePreview(mode: TableLine, active: Boolean, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val lineColor = if (active) scheme.primary.copy(alpha = 0.70f) else scheme.onSurfaceVariant.copy(alpha = 0.45f)
-    val textColor = scheme.onSurfaceVariant.copy(alpha = 0.55f)
-    val headerText = scheme.onSurface.copy(alpha = 0.75f)
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        // 只画一个淡淡的表格外框，表示“表格区域”，不是底色
-        drawRoundRect(
-            color = scheme.outlineVariant.copy(alpha = 0.75f),
-            cornerRadius = CornerRadius(8.dp.toPx()),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
-        )
-        val padX = 8.dp.toPx()
-        val left = padX
-        val right = w - padX
-        val tableW = right - left
-        val colW = tableW / 3f
-        val headerLineY = h * 0.34f
-        val rowLine1Y = h * 0.57f
-        val rowLine2Y = h * 0.80f
-        val stroke = 1.1.dp.toPx()
-        // 文字占位小条
-        fun bar(cx: Float, cy: Float, frac: Float, isHeader: Boolean) {
-            val bw = colW * frac
-            drawRoundRect(
-                color = if (isHeader) headerText else textColor,
-                topLeft = Offset(cx - bw / 2f, cy - 1.4.dp.toPx()),
-                size = Size(bw, 2.8.dp.toPx()),
-                cornerRadius = CornerRadius(1.4.dp.toPx()),
-            )
-        }
-        for (c in 0 until 3) {
-            val cx = left + colW * (c + 0.5f)
-            bar(cx, h * 0.17f, 0.52f, isHeader = true)
-            bar(cx, h * 0.45f, 0.66f, isHeader = false)
-            bar(cx, h * 0.69f, 0.46f, isHeader = false)
-        }
-        // 表头底线
-        if (mode == TableLine.GRID || mode == TableLine.ROWS || mode == TableLine.HEADER) {
-            drawLine(lineColor, Offset(left, headerLineY), Offset(right, headerLineY), strokeWidth = stroke)
-        }
-        // 行底线
-        if (mode == TableLine.GRID || mode == TableLine.ROWS) {
-            drawLine(lineColor, Offset(left, rowLine1Y), Offset(right, rowLine1Y), strokeWidth = stroke)
-            drawLine(lineColor, Offset(left, rowLine2Y), Offset(right, rowLine2Y), strokeWidth = stroke)
-        }
-        // 列分隔竖线（只在完整网格里出现）
-        if (mode == TableLine.GRID) {
-            val top = h * 0.09f
-            val bottom = h * 0.90f
-            for (c in 1 until 3) {
-                val x = left + colW * c
-                drawLine(lineColor, Offset(x, top), Offset(x, bottom), strokeWidth = stroke)
+/**
+ * 在页面底层平铺纹理，参照 dsh-go 的 24dp 方格 / 点阵、28dp 横线与低透明度 hairline。
+ * 只由根背景调用，卡片和正文位于纹理之上。
+ */
+fun DrawScope.drawBackdropPattern(pattern: BackdropPattern, color: Color) {
+    if (pattern == BackdropPattern.NONE || size.width <= 0f || size.height <= 0f) return
+    val pitch = when (pattern) {
+        BackdropPattern.LINES -> 28.dp.toPx()
+        else -> 24.dp.toPx()
+    }
+    val hairline = 0.5.dp.toPx().coerceAtLeast(1f)
+    when (pattern) {
+        BackdropPattern.GRID -> {
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = hairline)
+                x += pitch
+            }
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = hairline)
+                y += pitch
             }
         }
+        BackdropPattern.LINES -> {
+            var y = pitch
+            while (y <= size.height) {
+                drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = hairline)
+                y += pitch
+            }
+        }
+        BackdropPattern.DOTS -> {
+            val radius = 0.85.dp.toPx()
+            var y = pitch / 2f
+            while (y < size.height) {
+                var x = pitch / 2f
+                while (x < size.width) {
+                    drawCircle(color, radius = radius, center = Offset(x, y))
+                    x += pitch
+                }
+                y += pitch
+            }
+        }
+        BackdropPattern.NONE -> Unit
     }
 }
 
-/**
- * 表格底线四选一（2×2 卡片）：每档画一张小表格，只展示线怎么画，不含任何底色。
- * 布局约定：两列等宽、间距 10，卡片内上方小样、下方名字与一句说明。
- */
+/** 设置页里的全局背景纹理选择：直接预览纹理本身，不再画一张假表格。 */
 @Composable
-fun TableLinePicker(
-    current: TableLine,
-    onSelect: (TableLine) -> Unit,
-    modifier: Modifier = Modifier,
+fun BackdropPatternPicker(
+    value: BackdropPattern,
+    onSelect: (BackdropPattern) -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val minimal = LocalAppStyle.current == AppStyle.MINIMAL
-    Column(modifier.fillMaxWidth()) {
-        TableLine.entries.chunked(2).forEachIndexed { rowIndex, row ->
-            if (rowIndex > 0) Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                row.forEach { mode ->
-                    val active = mode == current
-                    val shape = RoundedCornerShape(if (minimal) 10.dp else 16.dp)
+    val modes = listOf(
+        BackdropPattern.GRID to ("方格网格" to "24dp 细线方格"),
+        BackdropPattern.LINES to ("横向底线" to "28dp 笔记本横线"),
+        BackdropPattern.DOTS to ("点阵" to "更轻的点状纹理"),
+        BackdropPattern.NONE to ("无纹理" to "只保留风格背景"),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        modes.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (mode, text) ->
+                    val (label, hint) = text
+                    val active = mode == value
+                    val accent = MaterialTheme.colorScheme.primary
+                    val patternInk = (if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant)
+                        .copy(alpha = if (active) 0.58f else 0.28f)
+                    val borderColor = if (active) accent else MaterialTheme.colorScheme.outlineVariant
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(shape)
-                            .background(if (active) scheme.primary.copy(alpha = 0.08f) else Color.Transparent)
-                            .then(
-                                if (active) {
-                                    Modifier.border(1.5.dp, scheme.primary, shape)
-                                } else {
-                                    Modifier.border(1.dp, scheme.outlineVariant, shape)
-                                },
-                            )
                             .clickable { onSelect(mode) }
-                            .padding(10.dp),
+                            .padding(vertical = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        TableLinePreview(
-                            mode = mode,
-                            active = active,
-                            modifier = Modifier.fillMaxWidth().height(58.dp),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                mode.label,
-                                fontSize = 12.5.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (active) scheme.primary else scheme.onSurface,
+                        Canvas(
+                            Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1.9f)
+                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)),
+                        ) {
+                            drawBackdropPattern(mode, patternInk)
+                            drawRoundRect(
+                                color = borderColor,
+                                style = Stroke(width = (if (active) 1.6f else 0.8f).dp.toPx()),
                             )
-                            Spacer(Modifier.weight(1f))
-                            if (active) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = "当前底线",
-                                    tint = scheme.primary,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
                         }
+                        Spacer(Modifier.height(5.dp))
                         Text(
-                            mode.hint,
-                            fontSize = 10.sp,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 1.dp),
+                            label,
+                            fontSize = 12.sp,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (active) accent else MaterialTheme.colorScheme.onSurface,
                         )
+                        Text(hint, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))

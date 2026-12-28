@@ -319,7 +319,7 @@ fun SettingsHomeScreen(
                 icon = Icons.Rounded.Brush,
                 tint = FishColors.Blue,
                 title = "更多外观",
-                subtitle = "界面风格 · 自定义配色 · 功能图标 · 表格底线",
+                subtitle = "界面风格 · 自定义配色 · 功能图标 · 背景纹理",
                 onClick = { onOpenRoute("__appearance") },
             )
         }

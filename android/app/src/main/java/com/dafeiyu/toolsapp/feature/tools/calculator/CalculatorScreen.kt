@@ -62,7 +62,8 @@ fun CalculatorScreen(
     val colors = MaterialTheme.colorScheme
     val tabs = listOf("计算", "图像", "求解", "微积分", "矩阵")
 
-    Column(Modifier.fillMaxSize().background(colors.background).padding(horizontal = 16.dp)) {
+    // 页面底色交给全局 AppBackground，背景纹理在工具内部也保持连续
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(
             "科学计算器",
             color = colors.onBackground,

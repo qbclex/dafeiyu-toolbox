@@ -61,7 +61,7 @@ private const val ALL_TOOLS = "__all"
 /**
  * 分类（Material 3 NavigationRail + 自适应网格）：
  * 左侧一条带图标的分类导航栏，右侧卡片直接摊开当前分类的工具网格。
- * 选中分类由 AppNavHost 提升保存，工作台「分类速览」点进来会直接定位到对应分类。
+ * 选中分类由 AppNavHost 提升保存，底部来回切换时保留当前分类。
  */
 @Composable
 fun CategoryScreen(

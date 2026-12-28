@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.dafeiyu.toolsapp.ui.design.Scaffold
 import androidx.compose.material3.Text
 import com.dafeiyu.toolsapp.ui.design.TopAppBar
 import androidx.compose.runtime.Composable

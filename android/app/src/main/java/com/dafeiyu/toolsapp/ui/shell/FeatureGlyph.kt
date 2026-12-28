@@ -159,14 +159,32 @@ object IconStyleState {
     var current by mutableStateOf(IconStyle.fallback)
         private set
 
+    /** 默认跟随界面风格；关闭后才使用保存的手动图标样式。 */
+    var followAppStyle by mutableStateOf(true)
+        private set
+
     fun load(context: Context) {
         current = ShellPrefs.iconStyle(context)
+        followAppStyle = ShellPrefs.iconStyleFollowApp(context)
     }
 
     fun set(context: Context, style: IconStyle) {
         if (current != style) current = style
-        ShellPrefs.iconStyle(context)
         ShellPrefs.setIconStyle(context, style)
+    }
+
+    fun setFollowAppStyle(context: Context, follow: Boolean) {
+        if (followAppStyle != follow) followAppStyle = follow
+        ShellPrefs.setIconStyleFollowApp(context, follow)
+    }
+
+    fun effective(appStyle: AppStyle): IconStyle {
+        if (!followAppStyle) return current
+        return when (appStyle) {
+            AppStyle.MINIMAL -> IconStyle.GEOMETRIC
+            AppStyle.STANDARD -> IconStyle.DUOTONE
+            AppStyle.LIQUID -> IconStyle.GLASS
+        }
     }
 }
 
@@ -424,13 +442,14 @@ fun FeatureGlyph(
     glyph: ImageVector,
     color: Color,
     size: Dp,
-    style: IconStyle = IconStyleState.current,
+    style: IconStyle? = null,
     corner: Dp = size * 0.30f,
     modifier: Modifier = Modifier,
 ) {
+    val effectiveStyle = style ?: IconStyleState.effective(LocalAppStyle.current)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.45f
     val shape = RoundedCornerShape(corner)
-    when (style) {
+    when (effectiveStyle) {
         IconStyle.DUOTONE -> Box(
             modifier.size(size).clip(shape).background(
                 if (IconTintState.followWallpaper) {
@@ -534,7 +553,7 @@ fun ToolGlyph(
     color: Color,
     size: Dp,
     corner: Dp = size * 0.30f,
-    style: IconStyle = IconStyleState.current,
+    style: IconStyle? = null,
     title: String? = null,
     modifier: Modifier = Modifier,
 ) {

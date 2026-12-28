@@ -23,6 +23,7 @@ import com.dafeiyu.toolsapp.navigation.AppNavHost
 import com.dafeiyu.toolsapp.ui.shell.AppStyle
 import com.dafeiyu.toolsapp.ui.shell.DaFeiYuTheme
 import com.dafeiyu.toolsapp.ui.shell.Feedback
+import com.dafeiyu.toolsapp.ui.shell.BackdropPatternState
 import com.dafeiyu.toolsapp.ui.shell.IconStyleState
 import com.dafeiyu.toolsapp.ui.shell.IconTintState
 import com.dafeiyu.toolsapp.ui.shell.ShellPrefs
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
             // 图标样式是全局状态：先读一次偏好，后面设置页一改就整机跟着换
             remember { IconStyleState.load(context) }
             remember { IconTintState.load(context) }
+            remember { BackdropPatternState.load(context) }
             var mode by remember { mutableStateOf(ShellPrefs.themeMode(context)) }
             var accent by remember { mutableStateOf(resolveAccent(context)) }
             var appStyle by remember { mutableStateOf(ShellPrefs.appStyle(context)) }

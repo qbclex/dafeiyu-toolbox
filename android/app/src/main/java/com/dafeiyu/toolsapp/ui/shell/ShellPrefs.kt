@@ -2,18 +2,10 @@ package com.dafeiyu.toolsapp.ui.shell
 
 import android.content.Context
 
-/**
- * 表格底线档位：只控制表格里画哪些线（表头线 / 行底线 / 列分隔线），不铺任何底色。
- * 之前误做成「表格底色」，这里改回真正的底线设置。
- */
-enum class TableLine(val label: String, val hint: String) {
-    GRID("完整网格", "每行底线 + 列分隔线，最像表格"),
-    ROWS("仅行底线", "行与行之间一条细线，不画竖线"),
-    HEADER("仅表头底线", "只留表头下方一根线，表身留白"),
-    NONE("无底线", "一条线都不画，只靠间距区分"),
-}
+/** 整个工具箱页面的背景纹理；纹理画在内容下面，不再控制搜索结果表格。 */
+enum class BackdropPattern { GRID, LINES, DOTS, NONE }
 
-/** 外壳偏好：收藏（保序）、主题外观、功能图标、表格底线。 */
+/** 外壳偏好：收藏（保序）、主题外观、功能图标、背景纹理。 */
 object ShellPrefs {
     private const val PREFS = "dafeiyu_shell"
     private const val KEY_FAVORITES = "favorites"
@@ -22,8 +14,11 @@ object ShellPrefs {
     private const val KEY_ACCENT = "accent"
     private const val KEY_ACCENT_HUE = "accent_hue"
     private const val KEY_ICON_STYLE = "icon_style"
+    private const val KEY_ICON_STYLE_FOLLOW_APP = "icon_style_follow_app"
     private const val KEY_ICON_TILE_WALLPAPER = "icon_tile_wallpaper"
+    private const val KEY_BACKGROUND_PATTERN = "background_pattern"
     private const val KEY_TABLE_TINT = "table_tint"
+    // 以下两个旧键仅用于迁移到全局背景纹理
     private const val KEY_TABLE_TINT_MODE = "table_tint_mode"
     private const val KEY_TABLE_LINE_MODE = "table_line_mode"
     private const val KEY_APP_STYLE = "app_style"
@@ -171,28 +166,34 @@ object ShellPrefs {
         prefs(context).edit().putString(KEY_APP_STYLE, value.key).apply()
     }
 
-    /**
-     * 表格底线四档；旧版「表格底色」的值顺手迁移过来：
-     * 隔行铺底 → 完整网格，只有表头带底 → 仅表头底线，完全不铺 → 无底线。
-     */
-    fun tableLine(context: Context): TableLine {
-        val p = prefs(context)
-        p.getString(KEY_TABLE_LINE_MODE, null)?.let { stored ->
-            return runCatching { TableLine.valueOf(stored) }.getOrDefault(TableLine.GRID)
-        }
-        p.getString(KEY_TABLE_TINT_MODE, null)?.let { legacy ->
-            return when (legacy) {
-                "FOLLOW" -> TableLine.HEADER
-                "NONE" -> TableLine.NONE
-                else -> TableLine.GRID
-            }
-        }
-        return if (p.getBoolean(KEY_TABLE_TINT, true)) TableLine.GRID else TableLine.NONE
+    fun iconStyleFollowApp(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ICON_STYLE_FOLLOW_APP, true)
+
+    fun setIconStyleFollowApp(context: Context, follow: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ICON_STYLE_FOLLOW_APP, follow).apply()
     }
 
-    fun setTableLine(context: Context, value: TableLine) {
+    /** 全局背景纹理；旧版表格底线仅作为迁移来源。 */
+    fun backdropPattern(context: Context): BackdropPattern {
+        val p = prefs(context)
+        p.getString(KEY_BACKGROUND_PATTERN, null)?.let { stored ->
+            BackdropPattern.entries.firstOrNull { it.name == stored }?.let { return it }
+        }
+        when (p.getString(KEY_TABLE_LINE_MODE, null)) {
+            "GRID" -> return BackdropPattern.GRID
+            "ROWS", "HEADER" -> return BackdropPattern.LINES
+            "NONE" -> return BackdropPattern.NONE
+        }
+        p.getString(KEY_TABLE_TINT_MODE, null)?.let { legacy ->
+            return if (legacy == "NONE") BackdropPattern.NONE else BackdropPattern.GRID
+        }
+        return if (p.getBoolean(KEY_TABLE_TINT, true)) BackdropPattern.GRID else BackdropPattern.NONE
+    }
+
+    fun setBackdropPattern(context: Context, value: BackdropPattern) {
         prefs(context).edit()
-            .putString(KEY_TABLE_LINE_MODE, value.name)
+            .putString(KEY_BACKGROUND_PATTERN, value.name)
+            .remove(KEY_TABLE_LINE_MODE)
             .remove(KEY_TABLE_TINT_MODE)
             .apply()
     }

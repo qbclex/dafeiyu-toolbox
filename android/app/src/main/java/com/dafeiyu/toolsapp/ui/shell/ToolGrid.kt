@@ -130,51 +130,6 @@ fun CountBadge(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceV
 }
 
 /**
- * 工作台「分类速览」里的一枚分类胶囊：分类色圆点 + 分类名 + 工具数。
- * 排成一横排可滑动，点一下直接跳到分类页的对应分类。
- */
-@Composable
-fun CategoryChip(
-    group: String,
-    count: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val style = LocalAppStyle.current
-    AppSurface(
-        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        border = if (style == AppStyle.MINIMAL) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
-        shadowElevation = if (style == AppStyle.STANDARD) 1.dp else 0.dp,
-    ) {
-        Row(
-            Modifier.padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(9.dp).clip(CircleShape).background(groupColor(group)))
-            Spacer(Modifier.width(7.dp))
-            Column {
-                Text(
-                    group,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                )
-                Text(
-                    "$count 个工具",
-                    fontSize = 10.sp,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    lineHeight = 12.sp,
-                )
-            }
-        }
-    }
-}
-
-/**
  * 工具快捷格：上图标、下名字，和手机桌面应用图标同一种读法。
  * 工作台的最近使用 / 收藏 / 推荐和分类页右侧网格共用这一枚。
  */

@@ -44,7 +44,7 @@ object FeatureCatalog {
         "关于",
     )
 
-    /** 每个分类的一句话说明：分类页标题下方与工作台分类速览里使用。 */
+    /** 每个分类的一句话说明：分类页标题下方使用。 */
     val groupBlurb: Map<String, String> = mapOf(
         "精选" to "大肥鱼挑出来的高频门面工具",
         "视频解析" to "B站、抖音与公众号图集的链接解析",

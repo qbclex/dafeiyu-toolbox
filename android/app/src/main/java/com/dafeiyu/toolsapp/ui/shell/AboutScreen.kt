@@ -83,7 +83,7 @@ fun AboutScreen(onBack: () -> Unit) {
             SettingsDivider()
             AboutTextBlock(
                 title = "开源参考",
-                body = "主题配色、功能图标样式与表格底线参考开源项目 dsh-Go 的同类设置；界面风格里的液态玻璃参考了社区 AndroidLiquidGlass / Haze 的玻璃层次做法。其余第三方依赖与随包资源的许可证见「开源许可」。",
+                body = "主题配色、功能图标样式与全局背景纹理参考开源项目 dsh-Go 的同类设置；界面风格里的液态玻璃参考了社区 AndroidLiquidGlass / Haze 的玻璃层次做法。其余第三方依赖与随包资源的许可证见「开源许可」。",
             )
         }
 

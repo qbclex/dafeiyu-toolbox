@@ -352,7 +352,7 @@ fun AppNavHost(
         }
     }
     val density = LocalDensity.current
-    // 分类页当前选中的分类提升到这里：工作台「分类速览」点某个分类可直接定位过去
+    // 分类页当前选中的分类提升到这里，底部来回切换时保留阅读位置
     var categoryGroup by rememberSaveable { mutableStateOf<String?>(null) }
     // 键盘弹出时收起底栏，并让内容整体上移到键盘上沿（否则会在底部留一大片空白）
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -417,10 +417,6 @@ fun AppNavHost(
                 onOpenRoute = { route -> nav.navigate(route) { launchSingleTop = true } },
                 onOpenCategories = {
                     categoryGroup = null
-                    switchTab("__categories")
-                },
-                onOpenCategory = { group ->
-                    categoryGroup = group
                     switchTab("__categories")
                 },
             )

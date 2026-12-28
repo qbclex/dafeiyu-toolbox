@@ -14,8 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.TableRows
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 更多外观：界面风格（极简 / 标准 / 液态玻璃）、自定义配色、功能图标、表格底线。
+ * 更多外观：界面风格（极简 / 标准 / 液态玻璃）、自定义配色、功能图标、全局背景纹理。
  * 明暗模式与内置配色在设置首页直接可选，这里不再重复。
  */
 @Composable
@@ -54,7 +54,8 @@ fun AppearanceScreen(
     val paletteKey = ShellPrefs.accent(context)
     var hue by remember { mutableFloatStateOf(ShellPrefs.customHue(context)) }
     var iconStyle by remember { mutableStateOf(IconStyleState.current) }
-    var tableLine by remember { mutableStateOf(ShellPrefs.tableLine(context)) }
+    var followIcons by remember { mutableStateOf(IconStyleState.followAppStyle) }
+    var pattern by remember { mutableStateOf(BackdropPatternState.current) }
     var iconTileFollow by remember { mutableStateOf(IconTintState.followWallpaper) }
 
     fun applyAccent(key: String) {
@@ -64,7 +65,7 @@ fun AppearanceScreen(
 
     SettingsPage(
         title = "更多外观",
-        subtitle = "界面风格、配色、图标与表格底线，改完立刻生效",
+        subtitle = "界面风格、配色、图标与全局背景纹理，改完立刻生效",
         onBack = onBack,
     ) {
         // ---------------------------------------------------------- 界面风格
@@ -147,6 +148,59 @@ fun AppearanceScreen(
         SettingsGroupTitle("功能图标")
         SettingsGroup {
             SettingsSwitchRow(
+                icon = Icons.Rounded.AutoAwesome,
+                tint = FishColors.Orange,
+                title = "跟随界面风格",
+                subtitle = "极简配极简几何 · 标准配扁平双色 · 液态玻璃配玻璃渐变",
+                checked = followIcons,
+                onChange = { value ->
+                    followIcons = value
+                    IconStyleState.setFollowAppStyle(context, value)
+                    Feedback.toggle(context, value)
+                },
+            )
+            SettingsDivider()
+            if (followIcons) {
+                val effective = IconStyleState.effective(appStyle)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ToolGlyph(
+                        route = "ImageCompress",
+                        group = "图片工具",
+                        color = FishColors.Blue,
+                        size = 44.dp,
+                        title = "功能图标",
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("当前自动使用：${effective.label}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "切换界面风格时一起换；想固定一种可关闭跟随",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                IconStylePicker(
+                    current = iconStyle,
+                    onSelect = { style ->
+                        iconStyle = style
+                        IconStyleState.set(context, style)
+                        Feedback.tap(context)
+                    },
+                )
+                Text(
+                    "${iconStyle.label}：${iconStyle.hint}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            SettingsDivider()
+            SettingsSwitchRow(
                 icon = Icons.Rounded.Layers,
                 tint = FishColors.SeaDeep,
                 title = "图标底色跟随主题",
@@ -160,52 +214,30 @@ fun AppearanceScreen(
                 },
             )
         }
-        Spacer(Modifier.height(10.dp))
-        IconStylePicker(
-            current = iconStyle,
-            onSelect = { style ->
-                iconStyle = style
-                IconStyleState.set(context, style)
-                Feedback.tap(context)
-            },
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "${iconStyle.label}：${iconStyle.hint}",
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
 
-        // ---------------------------------------------------------- 表格底线
-        SettingsGroupTitle("表格底线")
+        // ---------------------------------------------------------- 全局背景纹理
+        SettingsGroupTitle("背景纹理")
         SettingsGroup {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SettingsIcon(Icons.Rounded.TableRows, FishColors.SeaDeep)
+                    SettingsIcon(Icons.Rounded.GridOn, FishColors.SeaDeep)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("表格画哪些线", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text("整个工具箱的背景", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            "控制表头线、行底线和列分隔线，不铺任何底色",
+                            "原「表格底线」的正确用途：纹理位于卡片和正文下面",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(
-                        tableLine.label,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
                 }
                 Spacer(Modifier.height(12.dp))
-                TableLinePicker(
-                    current = tableLine,
+                BackdropPatternPicker(
+                    value = pattern,
                     onSelect = { value ->
-                        if (value != tableLine) {
-                            tableLine = value
-                            ShellPrefs.setTableLine(context, value)
+                        if (value != pattern) {
+                            pattern = value
+                            BackdropPatternState.set(context, value)
                             Feedback.tap(context)
                         }
                     },
@@ -213,7 +245,7 @@ fun AppearanceScreen(
             }
         }
         Text(
-            "作用在搜索结果这类表格上；表头与行都不铺底色，只按所选档位画线。",
+            "参照 dsh-go：24dp 方格 / 点阵、28dp 横线，低透明度平铺到工作台、分类、设置和工具内部页面。",
             fontSize = 11.sp,
             lineHeight = 16.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

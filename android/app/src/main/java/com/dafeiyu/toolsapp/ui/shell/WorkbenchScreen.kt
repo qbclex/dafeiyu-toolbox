@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dafeiyu.toolsapp.navigation.FeatureCatalog
-import com.dafeiyu.toolsapp.navigation.FeatureEntry
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -70,14 +66,13 @@ private const val RECENT_ONE_ROW = 4
 
 /**
  * 工作台（Material 3 大标题首页结构）：
- * 品牌抬头 → 全局搜索 → 分类速览（横向胶囊）→ 最近使用（固定一排）→ 我的收藏 → 大肥鱼推荐 → 品牌页脚。
+ * 品牌抬头 → 全局搜索 → 最近使用（固定一排）→ 我的收藏 → 大肥鱼推荐 → 品牌页脚。
  * 所有卡片跟随界面风格（极简细边 / 标准奶油圆角 / 液态玻璃），并点缀胖鲸与气泡。
  */
 @Composable
 fun WorkbenchScreen(
     onOpenRoute: (String) -> Unit,
     onOpenCategories: () -> Unit,
-    onOpenCategory: (String?) -> Unit = { onOpenCategories() },
 ) {
     val context = LocalContext.current
     var favorites by remember { mutableStateOf(ShellPrefs.favorites(context)) }
@@ -85,12 +80,7 @@ fun WorkbenchScreen(
         .mapNotNull { FeatureCatalog.byRoute[it] }
         .take(RECENT_ONE_ROW)
     val toolCount = FeatureCatalog.entries.size
-    val groups = remember {
-        FeatureCatalog.groups.mapNotNull { group ->
-            val entries = FeatureCatalog.entries.filter { it.group == group }
-            if (entries.isEmpty()) null else group to entries
-        }
-    }
+    val groupCount = FeatureCatalog.groups.size
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     val searchFocus = remember { FocusRequester() }
@@ -143,31 +133,6 @@ fun WorkbenchScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(bottom = 16.dp),
                 ) {
-                    // ---------------------------------------------------- 分类速览
-                    SectionTitle(
-                        title = "分类速览",
-                        action = "全部",
-                        onAction = { onOpenCategory(null) },
-                        count = groups.size,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    LazyRow(
-                        Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(groups, key = { it.first }) { (group, entries) ->
-                            CategoryChip(
-                                group = group,
-                                count = entries.size,
-                                onClick = {
-                                    Feedback.tap(context)
-                                    onOpenCategory(group)
-                                },
-                            )
-                        }
-                    }
-
                     // ---------------------------------------------------- 最近使用（固定一排）
                     if (recentRoutes.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
@@ -232,7 +197,7 @@ fun WorkbenchScreen(
                     }
 
                     Spacer(Modifier.height(18.dp))
-                    BrandFooter(toolCount = toolCount, groupCount = groups.size)
+                    BrandFooter(toolCount = toolCount, groupCount = groupCount)
                 }
             }
         }
@@ -388,7 +353,3 @@ private fun EmptyFavoritesHint(onOpenCategories: () -> Unit) {
         }
     }
 }
-
-/** 分类速览中单个分类的计数：工作台与分类页共用 FeatureCatalog 的同一份数据。 */
-internal fun groupEntries(group: String): List<FeatureEntry> =
-    FeatureCatalog.entries.filter { it.group == group }

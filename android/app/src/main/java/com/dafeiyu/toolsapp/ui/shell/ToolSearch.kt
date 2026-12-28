@@ -149,8 +149,7 @@ fun ShellSearchBar(
 
 /**
  * 全局搜索结果：紧贴搜索胶囊下沿展开，一直铺到键盘上沿。
- * 结果是一张表（表头 + 每行文字），画哪些线由设置里的「表格底线」决定（完整网格 / 仅行底线 / 仅表头底线 / 无底线），
- * 表身不铺任何底色。
+ * 结果使用统一的细分隔线；背景纹理由根部 AppBackground 全局绘制，不再与表格设置耦合。
  */
 @Composable
 fun SearchResultsPanel(
@@ -160,8 +159,7 @@ fun SearchResultsPanel(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val tableLine = ShellPrefs.tableLine(context)
-    val lines = tableLines(tableLine)
+    val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
     var recent by remember { mutableStateOf(ShellPrefs.searchHistory(context)) }
 
     val results = remember(query) {
@@ -228,9 +226,7 @@ fun SearchResultsPanel(
                     textAlign = TextAlign.End,
                 )
             }
-            if (lines.headerLine) {
-                Box(Modifier.fillMaxWidth().height(0.7.dp).background(lines.color))
-            }
+            Box(Modifier.fillMaxWidth().height(0.7.dp).background(lineColor))
             LazyColumn(Modifier.fillMaxSize()) {
                 if (query.isBlank() && recent.isNotEmpty()) {
                     item {
@@ -284,8 +280,8 @@ fun SearchResultsPanel(
                     }
                 }
                 itemsIndexed(shown) { index, entry ->
-                    SearchTableRow(index = index, lines = lines, isLast = index == shown.lastIndex) {
-                        SearchResultRow(entry, lines) {
+                    SearchTableRow(index = index, lineColor = lineColor, isLast = index == shown.lastIndex) {
+                        SearchResultRow(entry) {
                             commitRecent(query)
                             Feedback.done(context)
                             onOpenRoute(entry.route)
@@ -297,11 +293,11 @@ fun SearchResultsPanel(
     }
 }
 
-/** 表格行：整行铺满、不铺底色，按「表格底线」档位决定行尾是否画一根细线。 */
+/** 搜索结果行：固定使用轻量行分隔线，不再读取全局背景纹理设置。 */
 @Composable
 private fun SearchTableRow(
     index: Int,
-    lines: TableLines,
+    lineColor: androidx.compose.ui.graphics.Color,
     isLast: Boolean,
     content: @Composable () -> Unit,
 ) {
@@ -322,15 +318,15 @@ private fun SearchTableRow(
             .graphicsLayer { this.alpha = alpha; translationY = offsetY },
     ) {
         content()
-        if (lines.rowLine && !isLast) {
-            Box(Modifier.fillMaxWidth().height(0.7.dp).background(lines.color))
+        if (!isLast) {
+            Box(Modifier.fillMaxWidth().height(0.7.dp).background(lineColor))
         }
     }
 }
 
-/** 一行两列：左边图形 + 名称/描述，右边分类；只有「完整网格」才画中间的列分隔竖线。 */
+/** 一行两列：左侧工具信息，右侧所属分类。 */
 @Composable
-private fun SearchResultRow(entry: FeatureEntry, lines: TableLines, onClick: () -> Unit) {
+private fun SearchResultRow(entry: FeatureEntry, onClick: () -> Unit) {
     val color = groupColor(entry.group)
     Row(
         Modifier
@@ -369,9 +365,6 @@ private fun SearchResultRow(entry: FeatureEntry, lines: TableLines, onClick: () 
                     modifier = Modifier.padding(top = 1.dp),
                 )
             }
-        }
-        if (lines.columnLine) {
-            Box(Modifier.width(0.7.dp).fillMaxHeight().background(lines.color))
         }
         Box(Modifier.width(70.dp).padding(end = 14.dp), contentAlignment = Alignment.CenterEnd) {
             Text(

@@ -55,8 +55,13 @@ fun AppBackground(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val dark = LocalAppDark.current
     val accent = FishColors.Accent
+    val pattern = BackdropPatternState.current
+    val patternInk = scheme.onSurface.copy(alpha = if (dark) 0.065f else 0.05f)
     if (style == AppStyle.MINIMAL) {
-        Box(modifier.drawBehind { drawRect(scheme.background) })
+        Box(modifier.drawBehind {
+            drawRect(scheme.background)
+            drawBackdropPattern(pattern, patternInk)
+        })
         return
     }
     if (style == AppStyle.STANDARD) {
@@ -81,6 +86,7 @@ fun AppBackground(modifier: Modifier = Modifier) {
             glow(accent, 0.04f, 0.02f, 0.72f, if (dark) 0.13f else 0.09f)
             glow(FishColors.SeaLight, 0.98f, 0.10f, 0.58f, if (dark) 0.08f else 0.22f)
             glow(FishColors.Orange, 0.0f, 0.96f, 0.55f, if (dark) 0.05f else 0.08f)
+            drawBackdropPattern(pattern, patternInk)
         }
         return
     }
@@ -111,6 +117,7 @@ fun AppBackground(modifier: Modifier = Modifier) {
         blob(lerp(accent, Color(0xFF9C6BE8), 0.55f), 0.92f, 0.94f, 0.74f, if (dark) 0.38f else 0.46f)
         // 中间一层薄白雾，增加玻璃后的层次
         blob(Color.White, 0.46f, 0.46f, 0.58f, if (dark) 0.05f else 0.30f)
+        drawBackdropPattern(pattern, patternInk)
     }
 }
 
