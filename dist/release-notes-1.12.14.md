@@ -54,6 +54,6 @@
 ## 安装包
 - 版本号：1.12.14（versionCode 66）
 - 文件：`dafeiyu-toolbox-1.12.14.apk`
-- 大小：待发布资产确认
-- SHA-256：待发布资产确认
+- 大小：27,228,299 字节（约 26.0 MB）
+- SHA-256：`1239cf6ede13cdcefb2f5cf9de46356728fee8433dae9eb6845fc4056db61350`
 - 签名：`Dafeiyu Toolbox`，安装包由 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
