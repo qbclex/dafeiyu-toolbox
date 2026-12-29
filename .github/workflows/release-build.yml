@@ -88,4 +88,5 @@ jobs:
           # 草稿转正并显式设为 latest（GitHub API 需要 make_latest=true）
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -F make_latest=true -f name="$TITLE" --jq '{tag:.tag_name,draft:.draft,url:.html_url}'
           sleep 8
-          curl -s "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | grep -E '"tag_name"|"digest"' | head -4
+          # 验证 latest 指向（latest 接口有缓存延迟，仅打印，不因 grep 无匹配或缓存未刷新而让 job 失败）
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{tag:.tag_name,draft:.draft}' || true
