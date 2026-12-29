@@ -85,9 +85,10 @@ object TvBoxImporter {
 
     /**
      * 解析单个 JSON 文本（可能是多仓 object、子仓 object、或站点数组），
-     * 把新发现的 MacCMS 站点写入 [out]（按 apiBase 去重），返回后续要抓取的多仓 URL。
+     * 把新发现的 MacCMS(type=1) / JS 蜘蛛(type=3) 站点写入 [out]（按 apiBase 去重），
+     * 返回后续要抓取的多仓 URL。
      */
-    private fun parseOne(body: String, out: LinkedHashMap<String, MovieSource>): List<String> {
+    private fun parseOne(body: String, baseUrl: String, out: LinkedHashMap<String, MovieSource>): List<String> {
         val start = jsonStart(body)
         if (start < 0) return emptyList()
         val text = stripComments(body.substring(start).trim())
@@ -120,34 +121,50 @@ object TvBoxImporter {
             }
         }
 
-        // 子仓格式：sites 数组，取 type=1 的 MacCMS 站点
+        // 子仓格式：sites 数组，取 type=1(MacCMS) 与 type=3(JS 蜘蛛)
         val sites = root.optJSONArray("sites")
         if (sites != null) {
             for (i in 0 until sites.length()) {
                 val site = sites.optJSONObject(i) ?: continue
                 val type = site.optInt("type", -1)
-                if (type != 1) continue
-                val api = site.optString("api").trim()
+                if (type != 1 && type != 3) continue
+                val rawApi = site.optString("api").trim()
                 val name = site.optString("name").trim()
-                if (!api.startsWith("http") || name.isBlank()) continue
+                if (rawApi.isBlank() || name.isBlank()) continue
+                val api = resolveUrl(baseUrl, rawApi) ?: rawApi
+                if (!api.startsWith("http")) continue
                 val key = api.lowercase().trimEnd('/')
                 if (out.containsKey(key)) continue
-                out[key] = MovieSource(
-                    id = "user_" + Integer.toHexString((name.hashCode() and 0x7fffffff)) + "_" + out.size,
-                    name = name,
-                    kind = SourceKind.API,
-                    summary = "TVBox 导入 · MacCMS",
-                    apiBase = api,
-                    searchable = true,
-                    defaultEnabled = true,
-                )
+                if (type == 1) {
+                    out[key] = MovieSource(
+                        id = "user_" + Integer.toHexString((name.hashCode() and 0x7fffffff)) + "_" + out.size,
+                        name = name,
+                        kind = SourceKind.API,
+                        summary = "TVBox 导入 · MacCMS",
+                        apiBase = api,
+                        searchable = true,
+                        defaultEnabled = true,
+                    )
+                } else {
+                    // type=3 仅导入 drpy2 JS 蜘蛛（api 是 .js 文件）；jar 类名 / Python(.py) 蜘蛛跳过
+                    if (!api.lowercase().endsWith(".js")) continue
+                    out[key] = MovieSource(
+                        id = "user_" + Integer.toHexString((name.hashCode() and 0x7fffffff)) + "_" + out.size,
+                        name = name,
+                        kind = SourceKind.JS,
+                        summary = "TVBox 导入 · JS 蜘蛛",
+                        apiBase = api,
+                        searchable = true,
+                        defaultEnabled = true,
+                    )
+                }
             }
         }
 
         return nextUrls
     }
 
-    /** 拉取并递归展开一个 TVBox 接口地址，返回去重后的 MacCMS 站点列表。 */
+    /** 拉取并递归展开一个 TVBox 接口地址，返回去重后的 MacCMS + JS 蜘蛛站点列表。 */
     suspend fun importFromUrl(url: String): List<MovieSource> = withContext(Dispatchers.IO) {
         val out = LinkedHashMap<String, MovieSource>()
         val visited = HashSet<String>()
@@ -162,7 +179,7 @@ object TvBoxImporter {
             for (cur in batch) {
                 if (!visited.add(cur)) continue
                 val body = fetch(cur) ?: continue
-                val next = parseOne(body, out)
+                val next = parseOne(body, cur, out)
                 for (n in next) if (n !in visited) queue.addLast(n)
             }
         }

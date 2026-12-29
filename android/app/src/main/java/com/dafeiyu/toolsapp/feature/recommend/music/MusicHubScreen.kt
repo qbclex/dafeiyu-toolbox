@@ -296,8 +296,27 @@ fun MusicHubScreen() {
     var quality by remember { mutableStateOf(prefs.getString("quality", "320k") ?: "320k") }
     var sourceMode by remember {
         val saved = prefs.getString("source", "auto") ?: "auto"
-        mutableStateOf(if (saved == "auto" || MusicHubKit.SOURCES.any { it.code == saved }) saved else "auto")
+        mutableStateOf(if (saved == "auto" || MusicHubKit.SOURCES.any { it.code == saved } || saved == "lx" || saved == "mf") saved else "auto")
     }
+    var lxLabel by remember {
+        val has = LxSourceStore.hasScript(context)
+        mutableStateOf(if (has) LxSourceStore.label(context) else "")
+    }
+    var mfLabel by remember {
+        val has = MusicFreeSourceStore.hasScript(context)
+        mutableStateOf(if (has) MusicFreeSourceStore.label(context) else "")
+    }
+    // 进入音乐工具时，若已导入洛雪 / MusicFree 脚本则后台加载到运行时
+    LaunchedEffect(Unit) {
+        if (LxSourceStore.hasScript(context)) {
+            withContext(Dispatchers.IO) { LxSourceStore.ensureLoaded(context) }
+        }
+        if (MusicFreeSourceStore.hasScript(context)) {
+            withContext(Dispatchers.IO) { MusicFreeSourceStore.ensureLoaded(context) }
+        }
+    }
+    var showLxImport by remember { mutableStateOf(false) }
+    var showMfImport by remember { mutableStateOf(false) }
 
     // 首页数据 / 个人数据
     var chartTop by remember { mutableStateOf(MusicHubKit.HomeCache.load(context)) }
@@ -612,7 +631,15 @@ fun MusicHubScreen() {
         searchHistory = hist
         saveStringList(prefs, "search_history", hist)
         scope.launch {
-            val res = withContext(Dispatchers.IO) { runCatching { MusicHubKit.search(kw, 40) } }
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (sourceMode == "mf" && MusicFreeRuntime.isLoaded()) {
+                        MusicHubKit.searchMusicFree(kw, 40)
+                    } else {
+                        MusicHubKit.search(kw, 40)
+                    }
+                }
+            }
             if (searchTerm != kw) return@launch
             searchLoading = false
             res.onSuccess { searchSongs = it }.onFailure {
@@ -1354,6 +1381,28 @@ fun MusicHubScreen() {
                             prefs.edit().putString("quality", code).apply()
                         },
                         onBack = { pop() },
+                        lxLabel = lxLabel,
+                        onImportLx = { showLxImport = true },
+                        onClearLx = {
+                            LxSourceStore.clear(context)
+                            LxSourceStore.unload()
+                            lxLabel = ""
+                            if (sourceMode == "lx") {
+                                sourceMode = "auto"
+                                prefs.edit().putString("source", "auto").apply()
+                            }
+                        },
+                        mfLabel = mfLabel,
+                        onImportMf = { showMfImport = true },
+                        onClearMf = {
+                            MusicFreeSourceStore.clear(context)
+                            MusicFreeSourceStore.unload()
+                            mfLabel = ""
+                            if (sourceMode == "mf") {
+                                sourceMode = "auto"
+                                prefs.edit().putString("source", "auto").apply()
+                            }
+                        },
                     )
                 }
                 }
@@ -1552,6 +1601,76 @@ fun MusicHubScreen() {
             title = s.name,
             artist = listOf(s.artist, s.album).filter { it.isNotBlank() }.joinToString(" · "),
             onDismiss = { coverSong = null },
+        )
+    }
+
+    // 导入洛雪脚本对话框
+    if (showLxImport) {
+        LxImportDialog(
+            onDismiss = { showLxImport = false },
+            onConfirm = { input ->
+                showLxImport = false
+                val trimmed = input.trim()
+                if (trimmed.isBlank()) return@LxImportDialog
+                scope.launch {
+                    val script = if (trimmed.startsWith("http")) {
+                        withContext(Dispatchers.IO) {
+                            runCatching { NewsNet.get(trimmed, readTimeoutMs = 15_000).getOrNull() }.getOrNull()
+                        }
+                    } else {
+                        trimmed
+                    }
+                    if (script.isNullOrBlank()) {
+                        toast("脚本加载失败，请检查输入")
+                    } else {
+                        val ok = withContext(Dispatchers.IO) { LxRuntime.load(script).isNotEmpty() }
+                        if (ok) {
+                            LxSourceStore.save(context, script, "洛雪脚本")
+                            lxLabel = "洛雪脚本"
+                            toast("洛雪脚本已导入")
+                        } else {
+                            LxRuntime.close()
+                            toast("脚本无效，未能识别音源")
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    // 导入 MusicFree 音源插件对话框
+    if (showMfImport) {
+        LxImportDialog(
+            title = "导入 MusicFree 音源插件",
+            hint = "粘贴插件 URL（http 开头）或直接粘贴 module.exports 插件内容",
+            onDismiss = { showMfImport = false },
+            onConfirm = { input ->
+                showMfImport = false
+                val trimmed = input.trim()
+                if (trimmed.isBlank()) return@LxImportDialog
+                scope.launch {
+                    val script = if (trimmed.startsWith("http")) {
+                        withContext(Dispatchers.IO) {
+                            runCatching { NewsNet.get(trimmed, readTimeoutMs = 15_000).getOrNull() }.getOrNull()
+                        }
+                    } else {
+                        trimmed
+                    }
+                    if (script.isNullOrBlank()) {
+                        toast("插件加载失败，请检查输入")
+                    } else {
+                        val ok = withContext(Dispatchers.IO) { MusicFreeRuntime.load(script) }
+                        if (ok) {
+                            MusicFreeSourceStore.save(context, script, "MusicFree 插件")
+                            mfLabel = "MusicFree 插件"
+                            toast("MusicFree 插件已导入")
+                        } else {
+                            MusicFreeRuntime.close()
+                            toast("插件无效，未能识别音源")
+                        }
+                    }
+                }
+            },
         )
     }
 }

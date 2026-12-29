@@ -1,7 +1,10 @@
 package com.dafeiyu.toolsapp.feature.recommend.movie
 
+import com.dafeiyu.toolsapp.DaFeiYuApplication
+import com.dafeiyu.toolsapp.feature.settings.moviesources.DrpyRuntime
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSource
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceCatalog
+import com.dafeiyu.toolsapp.feature.settings.moviesources.SourceKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -169,6 +172,9 @@ object FreeMovieKit {
     }.getOrNull()
 
     suspend fun querySource(source: MovieSource, keyword: String): List<Movie> = withContext(Dispatchers.IO) {
+        if (source.kind == SourceKind.JS) {
+            return@withContext queryJsSource(source, keyword)
+        }
         val endpoints = buildList {
             if (source.apiBase.isNotBlank()) add(source.apiBase)
             addAll(MovieSourceCatalog.extraEndpoints[source.id].orEmpty().take(2))
@@ -180,6 +186,33 @@ object FreeMovieKit {
         }
         emptyList()
     }
+
+    /** JS 蜘蛛源：搜索拿片名，再逐个取详情拿播放线路（前 6 条），转成可播放结果。 */
+    private suspend fun queryJsSource(source: MovieSource, keyword: String): List<Movie> =
+        withContext(Dispatchers.IO) {
+            val js = fetch(source.apiBase) ?: return@withContext emptyList()
+            val appContext = runCatching { DaFeiYuApplication.appContext }.getOrNull()
+                ?: return@withContext emptyList()
+            val vods = DrpyRuntime.search(appContext, js, keyword, 1)
+            val out = ArrayList<Movie>(minOf(vods.size, 6))
+            for (vod in vods.take(6)) {
+                val d = DrpyRuntime.detail(appContext, js, vod.id) ?: continue
+                val episodes = episodesOf(d.playFrom, d.playUrl)
+                if (episodes.isEmpty()) continue
+                out.add(
+                    Movie(
+                        name = vod.name.ifBlank { d.name },
+                        pic = normalizePic(vod.pic.ifBlank { d.pic }),
+                        remarks = vod.remarks.ifBlank { d.remarks },
+                        year = "",
+                        area = "",
+                        typeName = "",
+                        variants = listOf(Variant(source.id, source.name, episodes)),
+                    ),
+                )
+            }
+            out
+        }
 
     /**
      * 逐源并发搜索：每个源返回后回调一次 `onSource(source, movies)`（没有结果也会回调，便于统计进度）；

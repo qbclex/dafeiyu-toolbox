@@ -11,6 +11,7 @@ package com.dafeiyu.toolsapp.feature.settings.moviesources
 enum class SourceKind(val label: String) {
     WEBSITE("影视网站"),
     API("资源站接口"),
+    JS("JS 蜘蛛"),
 }
 
 data class MovieSource(

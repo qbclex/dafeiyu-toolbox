@@ -71,6 +71,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sourceSection(
     val sources = when (kind) {
         SourceKind.WEBSITE -> MovieSourceCatalog.websites
         SourceKind.API -> MovieSourceCatalog.apis
+        SourceKind.JS -> emptyList()
     }
     item { SectionHeader(kind.label, sources.size) }
     items(sources, key = { it.id }) { source ->

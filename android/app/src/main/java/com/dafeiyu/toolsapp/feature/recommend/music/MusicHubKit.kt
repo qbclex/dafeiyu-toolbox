@@ -238,6 +238,28 @@ object MusicHubKit {
             .getOrNull()?.let { parseSongs(it) }.orEmpty()
     }
 
+    /**
+     * 用 MusicFree 插件搜索（插件自带 search + getMediaSource，是独立音源）。
+     * 把插件返回的歌曲转成 Song（urlId = 插件歌曲 id，播放时再交回插件取直链）。
+     */
+    fun searchMusicFree(keyword: String, count: Int = 40): List<Song> {
+        val kw = keyword.trim()
+        if (kw.isEmpty()) return emptyList()
+        return MusicFreeRuntime.search(kw).take(count).map { mf ->
+            Song(
+                rid = 0L,
+                name = mf.title,
+                artist = mf.artist,
+                album = mf.album,
+                duration = mf.duration,
+                pic = mf.artwork,
+                urlId = mf.id,
+                lyricId = "",
+                picId = "",
+            )
+        }
+    }
+
     fun parseSongs(json: String): List<Song> {
         val arr = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
         val out = ArrayList<Song>(arr.length())
@@ -454,6 +476,8 @@ object MusicHubKit {
     fun resolve(song: Song, qualityCode: String, only: String = "auto"): Triple<String, Int, String>? {
         val id = song.urlId.ifBlank { if (song.rid > 0L) song.rid.toString() else "" }
         if (id.isBlank()) return null
+        if (only == "lx") return resolveLx(id, qualityCode)
+        if (only == "mf") return resolveMusicFree(song, qualityCode)
         val order = if (only == "auto") autoOrder(qualityCode) else SOURCES.filter { it.code == only }
         for (src in order) {
             when (src.code) {
@@ -474,7 +498,48 @@ object MusicHubKit {
                 }
             }
         }
+        // 自动模式下，洛雪脚本兜底（用户导入了洛雪音源时）
+        if (only == "auto" && LxRuntime.isLoaded()) {
+            resolveLx(id, qualityCode)?.let { return it }
+        }
         return null
+    }
+
+    /**
+     * 用洛雪脚本解析播放直链：以网易云 songmid 作为 musicInfo（现有搜索返回的正是网易云 songId），
+     * 走脚本的 musicUrl action（source=wy）拿整首直链。失败返回 null。
+     */
+    private fun resolveLx(id: String, qualityCode: String): Triple<String, Int, String>? {
+        val url = LxRuntime.musicUrl("wy", """{"songmid":"$id"}""", qualityCode)
+        return if (url != null && url.startsWith("http")) {
+            Triple(url, brOf(qualityCode), "洛雪")
+        } else null
+    }
+
+    /**
+     * 用 MusicFree 插件取播放直链：把 Song 还原成插件的 musicItem，交给 getMediaSource。
+     * MusicFree 音质档：low(128k) / standard / high(320k) / super(无损)。
+     */
+    private fun resolveMusicFree(song: Song, qualityCode: String): Triple<String, Int, String>? {
+        val id = song.urlId.ifBlank { "" }
+        if (id.isBlank()) return null
+        val item = JSONObject().apply {
+            put("id", id)
+            put("title", song.name)
+            put("artist", song.artist)
+            put("album", song.album)
+            put("artwork", song.pic)
+            put("duration", song.duration)
+        }.toString()
+        val mfQuality = when (qualityCode) {
+            "flac" -> "super"
+            "128k" -> "low"
+            else -> "high"
+        }
+        val url = MusicFreeRuntime.getMediaSource(item, mfQuality)
+        return if (url != null && url.startsWith("http")) {
+            Triple(url, brOf(qualityCode), "MusicFree")
+        } else null
     }
 
     // ---- 切歌快速解析：短超时 + 并发抢通 + 短时缓存，避免上一首/下一首卡在网络探测 ----

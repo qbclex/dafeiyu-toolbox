@@ -25,12 +25,12 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 58
-        versionName = "1.12.6"
+        versionCode = 59
+        versionName = "1.12.7"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
-        // 原包 4 个 ABI 都有原生库，此处保持
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64") }
+        // FongMi QuickJS 只出 arm64-v8a / armeabi-v7a，x86_64 模拟器走 arm64 转译
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -159,6 +159,10 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.11.0")
     implementation("androidx.media3:media3-ui:1.11.0")
     implementation("androidx.media3:media3-datasource:1.11.0")
+    // QuickJS 引擎：完整 ES2020 + ES Module + CommonJS + Promise，用于跑 TVBox drpy 蜘蛛与 MusicFree/洛雪音源
+    implementation("io.github.taoweiji.quickjs:quickjs-android:1.4.6")
+    // FongMi QuickJS（CatVod 同款）：drain Promise 微任务，跑洛雪/MusicFree async 音源
+    implementation(files("libs/fongmi-quickjs-runtime.aar"))
 
     // ===== 精确锁定：把全部运行时坐标（含传递依赖）固定到统一版本 =====
     // 目的：固定传递依赖版本，避免依赖漂移导致 API 不匹配。

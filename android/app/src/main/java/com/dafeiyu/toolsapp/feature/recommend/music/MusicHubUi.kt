@@ -71,6 +71,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,6 +101,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1372,13 +1375,25 @@ internal fun SourcesPage(
     onSource: (String) -> Unit,
     onQuality: (String) -> Unit,
     onBack: () -> Unit,
+    lxLabel: String = "",
+    onImportLx: () -> Unit = {},
+    onClearLx: () -> Unit = {},
+    mfLabel: String = "",
+    onImportMf: () -> Unit = {},
+    onClearMf: () -> Unit = {},
 ) {
-    val sourceRows = listOf(
-        Triple("auto", "自动选源", "按音质挑源：无损优先 Meting 1，标准 / 高品质优先长青，失败依次降级"),
-        Triple("m1", "Meting 1", "整首 FLAC · api.qijieya.cn"),
-        Triple("m2", "Meting 2", "整首 320k · 部分会员曲仅试听会自动跳过"),
-        Triple("cq", "长青", "128k / 320k 整首 · 175.27.166.236"),
-    )
+    val sourceRows = buildList {
+        add(Triple("auto", "自动选源", "按音质挑源：无损优先 Meting 1，标准 / 高品质优先长青，失败依次降级"))
+        add(Triple("m1", "Meting 1", "整首 FLAC · api.qijieya.cn"))
+        add(Triple("m2", "Meting 2", "整首 320k · 部分会员曲仅试听会自动跳过"))
+        add(Triple("cq", "长青", "128k / 320k 整首 · 175.27.166.236"))
+        if (lxLabel.isNotBlank()) {
+            add(Triple("lx", "洛雪脚本", "自定义洛雪音源 · 自动模式兜底解析"))
+        }
+        if (mfLabel.isNotBlank()) {
+            add(Triple("mf", "MusicFree 插件", "插件自带搜索 + 播放直链 · 独立音源"))
+        }
+    }
     val qualityRows = listOf(
         Triple("128k", "标准 128k", "更省流量，适合移动网络"),
         Triple("320k", "高品质 320k", "常用音质，兼顾体积与听感"),
@@ -1423,8 +1438,73 @@ internal fun SourcesPage(
                     Text("内置音源", color = HubColors.Peach, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+            Spacer(Modifier.height(14.dp))
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HubColors.WarmCard).padding(18.dp),
+            ) {
+                Text("洛雪音源脚本", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                if (lxLabel.isNotBlank()) {
+                    Text("已导入：$lxLabel", color = HubColors.Mint, fontSize = 13.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "自定义洛雪脚本用于播放直链兜底解析，切换音源或清除后立即生效。",
+                        color = Color.White.copy(alpha = 0.82f), fontSize = 13.5.sp, lineHeight = 20.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LxAction("重新导入", onImportLx, Modifier.weight(1f))
+                        LxAction("清除", onClearLx, Modifier.weight(1f))
+                    }
+                } else {
+                    Text(
+                        "可导入洛雪（LX Music）音源脚本（.js），用来自定义播放直链解析，作为自动模式的兜底音源。",
+                        color = Color.White.copy(alpha = 0.82f), fontSize = 13.5.sp, lineHeight = 20.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    LxAction("导入洛雪脚本", onImportLx, Modifier.fillMaxWidth())
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HubColors.WarmCard).padding(18.dp),
+            ) {
+                Text("MusicFree 音源插件", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                if (mfLabel.isNotBlank()) {
+                    Text("已导入：$mfLabel", color = HubColors.Mint, fontSize = 13.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "插件自带搜索与播放直链，作为独立音源使用：选「MusicFree 插件」后，搜索与播放都走该插件。",
+                        color = Color.White.copy(alpha = 0.82f), fontSize = 13.5.sp, lineHeight = 20.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LxAction("重新导入", onImportMf, Modifier.weight(1f))
+                        LxAction("清除", onClearMf, Modifier.weight(1f))
+                    }
+                } else {
+                    Text(
+                        "可导入 MusicFree 插件（commonjs module.exports，自带 search / getMediaSource），作为独立音源搜索并播放。",
+                        color = Color.White.copy(alpha = 0.82f), fontSize = 13.5.sp, lineHeight = 20.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    LxAction("导入 MusicFree 插件", onImportMf, Modifier.fillMaxWidth())
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun LxAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier.clip(RoundedCornerShape(14.dp)).background(HubColors.Peach)
+            .clickable(onClick = onClick).padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = Color(0xFF1B1410), fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -1449,6 +1529,67 @@ private fun OptionRow(title: String, desc: String, selected: Boolean, onClick: (
         Spacer(Modifier.width(10.dp))
         if (selected) {
             Icon(Icons.Rounded.Check, contentDescription = "使用中", tint = HubColors.Peach, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+@Composable
+internal fun LxImportDialog(
+    title: String = "导入洛雪音源脚本",
+    hint: String = "粘贴脚本 URL（http 开头）或直接粘贴 .js 脚本内容",
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var text by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HubColors.WarmCard).padding(20.dp),
+        ) {
+            Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                hint,
+                color = HubColors.InkSoft, fontSize = 13.sp, lineHeight = 18.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF151816))
+                    .border(1.dp, HubColors.Peach.copy(alpha = 0.3f), RoundedCornerShape(14.dp)),
+            ) {
+                TextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.fillMaxSize(),
+                    placeholder = { Text("https://… 或 /* … */", color = HubColors.InkSoft, fontSize = 13.sp) },
+                    textStyle = TextStyle(color = Color.White, fontSize = 13.sp, lineHeight = 18.sp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = HubColors.Peach,
+                    ),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF232826))
+                        .clickable(onClick = onDismiss).padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("取消", color = HubColors.InkSoft, fontSize = 15.sp)
+                }
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(HubColors.Peach)
+                        .clickable { onConfirm(text) }.padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("导入", color = Color(0xFF1B1410), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
