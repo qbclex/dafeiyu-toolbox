@@ -64,7 +64,6 @@ import com.dafeiyu.toolsapp.feature.debug.LottiePickerScreen
 import com.dafeiyu.toolsapp.feature.debug.SnapScaffoldDemoScreen
 import com.dafeiyu.toolsapp.feature.debug.VerticalTabTestScreen
 import com.dafeiyu.toolsapp.feature.debug.VideoTestScreen
-import com.dafeiyu.toolsapp.feature.files.books.BookSearchScreen
 import com.dafeiyu.toolsapp.feature.files.checksum.ChecksumScreen
 import com.dafeiyu.toolsapp.feature.files.cipher.ImageCipherScreen
 import com.dafeiyu.toolsapp.feature.files.editor.TextEditorScreen
@@ -192,7 +191,7 @@ import com.dafeiyu.toolsapp.feature.recommend.hachimi.HachimiScreen
 import com.dafeiyu.toolsapp.feature.recommend.movie.FreeMovieScreen
 import com.dafeiyu.toolsapp.feature.recommend.movie.LiveScreen
 import com.dafeiyu.toolsapp.feature.recommend.music.MusicHubScreen
-import com.dafeiyu.toolsapp.feature.recommend.music.MiniPlayerBar
+import com.dafeiyu.toolsapp.feature.recommend.music.MusicFloatingWindow
 import com.dafeiyu.toolsapp.feature.recommend.music.MusicPlaybackCore
 import com.dafeiyu.toolsapp.feature.recommend.radio.RadioScreen
 import com.dafeiyu.toolsapp.feature.recommend.sticker.StickerScreen
@@ -564,7 +563,6 @@ fun AppNavHost(
                     "BingWallpaper" -> BingWallpaperScreen()
                     "BloodType" -> BloodScreen()
                     "Bmi" -> BmiScreen()
-                    "BookSearch" -> BookSearchScreen()
                     "BoxOffice" -> BoxOfficeScreen()
                     "Butterfly" -> ButterflyScreen()
                     "ButtonGroupsDemo" -> ButtonGroupsDemoScreen()
@@ -888,15 +886,16 @@ fun AppNavHost(
         }
                 }
             }
-            if (currentRoute != "MusicHub") {
-                MiniPlayerBar(onOpenPlayer = { MusicPlaybackCore.openPlayerRequest.intValue++ })
-            }
             if (currentRoute in shellTabRoutes && !imeVisible) {
                 Box(Modifier.navigationBarsPadding()) {
                     ShellBottomBar(current = currentRoute) { target -> switchTab(target) }
                 }
             }
         }
+        }
+        // 音乐迷你悬浮窗：离开音乐页后悬浮在任意工具页面上方
+        if (currentRoute != "MusicHub") {
+            MusicFloatingWindow(onOpenPlayer = { MusicPlaybackCore.openPlayerRequest.intValue++ })
         }
     }
 }

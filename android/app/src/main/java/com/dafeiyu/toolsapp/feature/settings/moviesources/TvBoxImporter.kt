@@ -23,21 +23,53 @@ object TvBoxImporter {
     /** 多仓递归上限，避免接口互相引用导致死循环。 */
     private const val MAX_DEPTH = 3
 
-    private fun fetch(url: String): String? = runCatching {
+    private fun fetch(
+        url: String,
+        connectTimeoutMs: Int = 8_000,
+        readTimeoutMs: Int = 12_000,
+    ): String? = runCatching {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 12_000
+            connectTimeout = connectTimeoutMs
+            readTimeout = readTimeoutMs
             instanceFollowRedirects = true
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "application/json, text/plain, */*")
         }
         try {
             if (connection.responseCode !in 200..299) return@runCatching null
-            connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val bytes = connection.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                var total = 0
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    total += n
+                    // 直播列表/配置最大 4MB，避免异常响应拖垮内存
+                    if (total > 4 * 1024 * 1024) break
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            }
+            decodeText(bytes)
         } finally {
             connection.disconnect()
         }
     }.getOrNull()
+
+    /** 不少直播源列表是 GBK/GB2312 编码，按 UTF-8 严格解码失败时回退 GBK。 */
+    private fun decodeText(bytes: ByteArray): String {
+        val decoder = Charsets.UTF_8.newDecoder()
+            .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+            .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+        val text = try {
+            decoder.decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+        } catch (_: Exception) {
+            runCatching { String(bytes, java.nio.charset.Charset.forName("GBK")) }
+                .getOrDefault(String(bytes, Charsets.UTF_8))
+        }
+        return text.removePrefix("\uFEFF")
+    }
 
     /** 从可能带 BOM / 前缀的响应里截出 JSON 起点。 */
     private fun jsonStart(body: String): Int {
@@ -221,7 +253,8 @@ object TvBoxImporter {
 
     /** 下载一个直播列表（m3u / txt），解析成频道。 */
     private fun fetchChannels(url: String): List<LiveChannel> {
-        val body = fetch(url) ?: return emptyList()
+        // 直播列表通常几百 KB，超时收紧一点，避免卡住整页加载
+        val body = fetch(url, connectTimeoutMs = 5_000, readTimeoutMs = 9_000) ?: return emptyList()
         return parseM3u(body, url)
     }
 
@@ -242,15 +275,16 @@ object TvBoxImporter {
                 line.startsWith("#") -> Unit
                 line.startsWith("http") -> {
                     if (pendingName.isNotBlank()) {
-                        result.add(LiveChannel(pendingName, pendingLogo, line))
+                        result.add(LiveChannel(pendingName, pendingLogo, cleanLiveUrl(line)))
                     }
                     pendingName = ""
                     pendingLogo = ""
                 }
                 line.contains(",") -> {
-                    val idx = line.lastIndexOf(',')
-                    val nm = line.substring(0, idx).trim()
-                    val u = line.substring(idx + 1).trim()
+                    // txt 格式为「频道名,URL」；用第一个逗号切分，避免 URL 自带的逗号被截断
+                    val idx = line.indexOf(',')
+                    val nm = line.substring(0, idx).trim().trim('"', '\'')
+                    val u = cleanLiveUrl(line.substring(idx + 1))
                     val resolved = resolveUrl(baseUrl, u) ?: u
                     if (nm.isNotBlank() && resolved.startsWith("http")) {
                         result.add(LiveChannel(nm, "", resolved))
@@ -267,6 +301,18 @@ object TvBoxImporter {
         if (t.startsWith("http://") || t.startsWith("https://")) return t
         return runCatching { java.net.URI(base).resolve(t).toString() }.getOrNull()
     }
+}
+
+/** 直播源常见「http://xxx.m3u8$线路标签」写法：去掉 $ 之后的标签、引号与首尾空白，并还原 XML/HTML 转义。 */
+internal fun cleanLiveUrl(raw: String): String {
+    var u = raw.trim().trim('"', '\'', ',', '，')
+    val dollar = u.indexOf('$')
+    if (dollar > 0) u = u.substring(0, dollar)
+    // 部分 m3u 里 URL 的 & 被写成 &amp;，直接请求会参数错乱
+    if (u.contains("&amp;")) u = u.replace("&amp;", "&")
+    if (u.contains("&#38;")) u = u.replace("&#38;", "&")
+    if (u.contains("&#x26;")) u = u.replace("&#x26;", "&")
+    return u.trim()
 }
 
 /** 一个可直接播放的直播频道。 */

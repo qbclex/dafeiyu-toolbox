@@ -194,7 +194,6 @@ object FeatureCatalog {
         FeatureEntry("ImageCipherTool", "图片加密", "AES-256-GCM · 密码加密与验证恢复 · TWLTENC1 独立格式", "文本办公", 64),
         FeatureEntry("NoteList", "Mark笔记", "Markdown 笔记编辑与预览", "文本办公", 64),
         FeatureEntry("TextEditor", "文本编辑器", "富文本编辑工具", "文本办公", 64),
-        FeatureEntry("BookSearch", "搜书", "搜索书籍 · 详情与 TXT 下载", "阅读追番", 64),
         FeatureEntry("RssHome", "RSS阅读", "订阅源 · 自动更新 · 文章阅读", "阅读追番", 64),
         FeatureEntry("MediaTools", "多媒体工具", "音视频处理工具", "影音工具", 64),
         FeatureEntry("VoiceGenerator", "配音生成器", "AI配音 · 曼波语音合成与试听下载", "影音工具", 64),

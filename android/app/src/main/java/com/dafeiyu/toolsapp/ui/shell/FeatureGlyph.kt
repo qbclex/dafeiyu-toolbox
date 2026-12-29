@@ -297,7 +297,6 @@ object FeatureGlyphMap {
         "ChecksumTool" to Icons.Rounded.Security,
         "NoteList" to Icons.Rounded.Article,
         "TextEditor" to Icons.Rounded.TextSnippet,
-        "BookSearch" to Icons.Rounded.LibraryBooks,
         "RssHome" to Icons.Rounded.RssFeed,
         "MediaTools" to Icons.Rounded.GraphicEq,
         "VoiceGenerator" to Icons.Rounded.GraphicEq,

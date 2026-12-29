@@ -73,15 +73,18 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
@@ -111,6 +114,8 @@ internal fun FreeMoviePlayer(
     initialPositionMs: Long,
     onDismiss: () -> Unit,
     onSave: (WatchEntry) -> Unit,
+    /** 直播模式：复用影视播放器的整套界面与手势；每个「线路」= 一条直播流，进入即横屏全屏，无进度/倍速/剧集列表。 */
+    live: Boolean = false,
 ) {
     val context = LocalContext.current
     val activity = remember { context.findMovieActivity() }
@@ -126,6 +131,8 @@ internal fun FreeMoviePlayer(
     var retry by remember { mutableIntStateOf(0) }
     var failed by remember { mutableStateOf(false) }
     var autoSwitches by remember { mutableIntStateOf(0) }
+    // 直播线路常见「无扩展名/走接口的 m3u8」：首次按默认解析失败后，强制按 HLS 再试一次同一条线路
+    var forceHls by remember { mutableStateOf(false) }
 
     val variant = movie.variants.getOrNull(variantIndex)
     val episodes = variant?.episodes.orEmpty()
@@ -137,7 +144,8 @@ internal fun FreeMoviePlayer(
     var durationMs by remember { mutableLongStateOf(0L) }
     var controlsVisible by remember { mutableStateOf(true) }
     var speed by remember { mutableFloatStateOf(1f) }
-    var fullscreen by remember { mutableStateOf(false) }
+    // 直播默认直接横屏全屏
+    var fullscreen by remember { mutableStateOf(live) }
     // 视频本身是否为竖屏（短剧/竖屏短片），全屏时按视频方向决定是否转横屏
     var portraitVideo by remember { mutableStateOf(false) }
     var gestureHint by remember { mutableStateOf("") }
@@ -145,13 +153,14 @@ internal fun FreeMoviePlayer(
     var seekHintRight by remember { mutableStateOf("") }
     // 真实播放事件驱动的提示（例如线路异常自动切换），无事件时不占位
     var notice by remember { mutableStateOf("") }
-    // 网络片源广告风险提醒：每次进入播放器默认展示，可手动关闭
-    var showAdWarning by remember { mutableStateOf(true) }
+    // 网络片源广告风险提醒：每次进入播放器默认展示，可手动关闭（直播不展示）
+    var showAdWarning by remember { mutableStateOf(!live) }
 
     val currentOnError by rememberUpdatedState {
         if (autoSwitches < movie.variants.size - 1) {
             val from = movie.variants.getOrNull(variantIndex)?.sourceName.orEmpty().ifBlank { "当前线路" }
             autoSwitches++
+            forceHls = false
             variantIndex = (variantIndex + 1) % movie.variants.size
             val to = movie.variants.getOrNull(variantIndex)?.sourceName.orEmpty().ifBlank { "下一条线路" }
             episodeIndex = 0
@@ -176,24 +185,50 @@ internal fun FreeMoviePlayer(
     }
 
     val url = episode?.url
-    val player = remember(url, retry) {
+    // 直播：跟踪当前线路实际收到的字节数，用于判断「慢但在走」还是「静默卡死」
+    val tracker = remember(url, retry, forceHls) { LiveLoadTracker() }
+    var rendered by remember(url, retry, forceHls) { mutableStateOf(false) }
+    val player = remember(url, retry, forceHls) {
         if (url == null) null else {
-            val dataSource = DefaultHttpDataSource.Factory()
-                .setUserAgent(FreeMovieKit.USER_AGENT)
-                .setConnectTimeoutMs(15_000)
-                .setReadTimeoutMs(15_000)
-                .setAllowCrossProtocolRedirects(true)
+            val dataSource: DataSource.Factory = if (live) {
+                // 直播：自动轮询多个客户端 UA（部分源只认播放器 UA，浏览器 UA 会 403）
+                LiveDataSourceFactory(tracker)
+            } else {
+                DefaultHttpDataSource.Factory()
+                    .setUserAgent(FreeMovieKit.USER_AGENT)
+                    .setConnectTimeoutMs(15_000)
+                    .setReadTimeoutMs(15_000)
+                    .setAllowCrossProtocolRedirects(true)
+            }
+            val httpFactory = dataSource
+            val mediaSourceFactory = if (live) {
+                // 直播线路失效直接切下一条，不做多次重试，换线更快
+                DefaultMediaSourceFactory(dataSource)
+                    .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(0))
+            } else {
+                DefaultMediaSourceFactory(dataSource)
+            }
             ExoPlayer.Builder(context)
-                .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
-                // 播放前多垫一段缓冲（起步 20s、上限 60s，拖动后留 4s），减少频繁卡顿
+                .setMediaSourceFactory(mediaSourceFactory)
+                // 点播播放前多垫一段缓冲（起步 20s、上限 60s，拖动后留 4s），减少频繁卡顿；直播低延迟优先
                 .setLoadControl(
                     DefaultLoadControl.Builder()
-                        .setBufferDurationsMs(20_000, 60_000, 2_500, 4_000)
+                        .setBufferDurationsMs(
+                            if (live) 2_000 else 20_000,
+                            if (live) 15_000 else 60_000,
+                            if (live) 1_000 else 2_500,
+                            if (live) 2_000 else 4_000,
+                        )
                         .build(),
                 )
                 .build()
                 .apply {
-                    setMediaItem(MediaItem.fromUri(url))
+                    setMediaItem(
+                        MediaItem.Builder()
+                            .setUri(url)
+                            .apply { if (live && forceHls) setMimeType(MimeTypes.APPLICATION_M3U8) }
+                            .build(),
+                    )
                     val start = pendingSeek
                     if (start > 0L) seekTo(start)
                     prepare()
@@ -208,7 +243,21 @@ internal fun FreeMoviePlayer(
         } else {
             val listener = object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    currentOnError()
+                    // 直播源常把 m3u8 藏在无扩展名/接口地址里，默认按点播解析会报格式不可识别；
+                    // 此时先强制按 HLS 重试同一条线路，仍失败再自动换线
+                    if (live && !forceHls && error.isParsingFailure()) {
+                        forceHls = true
+                        failed = false
+                        buffering = true
+                        retry++
+                    } else {
+                        if (live) forceHls = false
+                        currentOnError()
+                    }
+                }
+
+                override fun onRenderedFirstFrame() {
+                    rendered = true
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -236,6 +285,31 @@ internal fun FreeMoviePlayer(
         }
     }
 
+    // 直播首帧超时保护：失效线路要么 4~8 秒内直接抛错换线，要么建连后长期不出画面。
+    // 9 秒仍无首帧：若最近 3 秒内仍在持续收到数据（线路很慢但可用）最多宽限到 30 秒，否则自动换下一条。
+    LaunchedEffect(player) {
+        if (!live || player == null) return@LaunchedEffect
+        tracker.reset()
+        var waited = 0L
+        var limit = 9_000L
+        while (!rendered && !failed) {
+            delay(500)
+            waited += 500
+            if (waited >= limit) {
+                val active = tracker.bytes > 16_000 &&
+                    android.os.SystemClock.elapsedRealtime() - tracker.lastAt < 3_000
+                if (active && waited < 30_000) {
+                    limit = waited + 6_000
+                } else {
+                    break
+                }
+            }
+        }
+        if (!rendered && !failed) {
+            currentOnError()
+        }
+    }
+
     LaunchedEffect(player) {
         pendingSeek = 0L
         while (player != null) {
@@ -249,6 +323,7 @@ internal fun FreeMoviePlayer(
     val saveSnapshot by rememberUpdatedState(SaveSnapshot(variantIndex, episodeIndex, positionMs, durationMs))
     val latestOnSave by rememberUpdatedState(onSave)
     fun snapshotEntry(): WatchEntry? {
+        if (live) return null
         val s = saveSnapshot
         val v = movie.variants.getOrNull(s.variantIndex) ?: return null
         val ep = v.episodes.getOrNull(s.episodeIndex) ?: return null
@@ -350,19 +425,30 @@ internal fun FreeMoviePlayer(
         player?.playbackParameters = PlaybackParameters(next)
     }
 
+    /** 直播换线：切到下一条线路重新加载 */
+    fun switchLineTo(index: Int) {
+        if (index == variantIndex) return
+        variantIndex = index.coerceIn(0, (movie.variants.size - 1).coerceAtLeast(0))
+        episodeIndex = 0
+        pendingSeek = 0L
+        failed = false
+        autoSwitches = 0
+        retry++
+    }
+
     fun toggleFullscreen() {
         fullscreen = !fullscreen
-        // 横屏视频全屏时转横屏；竖屏视频则保持竖屏铺满，不强行旋转
+        // 横屏视频全屏时转横屏；竖屏视频则保持竖屏铺满，不强行旋转；直播固定横屏
         activity?.requestedOrientation = when {
             !fullscreen -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            portraitVideo -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            live || !portraitVideo -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
     // 视频尺寸解析出来后若方向与当前全屏方向不一致（如点全屏时还没解析到画面），自动修正
     LaunchedEffect(fullscreen, portraitVideo) {
         if (fullscreen) {
-            activity?.requestedOrientation = if (portraitVideo) {
+            activity?.requestedOrientation = if (!live && portraitVideo) {
                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -443,12 +529,14 @@ internal fun FreeMoviePlayer(
                             detectTapGestures(
                                 onTap = { controlsVisible = !controlsVisible },
                                 onDoubleTap = { offset ->
-                                    if (offset.x < size.width / 2f) {
-                                        seekBy(-10_000)
-                                        seekHintLeft = "−10s"
-                                    } else {
-                                        seekBy(10_000)
-                                        seekHintRight = "+10s"
+                                    if (!live) {
+                                        if (offset.x < size.width / 2f) {
+                                            seekBy(-10_000)
+                                            seekHintLeft = "−10s"
+                                        } else {
+                                            seekBy(10_000)
+                                            seekHintRight = "+10s"
+                                        }
                                     }
                                 },
                             )
@@ -478,7 +566,8 @@ internal fun FreeMoviePlayer(
                                     accX += drag.x
                                     accY += drag.y
                                     if (axis == 1) {
-                                        player?.let { p ->
+                                        // 直播无固定时长，左右拖动不做进度跳转
+                                        if (!live) player?.let { p ->
                                             val dur = p.duration
                                             if (dur > 0) {
                                                 val delta = (accX / size.width * dur).toLong()
@@ -577,10 +666,32 @@ internal fun FreeMoviePlayer(
                             modifier = Modifier.align(Alignment.TopCenter),
                         ) {
                             FullscreenTopBar(
-                                title = movie.name + (episode?.name?.let { " · $it" } ?: ""),
+                                title = if (live) movie.name
+                                else movie.name + (episode?.name?.let { " · $it" } ?: ""),
                                 onBack = {
                                     activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                                     onDismiss()
+                                },
+                                action = if (live && movie.variants.size > 1) {
+                                    {
+                                        Text(
+                                            "线路 ${variantIndex + 1}/${movie.variants.size}",
+                                            color = Color(0xCCFFFFFF),
+                                            fontSize = 12.sp,
+                                            maxLines = 1,
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Box(
+                                            Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x33FFFFFF))
+                                                .clickable { switchLineTo((variantIndex + 1) % movie.variants.size) }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        ) {
+                                            Text("换线", color = Color.White, fontSize = 12.sp)
+                                        }
+                                        Spacer(Modifier.width(6.dp))
+                                    }
+                                } else {
+                                    null
                                 },
                             )
                         }
@@ -598,6 +709,7 @@ internal fun FreeMoviePlayer(
                             durationMs = durationMs,
                             speed = speed,
                             fullscreen = fullscreen,
+                            live = live,
                             onTogglePlay = { player?.let { if (it.isPlaying) it.pause() else it.play() } },
                             onSeekFraction = { fraction ->
                                 player?.let { p ->
@@ -696,54 +808,49 @@ internal fun FreeMoviePlayer(
                                 itemsIndexed(movie.variants) { i, v ->
                                     MovieSourceChip(
                                         label = v.sourceName.ifBlank { "线路${i + 1}" },
-                                        count = v.episodes.size,
+                                        count = if (live) 0 else v.episodes.size,
                                         selected = i == variantIndex,
                                     ) {
-                                        if (i != variantIndex) {
-                                            variantIndex = i
-                                            episodeIndex = 0
-                                            pendingSeek = 0L
-                                            failed = false
-                                            autoSwitches = 0
-                                            retry++
-                                        }
+                                        switchLineTo(i)
                                     }
                                 }
                             }
                         }
-                        item(key = "episode_head") {
-                            Row(
-                                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text("剧集列表", color = PlayerColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text("共 ${episodes.size} 集", color = PlayerColors.InkSoft, fontSize = 12.sp)
-                            }
-                        }
-                        if (episodes.isEmpty()) {
-                            item(key = "episode_empty") {
-                                Text(
-                                    "该线路暂无可用剧集",
-                                    color = PlayerColors.InkFaint,
-                                    fontSize = 13.sp,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                                )
-                            }
-                        }
-                        itemsIndexed(episodes.chunked(4), key = { i, _ -> "episode_row_$i" }) { rowIdx, row ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                row.forEachIndexed { j, ep ->
-                                    val idx = rowIdx * 4 + j
-                                    MovieEpisodeChip(
-                                        label = ep.name,
-                                        selected = idx == episodeIndex,
-                                        modifier = Modifier.weight(1f),
-                                    ) { switchEpisode(idx) }
+                        if (!live) {
+                            item(key = "episode_head") {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("剧集列表", color = PlayerColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text("共 ${episodes.size} 集", color = PlayerColors.InkSoft, fontSize = 12.sp)
                                 }
-                                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                            if (episodes.isEmpty()) {
+                                item(key = "episode_empty") {
+                                    Text(
+                                        "该线路暂无可用剧集",
+                                        color = PlayerColors.InkFaint,
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                            itemsIndexed(episodes.chunked(4), key = { i, _ -> "episode_row_$i" }) { rowIdx, row ->
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    row.forEachIndexed { j, ep ->
+                                        val idx = rowIdx * 4 + j
+                                        MovieEpisodeChip(
+                                            label = ep.name,
+                                            selected = idx == episodeIndex,
+                                            modifier = Modifier.weight(1f),
+                                        ) { switchEpisode(idx) }
+                                    }
+                                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
                             }
                         }
                     }
@@ -755,7 +862,11 @@ internal fun FreeMoviePlayer(
 
 /** 全屏顶部栏：返回 + 片名（半透明黑渐变底）。 */
 @Composable
-private fun FullscreenTopBar(title: String, onBack: () -> Unit) {
+private fun FullscreenTopBar(
+    title: String,
+    onBack: () -> Unit,
+    action: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+) {
     Row(
         Modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color(0xCC000000), Color.Transparent)))
@@ -775,6 +886,7 @@ private fun FullscreenTopBar(title: String, onBack: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 2.dp),
         )
+        if (action != null) action()
     }
 }
 
@@ -786,6 +898,7 @@ private fun PlayerControlBar(
     durationMs: Long,
     speed: Float,
     fullscreen: Boolean,
+    live: Boolean = false,
     onTogglePlay: () -> Unit,
     onSeekFraction: (Float) -> Unit,
     onSpeed: () -> Unit,
@@ -806,39 +919,49 @@ private fun PlayerControlBar(
                 modifier = Modifier.size(26.dp),
             )
         }
-        Text(fmtPlayTime(positionMs), color = Color.White, fontSize = 12.sp)
-        Box(
-            Modifier.weight(1f).height(30.dp).padding(horizontal = 8.dp)
-                .pointerInput(durationMs) {
-                    detectTapGestures { offset ->
-                        if (durationMs > 0) onSeekFraction((offset.x / size.width).coerceIn(0f, 1f))
-                    }
-                }
-                .pointerInput(durationMs) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        if (durationMs > 0) onSeekFraction((change.position.x / size.width).coerceIn(0f, 1f))
-                    }
-                },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF)))
-            Box(
-                Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.Mint),
-            )
-            Box(Modifier.fillMaxWidth(fraction).height(16.dp), contentAlignment = Alignment.CenterEnd) {
-                Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.MintBright))
+        if (live) {
+            // 直播没有总时长/进度/倍速，只显示「直播中」标识
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(PlayerColors.Mint))
+                Spacer(Modifier.width(5.dp))
+                Text("直播中", color = Color.White, fontSize = 12.sp)
             }
+            Spacer(Modifier.weight(1f))
+        } else {
+            Text(fmtPlayTime(positionMs), color = Color.White, fontSize = 12.sp)
+            Box(
+                Modifier.weight(1f).height(30.dp).padding(horizontal = 8.dp)
+                    .pointerInput(durationMs) {
+                        detectTapGestures { offset ->
+                            if (durationMs > 0) onSeekFraction((offset.x / size.width).coerceIn(0f, 1f))
+                        }
+                    }
+                    .pointerInput(durationMs) {
+                        detectDragGestures { change, _ ->
+                            change.consume()
+                            if (durationMs > 0) onSeekFraction((change.position.x / size.width).coerceIn(0f, 1f))
+                        }
+                    },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF)))
+                Box(
+                    Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.Mint),
+                )
+                Box(Modifier.fillMaxWidth(fraction).height(16.dp), contentAlignment = Alignment.CenterEnd) {
+                    Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.MintBright))
+                }
+            }
+            Text(fmtPlayTime(durationMs), color = Color.White, fontSize = 12.sp)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (speed % 1f == 0f) "${speed.toInt()}.0x" else "${speed}x",
+                color = Color.White,
+                fontSize = 11.sp,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x33FFFFFF))
+                    .clickable(onClick = onSpeed).padding(horizontal = 6.dp, vertical = 3.dp),
+            )
         }
-        Text(fmtPlayTime(durationMs), color = Color.White, fontSize = 12.sp)
-        Spacer(Modifier.width(6.dp))
-        Text(
-            if (speed % 1f == 0f) "${speed.toInt()}.0x" else "${speed}x",
-            color = Color.White,
-            fontSize = 11.sp,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x33FFFFFF))
-                .clickable(onClick = onSpeed).padding(horizontal = 6.dp, vertical = 3.dp),
-        )
         IconButton(onClick = onFullscreen, modifier = Modifier.size(36.dp)) {
             Icon(
                 if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
@@ -869,13 +992,15 @@ private fun MovieSourceChip(label: String, count: Int, selected: Boolean, onClic
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 110.dp),
             )
-            Spacer(Modifier.width(6.dp))
-            Box(
-                Modifier.size(20.dp).clip(CircleShape)
-                    .background(if (selected) PlayerColors.MintDeep else PlayerColors.CardHi),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(count.toString(), color = PlayerColors.Mint, fontSize = 10.sp)
+            if (count > 0) {
+                Spacer(Modifier.width(6.dp))
+                Box(
+                    Modifier.size(20.dp).clip(CircleShape)
+                        .background(if (selected) PlayerColors.MintDeep else PlayerColors.CardHi),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(count.toString(), color = PlayerColors.Mint, fontSize = 10.sp)
+                }
             }
         }
         Box(
@@ -967,4 +1092,16 @@ private fun MovieNoticeBar(text: String, onClose: () -> Unit, modifier: Modifier
             Icon(Icons.Rounded.Close, contentDescription = "关闭提示", tint = PlayerColors.InkSoft, modifier = Modifier.size(16.dp))
         }
     }
+}
+
+/** 是否为「解析不了这路流」类错误（格式不支持 / m3u8 未被识别等），用于直播尝试强制 HLS。 */
+private fun PlaybackException.isParsingFailure(): Boolean {
+    var t: Throwable? = this
+    while (t != null) {
+        if (t is androidx.media3.common.ParserException) return true
+        if (t is androidx.media3.exoplayer.source.UnrecognizedInputFormatException) return true
+        t = t.cause
+    }
+    return errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
+        errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
 }

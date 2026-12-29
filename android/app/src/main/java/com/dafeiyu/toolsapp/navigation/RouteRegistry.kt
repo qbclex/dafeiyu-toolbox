@@ -53,7 +53,6 @@ object RouteRegistry {
         RouteEntry("BingWallpaper", "必应壁纸", "每日必应壁纸", "影音媒体", true),
         RouteEntry("BloodType", "血型遗传查询", "血型遗传查询", "查询百科", true),
         RouteEntry("Bmi", "BMI指数", "BMI身体质量指数", "日常生活", true),
-        RouteEntry("BookSearch", "搜书", "搜索书籍 · 详情与 TXT 下载", "文件与阅读", true),
         RouteEntry("BoxOffice", "实时票房", "实时票房数据查询", "资讯文娱", true),
         RouteEntry("ButtonGroupsDemo", "ButtonGroupsDemo", "系统页", "系统页", true),
         RouteEntry("CacheManagement", "CacheManagement", "系统页", "系统页", true),

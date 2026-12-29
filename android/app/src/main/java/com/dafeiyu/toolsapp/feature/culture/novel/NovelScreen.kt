@@ -127,13 +127,16 @@ fun NovelScreen(onBack: () -> Unit) {
             NovelImportBridge.consumeRss()
         }
     }
-    // 搜索/详情/阅读页的返回键先回到小说首页，而不是直接退出小说工具
+    // 逐级返回：阅读 → 详情 → 搜索结果 → 首页；从书架/历史进来的详情返回首页
+    fun backFromDetail(d: NovelStage.Detail): NovelStage =
+        d.from?.let { NovelStage.Search(it.keyword, it.result, it.mediaType) } ?: NovelStage.Home
+
     BackHandler(enabled = stage !is NovelStage.Home) {
         stage = when (val current = stage) {
             is NovelStage.Search -> NovelStage.Home
-            is NovelStage.Detail -> NovelStage.Home
-            is NovelStage.Read -> NovelStage.Detail(current.hit, current.search)
-            is NovelStage.Media -> NovelStage.Detail(current.hit, current.search)
+            is NovelStage.Detail -> backFromDetail(current)
+            is NovelStage.Read -> NovelStage.Detail(current.hit, current.from)
+            is NovelStage.Media -> NovelStage.Detail(current.hit, current.from)
             is NovelStage.RssSources -> NovelStage.Home
             NovelStage.Home -> NovelStage.Home
         }
@@ -147,28 +150,37 @@ fun NovelScreen(onBack: () -> Unit) {
             pendingImport = pendingImport,
         )
 
-        is NovelStage.Search -> NovelSearchScreen(
-            initialQuery = s.keyword,
-            onBack = { stage = NovelStage.Home },
-            onOpen = { hit, search -> stage = NovelStage.Detail(hit, search) },
-        )
+        is NovelStage.Search -> androidx.compose.runtime.key(s.keyword) {
+            NovelSearchScreen(
+                initialQuery = s.keyword,
+                initialResult = s.result,
+                initialMediaType = s.mediaType,
+                onBack = { stage = NovelStage.Home },
+                onOpen = { hit, search, keyword, mediaType ->
+                    stage = NovelStage.Detail(
+                        hit = hit,
+                        from = NovelStage.Search(keyword, search, mediaType),
+                    )
+                },
+            )
+        }
 
         is NovelStage.Detail -> NovelDetail(
             hit = s.hit,
-            search = s.search,
-            onBack = { stage = NovelStage.Home },
+            search = s.from?.result,
+            onBack = { stage = backFromDetail(s) },
             onRead = { chapters, index ->
                 val isMedia = s.hit.mediaType == 1 || s.hit.mediaType == 4
-                stage = if (isMedia) NovelStage.Media(s.hit, chapters, index, s.search)
-                else NovelStage.Read(s.hit, chapters, index, s.search)
+                stage = if (isMedia) NovelStage.Media(s.hit, chapters, index, s.from)
+                else NovelStage.Read(s.hit, chapters, index, s.from)
             },
             onSourceChanged = { next ->
                 NovelStore.updateMeta(context, next.url, next.kind, next.extra)
-                stage = NovelStage.Detail(next, s.search)
+                stage = NovelStage.Detail(next, s.from)
             },
             onHitResolved = { next ->
                 NovelStore.updateMeta(context, next.url, next.kind, next.extra)
-                stage = NovelStage.Detail(next, s.search)
+                stage = NovelStage.Detail(next, s.from)
             },
         )
 
@@ -182,7 +194,7 @@ fun NovelScreen(onBack: () -> Unit) {
                         hit = s.hit,
                         chapters = s.chapters,
                         startIndex = s.index,
-                        search = s.search,
+                        search = s.from?.result,
                         onProgress = { idx ->
                             NovelStore.markRead(
                                 context,
@@ -206,20 +218,24 @@ fun NovelScreen(onBack: () -> Unit) {
             }
             // 阅读 Activity 返回后必须离开 Read 分支，否则这里不渲染任何内容（退出一片空白）：
             // 监听 ON_STOP（被阅读页盖住）之后的 ON_RESUME（返回工具箱）切回详情页。
-            val lifecycleOwner = LocalLifecycleOwner.current
-            DisposableEffect(lifecycleOwner) {
+            // 观察宿主 Activity 的生命周期（LocalLifecycleOwner 在 NavHost 内是返回栈条目，
+            // 启动外部阅读 Activity 时不一定派发 ON_STOP/ON_RESUME）。
+            val hostLifecycle = (context as? androidx.activity.ComponentActivity)?.lifecycle
+                ?: LocalLifecycleOwner.current.lifecycle
+            DisposableEffect(hostLifecycle) {
                 var wentBackground = false
                 val observer = LifecycleEventObserver { _, event ->
                     when (event) {
                         Lifecycle.Event.ON_STOP -> wentBackground = true
                         Lifecycle.Event.ON_RESUME -> if (wentBackground) {
-                            stage = NovelStage.Detail(s.hit, s.search)
+                            stage = NovelStage.Detail(s.hit, s.from)
+                            wentBackground = false
                         }
                         else -> Unit
                     }
                 }
-                lifecycleOwner.lifecycle.addObserver(observer)
-                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                hostLifecycle.addObserver(observer)
+                onDispose { hostLifecycle.removeObserver(observer) }
             }
         }
 
@@ -228,7 +244,7 @@ fun NovelScreen(onBack: () -> Unit) {
                 hit = s.hit,
                 chapters = s.chapters,
                 initialIndex = s.index,
-                onBack = { stage = NovelStage.Detail(s.hit, s.search) },
+                onBack = { stage = NovelStage.Detail(s.hit, s.from) },
                 onProgress = { idx ->
                     NovelStore.markRead(
                         context,
@@ -260,19 +276,27 @@ fun NovelScreen(onBack: () -> Unit) {
 private sealed interface NovelStage {
     data object Home : NovelStage
     /** 独立搜索页：对齐 legado 的搜索框 + 历史/书架 + 流式结果列表。 */
-    data class Search(val keyword: String = "") : NovelStage
-    data class Detail(val hit: NovelKit.Hit, val search: NovelKit.SearchResult? = null) : NovelStage
+    data class Search(
+        val keyword: String = "",
+        val result: NovelKit.SearchResult? = null,
+        val mediaType: Int = 0,
+    ) : NovelStage
+    data class Detail(
+        val hit: NovelKit.Hit,
+        /** 从搜索结果进来时记录来源，返回时回到原搜索结果；从书架/历史进来为 null，返回首页。 */
+        val from: Search? = null,
+    ) : NovelStage
     data class Read(
         val hit: NovelKit.Hit,
         val chapters: List<NovelKit.Chapter>,
         val index: Int,
-        val search: NovelKit.SearchResult? = null,
+        val from: Search? = null,
     ) : NovelStage
     data class Media(
         val hit: NovelKit.Hit,
         val chapters: List<NovelKit.Chapter>,
         val index: Int,
-        val search: NovelKit.SearchResult? = null,
+        val from: Search? = null,
     ) : NovelStage
     /** 订阅源（RSS）浏览。 */
     data class RssSources(val initialImportUrl: String? = null) : NovelStage
@@ -1428,8 +1452,11 @@ private fun HistoryCard(saved: NovelStore.Saved, onClick: () -> Unit, onLongClic
 @Composable
 private fun NovelSearchScreen(
     initialQuery: String,
+    initialResult: NovelKit.SearchResult? = null,
+    initialMediaType: Int = 0,
     onBack: () -> Unit,
-    onOpen: (NovelKit.Hit, NovelKit.SearchResult?) -> Unit,
+    // 参数依次为：命中书籍、当前结果快照、本次搜索关键词、当前媒体页签类型（返回搜索页时据此恢复现场）
+    onOpen: (NovelKit.Hit, NovelKit.SearchResult?, String, Int) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1439,14 +1466,16 @@ private fun NovelSearchScreen(
     var resultFor by remember { mutableStateOf(initialQuery) }
     var submitted by remember { mutableStateOf(initialQuery.isNotBlank()) }
     var searching by remember { mutableStateOf(false) }
-    var results by remember { mutableStateOf<NovelKit.SearchResult?>(null) }
+    var results by remember { mutableStateOf(initialResult) }
     var sourceFilter by remember { mutableStateOf("") }
     var showSourceFilter by remember { mutableStateOf(false) }
     var showSourceManager by remember { mutableStateOf(false) }
     var precise by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(NovelStore.recentSearches(context)) }
     var activeSearch by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var mediaTab by remember { mutableStateOf(NovelKit.MediaTab.NOVEL) }
+    var mediaTab by remember {
+        mutableStateOf(NovelKit.MediaTab.entries.firstOrNull { it.type == initialMediaType } ?: NovelKit.MediaTab.NOVEL)
+    }
 
     fun resetToInput() {
         activeSearch?.cancel()
@@ -1500,7 +1529,8 @@ private fun NovelSearchScreen(
     }
 
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank()) runSearch(initialQuery)
+        // 从详情返回搜索结果时直接复用已有结果，不重新发起搜索
+        if (initialQuery.isNotBlank() && initialResult == null) runSearch(initialQuery)
     }
 
     Column(
@@ -1615,7 +1645,7 @@ private fun NovelSearchScreen(
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceVariant,
                                     shape = RoundedCornerShape(999.dp),
-                                    modifier = Modifier.clickable { onOpen(saved.toHit(), null) },
+                                    modifier = Modifier.clickable { onOpen(saved.toHit(), null, resultFor, mediaTab.type) },
                                 ) {
                                     Text(
                                         saved.title,
@@ -1731,7 +1761,7 @@ private fun NovelSearchScreen(
                         }
                         items(list, key = { NovelKit.hitKey(it) + "|" + it.sourceKey }) { hit ->
                             HitRow(hit, shelfKeys.contains(hit.title + "|" + hit.author)) {
-                                onOpen(hit, results)
+                                onOpen(hit, results, resultFor, mediaTab.type)
                             }
                         }
                     }
