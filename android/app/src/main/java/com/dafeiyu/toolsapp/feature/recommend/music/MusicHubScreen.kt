@@ -31,9 +31,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +48,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +62,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -64,8 +70,10 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
@@ -895,7 +903,7 @@ fun MusicHubScreen() {
                             ?: chartTop[c.keyword]?.firstOrNull()?.pic.orEmpty()
                         DetailPage(
                             title = c.title,
-                            subtitle = if (colLoading) "正在加载…" else "共 ${colSongs.size} 首 · 已载入",
+                            subtitle = if (colLoading) "正在加载…" else "共 ${colSongs.size} 首歌曲",
                             author = "",
                             top = c.top,
                             bottom = c.bottom,
@@ -1200,9 +1208,11 @@ fun MusicHubScreen() {
                 cover = coverPic,
                 playing = playing,
                 resolving = resolving,
+                progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f,
                 onClick = { if (nowSong != null) playerOpen = true },
                 onToggle = { togglePlay() },
                 onNext = { playNext() },
+                onQueue = { queueOpen = true },
             )
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -1243,6 +1253,7 @@ fun MusicHubScreen() {
                 repeatOne = repeatOne,
                 speedText = speedText,
                 sleepLabel = sleepLabel,
+                lyrics = lyrics,
                 onCollapse = { playerOpen = false },
                 onToggle = { togglePlay() },
                 onPrev = { playPrev() },
@@ -1293,16 +1304,9 @@ fun MusicHubScreen() {
         ) {
             val s = nowSong
             if (s != null) {
-                val brText = when {
-                    actualBr >= 999 -> "FLAC 无损"
-                    actualBr >= 320 -> "320K MP3"
-                    actualBr > 0 -> "128K MP3"
-                    else -> MusicHubKit.qualityOf(quality).label
-                }
                 MusicLyricsOverlay(
                     song = s,
                     cover = coverPic,
-                    brText = brText,
                     lyrics = lyrics,
                     loading = lyricsLoading,
                     positionMs = positionMs,
@@ -1312,7 +1316,9 @@ fun MusicHubScreen() {
                     favorite = favorites.any { sameSong(it, s) },
                     onFavorite = { toggleFavorite(s) },
                     onCollapse = { lyricsOpen = false },
-                    onExit = { lyricsOpen = false },
+                    onToggle = { togglePlay() },
+                    onPrev = { playPrev() },
+                    onNext = { playNext() },
                     onSeekTo = { ms ->
                         mainPlayer().seekTo(ms)
                         positionMs = ms
@@ -1511,217 +1517,186 @@ private fun HomeContent(
     onExit: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val hotArtists = remember { ArtistDirectory.hot() }
 
     fun coverOf(kw: String): String = chartTop[kw]?.firstOrNull()?.pic.orEmpty()
 
-    Column(Modifier.fillMaxSize()) {
-        HubTopBar(
-            title = MusicHubKit.TITLE,
-            onBack = onExit,
-            actions = {
-                IconButton(onClick = onSearch, modifier = Modifier.size(46.dp)) {
-                    Icon(Icons.Rounded.Search, contentDescription = "搜索音乐", tint = HubColors.Ink, modifier = Modifier.size(25.dp))
-                }
-                IconButton(onClick = onSources, modifier = Modifier.size(46.dp)) {
-                    Icon(Icons.Rounded.Layers, contentDescription = "管理音源", tint = HubColors.Ink, modifier = Modifier.size(24.dp))
-                }
-                Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = { menu = true }, modifier = Modifier.size(46.dp)) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "更多", tint = HubColors.Ink, modifier = Modifier.size(24.dp))
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 12.dp),
+    ) {
+        // 顶栏 + 常驻搜索入口
+        item {
+            HubTopBar(
+                title = MusicHubKit.TITLE,
+                onBack = onExit,
+                actions = {
+                    IconButton(onClick = onSources, modifier = Modifier.size(46.dp)) {
+                        Icon(Icons.Rounded.Layers, contentDescription = "管理音源", tint = HubColors.Ink, modifier = Modifier.size(24.dp))
                     }
-                    DropdownMenu(
-                        expanded = menu, onDismissRequest = { menu = false },
-                        containerColor = HubColors.SurfaceHi, shape = RoundedCornerShape(18.dp),
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("管理音源", color = HubColors.Ink, fontSize = 15.sp) },
-                            onClick = { menu = false; onSources() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("刷新推荐内容", color = HubColors.Ink, fontSize = 15.sp) },
-                            onClick = { menu = false; onRefresh() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("卡拉 OK 模型管理", color = HubColors.InkSoft, fontSize = 15.sp) },
-                            onClick = { menu = false; onToast("当前版本暂未提供卡拉 OK 模型") },
-                        )
+                    Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = { menu = true }, modifier = Modifier.size(46.dp)) {
+                            Icon(Icons.Rounded.MoreVert, contentDescription = "更多", tint = HubColors.Ink, modifier = Modifier.size(24.dp))
+                        }
+                        DropdownMenu(
+                            expanded = menu, onDismissRequest = { menu = false },
+                            containerColor = HubColors.SurfaceHi, shape = RoundedCornerShape(18.dp),
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("管理音源", color = HubColors.Ink, fontSize = 15.sp) },
+                                onClick = { menu = false; onSources() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("刷新推荐内容", color = HubColors.Ink, fontSize = 15.sp) },
+                                onClick = { menu = false; onRefresh() },
+                            )
+                        }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
+        item { HubSearchEntry(onClick = onSearch) }
 
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
-        ) {
-            // 四个圆形快捷入口
-            item {
+        // 四个圆形快捷入口
+        item {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                CircleShortcut(
+                    Icons.Rounded.History, "最近播放", Color(0xFF8FB2FF), Color(0xFF16233F),
+                ) { onShortcut("recent") }
+                CircleShortcut(
+                    Icons.Rounded.FavoriteBorder, "我的收藏", Color(0xFFF27B9B), Color(0xFF3A1C28),
+                ) { onShortcut("favorites") }
+                CircleShortcut(
+                    Icons.AutoMirrored.Rounded.QueueMusic, "我的歌单", Color(0xFF7BE0A0), Color(0xFF17352A),
+                ) { onShortcut("playlists") }
+                CircleShortcut(
+                    Icons.Rounded.Download, "本地下载", Color(0xFFF2B84B), Color(0xFF3A2E12),
+                ) { onShortcut("downloads") }
+            }
+        }
+
+        // 排行榜（网易云风格：热歌 / 新歌 / 飙升 三列小卡 + 其余榜单胶囊）
+        item { SectionHeaderRow("排行榜", "全部", onOpenCharts) }
+        item {
+            if (homeLoading && chartTop.isEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(16.dp), color = HubColors.Mint, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("正在加载榜单…", color = HubColors.InkSoft, fontSize = 13.sp)
+                }
+            } else {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    CircleShortcut(
-                        Icons.Rounded.History, "最近播放", Color(0xFF8FB2FF), Color(0xFF16233F),
-                    ) { onShortcut("recent") }
-                    CircleShortcut(
-                        Icons.Rounded.FavoriteBorder, "我的收藏", Color(0xFFF27B9B), Color(0xFF3A1C28),
-                    ) { onShortcut("favorites") }
-                    CircleShortcut(
-                        Icons.AutoMirrored.Rounded.QueueMusic, "我的歌单", Color(0xFF7BE0A0), Color(0xFF17352A),
-                    ) { onShortcut("playlists") }
-                    CircleShortcut(
-                        Icons.Rounded.Download, "本地下载", Color(0xFFF2B84B), Color(0xFF3A2E12),
-                    ) { onShortcut("downloads") }
-                }
-            }
-
-            // 排行榜
-            item { SectionHeaderRow("排行榜", "全部", onOpenCharts) }
-            item {
-                if (homeLoading && chartTop.isEmpty()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 26.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(16.dp), color = HubColors.Mint, strokeWidth = 2.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text("正在加载榜单…", color = HubColors.InkSoft, fontSize = 13.sp)
+                    CHARTS.take(3).forEach { c ->
+                        ChartMiniCard(
+                            chart = c,
+                            songs = chartTop[c.keyword].orEmpty(),
+                            onClick = { onOpenChart(c) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
-                } else {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(CHARTS) { c ->
-                            ChartCard(c, chartTop[c.keyword].orEmpty(), onClick = { onOpenChart(c) })
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CHARTS.drop(3).forEach { c ->
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(HubColors.Surface)
+                                .clickable { onOpenChart(c) }.padding(start = 12.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(c.top))
+                            Spacer(Modifier.width(6.dp))
+                            Text(c.title, color = HubColors.Ink, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                            Icon(
+                                Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+                                tint = HubColors.InkFaint, modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }
             }
+        }
 
-            // 精选歌单
-            item { SectionHeaderRow("精选歌单", "广场", onOpenPlaza) }
-            item {
-                val first = PLAYLISTS[0]
-                PlaylistFeatureRow(
-                    pl = first,
-                    cover = coverOf(first.keyword),
-                    onOpen = { onOpenPlaylist(first) },
-                    onPlay = { onPlayPlaylist(first) },
-                )
+        // 精选歌单：三列封面网格（对齐主流音乐 App 推荐歌单）
+        item { SectionHeaderRow("精选歌单", "广场", onOpenPlaza) }
+        items(PLAYLISTS.take(6).chunked(3)) { row ->
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                row.forEach { p ->
+                    PlaylistGridCell(
+                        pl = p, cover = coverOf(p.keyword),
+                        onClick = { onOpenPlaylist(p) }, modifier = Modifier.weight(1f),
+                    )
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(PLAYLISTS.drop(1)) { p ->
-                        PlaylistWideCard(p, coverOf(p.keyword), onClick = { onOpenPlaylist(p) })
-                    }
+        }
+
+        // 热门歌手：真实热度排序 + 名次角标
+        item { SectionHeaderRow("热门歌手", "全部", onOpenArtists) }
+        item {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                itemsIndexed(hotArtists.take(12), key = { _, a -> a.id }) { idx, artist ->
+                    ArtistCell(
+                        artist = artist, tint = artistTint(artist), rank = idx + 1,
+                        onClick = { onOpenArtist(artist) }, modifier = Modifier.width(84.dp),
+                    )
                 }
             }
+        }
 
-            // 热门歌手
-            item { SectionHeaderRow("热门歌手", "全部", onOpenArtists) }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    items(ArtistDirectory.hot(), key = { it.id }) { artist ->
-                        ArtistCell(
-                            artist = artist, tint = artistTint(artist),
-                            onClick = { onOpenArtist(artist) }, modifier = Modifier.width(86.dp),
-                        )
-                    }
-                }
-            }
-
-            // 最近播放
-            item { SectionHeaderRow("最近播放 (${recent.size} 首)", "全部", onOpenRecent) }
+        // 最近播放（有记录时才展示，避免首页被空卡片占据）
+        if (recent.isNotEmpty()) {
+            item { SectionHeaderRow("最近播放 · ${recent.size} 首", "全部", onOpenRecent) }
             item {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(26.dp))
-                        .background(HubColors.Surface).padding(10.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(24.dp))
+                        .background(HubColors.Surface).padding(8.dp),
                 ) {
-                    if (recent.isEmpty()) {
-                        Text(
-                            "还没有播放记录，随便点一首歌开始听吧",
-                            color = HubColors.InkSoft, fontSize = 13.sp,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
-                        )
-                    } else {
-                        recent.take(4).forEachIndexed { i, s ->
-                            val cur = nowSong?.let { sameSong(it, s) } == true
-                            Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                    .background(if (cur) HubColors.Selected else Color.Transparent)
-                                    .clickable { if (cur) onToggle() else onPlayRecent(i) }
-                                    .padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                HubCover(s.pic, 46.dp, 12.dp)
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        s.name, color = if (cur) HubColors.OnSelected else HubColors.Ink, fontSize = 15.5.sp,
-                                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Spacer(Modifier.height(3.dp))
-                                    Text(
-                                        s.artist, color = if (cur) HubColors.OnSelected.copy(alpha = 0.82f) else HubColors.InkSoft,
-                                        fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                if (cur) {
-                                    Box(
-                                        Modifier.size(40.dp).clip(CircleShape).background(HubColors.MintBright),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(
-                                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                            contentDescription = if (playing) MusicHubKit.PAUSE else MusicHubKit.PLAY,
-                                            tint = HubColors.ButtonInk, modifier = Modifier.size(23.dp),
-                                        )
-                                    }
-                                }
+                    recent.take(3).forEachIndexed { i, s ->
+                        val cur = nowSong?.let { sameSong(it, s) } == true
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                .background(if (cur) HubColors.Selected else Color.Transparent)
+                                .clickable { if (cur) onToggle() else onPlayRecent(i) }
+                                .padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            HubCover(s.pic, 44.dp, 11.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    s.name, color = if (cur) HubColors.Mint else HubColors.Ink, fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    s.artist, color = HubColors.InkSoft,
+                                    fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                        }
-                    }
-                }
-            }
-
-            // 我的收藏
-            item { SectionHeaderRow("我的收藏", "全部", onOpenFavorites) }
-            item {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(26.dp))
-                        .background(HubColors.Surface),
-                ) {
-                    if (favorites.isEmpty()) {
-                        EmptyBadge(
-                            Icons.Rounded.FavoriteBorder, "还没有收藏歌曲",
-                            "点击歌曲旁的爱心，留下你喜欢的音乐",
-                        )
-                    } else {
-                        favorites.take(3).forEachIndexed { i, s ->
-                            val cur = nowSong?.let { sameSong(it, s) } == true
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(if (cur) HubColors.Selected else Color.Transparent)
-                                    .clickable { onPlayFavorite(i) }
-                                    .padding(horizontal = 8.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                HubCover(s.pic, 46.dp, 12.dp)
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        s.name, color = if (cur) HubColors.OnSelected else HubColors.Ink, fontSize = 15.5.sp,
-                                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Spacer(Modifier.height(3.dp))
-                                    Text(
-                                        s.artist, color = if (cur) HubColors.OnSelected.copy(alpha = 0.82f) else HubColors.InkSoft,
-                                        fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            if (cur) {
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape).background(HubColors.MintBright),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                        contentDescription = if (playing) MusicHubKit.PAUSE else MusicHubKit.PLAY,
+                                        tint = HubColors.ButtonInk, modifier = Modifier.size(21.dp),
                                     )
                                 }
                             }
@@ -1729,17 +1704,55 @@ private fun HomeContent(
                     }
                 }
             }
+        }
 
-            // 最近播放歌单
-            item { SectionHeaderRow("最近播放歌单", "全部", onOpenRecent) }
+        // 我的收藏
+        if (favorites.isNotEmpty()) {
+            item { SectionHeaderRow("我的收藏 · ${favorites.size} 首", "全部", onOpenFavorites) }
             item {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(26.dp))
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(24.dp))
                         .background(HubColors.Surface),
+                ) {
+                    favorites.take(3).forEachIndexed { i, s ->
+                        val cur = nowSong?.let { sameSong(it, s) } == true
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(if (cur) HubColors.Selected else Color.Transparent)
+                                .clickable { onPlayFavorite(i) }
+                                .padding(horizontal = 8.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            HubCover(s.pic, 44.dp, 11.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    s.name, color = if (cur) HubColors.Mint else HubColors.Ink, fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    s.artist, color = HubColors.InkSoft,
+                                    fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 还没有任何个人数据时的轻引导
+        if (recent.isEmpty() && favorites.isEmpty()) {
+            item {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                        .clip(RoundedCornerShape(24.dp)).background(HubColors.Surface).padding(vertical = 4.dp),
                 ) {
                     EmptyBadge(
-                        Icons.AutoMirrored.Rounded.QueueMusic, "还没有播放歌单",
-                        "从歌单或榜单里播放歌曲后，会记录在这里",
+                        Icons.Rounded.Headphones, "还没有播放记录",
+                        "点击上方搜索框找一首想听的歌，播放与收藏都会出现在这里",
                     )
                 }
             }
@@ -1864,7 +1877,7 @@ private fun DetailPage(
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF3A1B10), modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("播放已加载", color = Color(0xFF3A1B10), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("播放全部", color = Color(0xFF3A1B10), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                         Box(
                             Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))
@@ -1886,7 +1899,7 @@ private fun DetailPage(
                 Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HubSectionTitle("全部歌曲", Modifier.weight(1f))
+                HubSectionTitle(if (ranked) "实时榜单" else "歌曲", Modifier.weight(1f))
                 if (songs.isNotEmpty()) {
                     Text(
                         if (sortByName) "按默认排序" else "按歌名排序",
@@ -1896,7 +1909,7 @@ private fun DetailPage(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("已载入 ${songs.size} 首", color = HubColors.InkSoft, fontSize = 12.5.sp)
+                Text("共 ${songs.size} 首", color = HubColors.InkSoft, fontSize = 12.5.sp)
             }
         }
         when {
@@ -2008,15 +2021,17 @@ private fun ArtistsPage(
     val list = ArtistDirectory.byCategory(cat, letter)
     Column(Modifier.fillMaxSize()) {
         HubTopBar("歌手", onBack)
+        // 分类：华语男 / 华语女 / 华语组合 / 日韩 / 欧美
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(22.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             ArtistDirectory.CATEGORIES.forEach { c ->
                 val selected = c == cat
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { onCatChange(c) }.padding(bottom = 8.dp),
+                    modifier = Modifier.clickable { onCatChange(c) }.padding(top = 4.dp, bottom = 8.dp),
                 ) {
                     Text(
                         c, color = if (selected) HubColors.Ink else HubColors.InkSoft,
@@ -2024,51 +2039,52 @@ private fun ArtistsPage(
                     )
                     Spacer(Modifier.height(6.dp))
                     Box(
-                        Modifier.width(22.dp).height(2.5.dp).clip(RoundedCornerShape(2.dp))
+                        Modifier.width(22.dp).height(3.dp).clip(RoundedCornerShape(2.dp))
                             .background(if (selected) HubColors.Mint else Color.Transparent),
                     )
                 }
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(HubColors.Divider))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            ArtistDirectory.LETTERS.forEach { l ->
-                val selected = l == letter
-                Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (selected) HubColors.MintDeep else Color.Transparent)
-                        .clickable { onLetterChange(l) }.padding(horizontal = 10.dp, vertical = 5.dp),
-                ) {
-                    Text(
-                        l, color = if (selected) HubColors.Mint else HubColors.InkSoft,
-                        fontSize = 12.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    )
-                }
-            }
-        }
         if (list.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.Center) {
                 Text("$cat · $letter 暂无歌手，换个字母试试", color = HubColors.InkSoft, fontSize = 13.sp)
             }
         } else {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 16.dp),
-            ) {
-                items(list.chunked(3), key = { row -> row.joinToString { it.id.toString() } }) { row ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        row.forEach { artist ->
-                            ArtistCell(
-                                artist = artist, tint = artistTint(artist),
-                                onClick = { onOpenArtist(artist) }, modifier = Modifier.weight(1f),
+            Row(Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentPadding = PaddingValues(start = 10.dp, end = 2.dp, top = 8.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    gridItems(list, key = { it.id }) { artist ->
+                        ArtistCell(
+                            artist = artist, tint = artistTint(artist),
+                            onClick = { onOpenArtist(artist) }, modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                // 右侧竖向字母索引（网易云歌手页同款交互，快速定位首字母）
+                Column(
+                    Modifier.width(32.dp).fillMaxHeight().padding(vertical = 6.dp),
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    ArtistDirectory.LETTERS.forEach { l ->
+                        val selected = l == letter
+                        Box(
+                            Modifier.size(width = 23.dp, height = 19.dp).clip(CircleShape)
+                                .background(if (selected) HubColors.Mint else Color.Transparent)
+                                .clickable { onLetterChange(l) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                l, color = if (selected) HubColors.ButtonInk else HubColors.InkSoft,
+                                fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             )
                         }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -2742,20 +2758,18 @@ private fun SearchPage(
         when {
             term.isBlank() -> {
                 Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("搜索历史", color = HubColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        if (history.isNotEmpty()) {
+                    if (history.isNotEmpty()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("搜索历史", color = HubColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(
                                 "清空", color = HubColors.InkSoft, fontSize = 13.sp,
                                 modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClearHistory)
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }
-                    }
-                    if (history.isNotEmpty()) {
                         Row(
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2769,11 +2783,46 @@ private fun SearchPage(
                             }
                         }
                     }
-                    Text(
-                        "输入歌名或歌手，点击搜索",
-                        color = HubColors.InkFaint, fontSize = 13.sp,
-                        modifier = Modifier.fillMaxWidth().padding(top = 46.dp), textAlign = TextAlign.Center,
-                    )
+                    // 热门搜索（对齐网易云 / QQ 音乐搜索页）
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("热门搜索", color = HubColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Icon(
+                            Icons.Rounded.LocalFireDepartment, contentDescription = null,
+                            tint = HubColors.Peach, modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(
+                            "周杰伦", "林俊杰", "陈奕迅", "薛之谦", "晴天", "稻香",
+                            "孤勇者", "起风了", "海阔天空", "后来", "夜曲", "告白气球",
+                        ).forEachIndexed { i, kw ->
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50))
+                                    .background(if (i < 3) HubColors.Peach.copy(alpha = 0.14f) else HubColors.Surface)
+                                    .clickable { onHistory(kw) }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (i < 3) {
+                                    Text(
+                                        "${i + 1}", color = HubColors.Peach, fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 5.dp),
+                                    )
+                                }
+                                Text(
+                                    kw, color = if (i < 3) HubColors.Peach else HubColors.Ink,
+                                    fontSize = 13.sp, fontWeight = if (i < 3) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                            }
+                        }
+                    }
                 }
             }
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -2798,10 +2847,29 @@ private fun SearchPage(
             }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 item {
-                    Text(
-                        "“$term”的搜索结果", color = HubColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "“$term”的搜索结果", color = HubColors.Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text("找到 ${songs.size} 首歌曲", color = HubColors.InkSoft, fontSize = 12.sp)
+                        }
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(HubColors.MintBright)
+                                .clickable { handlers.onPlayAt(songs, 0) }
+                                .padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = HubColors.ButtonInk, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(2.dp))
+                            Text("播放全部", color = HubColors.ButtonInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
                 itemsIndexed(songs, key = { i, s -> "$i-${s.rid}-${s.name}" }) { i, s ->
                     SongRow(

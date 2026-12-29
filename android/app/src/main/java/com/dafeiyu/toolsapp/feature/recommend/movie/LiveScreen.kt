@@ -4,14 +4,12 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,19 +23,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,9 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,18 +76,34 @@ private data class LiveChannelGroup(
 )
 
 /** 频道名归一化：忽略大小写、空格、连字符，便于把各源的 CCTV1 / cctv-1 合并成一个频道。 */
-private fun channelKey(name: String): String =
-    name.trim().uppercase(Locale.ROOT).replace(Regex("[\\s\\-_·]+"), "")
+/** 频道名归一化：忽略大小写、空格、连字符，并剥掉「高清 / 台 / 标 / 直播」等后缀，把各源同名频道合并成一个。 */
+private val CHANNEL_SUFFIXES = listOf("超高清", "高清", "超清", "标清", "蓝光", "频道", "直播", "HD", "SD", "台", "标", "频标")
+
+private fun channelKey(name: String): String {
+    var k = name.trim().uppercase(Locale.ROOT).replace(Regex("[\\s\\-_·　]+"), "")
+    while (true) {
+        val hit = CHANNEL_SUFFIXES.filter { k.length > it.length + 1 && k.endsWith(it) }.maxByOrNull { it.length }
+            ?: break
+        k = k.dropLast(hit.length)
+    }
+    return k
+}
+
+/** 归一后的频道 key：央视 / CGTN 走 canonicalCctv，其余走 channelKey；收藏、最近、合并都用它。 */
+private fun liveKey(name: String): String = canonicalCctv(name)?.first ?: channelKey(name)
 
 private fun mergeChannel(
     map: LinkedHashMap<String, LiveChannelGroup>,
     c: LiveChannel,
 ) {
-    val name = c.name.trim()
+    val rawName = c.name.trim().trim('-', '－', '_', ' ').trim()
     val url = cleanLiveUrl(c.url)
-    if (name.isBlank() || !url.startsWith("http")) return
-    val key = channelKey(name)
+    if (rawName.isBlank() || !url.startsWith("http")) return
+    // 央视台名归一（CCTV-01 / CCTV1高清 / CCTV1综合 → CCTV1综合），避免各源的重复央视台铺满列表
+    val cctv = canonicalCctv(rawName)
+    val key = cctv?.first ?: liveKey(rawName)
     if (key.isBlank()) return
+    val name = cctv?.second ?: rawName
     val cur = map[key]
     if (cur == null) {
         map[key] = LiveChannelGroup(
@@ -108,7 +113,7 @@ private fun mergeChannel(
         )
     } else {
         val urls = if (url in cur.urls || cur.urls.size >= 12) cur.urls else cur.urls + url
-        val bestName = if (name.length < cur.name.length) name else cur.name
+        val bestName = if (cctv != null) name else if (name.length < cur.name.length) name else cur.name
         val logo = cur.logo.ifBlank { c.logo.trim() }
         map[key] = LiveChannelGroup(bestName, logo, urls)
     }
@@ -193,7 +198,7 @@ private object LiveRecentStore {
     }.getOrDefault(emptyList())
 
     fun add(context: Context, g: LiveChannelGroup): List<LiveChannelGroup> {
-        val cur = load(context).filterNot { channelKey(it.name) == channelKey(g.name) }
+        val cur = load(context).filterNot { liveKey(it.name) == liveKey(g.name) }
         val next = (listOf(g) + cur).take(MAX)
         save(context, next)
         return next
@@ -222,33 +227,6 @@ private object LiveRecentStore {
     }
 }
 
-private val LIVE_TABS = listOf("全部", "央视", "卫视", "港澳台", "体育", "影视", "少儿", "地方", "我的")
-
-/** 按频道名关键字归类（央视 / 卫视 / 港澳台 / 体育 / 影视 / 少儿 / 地方）。 */
-private fun liveCategoryOf(name: String): String {
-    val n = name.uppercase(Locale.ROOT)
-    return when {
-        "CCTV" in n || "央视" in name || "中央" in name || n.startsWith("CGTN") -> "央视"
-        "凤凰" in name || "翡翠" in name || "TVB" in n || "澳视" in name || "澳门" in name ||
-            "香港" in name || "台湾" in name || "中视" in name || "华视" in name || "民视" in name ||
-            "东森" in name || "三立" in name || "TVBS" in n || "纬来" in name || "明珠" in name ||
-            "无线" in name || "亚洲电视" in name -> "港澳台"
-        "体育" in name || "SPORT" in n || "劲爆" in name || "足球" in name || "篮球" in name ||
-            "NBA" in n || "英超" in name || "F1" in n -> "体育"
-        "电影" in name || "影视" in name || "影院" in name || "剧场" in name || "CINEMA" in n ||
-            "MOVIE" in n || "HBO" in n || "电视剧" in name -> "影视"
-        "少儿" in name || "卡通" in name || "动画" in name || "儿童" in name || "动漫" in name ||
-            "炫动" in name || "卡酷" in name || "宝贝" in name -> "少儿"
-        "卫视" in name -> "卫视"
-        else -> "地方"
-    }
-}
-
-private fun cctvOrder(name: String): Int {
-    val m = Regex("CCTV[\\s-]?(\\d+)", RegexOption.IGNORE_CASE).find(name)
-    return m?.groupValues?.get(1)?.toIntOrNull() ?: if (name.uppercase(Locale.ROOT).contains("CGTN")) 90 else 99
-}
-
 private fun LiveChannelGroup.toMovie(): FreeMovieKit.Movie = FreeMovieKit.Movie(
     name = name,
     pic = logo,
@@ -270,17 +248,25 @@ private fun LiveChannelGroup.toMovie(): FreeMovieKit.Movie = FreeMovieKit.Movie(
  * 进入后先用本地缓存秒开频道列表，同时后台并行刷新内置直播源并渐进合并；
  * 同名频道合并多线路，播放失败自动换线。
  *
- * 界面参考电视直播软件排版：顶栏返回/标题/导入/刷新、常驻搜索框、分类标签（全部/央视/卫视/港澳台/体育/影视/少儿/地方/我的）、
- * 最近观看横向快捷入口，频道以三列宫格展示（大字号频道名 + 线路数）；播放器内可继续呼出频道面板换台。
+ * 界面参考主流电视直播软件（电视家 / 央视频 / TiviMate）：
+ * 顶栏 + 常驻搜索框 + 分类标签；「最近观看 / 热门频道」快捷开播；
+ * 频道以带彩色台标的三列宫格呈现，全部频道按 央视 → 卫视 → 港澳台 → 体育 → 影视 → 少儿 → 地方
+ * 分节展示并排序；支持星标收藏频道，在「我的」里管理收藏与自定义导入源；播放器内可呼出换台面板。
  */
 @Composable
 fun LiveScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val liveStore = remember(context) { UserLiveStore(context) }
+    val favPrefs = remember(context) {
+        context.applicationContext.getSharedPreferences("live_fav_channels", 0)
+    }
 
     var channels by remember { mutableStateOf<List<LiveChannelGroup>>(emptyList()) }
     var myChannels by remember { mutableStateOf(liveStore.load()) }
+    var favorites by remember {
+        mutableStateOf(favPrefs.getStringSet("names", emptySet())?.toSet() ?: emptySet())
+    }
     var loading by remember { mutableStateOf(true) }
     var doneSources by remember { mutableIntStateOf(0) }
     var failedSources by remember { mutableIntStateOf(0) }
@@ -293,6 +279,19 @@ fun LiveScreen(onBack: () -> Unit) {
     var playing by remember { mutableStateOf<LiveChannelGroup?>(null) }
     var recents by remember { mutableStateOf(LiveRecentStore.load(context)) }
     var loadJob by remember { mutableStateOf<Job?>(null) }
+
+    fun isFavorite(name: String): Boolean = favorites.any { liveKey(it) == liveKey(name) }
+
+    fun toggleFavorite(name: String) {
+        val key = liveKey(name)
+        val next = if (favorites.any { liveKey(it) == key }) {
+            favorites.filterNot { liveKey(it) == key }.toSet()
+        } else {
+            favorites + name
+        }
+        favorites = next
+        favPrefs.edit().putStringSet("names", next.toMutableSet()).apply()
+    }
 
     fun startPlay(g: LiveChannelGroup) {
         recents = LiveRecentStore.add(context, g)
@@ -307,8 +306,9 @@ fun LiveScreen(onBack: () -> Unit) {
         val cached = LiveChannelCache.load(context)
         val working = LinkedHashMap<String, LiveChannelGroup>()
         cached.forEach { g ->
-            val key = channelKey(g.name)
-            if (key.isNotBlank()) working[key] = g
+            val cctv = canonicalCctv(g.name)
+            val key = liveKey(g.name)
+            if (key.isNotBlank()) working[key] = if (cctv != null) g.copy(name = cctv.second) else g
         }
         if (working.isNotEmpty()) {
             channels = working.values.toList()
@@ -373,25 +373,29 @@ fun LiveScreen(onBack: () -> Unit) {
     BackHandler(enabled = playing != null) { playing = null }
 
     // 自定义频道列表
-    val myGroups = myChannels.map { c ->
-        LiveChannelGroup(c.name, c.logo, listOf(cleanLiveUrl(c.url)))
-    }.filter { it.name.isNotBlank() && it.urls.first().startsWith("http") }
+    val myGroups = remember(myChannels) {
+        myChannels.map { c ->
+            LiveChannelGroup(c.name, c.logo, listOf(cleanLiveUrl(c.url)))
+        }.filter { it.name.isNotBlank() && it.urls.first().startsWith("http") }
+    }
 
     // 合并内置频道 + 自定义频道（同名合并线路）
     val combined = remember(channels, myChannels) {
         val map = LinkedHashMap<String, LiveChannelGroup>()
         channels.forEach { g ->
-            val key = channelKey(g.name)
+            val key = liveKey(g.name)
             if (key.isNotBlank()) map[key] = g
         }
         myChannels.forEach { c ->
             val url = cleanLiveUrl(c.url)
             val name = c.name.trim()
             if (name.isEmpty() || !url.startsWith("http")) return@forEach
-            val key = channelKey(name)
+            val cctv = canonicalCctv(name)
+            val key = liveKey(name)
+            val displayName = cctv?.second ?: name
             val cur = map[key]
             if (cur == null) {
-                map[key] = LiveChannelGroup(name, c.logo.trim(), listOf(url))
+                map[key] = LiveChannelGroup(displayName, c.logo.trim(), listOf(url))
             } else if (url !in cur.urls && cur.urls.size < 12) {
                 map[key] = cur.copy(urls = cur.urls + url)
             }
@@ -400,26 +404,67 @@ fun LiveScreen(onBack: () -> Unit) {
     }
 
     val kw = query.trim()
-    val shown = remember(combined, myGroups, cat, kw) {
-        val base = when {
-            kw.isNotEmpty() -> combined
-            cat == "我的" -> myGroups
-            cat == "全部" -> combined
-            else -> combined.filter { liveCategoryOf(it.name) == cat }
-        }
-        val filtered = if (kw.isEmpty()) base else base.filter { it.name.contains(kw, ignoreCase = true) }
-        if (kw.isEmpty() && cat == "央视") {
-            filtered.sortedWith(compareBy({ cctvOrder(it.name) }, { it.name }))
-        } else filtered
-    }
 
-    // 播放器内换台用：频道名 -> 分组
+    // 频道名 -> 分组（最近观看 / 播放器换台使用）
     val groupByName = remember(combined, myGroups) {
         val map = LinkedHashMap<String, LiveChannelGroup>()
         combined.forEach { map[it.name] = it }
         myGroups.forEach { if (it.name !in map) map[it.name] = it }
         map
     }
+
+    // 收藏的频道（按当前合并列表还原最新线路）
+    val favGroups = remember(combined, favorites) {
+        val keys = favorites.map { liveKey(it) }.toSet()
+        sortLiveByCategory(combined.filter { liveKey(it.name) in keys }, "全部") { it.name }
+    }
+
+    // 热门快捷频道（无最近观看时展示，一键开播）
+    val quickChannels = remember(combined) {
+        if (combined.isEmpty()) return@remember emptyList()
+        listOf(
+            "CCTV1", "CCTV2", "CCTV5", "CCTV6", "CCTV13",
+            "湖南卫视", "浙江卫视", "东方卫视", "江苏卫视", "北京卫视", "凤凰中文", "广东体育",
+        ).mapNotNull { key ->
+            if (key.startsWith("CCTV")) {
+                val n = key.removePrefix("CCTV")
+                val re = Regex("^CCTV[\\s-]?$n(?!\\d)", RegexOption.IGNORE_CASE)
+                combined.firstOrNull { re.containsMatchIn(it.name.trim()) }
+            } else {
+                combined.firstOrNull { it.name.contains(key) }
+            }
+        }.distinctBy { liveKey(it.name) }
+    }
+
+    // 分节：全部 → 按分类分节排序；分类 Tab → 单节排序；搜索 → 全部分类按序排
+    val sections: List<Pair<String, List<LiveChannelGroup>>> = remember(combined, cat, kw) {
+        when {
+            kw.isNotEmpty() -> {
+                val hit = combined.filter { it.name.contains(kw, ignoreCase = true) }
+                val sorted = hit.sortedWith(
+                    compareBy(
+                        { c -> LIVE_SECTION_ORDER.indexOf(liveCategoryOf(c.name)).let { i -> if (i < 0) 99 else i } },
+                        { c -> cctvOrder(c.name) },
+                        { c -> c.name },
+                    ),
+                )
+                listOf("" to sorted)
+            }
+            cat == "全部" -> {
+                val grouped = combined.groupBy { liveCategoryOf(it.name) }
+                LIVE_SECTION_ORDER.mapNotNull { c ->
+                    val list = grouped[c] ?: return@mapNotNull null
+                    if (list.isEmpty()) null else c to sortLiveByCategory(list, c) { it.name }
+                }
+            }
+            cat == "我的" -> emptyList()
+            else -> {
+                val filtered = combined.filter { liveCategoryOf(it.name) == cat }
+                listOf(cat to sortLiveByCategory(filtered, cat) { it.name })
+            }
+        }
+    }
+
     // 只在真正开播后才构建播放器换台用的频道列表，避免刷新直播源时反复构建上万个对象
     val playerMovies = remember(groupByName, playing != null) {
         if (playing == null) emptyList() else groupByName.values.map { it.toMovie() }
@@ -437,163 +482,110 @@ fun LiveScreen(onBack: () -> Unit) {
             )
 
             // 常驻搜索框（圆角胶囊）
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(42.dp)
-                    .clip(RoundedCornerShape(21.dp)).background(MovieColors.Card)
-                    .padding(horizontal = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Search, null, tint = MovieColors.InkSoft, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) {
-                        Text("搜索频道，如 CCTV5、湖南卫视", color = MovieColors.InkSoft, fontSize = 13.sp, maxLines = 1)
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        textStyle = TextStyle(color = MovieColors.Ink, fontSize = 13.sp),
-                        cursorBrush = SolidColor(MovieColors.Mint),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (query.isNotEmpty()) {
-                    Box(
-                        Modifier.size(24.dp).clip(RoundedCornerShape(12.dp))
-                            .clickable { query = "" },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.Close, "清空", tint = MovieColors.InkSoft, modifier = Modifier.size(16.dp))
-                    }
-                }
-            }
+            LiveSearchField(
+                query = query,
+                onQuery = { query = it },
+                placeholder = "搜索频道，如 CCTV5、湖南卫视",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                dark = false,
+            )
 
-            // 分类标签：全部 / 央视 / 卫视 / 港澳台 / 体育 / 影视 / 少儿 / 地方 / 我的
+            Spacer(Modifier.height(8.dp))
+            LiveCategoryRow(
+                categories = LIVE_CATEGORIES,
+                selected = cat,
+                onSelect = { t ->
+                    cat = t
+                    if (t != "全部" && t != "我的") query = ""
+                },
+                dark = false,
+            )
+
+            // 状态行（紧凑）：加载进度 / 搜索命中 / 频道统计
             Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LIVE_TABS.forEach { t ->
-                    val selected = t == cat
-                    val label = if (t == "我的" && myChannels.isNotEmpty()) "我的 ${myChannels.size}" else t
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable {
-                            cat = t
-                            if (t != "全部" && t != "我的") query = ""
-                        }.padding(top = 2.dp),
-                    ) {
+                when {
+                    loading && combined.isEmpty() -> {
+                        CircularProgressIndicator(Modifier.size(12.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            label,
-                            color = if (selected) MovieColors.Ink else MovieColors.InkSoft,
-                            fontSize = 14.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
+                            "正在加载直播源…（$doneSources/${BuiltinLiveCatalog.all.size}）",
+                            fontSize = 11.sp, color = MovieColors.InkSoft,
                         )
-                        Spacer(Modifier.height(5.dp))
-                        Box(
-                            Modifier.width(20.dp).height(2.5.dp).clip(RoundedCornerShape(2.dp))
-                                .background(if (selected) MovieColors.Mint else androidx.compose.ui.graphics.Color.Transparent),
+                    }
+                    loading -> {
+                        CircularProgressIndicator(Modifier.size(12.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "正在刷新直播源…（$doneSources/${BuiltinLiveCatalog.all.size}） · 已有 ${combined.size} 个频道",
+                            fontSize = 11.sp, color = MovieColors.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    kw.isNotEmpty() -> {
+                        Text(
+                            "找到 ${sections.firstOrNull()?.second?.size ?: 0} 个频道",
+                            fontSize = 11.5.sp, color = MovieColors.Mint, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    cat == "我的" -> {
+                        Text(
+                            "收藏 ${favGroups.size} 个 · 自定义 ${myGroups.size} 个",
+                            fontSize = 11.5.sp, color = MovieColors.InkSoft, modifier = Modifier.weight(1f),
+                        )
+                    }
+                    else -> {
+                        val lineCount = combined.sumOf { it.urls.size }
+                        Text(
+                            "共 ${combined.size} 个频道 · $lineCount 条线路" +
+                                if (failedSources > 0) " · $failedSources 个源暂不可用" else "",
+                            fontSize = 11.sp, color = MovieColors.InkSoft,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
             }
 
-            // 状态行：加载进度 / 频道与线路统计 / 搜索结果数
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (loading && combined.isEmpty()) {
-                    CircularProgressIndicator(Modifier.size(12.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "正在加载直播源…（$doneSources/${BuiltinLiveCatalog.all.size}）",
-                        fontSize = 11.sp, color = MovieColors.InkSoft,
-                    )
-                } else if (loading) {
-                    CircularProgressIndicator(Modifier.size(12.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "正在刷新直播源…（$doneSources/${BuiltinLiveCatalog.all.size}） · 已有 ${combined.size} 个频道",
-                        fontSize = 11.sp, color = MovieColors.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    val lineCount = combined.sumOf { it.urls.size }
-                    Text(
-                        "共 ${combined.size} 个频道 · $lineCount 条线路" +
-                            if (failedSources > 0) " · $failedSources 个源暂不可用" else "",
-                        fontSize = 11.sp, color = MovieColors.InkSoft,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (kw.isNotEmpty()) {
-                    Spacer(Modifier.width(8.dp))
-                    Text("找到 ${shown.size} 个", fontSize = 11.sp, color = MovieColors.Mint)
-                }
-            }
-
-            // 频道宫格
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 28.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // 最近观看（仅「全部」且未搜索时显示）
-                if (cat == "全部" && kw.isEmpty() && recents.isNotEmpty()) {
-                    item(key = "recent", span = { GridItemSpan(maxLineSpan) }) {
-                        Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    "最近观看", color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    "清空",
-                                    color = MovieColors.InkSoft, fontSize = 11.sp,
-                                    modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                                        .clickable {
-                                            LiveRecentStore.clear(context)
-                                            recents = emptyList()
-                                        }.padding(horizontal = 6.dp, vertical = 3.dp),
-                                )
-                            }
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                items(recents, key = { channelKey(it.name) }) { r ->
-                                    RecentChannelChip(
-                                        name = r.name,
-                                        onClick = { startPlay(groupByName[r.name] ?: r) },
-                                    )
-                                }
-                            }
+            // ---------------- 我的：收藏频道 + 自定义导入频道 ----------------
+            if (cat == "我的" && kw.isEmpty()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item(key = "fav_hdr", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionHeader("我的收藏 · ${favGroups.size}")
+                    }
+                    if (favGroups.isEmpty()) {
+                        item(key = "fav_hint", span = { GridItemSpan(maxLineSpan) }) {
+                            HintCard("还没有收藏频道", "点频道卡右上角的 ☆ 收藏常看的台，下次在这里一键开播")
                         }
                     }
-                }
+                    itemsIndexed(favGroups, key = { i, c -> "fav_${liveKey(c.name)}_$i" }) { _, c ->
+                        LiveChannelTile(
+                            name = c.name,
+                            lineCount = c.urls.size,
+                            logo = c.logo,
+                            favorite = true,
+                            onClick = { startPlay(c) },
+                            onToggleFavorite = { toggleFavorite(c.name) },
+                        )
+                    }
 
-                // 我的频道操作条
-                if (cat == "我的") {
-                    item(key = "my_bar", span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "my_hdr", span = { GridItemSpan(maxLineSpan) }) {
                         Row(
-                            Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                "我的频道 · ${myGroups.size} 个",
-                                color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f),
+                                "自定义频道 · ${myGroups.size}", color = MovieColors.Ink, fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                             )
                             if (myGroups.isNotEmpty()) {
                                 Text(
@@ -605,8 +597,8 @@ fun LiveScreen(onBack: () -> Unit) {
                                             myChannels = emptyList()
                                         }.padding(horizontal = 8.dp, vertical = 4.dp),
                                 )
+                                Spacer(Modifier.width(4.dp))
                             }
-                            Spacer(Modifier.width(4.dp))
                             Box(
                                 Modifier.clip(RoundedCornerShape(14.dp)).background(MovieColors.MintDeep)
                                     .clickable { showImport = true }.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -618,7 +610,9 @@ fun LiveScreen(onBack: () -> Unit) {
                     if (myGroups.isEmpty()) {
                         item(key = "my_empty", span = { GridItemSpan(maxLineSpan) }) {
                             Column(
-                                Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                                Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                                    .clip(RoundedCornerShape(18.dp)).background(MovieColors.Card)
+                                    .padding(horizontal = 18.dp, vertical = 18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Text("还没有自定义频道", color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -626,7 +620,6 @@ fun LiveScreen(onBack: () -> Unit) {
                                 Text(
                                     "支持 TVBox 接口、m3u、txt 直播源链接，导入后自动合并同频道多线路",
                                     color = MovieColors.InkSoft, fontSize = 12.sp, textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 24.dp),
                                 )
                                 Spacer(Modifier.height(14.dp))
                                 Box(
@@ -638,40 +631,128 @@ fun LiveScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                }
-
-                // 空态 / 加载中
-                if (shown.isEmpty() && !(cat == "我的" && myGroups.isEmpty())) {
-                    item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                            if (loading && combined.isEmpty()) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    CircularProgressIndicator(Modifier.size(20.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text("正在加载内置直播源…", color = MovieColors.InkSoft, fontSize = 13.sp)
-                                }
-                            } else {
-                                Text(
-                                    when {
-                                        kw.isNotEmpty() -> "没有找到「$kw」相关频道"
-                                        cat == "全部" -> "暂无可用频道，可点右上角刷新重试或导入自定义源"
-                                        else -> "「$cat」分类下暂时没有频道"
-                                    },
-                                    color = MovieColors.InkSoft, fontSize = 13.sp, textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    itemsIndexed(
-                        shown,
-                        key = { i, c -> "ch_${channelKey(c.name)}_$i" },
-                    ) { _, c ->
+                    itemsIndexed(myGroups, key = { i, c -> "my_${liveKey(c.name)}_$i" }) { _, c ->
                         LiveChannelTile(
                             name = c.name,
                             lineCount = c.urls.size,
+                            logo = c.logo,
+                            favorite = isFavorite(c.name),
                             onClick = { startPlay(c) },
+                            onToggleFavorite = { toggleFavorite(c.name) },
                         )
+                    }
+                }
+            } else {
+                // ---------------- 频道宫格 ----------------
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // 最近观看 / 热门频道（仅「全部」且未搜索时显示）
+                    if (cat == "全部" && kw.isEmpty()) {
+                        item(key = "recent", span = { GridItemSpan(maxLineSpan) }) {
+                            Column(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
+                                if (recents.isNotEmpty()) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            "最近观看", color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            "清空",
+                                            color = MovieColors.InkSoft, fontSize = 11.sp,
+                                            modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                                                .clickable {
+                                                    LiveRecentStore.clear(context)
+                                                    recents = emptyList()
+                                                }.padding(horizontal = 6.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(recents, key = { liveKey(it.name) }) { r ->
+                                            RecentChannelChip(
+                                                name = r.name,
+                                                logo = r.logo,
+                                                onClick = { startPlay(groupByName[r.name] ?: r) },
+                                            )
+                                        }
+                                    }
+                                } else if (quickChannels.isNotEmpty()) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            "热门频道", color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text("点击直接开播", color = MovieColors.InkFaint, fontSize = 11.sp)
+                                    }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(quickChannels, key = { liveKey(it.name) }) { c ->
+                                            RecentChannelChip(
+                                                name = c.name,
+                                                logo = c.logo,
+                                                onClick = { startPlay(c) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // 空态 / 加载中
+                    if (sections.isEmpty() || (sections.size == 1 && sections.first().second.isEmpty())) {
+                        item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                            Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                if (loading && combined.isEmpty()) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        CircularProgressIndicator(Modifier.size(20.dp), color = MovieColors.Mint, strokeWidth = 2.dp)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("正在加载内置直播源…", color = MovieColors.InkSoft, fontSize = 13.sp)
+                                    }
+                                } else {
+                                    Text(
+                                        when {
+                                            kw.isNotEmpty() -> "没有找到「$kw」相关频道，换个关键词试试"
+                                            cat == "全部" -> "暂无可用频道，可点右上角刷新重试或导入自定义源"
+                                            else -> "「$cat」分类下暂时没有频道"
+                                        },
+                                        color = MovieColors.InkSoft, fontSize = 13.sp, textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    sections.forEach { (sectionName, list) ->
+                        if (sectionName.isNotEmpty()) {
+                            item(key = "hdr_$sectionName", span = { GridItemSpan(maxLineSpan) }) {
+                                SectionHeader(
+                                    title = if (kw.isNotEmpty()) "搜索结果 · ${list.size}" else "$sectionName · ${list.size}",
+                                )
+                            }
+                        }
+                        itemsIndexed(
+                            list,
+                            key = { i, c -> "ch_${sectionName}_${liveKey(c.name)}_$i" },
+                        ) { _, c ->
+                            LiveChannelTile(
+                                name = c.name,
+                                lineCount = c.urls.size,
+                                logo = c.logo,
+                                favorite = isFavorite(c.name),
+                                onClick = { startPlay(c) },
+                                onToggleFavorite = { toggleFavorite(c.name) },
+                            )
+                        }
                     }
                 }
             }
@@ -737,50 +818,44 @@ fun LiveScreen(onBack: () -> Unit) {
     }
 }
 
-/** 频道宫格卡片：居中大字号频道名，多线路时在下方标注线路数。 */
+/** 分类分节标题：左侧色条 + 标题 + 右侧数量提示。 */
 @Composable
-private fun LiveChannelTile(
-    name: String,
-    lineCount: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier.aspectRatio(1.35f).clip(RoundedCornerShape(14.dp))
-            .background(MovieColors.Card)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
+private fun SectionHeader(title: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 2.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(
-                name,
-                color = MovieColors.Ink,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 16.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (lineCount > 1) {
-                Spacer(Modifier.height(3.dp))
-                Text("$lineCount 条线路", color = MovieColors.InkFaint, fontSize = 9.5.sp, maxLines = 1)
-            }
-        }
+        Box(
+            Modifier.width(3.dp).height(14.dp).clip(RoundedCornerShape(2.dp)).background(MovieColors.Mint),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(title, color = MovieColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
-/** 最近观看频道胶囊。 */
 @Composable
-private fun RecentChannelChip(name: String, onClick: () -> Unit) {
+private fun HintCard(title: String, subtitle: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp)).background(MovieColors.Card)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+    ) {
+        Text(title, color = MovieColors.Ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(subtitle, color = MovieColors.InkSoft, fontSize = 12.sp, lineHeight = 17.sp)
+    }
+}
+
+/** 最近观看 / 热门频道快捷胶囊：彩色台标 + 频道名。 */
+@Composable
+private fun RecentChannelChip(name: String, logo: String, onClick: () -> Unit) {
     Row(
         Modifier.clip(RoundedCornerShape(16.dp)).background(MovieColors.Card)
-            .clickable(onClick = onClick).padding(start = 8.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
+            .clickable(onClick = onClick).padding(start = 7.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.PlayArrow, null, tint = MovieColors.Mint, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(3.dp))
+        LiveLogo(name = name, logo = logo, size = 28.dp)
+        Spacer(Modifier.width(7.dp))
         Text(
             name, color = MovieColors.Ink, fontSize = 12.5.sp,
             fontWeight = FontWeight.Medium, maxLines = 1,

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,7 +44,10 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -513,6 +520,12 @@ internal fun FreeMoviePlayer(
         notice = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) "画面比例：铺满画面（裁剪）" else "画面比例：适应画面"
     }
 
+    /** 直播换台用：当前频道在频道列表中的序号 / 频道总数（点播模式返回 0）。 */
+    fun liveChannelIndex(): Int =
+        if (!live || liveChannels.isEmpty()) -1 else liveChannels.indexOfFirst { it.name == movie.name }
+
+    fun liveChannelCount(): Int = if (live) liveChannels.size else 0
+
     fun setSleepMinutes(minutes: Int) {
         sleepEndAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
         sleepNow = System.currentTimeMillis()
@@ -886,6 +899,22 @@ internal fun FreeMoviePlayer(
                             onCast = { castSheet = true },
                             onSleep = { sleepSheet = true },
                             onChannels = { channelSheet = true },
+                            onPrevChannel = if (live && liveChannelCount() > 1) {
+                                {
+                                    val idx = liveChannelIndex()
+                                    if (idx >= 0) {
+                                        onSwitchChannel?.invoke(liveChannels[(idx - 1 + liveChannels.size) % liveChannels.size])
+                                    }
+                                }
+                            } else null,
+                            onNextChannel = if (live && liveChannelCount() > 1) {
+                                {
+                                    val idx = liveChannelIndex()
+                                    if (idx >= 0) {
+                                        onSwitchChannel?.invoke(liveChannels[(idx + 1) % liveChannels.size])
+                                    }
+                                }
+                            } else null,
                         )
                     }
 
@@ -1175,41 +1204,126 @@ internal fun FreeMoviePlayer(
         }
     }
 
-    // ---- 直播频道切换 ----
+    // ---- 直播换台面板：搜索 + 分类 + 宫格（对齐直播频道页，电视直播软件风格） ----
     if (channelSheet && liveChannels.isNotEmpty()) {
-        PlayerBottomSheet(
-            title = "切换频道",
-            subtitle = "共 ${liveChannels.size} 个频道 · 点击直接换台",
+        LiveChannelPickerDialog(
+            channels = liveChannels,
+            currentName = movie.name,
+            onPick = { ch ->
+                channelSheet = false
+                if (ch.name != movie.name) onSwitchChannel?.invoke(ch)
+            },
             onDismiss = { channelSheet = false },
-        ) {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                itemsIndexed(liveChannels, key = { i, c -> "${c.name}_$i" }) { _, ch ->
-                    val current = ch.name == movie.name
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clickable {
-                                channelSheet = false
-                                if (!current) onSwitchChannel?.invoke(ch)
-                            }
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            Modifier.size(6.dp).clip(CircleShape)
-                                .background(if (current) PlayerColors.Mint else Color(0x33FFFFFF)),
-                        )
-                        Spacer(Modifier.width(10.dp))
+        )
+    }
+}
+
+/** 直播换台面板：搜索框 + 分类标签 + 自适应宫格频道卡，当前频道高亮。 */
+@Composable
+private fun LiveChannelPickerDialog(
+    channels: List<FreeMovieKit.Movie>,
+    currentName: String,
+    onPick: (FreeMovieKit.Movie) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf("全部") }
+    val categories = remember(channels) {
+        val present = channels.groupBy { liveCategoryOf(it.name) }.keys
+        listOf("全部") + LIVE_SECTION_ORDER.filter { it in present }
+    }
+    val kw = query.trim()
+    val shown = remember(channels, cat, kw) {
+        if (kw.isNotEmpty()) {
+            channels.filter { it.name.contains(kw, ignoreCase = true) }
+                .sortedWith(
+                    compareBy(
+                        { c -> LIVE_SECTION_ORDER.indexOf(liveCategoryOf(c.name)).let { i -> if (i < 0) 99 else i } },
+                        { c -> c.name },
+                    ),
+                )
+        } else if (cat == "全部") {
+            channels
+        } else {
+            sortLiveByCategory(channels.filter { liveCategoryOf(it.name) == cat }, cat) { it.name }
+        }
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.94f)
+                    .clip(RoundedCornerShape(24.dp)).background(PlayerColors.Panel)
+                    .padding(top = 12.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("切换频道", color = PlayerColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("共 ${channels.size} 个频道 · 点击直接换台", color = PlayerColors.InkSoft, fontSize = 11.5.sp)
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
+                        Icon(Icons.Rounded.Close, contentDescription = "关闭", tint = PlayerColors.InkSoft, modifier = Modifier.size(22.dp))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                LiveSearchField(
+                    query = query,
+                    onQuery = { query = it },
+                    placeholder = "搜索频道，如 CCTV5、湖南卫视",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    dark = true,
+                )
+                Spacer(Modifier.height(6.dp))
+                LiveCategoryRow(
+                    categories = categories,
+                    selected = cat,
+                    onSelect = { cat = it; query = "" },
+                    dark = true,
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(PlayerColors.Mint))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "正在播放：$currentName", color = PlayerColors.Mint, fontSize = 11.5.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                    )
+                    if (kw.isNotEmpty()) {
+                        Text("找到 ${shown.size} 个", color = PlayerColors.InkSoft, fontSize = 11.sp)
+                    }
+                }
+                if (shown.isEmpty()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            ch.name, color = if (current) PlayerColors.MintBright else PlayerColors.Ink,
-                            fontSize = 14.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                            if (kw.isNotEmpty()) "没有找到「$kw」相关频道" else "该分类下暂无频道",
+                            color = PlayerColors.InkSoft, fontSize = 13.sp,
                         )
-                        if (ch.variants.size > 1) {
-                            Text("${ch.variants.size} 线路", color = PlayerColors.InkFaint, fontSize = 11.sp)
-                        }
-                        if (current) {
-                            Spacer(Modifier.width(8.dp))
-                            Text("播放中", color = PlayerColors.Mint, fontSize = 11.sp)
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 104.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        gridItemsIndexed(shown, key = { i, c -> "${c.name}_$i" }) { _, ch ->
+                            LiveChannelTile(
+                                name = ch.name,
+                                lineCount = ch.variants.size,
+                                playing = ch.name == currentName,
+                                logo = ch.pic,
+                                showFavorite = false,
+                                onClick = { onPick(ch) },
+                            )
                         }
                     }
                 }
@@ -1324,6 +1438,8 @@ private fun PlayerControlBar(
     onCast: () -> Unit,
     onSleep: () -> Unit,
     onChannels: () -> Unit,
+    onPrevChannel: (() -> Unit)? = null,
+    onNextChannel: (() -> Unit)? = null,
 ) {
     val fraction = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     Column(
@@ -1356,9 +1472,6 @@ private fun PlayerControlBar(
             ToolChip(label = if (resizeZoomed) "铺满" else "适应", onClick = onResize)
             ToolChip(label = if (castName.isBlank()) "投屏" else "投屏中", onClick = onCast, accent = castName.isNotBlank())
             ToolChip(label = if (sleepLabel.isBlank()) "定时" else sleepLabel, onClick = onSleep, accent = sleepLabel.isNotBlank())
-            if (live && liveChannelCount > 0) {
-                ToolChip(label = "频道", onClick = onChannels)
-            }
         }
         // 主控制：播放 + 时间/进度 + 全屏
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1371,7 +1484,41 @@ private fun PlayerControlBar(
                 )
             }
             if (live) {
+                if (onPrevChannel != null) {
+                    IconButton(onClick = onPrevChannel, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Rounded.SkipPrevious, contentDescription = "上一台",
+                            tint = Color.White, modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+                if (onNextChannel != null) {
+                    IconButton(onClick = onNextChannel, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Rounded.SkipNext, contentDescription = "下一台",
+                            tint = Color.White, modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
                 Spacer(Modifier.weight(1f))
+                if (liveChannelCount > 0) {
+                    Row(
+                        Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x33FFFFFF))
+                            .clickable(onClick = onChannels)
+                            .padding(start = 10.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Rounded.Tv, contentDescription = null,
+                            tint = PlayerColors.MintBright, modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            "换台", color = Color.White,
+                            fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
             } else {
                 Text(fmtPlayTime(positionMs), color = Color.White, fontSize = 12.sp)
                 Box(
