@@ -59,6 +59,14 @@ import com.dafeiyu.toolsapp.ui.shell.Feedback
 import kotlin.math.roundToInt
 
 /**
+ * 迷你悬浮窗的全局显隐开关：小说阅读页等纯文字界面会临时抑制 App 内悬浮窗，
+ * 此时音乐控制交给系统媒体胶囊（MediaSession + MediaStyle 通知）承载，避免遮挡文字。
+ */
+object MusicFloatVisibility {
+    val suppressed = mutableStateOf(false)
+}
+
+/**
  * 音乐迷你悬浮窗（仿暮光「音乐悬浮控制器」）：
  * - 收起态：圆形专辑封面悬浮球，外圈显示播放进度，可拖动、松手吸附到屏幕左右边缘；
  * - 展开态：迷你卡片，显示封面/歌名/歌手、播放暂停、下一首、关闭，同样可拖动；
@@ -76,7 +84,18 @@ fun MusicFloatingWindow(
     val durationMs by MusicPlaybackCore.durationMs
     val coverPic by MusicPlaybackCore.coverPic
     val current = song ?: return
+    // 小说阅读页等界面由系统媒体胶囊接管，不画 App 内悬浮窗
+    if (MusicFloatVisibility.suppressed.value) return
     val context = LocalContext.current
+    // 离开音乐页后 MusicHubScreen 的进度轮询已停止，这里在悬浮窗存活期间继续刷新进度
+    LaunchedEffect(playing) {
+        while (playing) {
+            runCatching { MusicPlaybackCore.mainPlayer().currentPosition }.getOrNull()?.let { p ->
+                if (p >= 0L) MusicPlaybackCore.positionMs.longValue = p
+            }
+            kotlinx.coroutines.delay(500)
+        }
+    }
     val prefs = remember { context.applicationContext.getSharedPreferences("music_float_window", Context.MODE_PRIVATE) }
 
     var expanded by rememberSaveable { mutableStateOf(false) }

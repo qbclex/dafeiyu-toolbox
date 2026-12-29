@@ -893,8 +893,9 @@ fun AppNavHost(
             }
         }
         }
-        // 音乐迷你悬浮窗：离开音乐页后悬浮在任意工具页面上方
-        if (currentRoute != "MusicHub") {
+        // 音乐迷你悬浮窗：离开音乐页后悬浮在任意工具页面上方；
+        // 小说阅读等纯文字界面由系统媒体胶囊接管，不显示 App 内悬浮窗
+        if (currentRoute != "MusicHub" && !com.dafeiyu.toolsapp.feature.recommend.music.MusicFloatVisibility.suppressed.value) {
             MusicFloatingWindow(onOpenPlayer = { MusicPlaybackCore.openPlayerRequest.intValue++ })
         }
     }

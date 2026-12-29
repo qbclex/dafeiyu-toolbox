@@ -144,6 +144,10 @@ object MusicHubKit {
 
     fun neteaseLyricUrl(songId: String): String = "$NETEASE/song/lyric?id=$songId&lv=1&kv=1&tv=-1"
 
+    /** 新版歌词接口：同时返回 lrc（行级）与 yrc（逐字/逐词时间轴） */
+    fun neteaseLyricV2Url(songId: String): String =
+        "https://interface.music.163.com/api/song/lyric/v1?id=$songId&cp=1&lv=1&kv=1&tv=1&yv=1&ytv=1&yrv=1"
+
     fun neteaseDetailUrl(songId: String): String = "$NETEASE/song/detail?ids=[$songId]"
 
     /** 歌手完整简介（含 briefDesc，作为目录内简介的补全）。 */
@@ -314,17 +318,81 @@ object MusicHubKit {
 
     // ------------------------------------------------------------ 歌词
 
-    data class LrcLine(val timeMs: Long, val text: String)
+    /** 逐字/逐词时间片：开始时间、持续时长、对应文字（通常一个字一个片，也兼容整词）。 */
+    data class LrcWord(val timeMs: Long, val durationMs: Long, val text: String)
+
+    /**
+     * 一行歌词。[words] 非空时为逐字歌词（KTV 逐字点亮用），为空时只有行级时间，
+     * 此时用 [durationMs]（或下一行开始时间）按字均匀插值做逐字填充。
+     */
+    data class LrcLine(
+        val timeMs: Long,
+        val text: String,
+        val durationMs: Long = 0L,
+        val words: List<LrcWord> = emptyList(),
+    )
 
     private val lrcCache = ConcurrentHashMap<Long, List<LrcLine>>()
     private val picCache = ConcurrentHashMap<Long, String>()
 
     private val LRC_STAMP = Regex("\\[(\\d{1,2}):(\\d{1,2})(?:[.:](\\d{1,3}))?]")
+    private val YRC_LINE = Regex("^\\[(\\d+),(\\d+)](.*)$")
+    private val YRC_WORD = Regex("\\((\\d+),(\\d+)(?:,[-\\d]+)?\\)([^(]*)")
 
-    /** 解析 LRC：保留同一行的多时间戳，过滤空行，按时间排序。 */
+    /** 解析单行 JSON 歌词（新版接口 lrc 前几行是 {"t":0,"c":[{"tx":"作词: "}...]} 结构）。 */
+    private fun parseJsonLrcLine(line: String): LrcLine? {
+        return try {
+            val o = JSONObject(line)
+            val t = o.optLong("t", -1L)
+            if (t < 0L) return null
+            val c = o.optJSONArray("c") ?: return null
+            val sb = StringBuilder()
+            for (i in 0 until c.length()) sb.append(c.optJSONObject(i)?.optString("tx").orEmpty())
+            val text = sb.toString().trim()
+            if (text.isEmpty()) null else LrcLine(t, text)
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** 解析新版接口的逐字歌词 yrc：[行开始,行时长](片开始,片时长,0)字... */
+    fun parseYrc(yrcText: String): List<LrcLine> {
+        val out = ArrayList<LrcLine>()
+        for (raw in yrcText.lineSequence()) {
+            val line = raw.trim()
+            if (line.isEmpty()) continue
+            val m = YRC_LINE.find(line)
+            if (m != null) {
+                val start = m.groupValues[1].toLongOrNull() ?: continue
+                val dur = m.groupValues[2].toLongOrNull() ?: 0L
+                val body = m.groupValues[3]
+                val words = ArrayList<LrcWord>()
+                for (wm in YRC_WORD.findAll(body)) {
+                    val ws = wm.groupValues[1].toLongOrNull() ?: continue
+                    val wd = wm.groupValues[2].toLongOrNull() ?: 0L
+                    val wt = wm.groupValues[3]
+                    if (wt.isNotEmpty()) words.add(LrcWord(ws, wd, wt))
+                }
+                if (words.isNotEmpty()) {
+                    out.add(LrcLine(start, words.joinToString("") { it.text }, dur, words))
+                }
+            } else if (line.startsWith("{")) {
+                parseJsonLrcLine(line)?.let { out.add(it) }
+            }
+        }
+        return out.sortedBy { it.timeMs }
+    }
+
+    /** 解析 LRC：兼容标准 [mm:ss.xx] 多时间戳、新版 JSON 行；过滤空行，按时间排序。 */
     fun parseLrc(lrcText: String): List<LrcLine> {
         val out = ArrayList<LrcLine>()
-        lrcText.lineSequence().forEach { line ->
+        lrcText.lineSequence().forEach { raw ->
+            val line = raw.trim()
+            if (line.isEmpty()) return@forEach
+            if (line.startsWith("{")) {
+                parseJsonLrcLine(line)?.let { out.add(it) }
+                return@forEach
+            }
             val stamps = LRC_STAMP.findAll(line).toList()
             if (stamps.isEmpty()) return@forEach
             val text = line.substring(stamps.last().range.last + 1).trim()
@@ -345,24 +413,45 @@ object MusicHubKit {
         return out.sortedBy { it.timeMs }
     }
 
-    /** 取歌词：优先网易云官方歌词接口（按歌曲 id），失败再退回旧聚合接口；失败返回空（不影响播放）。 */
+    /** 取歌词：优先网易云新版歌词接口（带 yrc 逐字时间轴），再退回旧接口与旧聚合接口；失败返回空（不影响播放）。 */
     fun findLyrics(song: Song): List<LrcLine> {
         if (song.rid <= 0L && song.lyricId.isBlank()) return emptyList()
         lrcCache[song.rid]?.let { return it }
         var lines = emptyList<LrcLine>()
         val sid = if (song.rid > 0L) song.rid.toString() else song.lyricId
+        // 1) 新版接口：yrc 逐字优先，没有 yrc 时用同行级 lrc
+        runCatching {
+            NewsNet.get(
+                neteaseLyricV2Url(sid),
+                headers = mapOf("Referer" to "https://music.163.com/"),
+                readTimeoutMs = 8_000,
+            ).onSuccess { body ->
+                val root = runCatching { JSONObject(body) }.getOrNull()
+                val yrcText = root?.optJSONObject("yrc")?.optString("lyric").orEmpty()
+                val lrcText = root?.optJSONObject("lrc")?.optString("lyric").orEmpty()
+                val fromYrc = if (yrcText.isNotBlank()) parseYrc(yrcText) else emptyList()
+                val parsed = if (fromYrc.isNotEmpty()) fromYrc else parseLrc(lrcText)
+                if (parsed.isNotEmpty()) lines = parsed
+            }
+        }
+        if (lines.isNotEmpty()) {
+            lrcCache[song.rid] = lines
+            return lines
+        }
+        // 2) 旧官方接口兜底
         NewsNet.get(neteaseLyricUrl(sid), readTimeoutMs = 8_000).onSuccess { body ->
             val text = runCatching {
                 JSONObject(body).optJSONObject("lrc")?.optString("lyric").orEmpty()
             }.getOrDefault("")
             val parsed = parseLrc(text)
-            if (parsed.isNotEmpty()) {
-                lrcCache[song.rid] = parsed
-                lines = parsed
-            }
+            if (parsed.isNotEmpty()) lines = parsed
         }
-        if (lines.isNotEmpty() || song.lyricId.isBlank()) return lines
-        // 旧聚合接口兜底
+        if (lines.isNotEmpty()) {
+            lrcCache[song.rid] = lines
+            return lines
+        }
+        if (song.lyricId.isBlank()) return lines
+        // 3) 旧聚合接口兜底
         NewsNet.get(lyricUrl(song.lyricId), readTimeoutMs = 8_000).onSuccess { body ->
             val text = runCatching {
                 JSONObject(body).optString("lyric").ifBlank { JSONObject(body).optString("tlyric") }

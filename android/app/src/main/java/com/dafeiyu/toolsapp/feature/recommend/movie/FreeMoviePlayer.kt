@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -32,11 +34,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -51,6 +55,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -87,7 +92,10 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 private val PLAYER_SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f, 3f)
@@ -116,9 +124,14 @@ internal fun FreeMoviePlayer(
     onSave: (WatchEntry) -> Unit,
     /** 直播模式：复用影视播放器的整套界面与手势；每个「线路」= 一条直播流，进入即横屏全屏，无进度/倍速/剧集列表。 */
     live: Boolean = false,
+    /** 直播频道列表：传入后播放器内可呼出频道面板直接换台。 */
+    liveChannels: List<FreeMovieKit.Movie> = emptyList(),
+    /** 播放器内换台回调：由直播页切换当前播放的频道。 */
+    onSwitchChannel: ((FreeMovieKit.Movie) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val activity = remember { context.findMovieActivity() }
+    val scope = rememberCoroutineScope()
 
     var variantIndex by remember {
         mutableIntStateOf(initialVariant.coerceIn(0, (movie.variants.size - 1).coerceAtLeast(0)))
@@ -155,6 +168,22 @@ internal fun FreeMoviePlayer(
     var notice by remember { mutableStateOf("") }
     // 网络片源广告风险提醒：每次进入播放器默认展示，可手动关闭（直播不展示）
     var showAdWarning by remember { mutableStateOf(!live) }
+    // 画面比例：适应画面 / 铺满裁剪
+    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    // 睡眠定时
+    var sleepEndAt by remember { mutableLongStateOf(0L) }
+    var sleepNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var sleepPickMinutes by remember { mutableIntStateOf(0) }
+    var sleepSheet by remember { mutableStateOf(false) }
+    // DLNA 投屏
+    var castSheet by remember { mutableStateOf(false) }
+    var castSearchNonce by remember { mutableIntStateOf(0) }
+    var castSearching by remember { mutableStateOf(false) }
+    var castDevices by remember { mutableStateOf<List<DlnaDevice>>(emptyList()) }
+    var castDevice by remember { mutableStateOf<DlnaDevice?>(null) }
+    var castBusy by remember { mutableStateOf(false) }
+    // 直播频道面板
+    var channelSheet by remember { mutableStateOf(false) }
 
     val currentOnError by rememberUpdatedState {
         if (autoSwitches < movie.variants.size - 1) {
@@ -366,6 +395,37 @@ internal fun FreeMoviePlayer(
         }
     }
 
+    // 睡眠定时：到点暂停播放
+    LaunchedEffect(sleepEndAt) {
+        if (sleepEndAt <= 0L) return@LaunchedEffect
+        while (true) {
+            val remain = sleepEndAt - System.currentTimeMillis()
+            sleepNow = System.currentTimeMillis()
+            if (remain <= 0L) {
+                runCatching { player?.pause() }
+                playing = false
+                sleepEndAt = 0L
+                sleepNow = 0L
+                sleepPickMinutes = 0
+                notice = "睡眠定时已到，已暂停播放"
+                break
+            }
+            delay(minOf(1_000L, remain))
+        }
+    }
+
+    // 打开投屏面板时搜索局域网内的 DLNA 设备
+    LaunchedEffect(castSheet, castSearchNonce) {
+        if (castSheet) {
+            castSearching = true
+            castDevices = emptyList()
+            castDevices = withContext(Dispatchers.IO) {
+                runCatching { DlnaCast.discover(context) }.getOrDefault(emptyList())
+            }
+            castSearching = false
+        }
+    }
+
     // 对话框窗口：全屏时隐藏状态栏/导航栏，退出全屏恢复
     val dialogView = LocalView.current
     var dialogWindow by remember { mutableStateOf<android.view.Window?>(null) }
@@ -392,6 +452,14 @@ internal fun FreeMoviePlayer(
             dialogWindow?.let { w ->
                 WindowCompat.getInsetsController(w, w.decorView)
                     .show(WindowInsetsCompat.Type.systemBars())
+            }
+            // 退出播放器时若仍在投屏，通知电视停止播放
+            val casting = castDevice
+            if (casting != null) {
+                castDevice = null
+                Thread {
+                    runCatching { kotlinx.coroutines.runBlocking { DlnaCast.stop(casting) } }
+                }.start()
             }
         }
     }
@@ -436,6 +504,49 @@ internal fun FreeMoviePlayer(
         retry++
     }
 
+    fun toggleResizeMode() {
+        resizeMode = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
+            AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        } else {
+            AspectRatioFrameLayout.RESIZE_MODE_FIT
+        }
+        notice = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) "画面比例：铺满画面（裁剪）" else "画面比例：适应画面"
+    }
+
+    fun setSleepMinutes(minutes: Int) {
+        sleepEndAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+        sleepNow = System.currentTimeMillis()
+        sleepPickMinutes = minutes
+        notice = if (minutes > 0) "已设置睡眠定时：$minutes 分钟后暂停播放" else "已关闭睡眠定时"
+    }
+
+    fun startCast(device: DlnaDevice) {
+        val target = url ?: return
+        val title = movie.name + if (!live && episode != null && episode.name != "直播") " · ${episode.name}" else ""
+        scope.launch {
+            castBusy = true
+            val ok = runCatching { DlnaCast.playUrl(device, target, title) }.getOrDefault(false)
+            castBusy = false
+            if (ok) {
+                castDevice = device
+                runCatching { player?.pause() }
+                playing = false
+                castSheet = false
+                notice = "已投屏到「${device.name}」"
+            } else {
+                notice = "投屏到「${device.name}」失败，请确认设备支持 DLNA 且与手机在同一 Wi-Fi"
+            }
+        }
+    }
+
+    fun stopCast() {
+        val d = castDevice ?: return
+        castDevice = null
+        castSheet = false
+        notice = "已断开投屏"
+        scope.launch { runCatching { DlnaCast.stop(d) } }
+    }
+
     fun toggleFullscreen() {
         fullscreen = !fullscreen
         // 横屏视频全屏时转横屏；竖屏视频则保持竖屏铺满，不强行旋转；直播固定横屏
@@ -465,6 +576,10 @@ internal fun FreeMoviePlayer(
             onDismiss()
         }
     }
+
+    val sleepLabel = if (sleepEndAt > sleepNow) {
+        "${((sleepEndAt - sleepNow + 59_999) / 60_000).toInt()}分"
+    } else ""
 
     Dialog(
         onDismissRequest = { handleBack() },
@@ -519,7 +634,10 @@ internal fun FreeMoviePlayer(
                                 }
                             },
                             modifier = Modifier.fillMaxSize(),
-                            update = { it.player = player },
+                            update = {
+                                it.player = player
+                                it.resizeMode = resizeMode
+                            },
                         )
                     }
 
@@ -658,6 +776,32 @@ internal fun FreeMoviePlayer(
                         )
                     }
 
+                    // 投屏中提示：显示在画面顶部，点击可打开投屏管理 / 断开
+                    castDevice?.let { d ->
+                        Row(
+                            Modifier.align(Alignment.TopCenter)
+                                .padding(top = if (fullscreen) 54.dp else 8.dp, start = 16.dp, end = 16.dp)
+                                .clip(RoundedCornerShape(16.dp)).background(Color(0xCC000000))
+                                .clickable { castSheet = true }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Cast, contentDescription = null,
+                                tint = PlayerColors.Mint, modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "正在投屏到 ${d.name}",
+                                color = Color.White, fontSize = 12.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 170.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("管理", color = PlayerColors.MintBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+
                     if (fullscreen) {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = controlsVisible,
@@ -710,7 +854,26 @@ internal fun FreeMoviePlayer(
                             speed = speed,
                             fullscreen = fullscreen,
                             live = live,
-                            onTogglePlay = { player?.let { if (it.isPlaying) it.pause() else it.play() } },
+                            resizeZoomed = resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                            castName = castDevice?.name.orEmpty(),
+                            sleepLabel = sleepLabel,
+                            liveChannelCount = if (live) liveChannels.size else 0,
+                            onTogglePlay = {
+                                val d = castDevice
+                                if (d != null) {
+                                    scope.launch {
+                                        if (playing) {
+                                            runCatching { DlnaCast.pause(d) }
+                                            playing = false
+                                        } else {
+                                            runCatching { DlnaCast.resume(d) }
+                                            playing = true
+                                        }
+                                    }
+                                } else {
+                                    player?.let { if (it.isPlaying) it.pause() else it.play() }
+                                }
+                            },
                             onSeekFraction = { fraction ->
                                 player?.let { p ->
                                     val dur = p.duration
@@ -719,6 +882,10 @@ internal fun FreeMoviePlayer(
                             },
                             onSpeed = { cycleSpeed() },
                             onFullscreen = { toggleFullscreen() },
+                            onResize = { toggleResizeMode() },
+                            onCast = { castSheet = true },
+                            onSleep = { sleepSheet = true },
+                            onChannels = { channelSheet = true },
                         )
                     }
 
@@ -858,6 +1025,248 @@ internal fun FreeMoviePlayer(
             }
         }
     }
+
+    // ---- 睡眠定时 ----
+    if (sleepSheet) {
+        PlayerBottomSheet(
+            title = "睡眠定时",
+            subtitle = if (sleepLabel.isNotBlank()) "还有 $sleepLabel 自动暂停播放" else "到设定时间后自动暂停播放",
+            onDismiss = { sleepSheet = false },
+        ) {
+            val options = listOf(
+                0 to "关闭定时", 15 to "15 分钟", 30 to "30 分钟",
+                60 to "60 分钟", 90 to "90 分钟", 120 to "120 分钟",
+            )
+            options.forEach { (min, label) ->
+                val selected = min == sleepPickMinutes && (min == 0 || sleepEndAt > 0L)
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            setSleepMinutes(min)
+                            sleepSheet = false
+                        }
+                        .padding(horizontal = 20.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        label,
+                        color = if (selected) PlayerColors.MintBright else PlayerColors.Ink,
+                        fontSize = 14.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selected) Text("当前", color = PlayerColors.Mint, fontSize = 11.sp)
+                }
+            }
+        }
+    }
+
+    // ---- DLNA 投屏 ----
+    if (castSheet) {
+        PlayerBottomSheet(
+            title = "投屏到设备",
+            subtitle = "请确保手机与电视 / 盒子连接同一个 Wi-Fi，设备需支持 DLNA 投屏",
+            onDismiss = { castSheet = false },
+        ) {
+            val casting = castDevice
+            if (casting != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.Cast, contentDescription = null,
+                        tint = PlayerColors.Mint, modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("正在投屏到", color = PlayerColors.InkSoft, fontSize = 11.sp)
+                        Text(
+                            casting.name, color = PlayerColors.Ink, fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Box(
+                        Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x33FFFFFF))
+                            .clickable { stopCast() }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    ) {
+                        Text("断开投屏", color = Color.White, fontSize = 12.sp)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            when {
+                castSearching -> Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(Modifier.size(18.dp), color = PlayerColors.Mint, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("正在搜索同一 Wi-Fi 下的设备…", color = PlayerColors.InkSoft, fontSize = 13.sp)
+                }
+                castDevices.isEmpty() -> Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                    Text("没有找到可投屏的设备", color = PlayerColors.InkSoft, fontSize = 13.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "确认电视已开机并连接同一 Wi-Fi，或稍后重试",
+                        color = PlayerColors.InkFaint, fontSize = 12.sp,
+                    )
+                }
+                else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                    itemsIndexed(castDevices, key = { _, d -> d.controlUrl }) { _, d ->
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clickable(enabled = !castBusy) { startCast(d) }
+                                .padding(horizontal = 20.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(PlayerColors.CardHi),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Cast, contentDescription = null,
+                                    tint = PlayerColors.Mint, modifier = Modifier.size(19.dp),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    d.name, color = PlayerColors.Ink, fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                if (d.manufacturer.isNotBlank()) {
+                                    Text(
+                                        d.manufacturer, color = PlayerColors.InkFaint,
+                                        fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            if (castBusy) {
+                                CircularProgressIndicator(
+                                    Modifier.size(16.dp), color = PlayerColors.Mint, strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Text("投屏", color = PlayerColors.MintBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.clip(RoundedCornerShape(16.dp)).background(PlayerColors.CardHi)
+                        .clickable(enabled = !castSearching) { castSearchNonce++ }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        if (castSearching) "搜索中…" else "重新搜索",
+                        color = PlayerColors.MintBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (castDevices.isNotEmpty()) {
+                    Text("发现 ${castDevices.size} 台设备", color = PlayerColors.InkFaint, fontSize = 11.sp)
+                }
+            }
+        }
+    }
+
+    // ---- 直播频道切换 ----
+    if (channelSheet && liveChannels.isNotEmpty()) {
+        PlayerBottomSheet(
+            title = "切换频道",
+            subtitle = "共 ${liveChannels.size} 个频道 · 点击直接换台",
+            onDismiss = { channelSheet = false },
+        ) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                itemsIndexed(liveChannels, key = { i, c -> "${c.name}_$i" }) { _, ch ->
+                    val current = ch.name == movie.name
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable {
+                                channelSheet = false
+                                if (!current) onSwitchChannel?.invoke(ch)
+                            }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.size(6.dp).clip(CircleShape)
+                                .background(if (current) PlayerColors.Mint else Color(0x33FFFFFF)),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            ch.name, color = if (current) PlayerColors.MintBright else PlayerColors.Ink,
+                            fontSize = 14.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                        )
+                        if (ch.variants.size > 1) {
+                            Text("${ch.variants.size} 线路", color = PlayerColors.InkFaint, fontSize = 11.sp)
+                        }
+                        if (current) {
+                            Spacer(Modifier.width(8.dp))
+                            Text("播放中", color = PlayerColors.Mint, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 播放器底部弹层容器：半透明遮罩 + 圆角底部面板。 */
+@Composable
+private fun PlayerBottomSheet(
+    title: String,
+    subtitle: String? = null,
+    onDismiss: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(
+            Modifier.fillMaxSize().clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+        ) {
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(PlayerColors.Card)
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    )
+                    .navigationBarsPadding()
+                    .padding(bottom = 12.dp),
+            ) {
+                Box(
+                    Modifier.padding(top = 10.dp).align(Alignment.CenterHorizontally)
+                        .width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF)),
+                )
+                Text(
+                    title, color = PlayerColors.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = if (subtitle == null) 10.dp else 4.dp),
+                )
+                if (subtitle != null) {
+                    Text(
+                        subtitle, color = PlayerColors.InkSoft, fontSize = 12.sp, lineHeight = 17.sp,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                    )
+                }
+                content()
+            }
+        }
+    }
 }
 
 /** 全屏顶部栏：返回 + 片名（半透明黑渐变底）。 */
@@ -890,7 +1299,11 @@ private fun FullscreenTopBar(
     }
 }
 
-/** 画面内底部控制条：播放/暂停 + 当前时间 + 薄荷色进度条 + 总时长 + 倍速 + 全屏。 */
+/**
+ * 画面内底部控制条：
+ * 上行工具栏（倍速 / 画面比例 / 投屏 / 睡眠定时 / 直播频道），
+ * 下行主控制（播放暂停 + 进度条 + 全屏）。
+ */
 @Composable
 private fun PlayerControlBar(
     playing: Boolean,
@@ -899,78 +1312,123 @@ private fun PlayerControlBar(
     speed: Float,
     fullscreen: Boolean,
     live: Boolean = false,
+    resizeZoomed: Boolean = false,
+    castName: String = "",
+    sleepLabel: String = "",
+    liveChannelCount: Int = 0,
     onTogglePlay: () -> Unit,
     onSeekFraction: (Float) -> Unit,
     onSpeed: () -> Unit,
     onFullscreen: () -> Unit,
+    onResize: () -> Unit,
+    onCast: () -> Unit,
+    onSleep: () -> Unit,
+    onChannels: () -> Unit,
 ) {
     val fraction = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    Row(
+    Column(
         Modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000), Color(0xD9000000))))
-            .padding(start = 6.dp, end = 4.dp, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 8.dp, end = 6.dp, top = 10.dp, bottom = 4.dp),
     ) {
-        IconButton(onClick = onTogglePlay, modifier = Modifier.size(38.dp)) {
-            Icon(
-                if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (playing) "暂停" else "播放",
-                tint = Color.White,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        if (live) {
-            // 直播没有总时长/进度/倍速，只显示「直播中」标识
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(PlayerColors.Mint))
-                Spacer(Modifier.width(5.dp))
-                Text("直播中", color = Color.White, fontSize = 12.sp)
-            }
-            Spacer(Modifier.weight(1f))
-        } else {
-            Text(fmtPlayTime(positionMs), color = Color.White, fontSize = 12.sp)
-            Box(
-                Modifier.weight(1f).height(30.dp).padding(horizontal = 8.dp)
-                    .pointerInput(durationMs) {
-                        detectTapGestures { offset ->
-                            if (durationMs > 0) onSeekFraction((offset.x / size.width).coerceIn(0f, 1f))
-                        }
-                    }
-                    .pointerInput(durationMs) {
-                        detectDragGestures { change, _ ->
-                            change.consume()
-                            if (durationMs > 0) onSeekFraction((change.position.x / size.width).coerceIn(0f, 1f))
-                        }
-                    },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF)))
-                Box(
-                    Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.Mint),
-                )
-                Box(Modifier.fillMaxWidth(fraction).height(16.dp), contentAlignment = Alignment.CenterEnd) {
-                    Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.MintBright))
+        // 工具栏：小胶囊按钮
+        Row(
+            Modifier.fillMaxWidth().padding(start = 2.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (live) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x33FFFFFF))
+                        .padding(horizontal = 7.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(PlayerColors.Mint))
+                    Spacer(Modifier.width(5.dp))
+                    Text("直播中", color = Color.White, fontSize = 11.sp)
                 }
+            } else {
+                ToolChip(
+                    label = if (speed % 1f == 0f) "${speed.toInt()}.0x" else "${speed}x",
+                    onClick = onSpeed,
+                )
             }
-            Text(fmtPlayTime(durationMs), color = Color.White, fontSize = 12.sp)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                if (speed % 1f == 0f) "${speed.toInt()}.0x" else "${speed}x",
-                color = Color.White,
-                fontSize = 11.sp,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x33FFFFFF))
-                    .clickable(onClick = onSpeed).padding(horizontal = 6.dp, vertical = 3.dp),
-            )
+            ToolChip(label = if (resizeZoomed) "铺满" else "适应", onClick = onResize)
+            ToolChip(label = if (castName.isBlank()) "投屏" else "投屏中", onClick = onCast, accent = castName.isNotBlank())
+            ToolChip(label = if (sleepLabel.isBlank()) "定时" else sleepLabel, onClick = onSleep, accent = sleepLabel.isNotBlank())
+            if (live && liveChannelCount > 0) {
+                ToolChip(label = "频道", onClick = onChannels)
+            }
         }
-        IconButton(onClick = onFullscreen, modifier = Modifier.size(36.dp)) {
-            Icon(
-                if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                contentDescription = if (fullscreen) "退出全屏" else "全屏",
-                tint = Color.White,
-                modifier = Modifier.size(22.dp),
-            )
+        // 主控制：播放 + 时间/进度 + 全屏
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onTogglePlay, modifier = Modifier.size(38.dp)) {
+                Icon(
+                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (playing) "暂停" else "播放",
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            if (live) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                Text(fmtPlayTime(positionMs), color = Color.White, fontSize = 12.sp)
+                Box(
+                    Modifier.weight(1f).height(30.dp).padding(horizontal = 8.dp)
+                        .pointerInput(durationMs) {
+                            detectTapGestures { offset ->
+                                if (durationMs > 0) onSeekFraction((offset.x / size.width).coerceIn(0f, 1f))
+                            }
+                        }
+                        .pointerInput(durationMs) {
+                            detectDragGestures { change, _ ->
+                                change.consume()
+                                if (durationMs > 0) onSeekFraction((change.position.x / size.width).coerceIn(0f, 1f))
+                            }
+                        },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF)))
+                    Box(
+                        Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.Mint),
+                    )
+                    Box(Modifier.fillMaxWidth(fraction).height(16.dp), contentAlignment = Alignment.CenterEnd) {
+                        Box(Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp)).background(PlayerColors.MintBright))
+                    }
+                }
+                Text(fmtPlayTime(durationMs), color = Color.White, fontSize = 12.sp)
+            }
+            IconButton(onClick = onFullscreen, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                    contentDescription = if (fullscreen) "退出全屏" else "全屏",
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     }
+}
+
+/** 播放器工具栏小胶囊按钮。 */
+@Composable
+private fun ToolChip(
+    label: String,
+    onClick: () -> Unit,
+    accent: Boolean = false,
+) {
+    Text(
+        label,
+        color = if (accent) PlayerColors.MintBright else Color.White,
+        fontSize = 11.sp,
+        fontWeight = if (accent) FontWeight.SemiBold else FontWeight.Normal,
+        maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp))
+            .background(if (accent) PlayerColors.MintDeep else Color(0x33FFFFFF))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
 }
 
 /** 线路胶囊：选中为深绿底 + 薄荷绿文字并在下方显示短线，未选中为深灰底。 */

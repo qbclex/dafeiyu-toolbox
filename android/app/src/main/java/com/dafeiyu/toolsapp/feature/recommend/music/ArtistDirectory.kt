@@ -1,5 +1,10 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
+import android.content.Context
+import androidx.compose.runtime.mutableStateOf
+import com.dafeiyu.toolsapp.feature.news.NewsNet
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Locale
 import java.text.Collator
 
@@ -243,11 +248,143 @@ internal object ArtistDirectory {
 
     private fun Char.isChinese(): Boolean = this in '\u4E00'..'\u9FFF'
 
-    fun hot(): List<Entry> = HOT_IDS.mapNotNull { BY_ID[it] } +
-        ALL.filter { it.id !in HOT_IDS }.take(12)
+    // ------------------------------------------------------------ 热门榜（真实热度顺序）
+
+    private const val HOT_PREFS = "artist_hot_chart"
+    private const val HOT_KEY = "list"
+    private const val HOT_STAMP = "stamp"
+    private const val HOT_URL = "https://music.163.com/api/artist/list?limit=100&offset=0"
+    private const val HOT_TTL_MS = 12 * 3600 * 1000L
+
+    /** 榜单结果（按真实名次排好序）；Compose 读取后会在榜单刷新时自动重组。 */
+    private val hotList = mutableStateOf<List<Entry>>(emptyList())
+    private val hotStamp = mutableStateOf(0L)
+    private var diskLoaded = false
+
+    private fun loadDisk(context: Context) {
+        if (diskLoaded) return
+        diskLoaded = true
+        runCatching {
+            val sp = context.applicationContext.getSharedPreferences(HOT_PREFS, 0)
+            hotStamp.value = sp.getLong(HOT_STAMP, 0L)
+            val raw = sp.getString(HOT_KEY, null) ?: return
+            val arr = JSONArray(raw)
+            val out = ArrayList<Entry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optLong("id")
+                val name = o.optString("name")
+                if (id <= 0L || name.isBlank()) continue
+                out.add(
+                    Entry(
+                        id = id,
+                        name = name,
+                        category = o.optString("category").ifBlank { "热门歌手" },
+                        pic = o.optString("pic"),
+                        songCount = o.optInt("count"),
+                        desc = o.optString("desc"),
+                    )
+                )
+            }
+            if (out.isNotEmpty()) hotList.value = out
+        }
+    }
+
+    /** 启动时调用：读取本地榜单缓存（进程内只读一次盘）。 */
+    fun ensureLoaded(context: Context) = loadDisk(context)
+
+    /** 是否需要后台刷新：没有榜单数据或缓存超过有效期。 */
+    fun needsRefresh(context: Context): Boolean {
+        loadDisk(context)
+        return hotList.value.isEmpty() || System.currentTimeMillis() - hotStamp.value > HOT_TTL_MS
+    }
+
+    /** 拉取网易云热门歌手总榜（真实热度顺序），失败保留旧缓存 / 内置兜底。 */
+    fun refresh(context: Context): Boolean {
+        val body = NewsNet.get(
+            HOT_URL,
+            headers = mapOf("Referer" to "https://music.163.com/"),
+            readTimeoutMs = 8_000,
+        ).getOrNull() ?: return false
+        val parsed = runCatching {
+            val arr = JSONObject(body).optJSONArray("artists") ?: return@runCatching emptyList<Entry>()
+            val out = ArrayList<Entry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optLong("id")
+                val name = o.optString("name").trim()
+                if (id <= 0L || name.isEmpty()) continue
+                val local = BY_ID[id]
+                val pic = o.optString("picUrl").ifBlank { o.optString("img1v1Url") }
+                    .ifBlank { local?.pic.orEmpty() }.replace("http://", "https://")
+                val brief = o.optString("briefDesc").trim()
+                val music = o.optInt("musicSize", 0)
+                out.add(
+                    Entry(
+                        id = id,
+                        name = name,
+                        category = local?.category ?: "热门歌手",
+                        pic = pic,
+                        songCount = if (music > 0) music else local?.songCount ?: 0,
+                        desc = brief.ifBlank { local?.desc.orEmpty() },
+                    )
+                )
+            }
+            out
+        }.getOrElse { emptyList() }
+        if (parsed.isEmpty()) return false
+        hotList.value = parsed
+        hotStamp.value = System.currentTimeMillis()
+        runCatching {
+            val arr = JSONArray()
+            parsed.forEach { e ->
+                arr.put(JSONObject().apply {
+                    put("id", e.id)
+                    put("name", e.name)
+                    put("category", e.category)
+                    put("pic", e.pic)
+                    put("count", e.songCount)
+                    put("desc", if (e.desc.length > 240) e.desc.take(240) else e.desc)
+                })
+            }
+            context.applicationContext.getSharedPreferences(HOT_PREFS, 0).edit()
+                .putString(HOT_KEY, arr.toString())
+                .putLong(HOT_STAMP, hotStamp.value)
+                .apply()
+        }
+        return true
+    }
+
+    /** 首页「热门歌手」：按真实热度从高到低，过滤掉儿歌 / DJ 串烧类账号。 */
+    fun hot(): List<Entry> {
+        val remote = hotList.value
+        if (remote.isNotEmpty()) {
+            return remote.filterNot { isNoise(it.name) }.take(24)
+        }
+        return (HOT_IDS.mapNotNull { BY_ID[it] } + ALL.filter { it.id !in HOT_IDS }.sortedByDescending { it.songCount })
+            .take(24)
+    }
+
+    private fun isNoise(name: String): Boolean {
+        val n = name.lowercase()
+        return "儿歌" in n || "伴奏" in n || n.startsWith("dj")
+    }
+
+    /** 榜单名次：越小越热门；未上榜返回 Int.MAX_VALUE。 */
+    private fun hotRank(): Map<Long, Int> {
+        val remote = hotList.value
+        if (remote.isEmpty()) return emptyMap()
+        val map = HashMap<Long, Int>(remote.size * 2)
+        remote.forEachIndexed { i, e -> if (!map.containsKey(e.id)) map[e.id] = i }
+        return map
+    }
 
     fun byCategory(category: String, letter: String): List<Entry> {
         val base = if (category == "全部") ALL else ALL.filter { it.category == category }
-        return if (letter == "热") base else base.filter { initialOf(it.name) == letter }
+        if (letter != "热") return base.filter { initialOf(it.name) == letter }
+        val rank = hotRank()
+        // 「热」按热门榜真实名次排；未上榜的排在后面，再按歌曲数从多到少
+        return if (rank.isEmpty()) base.sortedByDescending { it.songCount }
+        else base.sortedWith(compareBy({ rank[it.id] ?: Int.MAX_VALUE }, { -it.songCount }))
     }
 }

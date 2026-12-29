@@ -76,10 +76,12 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -102,8 +104,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -116,7 +122,9 @@ import com.dafeiyu.toolsapp.feature.recommend.ui.RemoteThumb
 import com.dafeiyu.toolsapp.feature.recommend.ui.fetchThumb
 import com.dafeiyu.toolsapp.ui.shell.FishColors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 // ---------------------------------------------------------------- 配色（仿暮光工具箱 4.1.2 音乐 · 深色）
 
@@ -1110,6 +1118,47 @@ internal fun MusicPlayerOverlay(
     }
 }
 
+/** 逐字词条：字符 + 起止时间（毫秒），用于当前行的逐字点亮。 */
+private data class LyricChar(val ch: Char, val startMs: Long, val endMs: Long)
+
+private data class TimedLyric(val line: MusicHubKit.LrcLine, val chars: List<LyricChar>)
+
+/** 把歌词行展开成逐字时间轴：优先用 yrc 的逐字时间片，缺失时按行时长对字数均匀插值。 */
+private fun buildTimedLyrics(lyrics: List<MusicHubKit.LrcLine>): List<TimedLyric> =
+    lyrics.mapIndexed { index, line ->
+        val text = line.text
+        val chars = ArrayList<LyricChar>(text.length)
+        if (line.words.isNotEmpty()) {
+            for (w in line.words) {
+                val cs = w.text.toList()
+                if (cs.isEmpty()) continue
+                val wStart = w.timeMs
+                val wDur = w.durationMs.coerceAtLeast(1L)
+                val per = wDur / cs.size
+                cs.forEachIndexed { ci, c ->
+                    val s = wStart + per * ci
+                    val e = if (ci == cs.lastIndex) wStart + wDur else s + per
+                    chars.add(LyricChar(c, s, e.coerceAtLeast(s + 1)))
+                }
+            }
+        } else if (text.isNotEmpty()) {
+            val lineStart = line.timeMs
+            var span = line.durationMs
+            if (span <= 0L) {
+                val next = lyrics.getOrNull(index + 1)?.timeMs
+                if (next != null && next > lineStart) span = next - lineStart
+            }
+            val n = text.length
+            val dur = (if (span > 0L) span else n * 240L).coerceAtMost(maxOf(n * 420L, 1200L))
+            val per = (dur / n).coerceAtLeast(1L)
+            text.forEachIndexed { i, c ->
+                val s = lineStart + per * i
+                chars.add(LyricChar(c, s, s + per))
+            }
+        }
+        TimedLyric(line, chars)
+    }
+
 @Composable
 internal fun MusicLyricsOverlay(
     song: MusicHubKit.Song,
@@ -1118,6 +1167,7 @@ internal fun MusicLyricsOverlay(
     lyrics: List<MusicHubKit.LrcLine>,
     loading: Boolean,
     positionMs: Long,
+    playing: Boolean,
     karaoke: Boolean,
     onToggleKaraoke: () -> Unit,
     favorite: Boolean,
@@ -1130,6 +1180,26 @@ internal fun MusicLyricsOverlay(
     val top = vivid(base, 1.0f, 0.84f, 0.26f)
     val mid = vivid(base, 1.0f, 0.46f, 0.14f)
     val bottom = vivid(base, 0.9f, 0.20f, 0.06f)
+    // 逐字点亮需要高频进度：每 33ms 直接读播放器位置，且只让当前行重组，避免整列刷新
+    val smoothPos = remember { mutableLongStateOf(positionMs) }
+    LaunchedEffect(playing) {
+        if (!playing) return@LaunchedEffect
+        while (true) {
+            runCatching { MusicPlaybackCore.mainPlayer().currentPosition }.getOrNull()?.let { p ->
+                if (p >= 0L) smoothPos.longValue = p
+            }
+            delay(33)
+        }
+    }
+    LaunchedEffect(positionMs, playing) {
+        if (!playing || abs(positionMs - smoothPos.longValue) > 700L) smoothPos.longValue = positionMs
+    }
+    val timed = remember(lyrics) { buildTimedLyrics(lyrics) }
+    val current by remember(timed) {
+        derivedStateOf {
+            if (timed.isEmpty()) -1 else timed.indexOfLast { it.line.timeMs <= smoothPos.longValue }
+        }
+    }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, bottom)))) {
         if (bmp != null) {
             Image(bmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.12f))
@@ -1191,51 +1261,113 @@ internal fun MusicLyricsOverlay(
             if (karaoke) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "卡拉 OK 模式 · 点击歌词可跳转", color = HubColors.Peach,
-                    fontSize = 11.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally),
+                    "卡拉 OK · 逐字跟唱 · 点击歌词可跳转", color = HubColors.Peach,
+                    fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
             Spacer(Modifier.height(12.dp))
             when {
                 loading && lyrics.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("正在加载歌词…", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                    Text("正在加载歌词…", color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
                 }
                 lyrics.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("暂无歌词", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                    Text("暂无歌词", color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
                 }
                 else -> {
-                    val current = lyrics.indexOfLast { it.timeMs <= positionMs }.coerceAtLeast(0)
                     val state = rememberLazyListState()
-                    LaunchedEffect(current, lyrics.size, karaoke) {
-                        state.animateScrollToItem((current - if (karaoke) 3 else 2).coerceAtLeast(0))
+                    LaunchedEffect(current, timed.size, karaoke) {
+                        if (current >= 0) {
+                            state.animateScrollToItem((current - 2).coerceAtLeast(0))
+                        }
                     }
                     LazyColumn(
                         state = state,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 18.dp, bottom = 40.dp),
+                        contentPadding = PaddingValues(top = 12.dp, bottom = 48.dp),
                     ) {
-                        itemsIndexed(lyrics) { i, line ->
+                        itemsIndexed(timed) { i, item ->
                             val active = i == current
-                            Text(
-                                line.text,
-                                color = if (karaoke && active) HubColors.Peach else Color.White.copy(
-                                    alpha = when {
-                                        active -> 1f
-                                        i < current -> 0.22f
-                                        else -> 0.34f
-                                    },
-                                ),
-                                fontSize = if (karaoke) (if (active) 30.sp else 24.sp) else (if (active) 26.sp else 22.sp),
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                lineHeight = if (karaoke) (if (active) 42.sp else 34.sp) else (if (active) 36.sp else 32.sp),
-                                textAlign = if (karaoke) TextAlign.Center else TextAlign.Start,
-                                modifier = Modifier.fillMaxWidth().clickable { onSeekTo(line.timeMs) }
-                                    .padding(horizontal = if (karaoke) 16.dp else 6.dp, vertical = if (karaoke) 20.dp else 15.dp),
+                            LyricLineRow(
+                                item = item,
+                                active = active,
+                                passed = i < current,
+                                karaoke = karaoke,
+                                posProvider = if (active) ({ smoothPos.longValue }) else null,
+                                onSeek = { onSeekTo(item.line.timeMs) },
                             )
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** 单行歌词：当前行按字逐字点亮（未唱半透明、已唱点亮，正在唱的字在两个颜色间平滑过渡）。 */
+@Composable
+private fun LyricLineRow(
+    item: TimedLyric,
+    active: Boolean,
+    passed: Boolean,
+    karaoke: Boolean,
+    posProvider: (() -> Long)?,
+    onSeek: () -> Unit,
+) {
+    val fontSize = when {
+        karaoke && active -> 36.sp
+        karaoke -> 28.sp
+        active -> 33.sp
+        else -> 26.sp
+    }
+    val lineHeight = when {
+        karaoke && active -> 54.sp
+        karaoke -> 43.sp
+        active -> 50.sp
+        else -> 40.sp
+    }
+    val lit = if (karaoke) HubColors.Peach else Color.White
+    val unlit = Color.White.copy(alpha = 0.42f)
+    val align = if (karaoke) TextAlign.Center else TextAlign.Start
+    Box(
+        Modifier.fillMaxWidth().clickable(onClick = onSeek)
+            .padding(horizontal = if (karaoke) 20.dp else 14.dp, vertical = if (karaoke) 22.dp else 18.dp),
+        contentAlignment = if (karaoke) Alignment.Center else Alignment.CenterStart,
+    ) {
+        if (active && posProvider != null) {
+            val pos = posProvider()
+            val text = buildAnnotatedString {
+                for (c in item.chars) {
+                    val color = when {
+                        pos <= c.startMs -> unlit
+                        pos >= c.endMs -> lit
+                        else -> {
+                            val f = ((pos - c.startMs).toFloat() / (c.endMs - c.startMs).coerceAtLeast(1L))
+                                .coerceIn(0f, 1f)
+                            lerp(unlit, lit, f)
+                        }
+                    }
+                    withStyle(SpanStyle(color = color)) { append(c.ch) }
+                }
+            }
+            Text(
+                text,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Bold,
+                lineHeight = lineHeight,
+                textAlign = align,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Text(
+                item.line.text,
+                color = Color.White.copy(alpha = if (passed) 0.26f else 0.48f),
+                fontSize = fontSize,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                lineHeight = lineHeight,
+                textAlign = align,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

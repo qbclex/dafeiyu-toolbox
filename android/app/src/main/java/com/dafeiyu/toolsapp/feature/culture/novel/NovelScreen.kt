@@ -185,6 +185,11 @@ fun NovelScreen(onBack: () -> Unit) {
         )
 
         is NovelStage.Read -> {
+            // 阅读界面不显示音乐迷你悬浮窗（避免遮挡文字），音乐控制交给系统媒体胶囊
+            DisposableEffect(Unit) {
+                com.dafeiyu.toolsapp.feature.recommend.music.MusicFloatVisibility.suppressed.value = true
+                onDispose { com.dafeiyu.toolsapp.feature.recommend.music.MusicFloatVisibility.suppressed.value = false }
+            }
             // 阅读页交给 legado 原版引擎（工具箱内 ReadBookActivity）承载。
             // 用 key 保证每次进入阅读页只启动一次 Activity。
             androidx.compose.runtime.key(s.hit.url + "|" + s.index) {

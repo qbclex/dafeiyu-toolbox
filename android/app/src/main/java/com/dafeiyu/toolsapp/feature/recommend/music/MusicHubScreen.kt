@@ -1,12 +1,15 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 
 import android.Manifest
@@ -374,6 +377,9 @@ fun MusicHubScreen() {
     var playerOpen by remember { mutableStateOf(false) }
     var lyricsOpen by remember { mutableStateOf(false) }
     var karaoke by remember { mutableStateOf(false) }
+    // 歌手页分类/首字母状态提升到这里：进歌手详情再返回时保持原分类，不会重置回「华语男」
+    var artistCat by remember { mutableStateOf(ArtistDirectory.CATEGORIES[0]) }
+    var artistLetter by remember { mutableStateOf("热") }
     var queueOpen by remember { mutableStateOf(false) }
     var speedMenuOpen by remember { mutableStateOf(false) }
     var sleepMenuOpen by remember { mutableStateOf(false) }
@@ -719,6 +725,14 @@ fun MusicHubScreen() {
         }
     }
 
+    // 热门歌手榜：先用本地缓存，过期后按网易云真实热度榜后台刷新
+    LaunchedEffect(Unit) {
+        ArtistDirectory.ensureLoaded(context)
+        if (ArtistDirectory.needsRefresh(context)) {
+            withContext(Dispatchers.IO) { runCatching { ArtistDirectory.refresh(context) } }
+        }
+    }
+
     // 首页缓存：先用旧缓存立刻显示，过期再后台刷新
     LaunchedEffect(homeTick) {
         if (chartTop.isEmpty()) homeLoading = true
@@ -950,6 +964,10 @@ fun MusicHubScreen() {
                     }
 
                     HubPage.Artists -> ArtistsPage(
+                        cat = artistCat,
+                        letter = artistLetter,
+                        onCatChange = { artistCat = it; artistLetter = "热" },
+                        onLetterChange = { artistLetter = it },
                         onOpenArtist = { push(HubPage.ArtistDetail(it)) },
                         onBack = { pop() },
                     )
@@ -1265,33 +1283,42 @@ fun MusicHubScreen() {
             )
         }
 
-        // 歌词页
-        if (lyricsOpen && nowSong != null) {
-            val s = nowSong!!
-            val brText = when {
-                actualBr >= 999 -> "FLAC 无损"
-                actualBr >= 320 -> "320K MP3"
-                actualBr > 0 -> "128K MP3"
-                else -> MusicHubKit.qualityOf(quality).label
+        // 歌词页：淡入 + 自下而上缓慢浮现（600ms+），避免点击封面后瞬间弹出
+        AnimatedVisibility(
+            visible = lyricsOpen && nowSong != null,
+            enter = fadeIn(tween(620, easing = FastOutSlowInEasing)) +
+                slideInVertically(tween(680, easing = FastOutSlowInEasing)) { it / 9 },
+            exit = fadeOut(tween(320, easing = FastOutSlowInEasing)) +
+                slideOutVertically(tween(380, easing = FastOutSlowInEasing)) { it / 12 },
+        ) {
+            val s = nowSong
+            if (s != null) {
+                val brText = when {
+                    actualBr >= 999 -> "FLAC 无损"
+                    actualBr >= 320 -> "320K MP3"
+                    actualBr > 0 -> "128K MP3"
+                    else -> MusicHubKit.qualityOf(quality).label
+                }
+                MusicLyricsOverlay(
+                    song = s,
+                    cover = coverPic,
+                    brText = brText,
+                    lyrics = lyrics,
+                    loading = lyricsLoading,
+                    positionMs = positionMs,
+                    playing = playing,
+                    karaoke = karaoke,
+                    onToggleKaraoke = { karaoke = !karaoke },
+                    favorite = favorites.any { sameSong(it, s) },
+                    onFavorite = { toggleFavorite(s) },
+                    onCollapse = { lyricsOpen = false },
+                    onExit = { lyricsOpen = false },
+                    onSeekTo = { ms ->
+                        mainPlayer().seekTo(ms)
+                        positionMs = ms
+                    },
+                )
             }
-            MusicLyricsOverlay(
-                song = s,
-                cover = coverPic,
-                brText = brText,
-                lyrics = lyrics,
-                loading = lyricsLoading,
-                positionMs = positionMs,
-                karaoke = karaoke,
-                onToggleKaraoke = { karaoke = !karaoke },
-                favorite = favorites.any { sameSong(it, s) },
-                onFavorite = { toggleFavorite(s) },
-                onCollapse = { lyricsOpen = false },
-                onExit = { lyricsOpen = false },
-                onSeekTo = { ms ->
-                    mainPlayer().seekTo(ms)
-                    positionMs = ms
-                },
-            )
         }
     }
 
@@ -1970,10 +1997,15 @@ private fun PlazaPage(
 // ---------------------------------------------------------------- 歌手
 
 @Composable
-private fun ArtistsPage(onOpenArtist: (ArtistDirectory.Entry) -> Unit, onBack: () -> Unit) {
-    var cat by remember { mutableStateOf(ArtistDirectory.CATEGORIES[0]) }
-    var letter by remember { mutableStateOf("热") }
-    val list = remember(cat, letter) { ArtistDirectory.byCategory(cat, letter) }
+private fun ArtistsPage(
+    cat: String,
+    letter: String,
+    onCatChange: (String) -> Unit,
+    onLetterChange: (String) -> Unit,
+    onOpenArtist: (ArtistDirectory.Entry) -> Unit,
+    onBack: () -> Unit,
+) {
+    val list = ArtistDirectory.byCategory(cat, letter)
     Column(Modifier.fillMaxSize()) {
         HubTopBar("歌手", onBack)
         Row(
@@ -1984,7 +2016,7 @@ private fun ArtistsPage(onOpenArtist: (ArtistDirectory.Entry) -> Unit, onBack: (
                 val selected = c == cat
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { cat = c; letter = "热" }.padding(bottom = 8.dp),
+                    modifier = Modifier.clickable { onCatChange(c) }.padding(bottom = 8.dp),
                 ) {
                     Text(
                         c, color = if (selected) HubColors.Ink else HubColors.InkSoft,
@@ -2007,7 +2039,7 @@ private fun ArtistsPage(onOpenArtist: (ArtistDirectory.Entry) -> Unit, onBack: (
                 val selected = l == letter
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(if (selected) HubColors.MintDeep else Color.Transparent)
-                        .clickable { letter = l }.padding(horizontal = 10.dp, vertical = 5.dp),
+                        .clickable { onLetterChange(l) }.padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
                     Text(
                         l, color = if (selected) HubColors.Mint else HubColors.InkSoft,
