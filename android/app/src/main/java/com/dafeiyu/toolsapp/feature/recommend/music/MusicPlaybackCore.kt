@@ -1,6 +1,7 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -21,8 +22,11 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionToken
 import com.dafeiyu.toolsapp.feature.music.MusicPlaybackService
+import com.google.common.util.concurrent.ListenableFuture
 import com.dafeiyu.toolsapp.feature.news.NewsNet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -202,6 +206,7 @@ object MusicPlaybackCore {
         _players = list
         attachListeners(list)
         createSession()
+        ensureServiceConnected(ctx)
         return list
     }
 
@@ -299,18 +304,42 @@ object MusicPlaybackCore {
         runCatching { mediaSession?.player = mainPlayer() }
     }
 
-    /** 开始/继续播放时启动前台媒体服务，让 MediaStyle 通知与系统媒体胶囊生效。 */
+    /** 开始/继续播放时确保已连接媒体服务：由 media3 负责前台服务 + MediaStyle 通知 + 系统媒体胶囊。 */
     private fun startPlaybackService() {
         val ctx = appContext ?: return
-        val intent = Intent(ctx, MusicPlaybackService::class.java)
+        ensureServiceConnected(ctx)
+    }
+
+    @Volatile
+    private var mediaController: MediaController? = null
+
+    @Volatile
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+
+    /**
+     * 绑定 MediaSessionService（通过 MediaController 连接），让 media3 自行接管
+     * 前台服务 + MediaStyle 通知 + 系统媒体胶囊。
+     *
+     * 不能自己用裸 Intent 调 startForegroundService：media3 的 MediaSessionService.onStartCommand
+     * 对没有 action 的 Intent 直接返回、不调 startForeground，5 秒后系统会抛
+     * ForegroundServiceDidNotStartInTimeException 导致闪退，通知与系统胶囊也不会出现。
+     */
+    fun ensureServiceConnected(context: Context) {
+        if (mediaController != null || controllerFuture != null) return
+        val ctx = context.applicationContext
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ctx.startForegroundService(intent)
-            } else {
-                ctx.startService(intent)
-            }
+            val token = SessionToken(ctx, ComponentName(ctx, MusicPlaybackService::class.java))
+            val future = MediaController.Builder(ctx, token).buildAsync()
+            controllerFuture = future
+            future.addListener({
+                try {
+                    mediaController = future.get()
+                } catch (_: Throwable) {
+                    controllerFuture = null
+                }
+            }, androidx.core.content.ContextCompat.getMainExecutor(ctx))
         } catch (_: Throwable) {
-            // 通知权限未授予等场景下前台服务启动失败，不影响普通播放
+            controllerFuture = null
         }
     }
 
@@ -585,6 +614,10 @@ object MusicPlaybackCore {
     fun releaseAll() {
         preloadJob?.cancel()
         switchJob?.cancel()
+        runCatching { controllerFuture?.cancel(true) }
+        controllerFuture = null
+        runCatching { mediaController?.release() }
+        mediaController = null
         runCatching { mediaSession?.release() }
         mediaSession = null
         _players?.forEach { runCatching { it.release() } }

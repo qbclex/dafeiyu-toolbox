@@ -35,7 +35,7 @@ class MusicPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // 服务销毁时停止播放并释放资源（避免残留 MediaSession / 播放器）
-        MusicPlaybackCore.releaseAll()
+        // 不在这里释放播放器 / MediaSession：它们归 MusicPlaybackCore 单例所有，
+        // 由音乐页或显式停止调用 releaseAll() 释放，避免服务重建时误把正在播放的实例释放掉。
     }
 }
