@@ -386,6 +386,7 @@ object FeatureGlyphMap {
         "音乐" to Icons.Rounded.MusicNote,
         "歌" to Icons.Rounded.MusicNote,
         "影视" to Icons.Rounded.LocalMovies,
+        "直播" to Icons.Rounded.LiveTv,
         "番剧" to Icons.Rounded.LiveTv,
         "漫画" to Icons.Rounded.MenuBook,
         "小说" to Icons.Rounded.MenuBook,

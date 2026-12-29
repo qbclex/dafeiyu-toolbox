@@ -14,14 +14,25 @@ import androidx.compose.runtime.mutableStateOf
  */
 object NovelImportBridge {
     val pending = mutableStateOf<String?>(null)
+    val pendingRss = mutableStateOf<String?>(null)
 
-    fun offer(src: String) {
-        pending.value = src.trim().takeIf { it.isNotEmpty() }
+    fun offer(src: String, kind: String = "book") {
+        if (kind == "rss") {
+            pendingRss.value = src.trim().takeIf { it.isNotEmpty() }
+        } else {
+            pending.value = src.trim().takeIf { it.isNotEmpty() }
+        }
     }
 
     fun consume(): String? {
         val v = pending.value
         pending.value = null
+        return v
+    }
+
+    fun consumeRss(): String? {
+        val v = pendingRss.value
+        pendingRss.value = null
         return v
     }
 
@@ -36,9 +47,15 @@ object NovelImportBridge {
         val first = segments.firstOrNull().orEmpty()
         val path = data.path?.lowercase().orEmpty()
 
-        // 明确非书源的规则类型：识别出来并提示「暂不支持」，而不是误当书源导入
+        val explicitType = data.getQueryParameter("host") ?: data.getQueryParameter("type")
+
+        // 订阅源协议：legado://import/rssSource?src= / yuedu://rsssource/importonline?src=
+        val isRss = segments.any { it == "rsssource" } ||
+            host.contains("rsssource") || path.contains("rsssource") ||
+            explicitType?.lowercase()?.contains("rss") == true
+
+        // 明确非书源/订阅源的规则类型：识别出来并提示「暂不支持」
         val nonBook = when {
-            segments.any { it == "rsssource" } -> "订阅源"
             segments.any { it == "replacerule" } -> "替换净化规则"
             segments.any { it == "texttocr" } -> "TXT 目录规则"
             segments.any { it == "httptts" } -> "在线朗读引擎"
@@ -50,7 +67,10 @@ object NovelImportBridge {
         }
         if (nonBook != null) return ParsedRequest(null, false, nonBook)
 
-        val explicitType = data.getQueryParameter("host") ?: data.getQueryParameter("type")
+        if (isRss) {
+            val src = extractSrc(data)
+            return ParsedRequest(src, src != null, "订阅源")
+        }
         // 书源判断：dafeiyu 一律书源；importonline/import 无 host 参数默认书源在线导入；
         // host 或路径含 booksource/book_source 也算书源；host=booksource/book 参数也认。
         val bookSource = when {

@@ -210,17 +210,17 @@ internal data class Playlist(
 
 internal val PLAYLISTS = listOf(
     Playlist("kr100", "收藏量100w+韩语热歌合集", "韩语 热歌", "今日精选", "242万", "韩语", Color(0xFF5B76C4)),
-    Playlist("good", "开口即惊艳！好评如潮的神仙歌曲", "伤感 情歌", "编辑精选", "352万", "流行", Color(0xFFC9A189)),
-    Playlist("djcar", "车载劲爆DJ：提神醒脑不犯困", "抖音 热歌", "DJ", "429万", "DJ", Color(0xFF6EA04A)),
-    Playlist("emo", "原来情绪上头了，连听歌也会哭啊", "华语 青春", "情绪", "253万", "华语", Color(0xFF8E9BB0)),
-    Playlist("silent", "停止联系，是我们做过最默契的事", "粤语 经典", "粤语", "313万", "华语", Color(0xFF9A8DC2)),
+    Playlist("good", "开口即惊艳！好评如潮的神仙歌曲", "热门 歌曲", "编辑精选", "352万", "流行", Color(0xFFC9A189)),
+    Playlist("djcar", "车载劲爆DJ：提神醒脑不犯困", "车载 DJ", "DJ", "429万", "DJ", Color(0xFF6EA04A)),
+    Playlist("emo", "原来情绪上头了，连听歌也会哭啊", "伤感 情歌", "情绪", "253万", "华语", Color(0xFF8E9BB0)),
+    Playlist("silent", "停止联系，是我们做过最默契的事", "粤语 伤感", "粤语", "313万", "华语", Color(0xFF9A8DC2)),
     Playlist("old", "经典老歌大放送！一人一首代表作", "华语 经典", "怀旧", "1.1亿", "华语", Color(0xFFC0554C)),
-    Playlist("djnet", "短视频DJ热门歌曲｜网红BGM", "抖音 热歌", "热门", "477万", "DJ", Color(0xFF7E6BCB)),
-    Playlist("love", "爱的故事翻篇，被爱的人不用道歉", "英文 放松", "英文", "372万", "欧美", Color(0xFFD98C9E)),
-    Playlist("guofeng", "古风戏腔丨一曲舞霓裳清影醉红颜", "古风 戏腔", "古风", "95万", "古风", Color(0xFF4E9A97)),
+    Playlist("djnet", "短视频DJ热门歌曲｜网红BGM", "DJ 热歌", "热门", "477万", "DJ", Color(0xFF7E6BCB)),
+    Playlist("love", "爱的故事翻篇，被爱的人不用道歉", "英文 情歌", "英文", "372万", "欧美", Color(0xFFD98C9E)),
+    Playlist("guofeng", "古风戏腔丨一曲舞霓裳清影醉红颜", "古风", "古风", "95万", "古风", Color(0xFF4E9A97)),
     Playlist("hot2026", "2026全网热门歌曲盘点", "热门歌曲", "盘点", "189万", "流行", Color(0xFF6F9D6B)),
     Playlist("campus", "校园时光机｜青春里的那首歌", "校园 青春", "青春", "168万", "流行", Color(0xFF6E9CC4)),
-    Playlist("night", "深夜治愈｜一个人也要好好睡", "英文 放松", "治愈", "276万", "欧美", Color(0xFF4F699B)),
+    Playlist("night", "深夜治愈｜一个人也要好好睡", "英文 治愈", "治愈", "276万", "欧美", Color(0xFF4F699B)),
 )
 
 internal val PLAZA_CATS = listOf("最热", "华语", "流行", "韩语", "欧美", "DJ", "古风")

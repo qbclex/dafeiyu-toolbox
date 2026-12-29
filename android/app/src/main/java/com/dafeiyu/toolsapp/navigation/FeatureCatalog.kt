@@ -70,6 +70,7 @@ object FeatureCatalog {
 
     val entries: List<FeatureEntry> = listOf(
         FeatureEntry("Media", "影视", "海量影视资源观看", "精选", 64),
+        FeatureEntry("Live", "直播", "电视直播频道聚合", "精选", 64),
         FeatureEntry("MusicHub", "音乐", "热歌榜单 · 整首播放 · 三档音质", "精选", 64),
         FeatureEntry("CnuVision", "CNU视觉联盟", "全球视觉艺术精选", "精选", 64),
         FeatureEntry("Fitness", "健身", "健身动作要领介绍", "精选", 64),

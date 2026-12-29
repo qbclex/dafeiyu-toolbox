@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RssFeed
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -114,9 +115,17 @@ fun NovelScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var stage by remember { mutableStateOf<NovelStage>(NovelStage.Home) }
     val pendingImport by NovelImportBridge.pending
+    val pendingRss by NovelImportBridge.pendingRss
     // 收到网站一键导入时回到首页，由首页自动弹出书源管理并开始导入
     LaunchedEffect(pendingImport) {
         if (!pendingImport.isNullOrBlank()) stage = NovelStage.Home
+    }
+    // 收到订阅源一键导入时，直接进订阅源页并自动导入
+    LaunchedEffect(pendingRss) {
+        if (!pendingRss.isNullOrBlank()) {
+            stage = NovelStage.RssSources(pendingRss)
+            NovelImportBridge.consumeRss()
+        }
     }
     // 搜索/详情/阅读页的返回键先回到小说首页，而不是直接退出小说工具
     BackHandler(enabled = stage !is NovelStage.Home) {
@@ -125,6 +134,7 @@ fun NovelScreen(onBack: () -> Unit) {
             is NovelStage.Detail -> NovelStage.Home
             is NovelStage.Read -> NovelStage.Detail(current.hit, current.search)
             is NovelStage.Media -> NovelStage.Detail(current.hit, current.search)
+            is NovelStage.RssSources -> NovelStage.Home
             NovelStage.Home -> NovelStage.Home
         }
     }
@@ -133,6 +143,7 @@ fun NovelScreen(onBack: () -> Unit) {
             onBack = onBack,
             onOpen = { hit -> stage = NovelStage.Detail(hit) },
             onSearch = { keyword -> stage = NovelStage.Search(keyword) },
+            onOpenRss = { stage = NovelStage.RssSources() },
             pendingImport = pendingImport,
         )
 
@@ -238,6 +249,11 @@ fun NovelScreen(onBack: () -> Unit) {
                 },
             )
         }
+
+        is NovelStage.RssSources -> RssSourceScreen(
+            initialImportUrl = s.initialImportUrl,
+            onBack = { stage = NovelStage.Home },
+        )
     }
 }
 
@@ -258,6 +274,8 @@ private sealed interface NovelStage {
         val index: Int,
         val search: NovelKit.SearchResult? = null,
     ) : NovelStage
+    /** 订阅源（RSS）浏览。 */
+    data class RssSources(val initialImportUrl: String? = null) : NovelStage
 }
 
 // ---------------------------------------------------------------------------
@@ -332,6 +350,7 @@ private fun NovelHome(
     onBack: () -> Unit,
     onOpen: (NovelKit.Hit) -> Unit,
     onSearch: (String) -> Unit,
+    onOpenRss: () -> Unit = {},
     pendingImport: String? = null,
 ) {
     val context = LocalContext.current
@@ -447,6 +466,29 @@ private fun NovelHome(
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier.clickable {
+                    onOpenRss()
+                    Feedback.tap(context)
+                },
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 11.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.RssFeed,
+                        contentDescription = null,
+                        tint = FishColors.Blue,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text("订阅", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

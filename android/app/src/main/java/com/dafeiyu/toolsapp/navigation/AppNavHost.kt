@@ -190,7 +190,10 @@ import com.dafeiyu.toolsapp.feature.recommend.cookbook.CookbookScreen
 import com.dafeiyu.toolsapp.feature.recommend.fitness.FitnessScreen
 import com.dafeiyu.toolsapp.feature.recommend.hachimi.HachimiScreen
 import com.dafeiyu.toolsapp.feature.recommend.movie.FreeMovieScreen
+import com.dafeiyu.toolsapp.feature.recommend.movie.LiveScreen
 import com.dafeiyu.toolsapp.feature.recommend.music.MusicHubScreen
+import com.dafeiyu.toolsapp.feature.recommend.music.MiniPlayerBar
+import com.dafeiyu.toolsapp.feature.recommend.music.MusicPlaybackCore
 import com.dafeiyu.toolsapp.feature.recommend.radio.RadioScreen
 import com.dafeiyu.toolsapp.feature.recommend.sticker.StickerScreen
 import com.dafeiyu.toolsapp.feature.recommend.sticker.StickerSearchScreen
@@ -693,6 +696,7 @@ fun AppNavHost(
                     "McVersion" -> McVersionScreen()
                     "Md3ColorReference" -> Md3ColorReferenceScreen()
                     "Media" -> FreeMovieScreen()
+                    "Live" -> LiveScreen(onBack = { nav.popBackStack() })
                     "MediaTools" -> MediaToolsScreen()
                     "Membership" -> MembershipScreen()
                     "MemeGenerator" -> MemeNameScreen()
@@ -883,6 +887,9 @@ fun AppNavHost(
             }
         }
                 }
+            }
+            if (currentRoute != "MusicHub") {
+                MiniPlayerBar(onOpenPlayer = { MusicPlaybackCore.openPlayerRequest.intValue++ })
             }
             if (currentRoute in shellTabRoutes && !imeVisible) {
                 Box(Modifier.navigationBarsPadding()) {

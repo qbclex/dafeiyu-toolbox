@@ -70,8 +70,6 @@ import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceIo
 import com.dafeiyu.toolsapp.feature.settings.moviesources.SharedMovieSourceBackend
 import com.dafeiyu.toolsapp.feature.settings.moviesources.TvBoxImporter
 import com.dafeiyu.toolsapp.feature.settings.moviesources.UserMovieSourceStore
-import com.dafeiyu.toolsapp.feature.settings.moviesources.UserLiveStore
-import com.dafeiyu.toolsapp.feature.settings.moviesources.LiveChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -181,8 +179,6 @@ fun FreeMovieScreen() {
     val io = remember(context) { MovieSourceIo(SharedMovieSourceBackend(context)) }
     val userStore = remember(context) { UserMovieSourceStore(context) }
     val initialUser = remember { userStore.load() }
-    val liveStore = remember(context) { UserLiveStore(context) }
-    val initialLive = remember { liveStore.load() }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val toast: (String) -> Unit = remember(context) {
         { msg -> Toast.makeText(context, msg, Toast.LENGTH_SHORT).show() }
@@ -198,9 +194,6 @@ fun FreeMovieScreen() {
     var enabledIds by remember { mutableStateOf(io.loadEnabled() + initialUser.map { it.id }) }
     var userSources by remember { mutableStateOf(initialUser) }
     var importingTvBox by remember { mutableStateOf(false) }
-    var liveChannels by remember { mutableStateOf(initialLive) }
-    var importingLive by remember { mutableStateOf(false) }
-    var livePlaying by remember { mutableStateOf<LiveChannel?>(null) }
     var playing by remember { mutableStateOf<PlayRequest?>(null) }
     var resolving by remember { mutableStateOf("") }
 
@@ -331,47 +324,6 @@ fun FreeMovieScreen() {
         enabledIds = enabledIds - id
     }
 
-    fun importLives(url: String) {
-        val u = url.trim()
-        if (u.isEmpty() || importingLive) return
-        scope.launch {
-            importingLive = true
-            val channels = runCatching { TvBoxImporter.importLives(u) }.getOrDefault(emptyList())
-            importingLive = false
-            if (channels.isEmpty()) {
-                toast("未在该接口解析到可用的直播频道")
-            } else {
-                val before = liveChannels.size
-                val merged = liveStore.add(channels)
-                liveChannels = merged
-                toast("已导入 ${channels.size} 个频道（去重后新增 ${merged.size - before}）")
-            }
-        }
-    }
-
-    /** 直接加载一个 m3u / txt 直播列表（内置直播源一键导入）。 */
-    fun importLiveList(url: String, name: String) {
-        val u = url.trim()
-        if (u.isEmpty() || importingLive) return
-        scope.launch {
-            importingLive = true
-            val channels = runCatching { TvBoxImporter.importLiveList(u) }.getOrDefault(emptyList())
-            importingLive = false
-            if (channels.isEmpty()) {
-                toast("「$name」未解析到可播放频道")
-            } else {
-                val before = liveChannels.size
-                val merged = liveStore.add(channels)
-                liveChannels = merged
-                toast("「$name」已导入 ${channels.size} 个频道（新增 ${merged.size - before}）")
-            }
-        }
-    }
-
-    fun removeLive(url: String) {
-        liveChannels = liveStore.remove(url)
-    }
-
     fun startSearch(raw: String) {
         val kw = raw.trim()
         if (kw.isEmpty()) return
@@ -474,16 +426,10 @@ fun FreeMovieScreen() {
                 enabledIds = enabledIds,
                 userSources = userSources,
                 importing = importingTvBox,
-                liveChannels = liveChannels,
-                importingLive = importingLive,
                 onToggle = { id, on -> enabledIds = io.setEnabled(id, on) },
                 onSetAll = { on -> enabledIds = io.setAll(on) },
                 onImportTvBox = { importTvBox(it) },
                 onRemoveUserSource = { removeUserSource(it) },
-                onImportLive = { importLives(it) },
-                onImportLiveList = { url, name -> importLiveList(url, name) },
-                onRemoveLive = { removeLive(it) },
-                onPlayLive = { livePlaying = it },
                 onBack = { sourcesOpen = false },
             )
 
@@ -682,10 +628,6 @@ fun FreeMovieScreen() {
             onDismiss = { playing = null },
             onSave = { entry -> upsertHistory(entry) },
         )
-    }
-
-    livePlaying?.let { channel ->
-        LivePlayerDialog(channel = channel, onDismiss = { livePlaying = null })
     }
 }
 

@@ -184,6 +184,7 @@ object RouteRegistry {
         RouteEntry("McVersion", "MC版本库", "MC各版本资源库平台", "游戏", true),
         RouteEntry("Md3ColorReference", "MD3参考色", "MD3E 主题色调色板 · tone 0-100", "颜色设计", true),
         RouteEntry("Media", "影视", "海量影视资源观看", "推荐", true),
+        RouteEntry("Live", "直播", "电视直播频道聚合", "推荐", true),
         RouteEntry("MediaTools", "多媒体工具", "音视频处理工具", "影音媒体", true),
         RouteEntry("Membership", "Membership", "系统页", "系统页", true),
         RouteEntry("MemeGenerator", "梗名生成器", "随机梗名生成", "文案灵感", true),

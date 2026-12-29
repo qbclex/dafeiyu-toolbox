@@ -94,8 +94,6 @@ import com.dafeiyu.toolsapp.feature.recommend.ui.openLink
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSource
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceCatalog
 import com.dafeiyu.toolsapp.feature.settings.moviesources.SourceKind
-import com.dafeiyu.toolsapp.feature.settings.moviesources.LiveChannel
-import com.dafeiyu.toolsapp.feature.settings.moviesources.BuiltinLiveCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -1109,20 +1107,13 @@ internal fun MovieSourcesPage(
     enabledIds: Set<String>,
     userSources: List<MovieSource> = emptyList(),
     importing: Boolean = false,
-    liveChannels: List<LiveChannel> = emptyList(),
-    importingLive: Boolean = false,
     onToggle: (String, Boolean) -> Unit,
     onSetAll: (Boolean) -> Unit,
     onImportTvBox: (String) -> Unit,
     onRemoveUserSource: (String) -> Unit,
-    onImportLive: (String) -> Unit,
-    onImportLiveList: (String, String) -> Unit,
-    onRemoveLive: (String) -> Unit,
-    onPlayLive: (LiveChannel) -> Unit,
     onBack: () -> Unit,
 ) {
     var tvBoxUrl by remember { mutableStateOf("") }
-    var liveUrl by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(MovieColors.Bg)) {
         MovieTopBar(title = "影视源管理", onBack = onBack)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 30.dp)) {
@@ -1180,12 +1171,6 @@ internal fun MovieSourcesPage(
             item(key = "import") {
                 TvBoxImportCard(tvBoxUrl, importing, { tvBoxUrl = it }, { onImportTvBox(tvBoxUrl) })
             }
-            item(key = "import_live") {
-                LiveImportCard(liveUrl, importingLive, { liveUrl = it }, { onImportLive(liveUrl) })
-            }
-            item(key = "builtin_live") {
-                BuiltinLiveSection(importingLive, onImportLiveList)
-            }
             if (userSources.isNotEmpty()) {
                 item(key = "user_group") {
                     Text(
@@ -1198,20 +1183,6 @@ internal fun MovieSourcesPage(
                 }
                 items(userSources, key = { "user_${it.id}" }) { s ->
                     UserMovieSourceRow(s) { onRemoveUserSource(s.id) }
-                }
-            }
-            if (liveChannels.isNotEmpty()) {
-                item(key = "live_group") {
-                    Text(
-                        "直播频道",
-                        color = MovieColors.Ink,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
-                    )
-                }
-                items(liveChannels, key = { "live_${it.url}" }) { c ->
-                    LiveChannelRow(c, onPlay = { onPlayLive(c) }, onRemove = { onRemoveLive(c.url) })
                 }
             }
             movieSourceGroup("影视网站", MovieSourceCatalog.websites, enabledIds, onToggle)
@@ -1313,150 +1284,6 @@ private fun UserMovieSourceRow(source: MovieSource, onRemove: () -> Unit) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-            IconButton(onClick = onRemove) {
-                Icon(Icons.Rounded.Delete, contentDescription = "删除", tint = MovieColors.InkSoft, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveImportCard(
-    url: String,
-    importing: Boolean,
-    onUrlChange: (String) -> Unit,
-    onImport: () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp)).background(MovieColors.Card).padding(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Tv, contentDescription = null, tint = MovieColors.Mint, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("导入直播源", color = MovieColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(4.dp))
-        Text("粘贴 TVBox 接口地址，自动解析其中的 lives 直播频道（m3u / m3u8 / txt）", color = MovieColors.InkSoft, fontSize = 12.sp)
-        Spacer(Modifier.height(10.dp))
-        BasicTextField(
-            value = url,
-            onValueChange = onUrlChange,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MovieColors.CardHi)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            textStyle = TextStyle(color = MovieColors.Ink, fontSize = 13.sp),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            decorationBox = { inner ->
-                if (url.isEmpty()) {
-                    Text("https://…/api.json（含 lives 直播源）", color = MovieColors.InkSoft, fontSize = 13.sp)
-                }
-                inner()
-            },
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(
-                "欧歌直播（gitee）" to "https://gitee.com/ouguoqiang/tvbox/raw/master/api.json",
-                "高天流云（国内镜像）" to "https://fastly.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
-            ).forEach { (label, preset) ->
-                Text(
-                    label,
-                    color = MovieColors.InkSoft,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(MovieColors.CardHi)
-                        .clickable { onUrlChange(preset) }.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (importing) "解析中…" else "导入",
-                color = MovieColors.MintBright,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MovieColors.MintDeep)
-                    .clickable(enabled = !importing) { onImport() }.padding(horizontal = 18.dp, vertical = 8.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun BuiltinLiveSection(importing: Boolean, onImport: (String, String) -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp)).background(MovieColors.Card).padding(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.LiveTv, contentDescription = null, tint = MovieColors.Mint, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("内置直播源", color = MovieColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(4.dp))
-        Text("来自华缘社影视聚合，实测可达的频道列表，点击一键加载", color = MovieColors.InkSoft, fontSize = 12.sp)
-        Spacer(Modifier.height(10.dp))
-        BuiltinLiveCatalog.all.groupBy { it.group }.forEach { (group, sources) ->
-            Text(
-                group,
-                color = MovieColors.InkSoft,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                sources.forEach { s ->
-                    Text(
-                        s.name,
-                        color = MovieColors.Ink,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(MovieColors.CardHi)
-                            .clickable(enabled = !importing) { onImport(s.url, s.name) }
-                            .padding(horizontal = 12.dp, vertical = 7.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveChannelRow(channel: LiveChannel, onPlay: () -> Unit, onRemove: () -> Unit) {
-    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MovieColors.Card)
-                .clickable(onClick = onPlay).padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(MovieColors.MintDeep), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Tv, contentDescription = null, tint = MovieColors.Mint, modifier = Modifier.size(19.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    channel.name,
-                    color = MovieColors.Ink,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "点击播放直播",
-                    color = MovieColors.InkSoft,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
             IconButton(onClick = onRemove) {
                 Icon(Icons.Rounded.Delete, contentDescription = "删除", tint = MovieColors.InkSoft, modifier = Modifier.size(20.dp))

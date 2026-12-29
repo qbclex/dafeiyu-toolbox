@@ -66,11 +66,14 @@ object SourceRepository {
 
     private var cache: List<BookSource>? = null
     private var disabledCache: Set<String>? = null
+    private var rssCache: List<RssSource>? = null
 
     private fun store(context: Context): File =
         File(context.filesDir, "legado_sources").apply { mkdirs() }
 
     private fun dataFile(context: Context): File = File(store(context), "sources.json")
+
+    private fun rssDataFile(context: Context): File = File(store(context), "rss_sources.json")
 
     fun subscribeUrl(context: Context): String =
         context.getSharedPreferences(PREFS, 0).getString(KEY_URL, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_URL
@@ -179,6 +182,61 @@ object SourceRepository {
             val url = Regex("https?://[^\\s\"'<>]+").find(raw)?.value ?: raw
             refresh(context, url)
         }
+
+    // ------------------------------------------------------------------ 订阅源（RSS）
+
+    /** 读本地订阅源缓存。 */
+    fun loadRss(context: Context): List<RssSource> {
+        rssCache?.let { return it }
+        val cached = runCatching { parseRss(rssDataFile(context).readText()) }.getOrDefault(emptyList())
+        rssCache = cached
+        return cached
+    }
+
+    /** 一键导入/剪贴板中的订阅源 JSON 或 URL。 */
+    suspend fun importRssFromText(context: Context, text: String): RefreshResult =
+        withContext(Dispatchers.IO) {
+            val raw = text.trim()
+            if (raw.isEmpty()) return@withContext RefreshResult(0, 0, 0, "导入内容为空")
+            val direct = if (raw.startsWith("[") || raw.startsWith("{")) parseRss(raw) else emptyList()
+            if (direct.isNotEmpty()) {
+                return@withContext runCatching { mergeRss(context, direct) }
+                    .getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
+            }
+            val url = Regex("https?://[^\\s\"'<>]+").find(raw)?.value ?: raw
+            runCatching {
+                val body = download(url.trim())
+                val incoming = if (body.trim().startsWith("[") || body.trim().startsWith("{")) parseRss(body) else emptyList()
+                if (incoming.isEmpty()) error("订阅源列表为空")
+                mergeRss(context, incoming)
+            }.getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
+        }
+
+    /** 合并订阅源（按 sourceUrl 去重，新数据覆盖同源旧数据）。 */
+    fun mergeRss(context: Context, incoming: List<RssSource>): RefreshResult = runCatching {
+        val existing = loadRss(context)
+        val oldKeys = existing.mapTo(HashSet()) { it.key }
+        val newKeys = incoming.mapTo(HashSet()) { it.key }
+        val added = newKeys.count { it !in oldKeys }
+        val updated = newKeys.count { it in oldKeys }
+        val merged = LinkedHashMap<String, RssSource>(existing.size + incoming.size)
+        existing.forEach { merged[it.key] = it }
+        incoming.forEach { merged[it.key] = it }
+        val list = merged.values.toList()
+        val array = JSONArray()
+        list.forEach { array.put(it.raw) }
+        rssDataFile(context).writeText(array.toString())
+        rssCache = list
+        RefreshResult(list.size, added, updated, null)
+    }.getOrElse { RefreshResult(0, 0, 0, it.errorMessage()) }
+
+    /** 清空订阅源。 */
+    fun resetRss(context: Context): Int = runCatching {
+        val f = rssDataFile(context)
+        if (f.exists()) f.delete()
+        rssCache = emptyList()
+        0
+    }.getOrDefault(0)
 
     /** 导入内置的 VLink 适配源（按 bookSourceGroup 过滤，空则全部）。 */
     fun importCurated(context: Context, groupFilter: String = ""): RefreshResult = runCatching {
@@ -302,7 +360,28 @@ object SourceRepository {
             else -> return emptyList()
         }
         (0 until array.length()).mapNotNull { i ->
-            array.optJSONObject(i)?.let(BookSource::from)
+            array.optJSONObject(i)?.let { o ->
+                if (RssSource.isRss(o)) null else BookSource.from(o)
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    /** 从 JSON 里解析订阅源（RSS）。与 parse 互补，只保留订阅源、丢弃书源。 */
+    fun parseRss(json: String): List<RssSource> = runCatching {
+        val text = json.trim().removePrefix("\uFEFF")
+        if (text.isEmpty()) return emptyList()
+        val array = when {
+            text.startsWith("[") -> JSONArray(text)
+            text.startsWith("{") -> {
+                val obj = JSONObject(text)
+                findSourceArray(obj) ?: JSONArray().put(obj)
+            }
+            else -> return emptyList()
+        }
+        (0 until array.length()).mapNotNull { i ->
+            array.optJSONObject(i)?.let { o ->
+                if (RssSource.isRss(o)) RssSource.from(o) else null
+            }
         }
     }.getOrDefault(emptyList())
 

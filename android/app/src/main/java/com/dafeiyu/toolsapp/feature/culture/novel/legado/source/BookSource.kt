@@ -53,14 +53,16 @@ data class BookSource(
         private val TEXT_OVERRIDE = Regex("小说|文学|书源|阅读|听书|有声")
 
         fun from(o: JSONObject): BookSource? {
-            val name = o.optString("bookSourceName").trim()
-            val url = o.optString("bookSourceUrl").trim()
+            // 兼容改编版字段变体：部分 legado 分支把 bookSourceName 简写成 sourceName，
+            // 只要还带 ruleSearch 就仍按书源处理（订阅源由 RssSource 另行识别）。
+            val name = o.optString("bookSourceName").ifBlank { o.optString("sourceName") }.trim()
+            val url = o.optString("bookSourceUrl").ifBlank { o.optString("sourceUrl") }.trim()
             if (name.isEmpty() || url.isEmpty()) return null
             return BookSource(
                 name = name,
                 url = url,
-                type = o.optInt("bookSourceType", 0),
-                group = o.optString("bookSourceGroup"),
+                type = o.optInt("bookSourceType", o.optInt("sourceType", 0)),
+                group = o.optString("bookSourceGroup").ifBlank { o.optString("sourceGroup") },
                 order = o.optInt("customOrder"),
                 weight = o.optInt("weight"),
                 searchUrl = o.optString("searchUrl"),
