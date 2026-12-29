@@ -31,8 +31,8 @@ object FreeMovieKit {
         "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
 
     private val priorityIds = listOf(
-        "ffzy", "hhzy", "lzi", "rycj", "jinying", "bfzy", "mdzy", "zuida",
-        "xinlang", "hongniu", "subo", "ikun", "maoyan", "dzzy", "uku", "dytt",
+        "ffzy", "hhzy", "rycj", "jinying", "bfzy", "zuida",
+        "hongniu", "subo", "dzzy", "uku",
     )
 
     // 注意：必须声明在 searchableSources 之前，否则对象初始化顺序会让排序读到 null

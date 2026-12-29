@@ -19,6 +19,15 @@ object WebGamesKit {
         WebSite("小霸王FC在线", "FC 小霸王游戏在线玩", "https://game.seenav.cn/", "FC"),
         WebSite("2155小游戏", "海量在线小游戏", "https://www.2155.cn", "休闲"),
         WebSite("灵动游戏", "精选网页小游戏", "https://www.mhhf.com/", "休闲"),
+        WebSite("跳跃的小球", "轻量跳跃闯关", "http://guozhivip.com/fun/", "休闲"),
+        WebSite("象棋道", "在线中国象棋", "http://m.xqdao.com/", "棋类"),
+        WebSite("AI五子棋", "人机对战五子棋", "http://wap.lltskb.com/shfw/game/wzq/index.html", "棋类"),
+        WebSite("贪吃蛇", "经典贪吃蛇", "https://snake.org.cn/", "益智"),
+        WebSite("俄罗斯方块", "经典俄罗斯方块", "http://guozhivip.com/fun/els/", "益智"),
+        WebSite("在线拼图", "网页拼图游戏", "https://home.azad.asia/pingtu/", "益智"),
+        WebSite("烟花模拟器", "绚烂烟花模拟", "https://home.azad.asia/fireworks/", "创意"),
+        WebSite("多摸鱼", "摸鱼小游戏合集", "https://duomoyu.com/hot-list", "休闲"),
+        WebSite("理想游戏", "网页小游戏聚合", "https://game.52python.cn/", "休闲"),
     )
 }
 

@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 59
-        versionName = "1.12.7"
+        versionCode = 60
+        versionName = "1.12.8"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // FongMi QuickJS 只出 arm64-v8a / armeabi-v7a，x86_64 模拟器走 arm64 转译
@@ -159,6 +159,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.11.0")
     implementation("androidx.media3:media3-ui:1.11.0")
     implementation("androidx.media3:media3-datasource:1.11.0")
+    // 音乐后台播放：MediaSession + MediaSessionService（系统媒体胶囊 / 流体云识别）
+    implementation("androidx.media3:media3-session:1.11.0")
     // QuickJS 引擎：完整 ES2020 + ES Module + CommonJS + Promise，用于跑 TVBox drpy 蜘蛛与 MusicFree/洛雪音源
     implementation("io.github.taoweiji.quickjs:quickjs-android:1.4.6")
     // FongMi QuickJS（CatVod 同款）：drain Promise 微任务，跑洛雪/MusicFree async 音源

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -1378,9 +1379,11 @@ internal fun SourcesPage(
     lxLabel: String = "",
     onImportLx: () -> Unit = {},
     onClearLx: () -> Unit = {},
+    onImportBuiltinLx: (BuiltinLxSource) -> Unit = {},
     mfLabel: String = "",
     onImportMf: () -> Unit = {},
     onClearMf: () -> Unit = {},
+    onImportBuiltinMf: (BuiltinMfPlugin) -> Unit = {},
 ) {
     val sourceRows = buildList {
         add(Triple("auto", "自动选源", "按音质挑源：无损优先 Meting 1，标准 / 高品质优先长青，失败依次降级"))
@@ -1464,6 +1467,25 @@ internal fun SourcesPage(
                     Spacer(Modifier.height(12.dp))
                     LxAction("导入洛雪脚本", onImportLx, Modifier.fillMaxWidth())
                 }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    "内置洛雪音源 · 点击一键导入",
+                    color = HubColors.Peach, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BuiltinMusicSourceCatalog.lxSources.forEach { src ->
+                        Box(
+                            Modifier.clip(RoundedCornerShape(10.dp))
+                                .background(HubColors.Mint.copy(alpha = 0.13f))
+                                .border(1.dp, HubColors.Mint.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                .clickable { onImportBuiltinLx(src) }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        ) {
+                            Text(src.name, color = HubColors.Mint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(14.dp))
             Column(
@@ -1490,6 +1512,25 @@ internal fun SourcesPage(
                     )
                     Spacer(Modifier.height(12.dp))
                     LxAction("导入 MusicFree 插件", onImportMf, Modifier.fillMaxWidth())
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    "内置 MusicFree 插件 · 点击一键导入",
+                    color = HubColors.Peach, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BuiltinMusicSourceCatalog.mfPlugins.forEach { src ->
+                        Box(
+                            Modifier.clip(RoundedCornerShape(10.dp))
+                                .background(HubColors.Mint.copy(alpha = 0.13f))
+                                .border(1.dp, HubColors.Mint.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                .clickable { onImportBuiltinMf(src) }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        ) {
+                            Text(src.name, color = HubColors.Mint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))

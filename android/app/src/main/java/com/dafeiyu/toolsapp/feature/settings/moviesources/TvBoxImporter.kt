@@ -212,6 +212,13 @@ object TvBoxImporter {
         out.values.toList()
     }
 
+    /**
+     * 直接下载一个 m3u / txt 直播列表 URL，解析成可播放频道（用于内置直播源一键加载）。
+     */
+    suspend fun importLiveList(url: String): List<LiveChannel> = withContext(Dispatchers.IO) {
+        fetchChannels(url)
+    }
+
     /** 下载一个直播列表（m3u / txt），解析成频道。 */
     private fun fetchChannels(url: String): List<LiveChannel> {
         val body = fetch(url) ?: return emptyList()

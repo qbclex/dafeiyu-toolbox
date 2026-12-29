@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -94,6 +95,7 @@ import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSource
 import com.dafeiyu.toolsapp.feature.settings.moviesources.MovieSourceCatalog
 import com.dafeiyu.toolsapp.feature.settings.moviesources.SourceKind
 import com.dafeiyu.toolsapp.feature.settings.moviesources.LiveChannel
+import com.dafeiyu.toolsapp.feature.settings.moviesources.BuiltinLiveCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -1114,6 +1116,7 @@ internal fun MovieSourcesPage(
     onImportTvBox: (String) -> Unit,
     onRemoveUserSource: (String) -> Unit,
     onImportLive: (String) -> Unit,
+    onImportLiveList: (String, String) -> Unit,
     onRemoveLive: (String) -> Unit,
     onPlayLive: (LiveChannel) -> Unit,
     onBack: () -> Unit,
@@ -1179,6 +1182,9 @@ internal fun MovieSourcesPage(
             }
             item(key = "import_live") {
                 LiveImportCard(liveUrl, importingLive, { liveUrl = it }, { onImportLive(liveUrl) })
+            }
+            item(key = "builtin_live") {
+                BuiltinLiveSection(importingLive, onImportLiveList)
             }
             if (userSources.isNotEmpty()) {
                 item(key = "user_group") {
@@ -1378,6 +1384,46 @@ private fun LiveImportCard(
                 modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MovieColors.MintDeep)
                     .clickable(enabled = !importing) { onImport() }.padding(horizontal = 18.dp, vertical = 8.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun BuiltinLiveSection(importing: Boolean, onImport: (String, String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp)).background(MovieColors.Card).padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.LiveTv, contentDescription = null, tint = MovieColors.Mint, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("内置直播源", color = MovieColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("来自华缘社影视聚合，实测可达的频道列表，点击一键加载", color = MovieColors.InkSoft, fontSize = 12.sp)
+        Spacer(Modifier.height(10.dp))
+        BuiltinLiveCatalog.all.groupBy { it.group }.forEach { (group, sources) ->
+            Text(
+                group,
+                color = MovieColors.InkSoft,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                sources.forEach { s ->
+                    Text(
+                        s.name,
+                        color = MovieColors.Ink,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(MovieColors.CardHi)
+                            .clickable(enabled = !importing) { onImport(s.url, s.name) }
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                }
+            }
         }
     }
 }

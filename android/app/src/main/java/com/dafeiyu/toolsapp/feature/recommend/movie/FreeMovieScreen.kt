@@ -349,6 +349,25 @@ fun FreeMovieScreen() {
         }
     }
 
+    /** 直接加载一个 m3u / txt 直播列表（内置直播源一键导入）。 */
+    fun importLiveList(url: String, name: String) {
+        val u = url.trim()
+        if (u.isEmpty() || importingLive) return
+        scope.launch {
+            importingLive = true
+            val channels = runCatching { TvBoxImporter.importLiveList(u) }.getOrDefault(emptyList())
+            importingLive = false
+            if (channels.isEmpty()) {
+                toast("「$name」未解析到可播放频道")
+            } else {
+                val before = liveChannels.size
+                val merged = liveStore.add(channels)
+                liveChannels = merged
+                toast("「$name」已导入 ${channels.size} 个频道（新增 ${merged.size - before}）")
+            }
+        }
+    }
+
     fun removeLive(url: String) {
         liveChannels = liveStore.remove(url)
     }
@@ -462,6 +481,7 @@ fun FreeMovieScreen() {
                 onImportTvBox = { importTvBox(it) },
                 onRemoveUserSource = { removeUserSource(it) },
                 onImportLive = { importLives(it) },
+                onImportLiveList = { url, name -> importLiveList(url, name) },
                 onRemoveLive = { removeLive(it) },
                 onPlayLive = { livePlaying = it },
                 onBack = { sourcesOpen = false },

@@ -1,12 +1,12 @@
 package com.dafeiyu.toolsapp.feature.settings.moviesources
 
 /**
- * 影视源目录 —— `vb7.<clinit>` 的 57 条 `ub7` 构造逐条还原。
+ * 影视源目录 —— 在 `vb7.<clinit>` 的 57 条源基础上，按 2026-12 实测连通性筛选：
+ * 40 个 API 源中移除 15 个主/备用地址均失效的源，5 个切换到可用的备用接口。
  *
  * 字段与原类对应：`id/name/kind/summary/apiBase/searchable/defaultEnabled`。
  * 默认掩码：0x70=apiBase 缺省+可搜+默认启用；0x60=可搜+默认启用；
  * 0x20=可搜但默认关闭；0x40=不可搜但默认启用（仅影巢采集）。
- * 备用接口来自 `vb7.d`（id → 额外 apiBase 列表）。
  */
 enum class SourceKind(val label: String) {
     WEBSITE("影视网站"),
@@ -45,37 +45,26 @@ object MovieSourceCatalog {
         MovieSource("yingchao", "影巢源", SourceKind.WEBSITE, "影巢"),
         MovieSource("wangwang", "旺旺", SourceKind.WEBSITE, "旺旺影视 · 电影/动漫/电视剧"),
 
+        // ---- 以下 25 个 API 源已实测可达（2026-12-29） ----
         MovieSource(
             "rycj", "如意", SourceKind.API, "MacCMS 资源站",
-            "https://cj.rycjapi.com/api.php/provide/vod/from/rym3u8/",
-        ),
-        MovieSource(
-            "jszy", "极速", SourceKind.API, "MacCMS 资源站",
-            "https://jszyapi.com/api.php/provide/vod/from/jsm3u8/",
+            "https://bycj.rytvapi.com/api.php/provide/vod",
         ),
         MovieSource(
             "bfzy", "暴风", SourceKind.API, "MacCMS 资源站",
-            "https://bfzyapi.com/api.php/provide/vod/",
+            "http://bf.xoxowin86cisyap.com/api.php/provide/vod",
         ),
         MovieSource(
             "ffzy", "非凡", SourceKind.API, "MacCMS 资源站",
             "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8/",
         ),
         MovieSource(
-            "mdzy", "魔都", SourceKind.API, "MacCMS 资源站",
-            "https://www.mdzyapi.com/api.php/provide/vod/",
-        ),
-        MovieSource(
             "hongniu", "红牛", SourceKind.API, "MacCMS 资源站",
-            "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/",
+            "https://www.hongniuzy3.com/api.php/provide/vod",
         ),
         MovieSource(
             "hhzy", "豪华", SourceKind.API, "MacCMS 资源站",
             "https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/",
-        ),
-        MovieSource(
-            "lzi", "量子", SourceKind.API, "MacCMS 资源站",
-            "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/",
         ),
         MovieSource(
             "jinying", "金鹰", SourceKind.API, "MacCMS 资源站",
@@ -91,19 +80,11 @@ object MovieSourceCatalog {
         ),
         MovieSource(
             "subo", "速播", SourceKind.API, "MacCMS 资源站",
-            "https://subocaiji.com/api.php/provide/vod/from/subm3u8/",
-        ),
-        MovieSource(
-            "maoyan", "猫眼资源", SourceKind.API, "MacCMS 资源站",
-            "https://api.maoyanapi.top/api.php/provide/vod",
+            "https://subocj.com/api.php/provide/vod",
         ),
         MovieSource(
             "dzzy", "大众资源", SourceKind.API, "MacCMS 资源站",
             "https://cdn.dzzyapi.com/api.php/provide/vod",
-        ),
-        MovieSource(
-            "ikun", "iKun资源", SourceKind.API, "MacCMS 资源站",
-            "https://ikunzyapi.com/api.php/provide/vod",
         ),
         MovieSource(
             "yinghua", "樱花资源", SourceKind.API, "MacCMS 资源站",
@@ -112,10 +93,6 @@ object MovieSourceCatalog {
         MovieSource(
             "p2100", "飘零资源", SourceKind.API, "MacCMS 资源站",
             "https://p2100.net/api.php/provide/vod",
-        ),
-        MovieSource(
-            "xinlang", "新浪资源", SourceKind.API, "MacCMS 资源站",
-            "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
         ),
         MovieSource(
             "hgyx", "HG资源", SourceKind.API, "MacCMS 资源站",
@@ -146,41 +123,12 @@ object MovieSourceCatalog {
             "https://www.huyaapi.com/api.php/provide/vod",
         ),
         MovieSource(
-            "yxxq_api", "映像星球资源", SourceKind.API, "MacCMS 资源站（不同于网页源）",
-            "https://www.yxxq41.cc/api.php/provide/vod",
-        ),
-        MovieSource(
-            "iqiyizy", "爱奇艺资源", SourceKind.API, "MacCMS 资源站",
-            "https://iqiyizyapi.com/api.php/provide/vod",
-        ),
-        MovieSource(
             "girigiri", "girigiri爱动漫", SourceKind.API, "MacCMS 资源站",
             "https://m3u8.girigirilove.com/api.php/provide/vod",
         ),
         MovieSource(
-            "ysxq", "星球资源", SourceKind.API, "MacCMS 资源站",
-            "https://www.ysxq.cc/api.php/provide/vod",
-        ),
-        MovieSource(
-            "dytt", "电影天堂资源", SourceKind.API, "MacCMS 资源站",
-            "https://caiji.dyttzyapi.com/api.php/provide/vod",
-        ),
-        MovieSource(
-            "yzzy", "优质资源", SourceKind.API, "MacCMS 资源站",
-            "https://api.yzzy-api.com/inc/apijson.php",
-        ),
-        MovieSource(
-            "xgzy", "西瓜资源", SourceKind.API, "MacCMS 资源站",
-            "https://caiji.xgzyapi.com/api.php/provide/vod",
-        ),
-        MovieSource(
             "cttv", "刺桐影视", SourceKind.API, "MacCMS 资源站",
-            "https://pg.cttv.vip/api.php/provide/vod",
-        ),
-        MovieSource(
-            "lovedan", "艾旦影视", SourceKind.API, "含成人分类，默认关闭",
-            "https://lovedan.net/api.php/provide/vod",
-            defaultEnabled = false,
+            "http://pg.cttv.vip/api.php/provide/vod",
         ),
         MovieSource(
             "miaobo", "秒播资源", SourceKind.API, "播放 CDN 待验证，默认关闭",
@@ -197,63 +145,91 @@ object MovieSourceCatalog {
             "http://jhysj.jiaheyy.top/api.php/provide/vod",
         ),
         MovieSource(
-            "tw10010888", "TW资源站", SourceKind.API, "官采：平台网页地址需解析",
-            "http://cj.10010888.xyz/api.php/provide/vod",
-        ),
-        MovieSource(
-            "jusj", "奇妙官采", SourceKind.API, "官采：平台网页地址需解析",
-            "https://cj.jusj.top/api.php/provide/vod",
-        ),
-        MovieSource(
             "yingchao_api", "影巢采集", SourceKind.API, "仅浏览：关键词被验证拦截",
             "https://yc.movie1080.online/api.php/provide/vod",
             searchable = false,
         ),
-    )
 
-    /** `vb7.d`：同一 id 的备用接口，顺序即原表顺序。 */
-    val extraEndpoints: Map<String, List<String>> = mapOf(
-        "maoyan" to listOf("https://maoyanzy.com/api.php/provide/vod"),
-        "zuida" to listOf(
-            "https://zuidazy.me/api.php/provide/vod",
-            "https://zuidazy.co/api.php/provide/vod",
+        // ---- 以下为华缘社影视聚合实测新增（2026-12-29） ----
+        MovieSource(
+            "jacloud", "佳云资源", SourceKind.API, "MacCMS 资源站",
+            "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+            defaultEnabled = false,
         ),
-        "hhzy" to listOf("https://www.haohuazy.com/api.php/provide/vod"),
-        "subo" to listOf("https://subocj.com/api.php/provide/vod"),
-        "ikun" to listOf("https://www.ikunzy.com/api.php/provide/vod"),
-        "rycj" to listOf(
-            "https://bycj.rytvapi.com/api.php/provide/vod",
-            "https://cj.rytvapi.com/api.php/provide/vod",
+        MovieSource(
+            "sdzy", "闪电资源", SourceKind.API, "MacCMS 资源站",
+            "http://sdzyapi.com/api.php/provide/vod/",
         ),
-        "mdzy" to listOf(
-            "https://www.moduzy.com/api.php/provide/vod",
+        MovieSource(
+            "tyys", "天翼影视", SourceKind.API, "MacCMS 资源站",
+            "http://tyyszy.com/api.php/provide/vod",
+        ),
+        MovieSource(
+            "jingpin", "精品资源", SourceKind.API, "MacCMS 资源站",
+            "http://www.jingpinx.com/api.php/provide/vod/",
+        ),
+        MovieSource(
+            "zuidazy", "最大资源", SourceKind.API, "MacCMS 资源站",
+            "http://zuidazy.me/api.php/provide/vod",
+        ),
+        MovieSource(
+            "ddzy", "DD资源", SourceKind.API, "MacCMS 资源站",
+            "https://api.ddapi.cc/api.php/provide/vod/",
+        ),
+        MovieSource(
+            "niuniu", "牛牛资源", SourceKind.API, "MacCMS 资源站",
+            "https://api.niuniuzy.me/api.php/provide/vod",
+        ),
+        MovieSource(
+            "wujin", "无痕资源", SourceKind.API, "MacCMS 资源站",
+            "https://api.wujinapi.cc/api.php/provide/vod",
+        ),
+        MovieSource(
+            "lsb", "LSB资源", SourceKind.API, "MacCMS 资源站",
+            "https://apilsbzy1.com/api.php/provide/vod/",
+        ),
+        MovieSource(
+            "modu", "魔都采集", SourceKind.API, "MacCMS 资源站",
             "https://caiji.moduapi.cc/api.php/provide/vod",
         ),
-        "bfzy" to listOf("http://bf.xoxowin86cisyap.com/api.php/provide/vod"),
-        "zy360" to listOf(
-            "https://360zy.com/api.php/provide/vod",
-            "https://360zy.tv/api.php/provide/vod",
+        MovieSource(
+            "yaya", "亚亚资源", SourceKind.API, "MacCMS 资源站",
+            "https://cj.yayazy.net/api.php/provide/vod",
         ),
-        "jinying" to listOf(
-            "https://jinyingzy.com/api.php/provide/vod",
-            "https://jyzyapi.com/api.php/provide/vod",
+        MovieSource(
+            "ckzy", "CK资源", SourceKind.API, "MacCMS 资源站",
+            "https://ckzy.me/api.php/provide/vod",
         ),
-        "hongniu" to listOf("https://www.hongniuzy3.com/api.php/provide/vod"),
-        "iqiyizy" to listOf("https://www.iqiyizyapi.com/api.php/provide/vod"),
-        "uku" to listOf("https://api.ukuapi.com/api.php/provide/vod"),
-        "lzi" to listOf("https://cj.lzcaiji.com/api.php/provide/vod"),
+        MovieSource(
+            "jkun", "JKUN资源", SourceKind.API, "MacCMS 资源站",
+            "https://jkunzyapi.com/api.php/provide/vod/",
+        ),
+        MovieSource(
+            "vnzy", "VN资源", SourceKind.API, "MacCMS 资源站",
+            "https://vnzyz.com/api.php/provide/vod/",
+        ),
+        MovieSource(
+            "mdzy2", "魔都资源", SourceKind.API, "MacCMS 资源站",
+            "https://www.mdzyapi.com/api.php/provide/vod",
+        ),
+        MovieSource(
+            "ip12678", "IP采集站", SourceKind.API, "IP直连不稳定，默认关闭",
+            "http://110.42.66.100:12678/api.php",
+            defaultEnabled = false,
+        ),
+    )
+
+    /** 同 id 的可达备用接口（实测 200 才保留）。 */
+    val extraEndpoints: Map<String, List<String>> = mapOf(
+        "rycj" to listOf("https://cj.rytvapi.com/api.php/provide/vod"),
+        "hongniu" to listOf("https://www.hongniuzy2.com/api.php/provide/vod"),
+        "hhzy" to listOf("https://www.haohuazy.com/api.php/provide/vod"),
+        "jinying" to listOf("https://jinyingzy.com/api.php/provide/vod"),
+        "zy360" to listOf("https://360zy.com/api.php/provide/vod"),
         "ffzy" to listOf(
             "https://yonghu.ffzyapi8.com/api.php/provide/vod",
-            "http://ffzy5.tv/api.php/provide/vod",
             "https://api.ffzyapi.com/api.php/provide/vod",
-            "https://cj.ffzyapi.com/api.php/provide/vod",
             "https://ffzy.tv/api.php/provide/vod",
-        ),
-        "yzzy" to listOf("https://api.1080zyku.com/inc/apijson.php"),
-        "cttv" to listOf("http://pg.cttv.vip/api.php/provide/vod"),
-        "lovedan" to listOf(
-            "https://www.lovedan.net/api.php/provide/vod",
-            "https://ddmf.net/api.php/provide/vod",
         ),
     )
 
@@ -265,7 +241,7 @@ object MovieSourceCatalog {
 }
 
 /**
- * `tx5.F` 的启用集合算法：
+ * 启用集合算法：
  * 候选 = 默认启用 ∪ 被显式打开过的源；再减去 `disabled_ids`。
  */
 object MovieSourceRules {

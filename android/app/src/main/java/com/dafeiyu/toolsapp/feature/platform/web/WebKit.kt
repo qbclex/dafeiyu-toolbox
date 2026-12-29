@@ -97,6 +97,15 @@ fun WebViewBody(title: String, url: String, onBack: (() -> Unit)? = null) {
                         settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
                         settings.setSupportMultipleWindows(false)
                         webViewClient = object : WebViewClient() {
+                            override fun onPageStarted(
+                                view: WebView?,
+                                url: String?,
+                                favicon: android.graphics.Bitmap?,
+                            ) {
+                                // 记录访问过的域名，供「设置 → Cookie 管理」按站点查看/清除
+                                url?.let { com.dafeiyu.toolsapp.feature.system.cookie.WebCookieStore.record(context, it) }
+                            }
+
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 progress = 100
                                 ready = true

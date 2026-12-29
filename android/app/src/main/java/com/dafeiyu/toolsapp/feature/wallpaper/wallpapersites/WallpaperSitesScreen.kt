@@ -27,6 +27,8 @@ object WallpaperSitesKit {
         WebSite("天极图片", "壁纸与美图", "https://pic.yesky.com", "综合"),
         WebSite("9宫格壁纸", "分区壁纸分享", "http://guozhivip.com/bz", "综合"),
         WebSite("ZOL壁纸", "数码主题壁纸", "https://sj.zol.com.cn/bizhi", "数码"),
+        WebSite("原神壁纸", "米哈游原神官方壁纸", "https://act.mihoyo.com/ys/event/community-content-collection/index.html#/wallpaper", "游戏"),
+        WebSite("故宫壁纸", "故宫博物院文物壁纸", "https://www.dpm.org.cn/lights/royal.html", "文化"),
     )
 }
 

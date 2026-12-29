@@ -31,6 +31,10 @@ object NetDiskSearchKit {
         WebSite("UP云搜", "网盘资源搜索", "https://www.upyunso.com", "综合"),
         WebSite("蜂吧", "网盘资源聚合搜索", "https://www.fengba.net/", "综合"),
         WebSite("盘131", "网盘资源搜索", "https://www.pan131.com", "综合"),
+        WebSite("夸克搜", "夸克网盘资源搜索", "https://kuake.so/", "夸克"),
+        WebSite("VC搜索", "网盘资源聚合搜索", "https://vcsoso.com", "综合"),
+        WebSite("大搜", "网盘资源搜索", "https://www.daysou.com", "综合"),
+        WebSite("纷乐图", "网盘资源搜索", "https://pan.funletu.com", "综合"),
     )
 }
 

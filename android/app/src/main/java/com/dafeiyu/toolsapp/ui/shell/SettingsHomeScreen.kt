@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Cookie
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Groups
@@ -268,6 +269,14 @@ fun SettingsHomeScreen(
                 title = "下载管理",
                 subtitle = "各工具保存的文件 · 下载 / 音乐 / 图片",
                 onClick = { onOpenRoute("DownloadManager") },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Cookie,
+                tint = FishColors.Orange,
+                title = "Cookie 管理",
+                subtitle = "内嵌网页登录态与站点数据 · 站点登录态",
+                onClick = { onOpenRoute("CookieManager") },
             )
             SettingsDivider()
             SettingsRow(

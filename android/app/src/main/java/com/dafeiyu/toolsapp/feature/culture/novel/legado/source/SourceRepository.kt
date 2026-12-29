@@ -37,6 +37,9 @@ object SourceRepository {
         Preset("XIU2 精品", XIU2_URL, "XIU2 精选书源，含起点/笔趣阁等", "小说"),
         Preset("破冰书源", "https://legado.aoaostar.com/sources/4dc410d1.json", "aoaostar 破冰合集（128 条）", "小说"),
         Preset("关耳女频", "https://legado.aoaostar.com/sources/e3e5d620.json", "aoaostar 关耳女频（86 条）", "小说"),
+        Preset("三舞书源", "https://legado.aoaostar.com/sources/2a1f129b.json", "酷安@三舞313 分享（1554 条）", "小说"),
+        Preset("开源阅读软件", "https://legado.aoaostar.com/sources/3bb7b751.json", "酷安@开源阅读软件分享（2117 条）", "小说"),
+        Preset("shidahuilang", "https://legado.aoaostar.com/sources/e29e19ee.json", "shidahuilang 书源（939 条）", "小说"),
         Preset("墨阁三源", "https://shuyuan-api.yiove.com/import/book-source-collection/46b8b78b-44bd-4e38-a6aa-94bda69e4f55", "Yiove：墨阁小说/听书/漫画三源合集", "综合"),
         Preset("墨阁听书", "https://shuyuan-api.yiove.com/import/book-source/c9343a31-a3c0-476d-b0c5-0bbce3cf60e1", "Yiove：墨阁听书（JSON API）", "听书"),
         Preset("99听书", "https://shuyuan-api.yiove.com/import/book-source/79927ab7-ffc3-4574-b184-cb3eb3be5893", "Yiove：99听书网", "听书"),
@@ -288,15 +291,46 @@ object SourceRepository {
 
     fun parse(json: String): List<BookSource> = runCatching {
         val text = json.trim().removePrefix("\uFEFF")
+        if (text.isEmpty()) return emptyList()
+        // 兼容三种返回形态：直接数组 / 单个书源对象 / {code,data:[…]} 或 {data:[…]} 之类的包装对象
         val array = when {
             text.startsWith("[") -> JSONArray(text)
-            text.startsWith("{") -> JSONArray().put(JSONObject(text))
+            text.startsWith("{") -> {
+                val obj = JSONObject(text)
+                findSourceArray(obj) ?: JSONArray().put(obj)
+            }
             else -> return emptyList()
         }
         (0 until array.length()).mapNotNull { i ->
             array.optJSONObject(i)?.let(BookSource::from)
         }
     }.getOrDefault(emptyList())
+
+    /**
+     * 从包装对象里递归找书源数组。Yiove 的 shuyuan-api 返回
+     * `{"code":200,"data":[{书源}…]}`，旧实现把它当单个对象解析导致「书源列表为空」。
+     */
+    private fun findSourceArray(obj: JSONObject): JSONArray? {
+        val knownKeys = listOf(
+            "data", "sources", "source", "list", "items", "result", "records",
+            "booksource", "bookSource", "book_sources", "bookSources", "books",
+        )
+        for (key in knownKeys) {
+            val v = obj.opt(key) ?: continue
+            when (v) {
+                is JSONArray -> if (v.length() > 0) return v
+                is String -> runCatching { JSONArray(v) }.getOrNull()?.takeIf { it.length() > 0 }?.let { return it }
+                is JSONObject -> findSourceArray(v)?.let { return it }
+            }
+        }
+        // 兜底：任意字段里第一个非空 JSONArray（排除规则对象，规则一般是 JSONObject）
+        val it = obj.keys()
+        while (it.hasNext()) {
+            val v = obj.opt(it.next())
+            if (v is JSONArray && v.length() > 0) return v
+        }
+        return null
+    }
 
     data class RefreshResult(val count: Int, val added: Int, val updated: Int, val error: String?)
 }

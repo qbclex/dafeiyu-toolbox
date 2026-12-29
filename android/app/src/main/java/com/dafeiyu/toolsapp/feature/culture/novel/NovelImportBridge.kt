@@ -34,53 +34,40 @@ object NovelImportBridge {
         val host = data.host?.lowercase().orEmpty()
         val segments = data.pathSegments.map { it.lowercase() }
         val first = segments.firstOrNull().orEmpty()
+        val path = data.path?.lowercase().orEmpty()
 
-        // 判断是否书源类导入
-        var bookSource = false
-        var typeName = ""
-        when {
-            host == "import" || host == "importonline" -> {
-                when (first) {
-                    "booksource", "book_source", "booksources" -> { bookSource = true; typeName = "书源" }
-                    "importonline", "" -> {
-                        val h = (data.getQueryParameter("host") ?: data.getQueryParameter("type") ?: host).lowercase()
-                        bookSource = h.contains("booksource") || h.contains("book_source") || h.contains("book")
-                        typeName = if (bookSource) "书源" else h.ifBlank { "未知" }
-                    }
-                    "rsssource", "replacerule", "texttocr", "httpTTS".lowercase(), "dictrule",
-                    "theme", "autotask", "auto", "readconfig" -> {
-                        typeName = when (first) {
-                            "rsssource" -> "订阅源"
-                            "replacerule" -> "替换净化规则"
-                            "texttocr" -> "TXT 目录规则"
-                            "httpTTS".lowercase() -> "在线朗读引擎"
-                            "dictrule" -> "词典规则"
-                            "theme" -> "主题"
-                            "autotask" -> "自动任务"
-                            "readconfig" -> "阅读设置"
-                            else -> first
-                        }
-                    }
-                }
-            }
-            scheme == "yuedu" -> {
-                // yuedu://booksource/importonline?src=...
-                if (host.contains("booksource") || host.contains("book_source") ||
-                    first.contains("booksource") || first.contains("book_source")
-                ) {
-                    bookSource = true
-                    typeName = "书源"
-                } else {
-                    typeName = host.ifBlank { first.ifBlank { "未知" } }
-                }
-            }
-            scheme == "dafeiyu" -> {
-                bookSource = true
-                typeName = "书源"
-            }
+        // 明确非书源的规则类型：识别出来并提示「暂不支持」，而不是误当书源导入
+        val nonBook = when {
+            segments.any { it == "rsssource" } -> "订阅源"
+            segments.any { it == "replacerule" } -> "替换净化规则"
+            segments.any { it == "texttocr" } -> "TXT 目录规则"
+            segments.any { it == "httptts" } -> "在线朗读引擎"
+            segments.any { it == "dictrule" } -> "词典规则"
+            segments.any { it == "theme" } -> "主题"
+            segments.any { it == "autotask" } -> "自动任务"
+            segments.any { it == "readconfig" } -> "阅读设置"
+            else -> null
         }
+        if (nonBook != null) return ParsedRequest(null, false, nonBook)
+
+        val explicitType = data.getQueryParameter("host") ?: data.getQueryParameter("type")
+        // 书源判断：dafeiyu 一律书源；importonline/import 无 host 参数默认书源在线导入；
+        // host 或路径含 booksource/book_source 也算书源；host=booksource/book 参数也认。
+        val bookSource = when {
+            scheme == "dafeiyu" -> true
+            (host == "importonline" || host == "import" || first == "importonline") &&
+                explicitType.isNullOrBlank() -> true
+            host.contains("booksource") || host.contains("book_source") ||
+                path.contains("booksource") || path.contains("book_source") -> true
+            explicitType?.lowercase()?.let {
+                it.contains("booksource") || it.contains("book_source") || it == "book"
+            } == true -> true
+            else -> false
+        }
+
         if (!bookSource) {
-            return ParsedRequest(null, false, if (typeName.isBlank()) "未知类型" else typeName)
+            val typeName = explicitType ?: host.ifBlank { first }.ifBlank { "未知" }
+            return ParsedRequest(null, false, typeName)
         }
         val src = extractSrc(data)
         return ParsedRequest(src, src != null, "书源")

@@ -43,6 +43,10 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleExternalImport(intent)
+        // 点系统媒体胶囊回播放页：复用任务栈，导航到音乐工具
+        if (intent.action == "com.dafeiyu.toolsapp.OPEN_MUSIC") {
+            com.dafeiyu.toolsapp.feature.recommend.music.MusicPlaybackCore.openPlayerRequest.intValue++
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

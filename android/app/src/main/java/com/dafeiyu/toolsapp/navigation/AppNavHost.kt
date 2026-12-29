@@ -357,6 +357,13 @@ fun AppNavHost(
             runCatching { nav.navigate("Novel") { launchSingleTop = true } }
         }
     }
+    // 点系统媒体胶囊回播放页：复用任务栈，导航到音乐工具
+    val openPlayerRequest by com.dafeiyu.toolsapp.feature.recommend.music.MusicPlaybackCore.openPlayerRequest
+    LaunchedEffect(openPlayerRequest) {
+        if (openPlayerRequest > 0 && nav.currentBackStackEntry?.destination?.route != "MusicHub") {
+            runCatching { nav.navigate("MusicHub") { launchSingleTop = true } }
+        }
+    }
     // 打开任意工具时记一笔「最近使用」，工作台顶部会按打开顺序展示
     LaunchedEffect(currentRoute) {
         val route = currentRoute ?: return@LaunchedEffect

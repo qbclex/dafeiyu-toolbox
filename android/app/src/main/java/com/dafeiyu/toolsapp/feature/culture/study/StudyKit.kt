@@ -55,6 +55,11 @@ object StudyKit {
         Res("职业全能培训库", "职业技能与考试培训", "https://zyk.bjadks.com/", "考试"),
         Res("吉他社", "吉他谱与乐理教程", "https://www.jitashe.org/", "技能"),
         Res("Ableton 学乐理", "互动式音乐基础学习", "https://learningmusic.ableton.com/zh-Hans/", "技能"),
+        Res("有来医生", "医学科普与疾病问答", "https://m.youlai.cn/webapp/home?tab=science", "医学"),
+        Res("知网研学", "文献阅读与学术笔记", "https://cfed.cnki.net/", "文献"),
+        Res("iFixit 维修", "数码设备拆机维修教程", "https://zh.ifixit.com/", "技能"),
+        Res("阿虚同学", "软件与学习资源整理", "https://axutongxue.com", "资源"),
+        Res("程序员做饭", "程序员的料理指南", "https://cook.yunyoujun.cn/", "生活"),
     )
 
     data class Formula(val title: String, val body: String)
