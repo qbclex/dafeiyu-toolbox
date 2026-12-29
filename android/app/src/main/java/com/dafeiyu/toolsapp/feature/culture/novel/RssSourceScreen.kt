@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Language
@@ -127,7 +128,8 @@ private fun RssSourceList(onBack: () -> Unit, onOpen: (RssSource) -> Unit, initi
         }
     }
 
-    SettingsPage("订阅源", "RSS 订阅 · legado 订阅源一键导入", onBack) {
+    // 内部使用 LazyColumn，必须关闭外层的 verticalScroll，否则会因无限高度约束崩溃
+    SettingsPage("订阅源", "RSS 订阅 · legado 订阅源一键导入", onBack, scrollable = false) {
         OutlinedTextField(
             value = url,
             onValueChange = { url = it },
@@ -162,7 +164,7 @@ private fun RssSourceList(onBack: () -> Unit, onOpen: (RssSource) -> Unit, initi
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LazyColumn(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
                 items(sources, key = { it.key }) { s ->
                     AppCard(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
                         Feedback.tap(context); onOpen(s)
@@ -211,7 +213,7 @@ private fun RssArticleList(source: RssSource, onBack: () -> Unit, onOpen: (RssAr
         loading = false
     }
 
-    SettingsPage(source.name, if (source.group.isBlank()) "订阅源文章" else source.group, onBack) {
+    SettingsPage(source.name, if (source.group.isBlank()) "订阅源文章" else source.group, onBack, scrollable = false) {
         if (loading) {
             Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.Center) {
                 CircularProgressIndicator(Modifier.size(24.dp))
@@ -224,8 +226,8 @@ private fun RssArticleList(source: RssSource, onBack: () -> Unit, onOpen: (RssAr
                 modifier = Modifier.padding(vertical = 12.dp),
             )
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(articles, key = { it.link }) { a ->
+            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                itemsIndexed(articles, key = { i, a -> "${i}_${a.link}" }) { _, a ->
                     AppCard(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
                         Feedback.tap(context); onOpen(a)
                     }) {

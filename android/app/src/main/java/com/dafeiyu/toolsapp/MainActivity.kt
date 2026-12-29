@@ -36,7 +36,9 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     private fun handleExternalImport(intent: Intent?) {
         val src = intent?.getStringExtra("novel_import_url")?.takeIf { it.isNotBlank() } ?: return
-        com.dafeiyu.toolsapp.feature.culture.novel.NovelImportBridge.offer(src)
+        // 订阅源（RSS）与书源走不同的导入面板，必须按来源透传类型
+        val kind = intent.getStringExtra("novel_import_kind") ?: "book"
+        com.dafeiyu.toolsapp.feature.culture.novel.NovelImportBridge.offer(src, kind)
     }
 
     override fun onNewIntent(intent: Intent) {

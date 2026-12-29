@@ -26,7 +26,8 @@ class NovelImportActivity : ComponentActivity() {
             finish()
             return
         }
-        NovelImportBridge.offer(src, if (req.typeName == "订阅源") "rss" else "book")
+        val kind = if (req.typeName == "订阅源") "rss" else "book"
+        NovelImportBridge.offer(src, kind)
         val next = Intent(this, MainActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -35,6 +36,7 @@ class NovelImportActivity : ComponentActivity() {
             )
             putExtra("start_route", "Novel")
             putExtra("novel_import_url", src)
+            putExtra("novel_import_kind", kind)
         }
         startActivity(next)
         finish()

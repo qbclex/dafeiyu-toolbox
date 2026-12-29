@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -83,7 +83,10 @@ fun LiveScreen(onBack: () -> Unit) {
             val results = withContext(Dispatchers.IO) {
                 BuiltinLiveCatalog.all.map { src ->
                     async {
-                        val channels = runCatching { TvBoxImporter.importLiveList(src.url) }.getOrDefault(emptyList())
+                        // 同一源内常有备用地址重复，按 URL 去重避免列表出现重复频道
+                        val channels = runCatching { TvBoxImporter.importLiveList(src.url) }
+                            .getOrDefault(emptyList())
+                            .distinctBy { it.url }
                         src to channels
                     }
                 }.awaitAll()
@@ -174,7 +177,7 @@ fun LiveScreen(onBack: () -> Unit) {
                     item(key = "my_live_header") {
                         LiveSectionTitle("我的频道", "${myChannels.size} 个")
                     }
-                    items(myChannels, key = { "my_${it.url}" }) { c ->
+                    itemsIndexed(myChannels, key = { i, c -> "my_${i}_${c.url}" }) { _, c ->
                         LiveRow(c, onPlay = { playing = c }, onRemove = { myChannels = liveStore.remove(c.url) })
                     }
                 }
@@ -205,7 +208,7 @@ fun LiveScreen(onBack: () -> Unit) {
                         item(key = "live_group_${g.source.id}") {
                             LiveSectionTitle(g.source.name, "${g.channels.size} 个频道")
                         }
-                        items(g.channels, key = { "live_${g.source.id}_${it.url}" }) { c ->
+                        itemsIndexed(g.channels, key = { i, c -> "live_${g.source.id}_${i}_${c.url}" }) { _, c ->
                             LiveRow(c, onPlay = { playing = c })
                         }
                     }
