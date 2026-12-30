@@ -45,6 +45,6 @@
 ## 安装包
 - 版本号：1.12.15（versionCode 67）
 - 文件：`dafeiyu-toolbox-1.12.15.apk`
-- 大小：待 CI 构建后回填
-- SHA-256：待 CI 构建后回填
+- 大小：27,310,231 字节（约 26.0 MB）
+- SHA-256：`25d0bf359e7b805d6e8ad26b4007aa8b78893e60da0b8c171b1b4556f6a946ff`
 - 签名：`Dafeiyu Toolbox`，安装包由 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
