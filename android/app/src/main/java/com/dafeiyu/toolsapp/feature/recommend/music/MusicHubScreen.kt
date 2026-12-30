@@ -1,7 +1,8 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -279,6 +280,7 @@ private class RowHandlers(
 // ---------------------------------------------------------------- 主屏幕
 
 @androidx.annotation.OptIn(UnstableApi::class)
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun MusicHubScreen() {
     val context = LocalContext.current
@@ -535,6 +537,24 @@ fun MusicHubScreen() {
             ) + "." + ext
             val result = withContext(Dispatchers.IO) {
                 runCatching {
+                    // 收集要写进音频文件的标签：歌名 / 歌手 / 专辑 / 歌词 / 封面
+                    val curSong = nowSong
+                    val curLyrics = lyrics
+                    val curCover = coverPic
+                    val tagInfo = MusicDownloader.Tags(
+                        title = song.name,
+                        artist = song.artist,
+                        album = song.album,
+                        lyrics = runCatching {
+                            val lines = if (curSong?.rid == song.rid && curLyrics.isNotEmpty()) curLyrics
+                            else MusicHubKit.findLyrics(song)
+                            MusicHubKit.toLrcText(lines)
+                        }.getOrDefault(""),
+                        coverUrl = runCatching {
+                            val known = if (curSong?.rid == song.rid) curCover else ""
+                            known.ifBlank { MusicHubKit.findCover(song) }
+                        }.getOrDefault(""),
+                    )
                     MusicDownloader.download(
                         context = context,
                         url = url,
@@ -542,6 +562,7 @@ fun MusicHubScreen() {
                         mime = MusicDownloader.mimeFor(ext),
                         title = song.name,
                         artist = song.artist,
+                        tags = tagInfo,
                     ) { done, total ->
                         if (total > 0) {
                             val pct = ((done * 100) / total).toInt().coerceIn(0, 100)
@@ -556,7 +577,7 @@ fun MusicHubScreen() {
                 val next = (listOf(song) + downloads.filterNot { sameSong(it, song) }).take(100)
                 downloads = next
                 saveSongList(prefs, "downloads", next)
-                toast("已下载：${song.name}")
+                toast("已下载：${song.name}，可在「下载」中查看")
             }.onFailure {
                 toast("下载失败：${it.message ?: "请检查网络后重试"}")
             }
@@ -672,6 +693,7 @@ fun MusicHubScreen() {
             index < queueIndex -> queueIndex - 1
             else -> queueIndex
         }
+        MusicPlaybackCore.refreshSession()
     }
 
     fun moveQueue(from: Int, to: Int) {
@@ -686,6 +708,7 @@ fun MusicHubScreen() {
             from > queueIndex && to <= queueIndex -> queueIndex + 1
             else -> queueIndex
         }
+        MusicPlaybackCore.refreshSession()
     }
 
     // 播放器监听已由 MusicPlaybackCore.attachListeners 统一处理（含后台播放自动下一首/换源重试）
@@ -780,11 +803,12 @@ fun MusicHubScreen() {
         res.onSuccess { colSongs = it }.onFailure { colError = MusicHubKit.CONNECT_FAIL }
     }
 
-    // 歌手简介：先显示目录内置简介，再异步补全完整简介
+    // 歌手简介：优先展示已校对的内置简介；只有未收录的远端歌手才去拉接口补全
     val artistInfo = (page as? HubPage.ArtistDetail)?.artist
     LaunchedEffect(artistInfo?.id) {
         val a = artistInfo ?: return@LaunchedEffect
-        artistDesc = a.desc
+        artistDesc = ArtistDirectory.bio(a)
+        if (a.id in ARTIST_BIOS) return@LaunchedEffect
         val full = withContext(Dispatchers.IO) {
             runCatching {
                 NewsNet.get(MusicHubKit.artistIntroUrl(a.id), readTimeoutMs = 6_000)
@@ -1228,102 +1252,156 @@ fun MusicHubScreen() {
             }
         }
 
-        // 全屏播放页
-        if (playerOpen && nowSong != null) {
-            val s = nowSong!!
-            val brText = when {
-                actualBr >= 999 -> "FLAC 无损"
-                actualBr >= 320 -> "320K MP3"
-                actualBr > 0 -> "128K MP3"
-                else -> MusicHubKit.qualityOf(quality).label
-            }
-            MusicPlayerOverlay(
-                song = s,
-                cover = coverPic,
-                brText = brText,
-                qualityLabel = MusicHubKit.qualityOf(quality).label,
-                sourceLabel = activeSource,
-                playing = playing,
-                positionMs = positionMs,
-                durationMs = durationMs,
-                favorite = favorites.any { sameSong(it, s) },
-                nextTitle = if (shuffle) "随机播放" else queue.getOrNull(queueIndex + 1)?.name.orEmpty(),
-                queueSize = queue.size,
-                shuffle = shuffle,
-                repeatOne = repeatOne,
-                speedText = speedText,
-                sleepLabel = sleepLabel,
-                lyrics = lyrics,
-                onCollapse = { playerOpen = false },
-                onToggle = { togglePlay() },
-                onPrev = { playPrev() },
-                onNext = { playNext() },
-                onSeek = { fraction ->
-                    if (durationMs > 0) {
-                        val target = (durationMs * fraction).toLong()
-                        mainPlayer().seekTo(target)
-                        positionMs = target
+        // 全屏播放页 / 歌词页：共享元素过渡（封面缩小滑到歌词页左上角，歌名、歌手一并滑过去，返回同理）
+        val nowPlayingMode = when {
+            nowSong == null -> 0
+            lyricsOpen -> 2
+            playerOpen -> 1
+            else -> 0
+        }
+        if (nowPlayingMode != 0) {
+            SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+                AnimatedContent(
+                    targetState = nowPlayingMode,
+                    modifier = Modifier.fillMaxSize(),
+                    transitionSpec = {
+                        fadeIn(tween(520, easing = FastOutSlowInEasing)) togetherWith
+                            fadeOut(tween(360, easing = FastOutSlowInEasing))
+                    },
+                    label = "nowPlaying",
+                ) { mode ->
+                    val shared = this@SharedTransitionLayout
+                    val anim = this
+                    val s = nowSong
+                    if (s != null) {
+                        when (mode) {
+                            1 -> {
+                                val brText = when {
+                                    actualBr >= 999 -> "FLAC 无损"
+                                    actualBr >= 320 -> "320K MP3"
+                                    actualBr > 0 -> "128K MP3"
+                                    else -> MusicHubKit.qualityOf(quality).label
+                                }
+                                MusicPlayerOverlay(
+                                    song = s,
+                                    cover = coverPic,
+                                    brText = brText,
+                                    qualityLabel = MusicHubKit.qualityOf(quality).label,
+                                    sourceLabel = activeSource,
+                                    playing = playing,
+                                    positionMs = positionMs,
+                                    durationMs = durationMs,
+                                    favorite = favorites.any { sameSong(it, s) },
+                                    nextTitle = if (shuffle) "随机播放" else queue.getOrNull(queueIndex + 1)?.name.orEmpty(),
+                                    queueSize = queue.size,
+                                    shuffle = shuffle,
+                                    repeatOne = repeatOne,
+                                    speedText = speedText,
+                                    sleepLabel = sleepLabel,
+                                    lyrics = lyrics,
+                                    onCollapse = { playerOpen = false },
+                                    onToggle = { togglePlay() },
+                                    onPrev = { playPrev() },
+                                    onNext = { playNext() },
+                                    onSeek = { fraction ->
+                                        if (durationMs > 0) {
+                                            val target = (durationMs * fraction).toLong()
+                                            mainPlayer().seekTo(target)
+                                            positionMs = target
+                                            MusicPlaybackCore.refreshSession()
+                                        }
+                                    },
+                                    onFavorite = { toggleFavorite(s) },
+                                    onCover = { coverSong = s },
+                                    onDownload = { download(s) },
+                                    onStop = {
+                                        mainPlayer().pause()
+                                        mainPlayer().seekTo(0L)
+                                        positionMs = 0L
+                                        playerOpen = false
+                                    },
+                                    onLyrics = { karaoke = false; lyricsOpen = true },
+                                    onKaraoke = { karaoke = true; lyricsOpen = true },
+                                    onSleepTimer = { sleepMenuOpen = true },
+                                    onSpeed = { speedMenuOpen = true },
+                                    onQueue = { queueOpen = true },
+                                    onQuality = { playerOpen = false; push(HubPage.Sources) },
+                                    onSource = { playerOpen = false; push(HubPage.Sources) },
+                                    onShuffle = {
+                                        MusicPlaybackCore.setShuffle(!shuffle)
+                                        if (queueIndex in queue.indices) warmNeighbors(queueIndex, queue, sourceMode)
+                                    },
+                                    onRepeat = {
+                                        MusicPlaybackCore.setRepeatMode(!repeatOne)
+                                    },
+                                    sharedScope = shared,
+                                    animScope = anim,
+                                )
+                            }
+                            2 -> MusicLyricsOverlay(
+                                song = s,
+                                cover = coverPic,
+                                lyrics = lyrics,
+                                loading = lyricsLoading,
+                                positionMs = positionMs,
+                                playing = playing,
+                                karaoke = karaoke,
+                                onToggleKaraoke = { karaoke = !karaoke },
+                                favorite = favorites.any { sameSong(it, s) },
+                                onFavorite = { toggleFavorite(s) },
+                                onCollapse = { lyricsOpen = false },
+                                onToggle = { togglePlay() },
+                                onPrev = { playPrev() },
+                                onNext = { playNext() },
+                                onSeekTo = { ms ->
+                                    mainPlayer().seekTo(ms)
+                                    positionMs = ms
+                                    MusicPlaybackCore.refreshSession()
+                                },
+                                sharedScope = shared,
+                                animScope = anim,
+                            )
+                        }
                     }
-                },
-                onFavorite = { toggleFavorite(s) },
-                onCover = { coverSong = s },
-                onDownload = { download(s) },
-                onStop = {
-                    mainPlayer().pause()
-                    mainPlayer().seekTo(0L)
-                    positionMs = 0L
-                    playerOpen = false
-                },
-                onLyrics = { karaoke = false; lyricsOpen = true },
-                onKaraoke = { karaoke = true; lyricsOpen = true },
-                onSleepTimer = { sleepMenuOpen = true },
-                onSpeed = { speedMenuOpen = true },
-                onQueue = { queueOpen = true },
-                onQuality = { playerOpen = false; push(HubPage.Sources) },
-                onSource = { playerOpen = false; push(HubPage.Sources) },
-                onShuffle = {
-                    shuffle = !shuffle
-                    prefs.edit().putBoolean("shuffle", shuffle).apply()
-                    plannedNextIndex = -1
-                    if (queueIndex in queue.indices) warmNeighbors(queueIndex, queue, sourceMode)
-                },
-                onRepeat = {
-                    repeatOne = !repeatOne
-                    prefs.edit().putBoolean("repeat_one", repeatOne).apply()
-                },
-            )
+                }
+            }
         }
 
-        // 歌词页：淡入 + 自下而上缓慢浮现（600ms+），避免点击封面后瞬间弹出
-        AnimatedVisibility(
-            visible = lyricsOpen && nowSong != null,
-            enter = fadeIn(tween(620, easing = FastOutSlowInEasing)) +
-                slideInVertically(tween(680, easing = FastOutSlowInEasing)) { it / 9 },
-            exit = fadeOut(tween(320, easing = FastOutSlowInEasing)) +
-                slideOutVertically(tween(380, easing = FastOutSlowInEasing)) { it / 12 },
-        ) {
-            val s = nowSong
-            if (s != null) {
-                MusicLyricsOverlay(
-                    song = s,
-                    cover = coverPic,
-                    lyrics = lyrics,
-                    loading = lyricsLoading,
-                    positionMs = positionMs,
-                    playing = playing,
-                    karaoke = karaoke,
-                    onToggleKaraoke = { karaoke = !karaoke },
-                    favorite = favorites.any { sameSong(it, s) },
-                    onFavorite = { toggleFavorite(s) },
-                    onCollapse = { lyricsOpen = false },
-                    onToggle = { togglePlay() },
-                    onPrev = { playPrev() },
-                    onNext = { playNext() },
-                    onSeekTo = { ms ->
-                        mainPlayer().seekTo(ms)
-                        positionMs = ms
-                    },
+        // 下载进度提示条：浮在最上层（在「下载」页时由页面自身的进度条展示，不再遮挡顶栏）
+        if (downloading.isNotBlank() && stack.lastOrNull() != HubPage.Downloads) {
+            val openDownloads = {
+                playerOpen = false
+                lyricsOpen = false
+                coverSong = null
+                if (stack.lastOrNull() != HubPage.Downloads) push(HubPage.Downloads)
+            }
+            Row(
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 10.dp, start = 16.dp, end = 16.dp)
+                    .clip(RoundedCornerShape(50)).background(Color(0xEE1E2321))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(50))
+                    .clickable(onClick = openDownloads)
+                    .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    Modifier.size(14.dp),
+                    color = HubColors.Mint,
+                    strokeWidth = 2.dp,
+                    trackColor = Color.White.copy(alpha = 0.16f),
                 )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (downloadPercent >= 0) "正在下载：$downloading $downloadPercent%" else "正在准备：$downloading…",
+                    color = Color.White, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.clip(RoundedCornerShape(50)).background(HubColors.Mint.copy(alpha = 0.22f))
+                        .padding(horizontal = 12.dp, vertical = 5.dp),
+                ) {
+                    Text("查看下载", color = HubColors.Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -1335,8 +1413,7 @@ fun MusicHubScreen() {
             options = listOf("0.75x" to "0.75", "1.0x" to "1", "1.25x" to "1.25", "1.5x" to "1.5", "2.0x" to "2"),
             selectedValue = String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.'),
             onPick = { _, value ->
-                speed = value.toFloatOrNull() ?: 1f
-                mainPlayer().setPlaybackSpeed(speed)
+                MusicPlaybackCore.setSpeed(value.toFloatOrNull() ?: 1f)
                 speedMenuOpen = false
             },
             onDismiss = { speedMenuOpen = false },
@@ -1517,7 +1594,7 @@ private fun HomeContent(
     onExit: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val hotArtists = remember { ArtistDirectory.hot() }
+    val hotArtists = ArtistDirectory.hot().also { ArtistDirectory.hotVersion }
 
     fun coverOf(kw: String): String = chartTop[kw]?.firstOrNull()?.pic.orEmpty()
 

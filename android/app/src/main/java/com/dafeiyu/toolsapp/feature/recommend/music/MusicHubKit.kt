@@ -339,6 +339,40 @@ object MusicHubKit {
     private val YRC_LINE = Regex("^\\[(\\d+),(\\d+)](.*)$")
     private val YRC_WORD = Regex("\\((\\d+),(\\d+)(?:,[-\\d]+)?\\)([^(]*)")
 
+    /** 歌词正文里混入的署名/版权行（作词、作曲、编曲、制作人、词版权管理方等），不属于演唱内容。 */
+    private val CREDIT_ROLE = "(?:作词|作曲|编曲|编曲人|编曲制作|填词|谱曲|词曲|制作人|联合制作人|音乐制作人|执行制作人|音乐制作|制作公司|制作统筹|制作|监制|总监制|音乐总监|混音|混音师|混音工程师|混音室|母带|母带工程师|母带处理|母带室|录音|录音师|录音工程师|录音棚|录音室|配唱|配唱制作人|人声编辑|人声|音频编辑|后期|后期制作|和声|和声编写|和声演唱|弦乐|弦乐编写|小提琴|中提琴|大提琴|钢琴|吉他|吉他手|贝斯|贝斯手|鼓|鼓手|打击乐|键盘|合成器|口琴|二胡|古筝|笛子|箫|出品人|出品方|出品公司|出品|发行公司|发行|企划|策划|统筹|项目统筹|宣发|宣传|营销|推广|封面设计|封面|设计|视觉|摄影|导演|MV导演|MV|经纪|艺人统筹|词版权管理方|曲版权管理方|版权管理方|词版权|曲版权|版权方|版权|OP|SP|A&R|词|曲)"
+    private val CREDIT_PREFIX = Regex("^\\s*" + CREDIT_ROLE + "\\s*[:：]")
+    private val CREDIT_BY = Regex(
+        "^\\s*(?:produced|written|composed|arranged|mixed|mastered|recorded|lyrics?|music|vocal|guitars?|piano|strings?)\\s*(?:by|:)\\s*",
+        RegexOption.IGNORE_CASE,
+    )
+    private val CREDIT_EXACT = Regex("^\\s*" + CREDIT_ROLE + "\\s*$")
+    private val CREDIT_NOTE = Regex("^\\s*(?:未经(?:许可|授权)|本歌曲(?:版权|著作权)|版权归).{0,40}$")
+
+    /** 是否是署名/版权类说明行。 */
+    fun isCreditText(raw: String): Boolean {
+        val t = raw.trim()
+        if (t.isEmpty() || t.length > 60) return false
+        if (CREDIT_PREFIX.containsMatchIn(t)) return true
+        if (CREDIT_BY.containsMatchIn(t)) return true
+        if (CREDIT_EXACT.matches(t)) return true
+        if (CREDIT_NOTE.containsMatchIn(t)) return true
+        // 「词版权管理方：北京梦织音…」「曲版权管理方：…」等长说明（冒号可能为全角或半角）
+        return t.length <= 48 && (t.contains("版权管理方") || t.contains("词版权") || t.contains("曲版权"))
+    }
+
+    private fun stripCredits(lines: List<LrcLine>): List<LrcLine> =
+        if (lines.none { isCreditText(it.text) }) lines else lines.filterNot { isCreditText(it.text) }
+
+    /** 把歌词行重新拼成标准 LRC 文本（写进音频标签或导出用）。 */
+    fun toLrcText(lines: List<LrcLine>): String = lines.joinToString("\n") { l ->
+        val ms = l.timeMs.coerceAtLeast(0L)
+        val min = ms / 60_000
+        val sec = (ms % 60_000) / 1000
+        val cs = (ms % 1000) / 10
+        "[%02d:%02d.%02d]%s".format(min, sec, cs, l.text)
+    }
+
     /** 解析单行 JSON 歌词（新版接口 lrc 前几行是 {"t":0,"c":[{"tx":"作词: "}...]} 结构）。 */
     private fun parseJsonLrcLine(line: String): LrcLine? {
         return try {
@@ -374,29 +408,30 @@ object MusicHubKit {
                     if (wt.isNotEmpty()) words.add(LrcWord(ws, wd, wt))
                 }
                 if (words.isNotEmpty()) {
-                    out.add(LrcLine(start, words.joinToString("") { it.text }, dur, words))
+                    val text = words.joinToString("") { it.text }.trim()
+                    if (text.isNotEmpty() && !isCreditText(text)) out.add(LrcLine(start, text, dur, words))
                 }
             } else if (line.startsWith("{")) {
-                parseJsonLrcLine(line)?.let { out.add(it) }
+                parseJsonLrcLine(line)?.takeIf { !isCreditText(it.text) }?.let { out.add(it) }
             }
         }
         return out.sortedBy { it.timeMs }
     }
 
-    /** 解析 LRC：兼容标准 [mm:ss.xx] 多时间戳、新版 JSON 行；过滤空行，按时间排序。 */
+    /** 解析 LRC：兼容标准 [mm:ss.xx] 多时间戳、新版 JSON 行；过滤空行与署名行，按时间排序。 */
     fun parseLrc(lrcText: String): List<LrcLine> {
         val out = ArrayList<LrcLine>()
         lrcText.lineSequence().forEach { raw ->
             val line = raw.trim()
             if (line.isEmpty()) return@forEach
             if (line.startsWith("{")) {
-                parseJsonLrcLine(line)?.let { out.add(it) }
+                parseJsonLrcLine(line)?.takeIf { !isCreditText(it.text) }?.let { out.add(it) }
                 return@forEach
             }
             val stamps = LRC_STAMP.findAll(line).toList()
             if (stamps.isEmpty()) return@forEach
             val text = line.substring(stamps.last().range.last + 1).trim()
-            if (text.isEmpty()) return@forEach
+            if (text.isEmpty() || isCreditText(text)) return@forEach
             stamps.forEach { m ->
                 val min = m.groupValues[1].toLongOrNull() ?: return@forEach
                 val sec = m.groupValues[2].toLongOrNull() ?: return@forEach

@@ -1,6 +1,11 @@
 package com.dafeiyu.toolsapp.feature.recommend.music
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -87,9 +92,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -1015,6 +1022,24 @@ private fun PlayerMenuItem(icon: ImageVector, label: String, onClick: () -> Unit
     )
 }
 
+/** 播放页 ↔ 歌词页共享元素：封面、歌名、歌手沿同一条曲线连续移动/缩放。 */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun rememberNpShared(
+    sharedScope: SharedTransitionScope?,
+    animScope: AnimatedVisibilityScope?,
+    key: String,
+): Modifier {
+    if (sharedScope == null || animScope == null) return Modifier
+    return with(sharedScope) {
+        Modifier.sharedBounds(
+            sharedContentState = rememberSharedContentState(key),
+            animatedVisibilityScope = animScope,
+            boundsTransform = { _, _ -> tween(460, easing = FastOutSlowInEasing) },
+        )
+    }
+}
+
 @Composable
 internal fun MusicPlayerOverlay(
     song: MusicHubKit.Song,
@@ -1051,12 +1076,21 @@ internal fun MusicPlayerOverlay(
     onSource: () -> Unit,
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
+    sharedScope: SharedTransitionScope? = null,
+    animScope: AnimatedVisibilityScope? = null,
 ) {
     val (base, bmp) = rememberBackdrop(cover.ifBlank { song.pic })
     val top = vivid(base, 1.05f, 0.92f, 0.26f)
     val mid = vivid(base, 1.0f, 0.50f, 0.14f)
     val bottom = vivid(base, 0.92f, 0.20f, 0.06f)
     var menu by remember { mutableStateOf(false) }
+    // 左右滑动切歌：跟手位移 + 松手判定上一首 / 下一首
+    var dragX by remember { mutableFloatStateOf(0f) }
+    val nextAction by rememberUpdatedState(onNext)
+    val prevAction by rememberUpdatedState(onPrev)
+    val coverShared = rememberNpShared(sharedScope, animScope, "np-cover")
+    val titleShared = rememberNpShared(sharedScope, animScope, "np-title")
+    val artistShared = rememberNpShared(sharedScope, animScope, "np-artist")
     val fraction = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     // 播放页歌词预览：当前行 + 下一行（无歌词时回退到「下一首」提示）
     val lyricIdx = lyrics.indexOfLast { it.timeMs <= positionMs }
@@ -1081,8 +1115,31 @@ internal fun MusicPlayerOverlay(
         )
         BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             val coverSize = minOf(maxWidth - 64.dp, maxHeight * 0.35f)
+            val density = LocalDensity.current
+            val screenW = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+            val thresholdPx = with(density) { 64.dp.toPx() }
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 22.dp),
+                Modifier.fillMaxSize().padding(horizontal = 22.dp)
+                    .graphicsLayer {
+                        translationX = dragX
+                        val f = (abs(dragX) / screenW).coerceIn(0f, 1f)
+                        alpha = 1f - f * 0.55f
+                        rotationZ = (dragX / screenW) * 2.5f
+                    }
+                    .pointerInput(song.rid) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                val x = dragX
+                                dragX = 0f
+                                if (x <= -thresholdPx) nextAction() else if (x >= thresholdPx) prevAction()
+                            },
+                            onDragCancel = { dragX = 0f },
+                            onHorizontalDrag = { change, amount ->
+                                change.consume()
+                                dragX = (dragX + amount).coerceIn(-screenW * 0.4f, screenW * 0.4f)
+                            },
+                        )
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
@@ -1132,7 +1189,7 @@ internal fun MusicPlayerOverlay(
                         ),
                     )
                     Box(
-                        Modifier.size(coverSize).clip(RoundedCornerShape(26.dp))
+                        Modifier.then(coverShared).size(coverSize).clip(RoundedCornerShape(26.dp))
                             .shadow(18.dp, RoundedCornerShape(26.dp)).clickable(onClick = onLyrics),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1141,10 +1198,13 @@ internal fun MusicPlayerOverlay(
                 }
                 Spacer(Modifier.height(2.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        song.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    )
+                    Box(Modifier.weight(1f)) {
+                        Text(
+                            song.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.then(titleShared),
+                        )
+                    }
                     Box(Modifier.size(42.dp).clip(CircleShape).clickable(onClick = onFavorite), contentAlignment = Alignment.Center) {
                         Icon(
                             if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -1155,10 +1215,13 @@ internal fun MusicPlayerOverlay(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        song.artist, color = Color.White.copy(alpha = 0.78f), fontSize = 13.5.sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    )
+                    Box(Modifier.weight(1f)) {
+                        Text(
+                            song.artist, color = Color.White.copy(alpha = 0.78f), fontSize = 13.5.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.then(artistShared),
+                        )
+                    }
                     Box(
                         Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.14f))
                             .clickable(onClick = onQuality).padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1277,22 +1340,49 @@ private data class LyricChar(val ch: Char, val startMs: Long, val endMs: Long)
 
 private data class TimedLyric(val line: MusicHubKit.LrcLine, val chars: List<LyricChar>)
 
-/** 把歌词行展开成逐字时间轴：优先用 yrc 的逐字时间片，缺失时按行时长对字数均匀插值。 */
+/** 不发音的字符（空格、标点、括号等）：不占演唱时间，避免高亮在标点处停留。 */
+private fun isSilentLyricChar(c: Char): Boolean {
+    if (c.isWhitespace()) return true
+    return when (c) {
+        '，', '。', '、', '；', '：', '？', '！', '…', '—', '–', '～', '·', '•',
+        ',', '.', ';', ':', '?', '!', '~', '-', '_', '/', '\\', '|',
+        '（', '）', '(', ')', '【', '】', '[', ']', '「', '」', '『', '』',
+        '“', '”', '‘', '’', '"', '\'', '《', '》', '〈', '〉', '《', '》', '♪', '♫',
+        -> true
+        else -> false
+    }
+}
+
+/**
+ * 把歌词行展开成逐字时间轴：
+ * - 有 yrc 逐字/逐词时间片时严格按词片时间展开，词片内只对发音字符均分时长，空格/标点瞬时点亮；
+ * - 没有逐字时间时按「有效发音字数」在行时长内插值，不再用 420ms/字的硬截断，
+ *   行时长以到下一行起点为上限，行尾留有长间奏时按字数封顶避免高亮拖得过慢。
+ */
 private fun buildTimedLyrics(lyrics: List<MusicHubKit.LrcLine>): List<TimedLyric> =
     lyrics.mapIndexed { index, line ->
         val text = line.text
         val chars = ArrayList<LyricChar>(text.length)
         if (line.words.isNotEmpty()) {
             for (w in line.words) {
-                val cs = w.text.toList()
-                if (cs.isEmpty()) continue
                 val wStart = w.timeMs
                 val wDur = w.durationMs.coerceAtLeast(1L)
-                val per = wDur / cs.size
-                cs.forEachIndexed { ci, c ->
-                    val s = wStart + per * ci
-                    val e = if (ci == cs.lastIndex) wStart + wDur else s + per
+                val contentCount = w.text.count { !isSilentLyricChar(it) }
+                if (contentCount == 0) {
+                    w.text.forEach { chars.add(LyricChar(it, wStart, wStart)) }
+                    continue
+                }
+                val per = (wDur / contentCount).coerceAtLeast(1L)
+                var sung = 0
+                for (c in w.text) {
+                    if (isSilentLyricChar(c)) {
+                        chars.add(LyricChar(c, wStart + per * sung, wStart + per * sung))
+                        continue
+                    }
+                    val s = wStart + per * sung
+                    val e = if (sung == contentCount - 1) wStart + wDur else s + per
                     chars.add(LyricChar(c, s, e.coerceAtLeast(s + 1)))
+                    sung++
                 }
             }
         } else if (text.isNotEmpty()) {
@@ -1302,12 +1392,26 @@ private fun buildTimedLyrics(lyrics: List<MusicHubKit.LrcLine>): List<TimedLyric
                 val next = lyrics.getOrNull(index + 1)?.timeMs
                 if (next != null && next > lineStart) span = next - lineStart
             }
-            val n = text.length
-            val dur = (if (span > 0L) span else n * 240L).coerceAtMost(maxOf(n * 420L, 1200L))
-            val per = (dur / n).coerceAtLeast(1L)
-            text.forEachIndexed { i, c ->
-                val s = lineStart + per * i
-                chars.add(LyricChar(c, s, s + per))
+            val nEff = text.count { !isSilentLyricChar(it) }
+            if (nEff == 0) {
+                text.forEach { chars.add(LyricChar(it, lineStart, lineStart)) }
+            } else {
+                val dur = when {
+                    span <= 0L -> nEff * 340L
+                    else -> minOf(span, maxOf(nEff * 800L, 1600L))
+                }.coerceAtLeast(nEff.toLong())
+                val per = (dur / nEff).coerceAtLeast(1L)
+                var sung = 0
+                text.forEach { c ->
+                    if (isSilentLyricChar(c)) {
+                        chars.add(LyricChar(c, lineStart + per * sung, lineStart + per * sung))
+                    } else {
+                        val s = lineStart + per * sung
+                        val e = if (sung == nEff - 1) lineStart + dur else s + per
+                        chars.add(LyricChar(c, s, e.coerceAtLeast(s + 1)))
+                        sung++
+                    }
+                }
             }
         }
         TimedLyric(line, chars)
@@ -1330,8 +1434,13 @@ internal fun MusicLyricsOverlay(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onSeekTo: (Long) -> Unit,
+    sharedScope: SharedTransitionScope? = null,
+    animScope: AnimatedVisibilityScope? = null,
 ) {
     val (base, bmp) = rememberBackdrop(cover.ifBlank { song.pic })
+    val coverShared = rememberNpShared(sharedScope, animScope, "np-cover")
+    val titleShared = rememberNpShared(sharedScope, animScope, "np-title")
+    val artistShared = rememberNpShared(sharedScope, animScope, "np-artist")
     val top = vivid(base, 1.0f, 0.66f, 0.20f)
     val mid = vivid(base, 1.0f, 0.36f, 0.10f)
     val bottom = vivid(base, 0.9f, 0.14f, 0.03f)
@@ -1385,7 +1494,7 @@ internal fun MusicLyricsOverlay(
                     )
                 }
                 Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(11.dp)).clickable(onClick = onCollapse),
+                    Modifier.then(coverShared).size(42.dp).clip(RoundedCornerShape(11.dp)).clickable(onClick = onCollapse),
                     contentAlignment = Alignment.Center,
                 ) {
                     HubCover(cover.ifBlank { song.pic }, 42.dp, 11.dp, fallback = base)
@@ -1395,11 +1504,13 @@ internal fun MusicLyricsOverlay(
                     Text(
                         song.name, color = Color.White, fontSize = 16.5.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.then(titleShared),
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         song.artist, color = Color.White.copy(alpha = 0.68f), fontSize = 12.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.then(artistShared),
                     )
                 }
                 Box(

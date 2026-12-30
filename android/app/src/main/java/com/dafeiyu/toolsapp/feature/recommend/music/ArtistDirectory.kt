@@ -207,22 +207,25 @@ internal object ArtistDirectory {
         RAW.trim().lineSequence().mapNotNull { line ->
             val p = line.split("|", limit = 6)
             if (p.size < 6) return@mapNotNull null
+            val primaryId = p[1].toLongOrNull() ?: return@mapNotNull null
             Entry(
-                id = p[1].toLongOrNull() ?: return@mapNotNull null,
+                id = primaryId,
                 name = p[2],
                 category = p[0],
                 pic = p[3],
                 songCount = p[4].toIntOrNull() ?: 0,
-                desc = p[5],
+                desc = ARTIST_BIOS[primaryId] ?: p[5],
             )
         }.toList()
     }
 
     val BY_ID: Map<Long, Entry> by lazy { ALL.associateBy { it.id } }
 
-    /** 首页「热门歌手」展示顺序（贴近暮光首页）。 */
+    /** 离线兜底的热门歌手顺序（按热度整理，联网后会替换为网易云热门歌手榜真实名次）。 */
     val HOT_IDS: List<Long> = listOf(
-        6452L, 3684L, 2116L, 3691L, 6460L, 5346L, 1030001L, 7763L, 9621L, 9272L,
+        6452L, 3684L, 2116L, 7763L, 3691L, 6460L, 9621L, 9272L, 5346L, 6472L,
+        1030001L, 8325L, 7219L, 10559L, 4292L, 5538L, 5771L, 13193L, 11127L, 11564L,
+        8326L, 8926L, 48161L, 32665L, 33184L, 44266L, 46487L, 101988L, 35531L, 38853L,
     )
 
     private val PINYIN_ANCHORS = arrayOf(
@@ -282,7 +285,7 @@ internal object ArtistDirectory {
                         category = o.optString("category").ifBlank { "热门歌手" },
                         pic = o.optString("pic"),
                         songCount = o.optInt("count"),
-                        desc = o.optString("desc"),
+                        desc = ARTIST_BIOS[id] ?: o.optString("desc"),
                     )
                 )
             }
@@ -326,7 +329,7 @@ internal object ArtistDirectory {
                         category = local?.category ?: "热门歌手",
                         pic = pic,
                         songCount = if (music > 0) music else local?.songCount ?: 0,
-                        desc = brief.ifBlank { local?.desc.orEmpty() },
+                        desc = ARTIST_BIOS[id] ?: cleanRemoteDesc(brief, local),
                     )
                 )
             }
@@ -355,14 +358,39 @@ internal object ArtistDirectory {
         return true
     }
 
-    /** 首页「热门歌手」：按真实热度从高到低，过滤掉儿歌 / DJ 串烧类账号。 */
+    /** 首页「热门歌手」：按真实热度从高到低，过滤掉儿歌 / DJ 串烧类账号；离线时用人工热度顺序兜底，绝不按歌曲数排。 */
     fun hot(): List<Entry> {
         val remote = hotList.value
         if (remote.isNotEmpty()) {
             return remote.filterNot { isNoise(it.name) }.take(24)
         }
-        return (HOT_IDS.mapNotNull { BY_ID[it] } + ALL.filter { it.id !in HOT_IDS }.sortedByDescending { it.songCount })
-            .take(24)
+        return HOT_IDS.mapNotNull { BY_ID[it] }.take(24)
+    }
+
+    /** 榜单刷新完成的次数，Composable 读取它可触发重组。 */
+    val hotVersion: Int get() = hotList.value.size
+
+    /** 歌手简介：优先用校对过的精简介绍；远端新歌手用清洗后的 briefDesc，再兜底为分类说明。 */
+    fun bio(e: Entry): String = ARTIST_BIOS[e.id] ?: cleanRemoteDesc(e.desc, null).ifBlank {
+        val label = when (e.category) {
+            "华语男", "日韩男", "欧美男" -> "男歌手"
+            "华语女", "日韩女", "欧美女" -> "女歌手"
+            else -> "演唱组合"
+        }
+        "${e.name}，${e.category.take(2)}${label}。"
+    }
+
+    /** 远端简介清洗：去多余空白、去掉来源里常见的推广尾巴，超长时在句末截断。 */
+    private fun cleanRemoteDesc(raw: String, local: Entry?): String {
+        if (local != null) ARTIST_BIOS[local.id]?.let { return it }
+        var t = raw.replace(Regex("\\s+"), " ").trim()
+            .removePrefix("网易云音乐").removePrefix("：").removePrefix(":").trim()
+        if (t.length > 170) {
+            val cut = t.take(170)
+            val end = cut.indexOfLast { it in "。！？.!?" }
+            t = if (end >= 40) cut.substring(0, end + 1) else cut.trimEnd() + "…"
+        }
+        return t
     }
 
     private fun isNoise(name: String): Boolean {
@@ -383,8 +411,8 @@ internal object ArtistDirectory {
         val base = if (category == "全部") ALL else ALL.filter { it.category == category }
         if (letter != "热") return base.filter { initialOf(it.name) == letter }
         val rank = hotRank()
-        // 「热」按热门榜真实名次排；未上榜的排在后面，再按歌曲数从多到少
-        return if (rank.isEmpty()) base.sortedByDescending { it.songCount }
-        else base.sortedWith(compareBy({ rank[it.id] ?: Int.MAX_VALUE }, { -it.songCount }))
+        // 「热」按热门榜真实名次排；未上榜的保持目录原顺序排在后面，不按歌曲数量排
+        return if (rank.isEmpty()) base
+        else base.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
     }
 }

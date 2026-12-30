@@ -171,6 +171,10 @@ object MusicPlaybackCore {
     var mediaSession: MediaSession? = null
         private set
 
+    /** MediaSession 绑定的虚拟队列播放器：把 App 播放队列暴露给系统媒体胶囊。 */
+    @Volatile
+    private var sessionPlayer: MusicSessionPlayer? = null
+
     // ---- 初始化 ----
 
     fun mainPlayer(): ExoPlayer = players[activePlayer.intValue]
@@ -216,11 +220,13 @@ object MusicPlaybackCore {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (idx != activePlayer.intValue) return
                     playing.value = isPlaying
+                    syncSessionPlayer()
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (idx != activePlayer.intValue) return
                     durationMs.value = pl.duration.coerceAtLeast(0L)
+                    syncSessionPlayer()
                     if (playbackState == Player.STATE_ENDED) {
                         endedTick.intValue++
                         handleEnded()
@@ -291,7 +297,9 @@ object MusicPlaybackCore {
     private fun createSession() {
         val ctx = appContext ?: return
         try {
-            val session = MediaSession.Builder(ctx, mainPlayer()).build()
+            val sp = MusicSessionPlayer()
+            sessionPlayer = sp
+            val session = MediaSession.Builder(ctx, sp).build()
             session.setSessionActivity(sessionActivityIntent())
             mediaSession = session
         } catch (_: Throwable) {
@@ -299,9 +307,24 @@ object MusicPlaybackCore {
         }
     }
 
-    /** 切歌后把 MediaSession 绑定的 player 切到新的主播放器，让系统胶囊同步曲目与状态。 */
+    /** 切歌 / 队列变化后刷新系统媒体视图（虚拟播放列表与当前曲目）。 */
     fun syncSessionPlayer() {
-        runCatching { mediaSession?.player = mainPlayer() }
+        runCatching { sessionPlayer?.refresh() }
+    }
+
+    fun refreshSession() = syncSessionPlayer()
+
+    fun setRepeatMode(one: Boolean) {
+        repeatOne.value = one
+        prefs?.edit()?.putBoolean("repeat_one", one)?.apply()
+        refreshSession()
+    }
+
+    fun setShuffle(enabled: Boolean) {
+        shuffle.value = enabled
+        prefs?.edit()?.putBoolean("shuffle", enabled)?.apply()
+        plannedNextIndex.intValue = -1
+        refreshSession()
     }
 
     /** 开始/继续播放时确保已连接媒体服务：由 media3 负责前台服务 + MediaStyle 通知 + 系统媒体胶囊。 */
@@ -479,6 +502,7 @@ object MusicPlaybackCore {
         activeSource.value = ""
         attempts.intValue = 0
         withRecent(song)
+        syncSessionPlayer()
 
         // 命中预载：直接换到已缓冲好的那一路播放器，立刻出声
         val hitSlot = preloadedSlotFor(index, list, qualityCode, only)
@@ -522,9 +546,11 @@ object MusicPlaybackCore {
             runCatching { oldPlayer.seekTo(0L) }
         }
         resolving.value = true
+        syncSessionPlayer()
         val resolved = withContext(Dispatchers.IO) { MusicHubKit.resolveFast(song, qualityCode, only) }
         if (token != playToken) return
         resolving.value = false
+        syncSessionPlayer()
         if (resolved == null) {
             toast(MusicHubKit.RESOLVE_FAIL)
             return
@@ -589,11 +615,13 @@ object MusicPlaybackCore {
 
     fun seekTo(ms: Long) {
         runCatching { mainPlayer().seekTo(ms.coerceAtLeast(0L)) }
+        syncSessionPlayer()
     }
 
     fun setSpeed(s: Float) {
         speed.value = s
         players.forEach { runCatching { it.setPlaybackSpeed(s) } }
+        syncSessionPlayer()
     }
 
     /** 搜索关键词后从第 index 首开始播放（首页歌单大卡用）。 */
@@ -620,6 +648,7 @@ object MusicPlaybackCore {
         mediaController = null
         runCatching { mediaSession?.release() }
         mediaSession = null
+        sessionPlayer = null
         _players?.forEach { runCatching { it.release() } }
         _players = null
     }
