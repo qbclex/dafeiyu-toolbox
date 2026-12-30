@@ -45,6 +45,6 @@
 ## 安装包
 - 版本号：1.12.16（versionCode 68）
 - 文件：`dafeiyu-toolbox-1.12.16.apk`
-- 大小：27,331,699 字节（约 26.1 MB）
-- SHA-256：`f4e4af55627e3ecd5e677b2b288d5405ffd7f3888aeaebedd34aedc0dd33ead3`
+- 大小：27,326,623 字节（约 26.1 MB）
+- SHA-256：`3a56db5c80d8eaadbe14c3d339347eb338cab9800233a17086e51ce41c8e8f37`
 - 签名：`Dafeiyu Toolbox`，安装包由 release 签名构建；与旧版非同签名时需先卸载再安装，卸载前注意备份。
