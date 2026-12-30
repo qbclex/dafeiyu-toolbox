@@ -221,11 +221,11 @@ internal object ArtistDirectory {
 
     val BY_ID: Map<Long, Entry> by lazy { ALL.associateBy { it.id } }
 
-    /** 离线兜底的热门歌手顺序（按热度整理，联网后会替换为网易云热门歌手榜真实名次）。 */
+    /** 离线兜底的热门歌手顺序（按主流热度整理，联网后替换为 QQ 音乐歌手榜真实顺序）。 */
     val HOT_IDS: List<Long> = listOf(
-        6452L, 3684L, 2116L, 7763L, 3691L, 6460L, 9621L, 9272L, 5346L, 6472L,
-        1030001L, 8325L, 7219L, 10559L, 4292L, 5538L, 5771L, 13193L, 11127L, 11564L,
-        8326L, 8926L, 48161L, 32665L, 33184L, 44266L, 46487L, 101988L, 35531L, 38853L,
+        5781L, 6452L, 2116L, 3684L, 4292L, 827728L, 5771L, 7763L, 6472L, 861777L,
+        6460L, 5346L, 1024308L, 3685L, 9621L, 13193L, 12707L, 11127L, 11564L, 12081L,
+        5538L, 1030001L, 3691L, 8325L, 7219L, 10559L, 8926L, 8326L, 35531L, 44266L,
     )
 
     private val PINYIN_ANCHORS = arrayOf(
@@ -254,9 +254,12 @@ internal object ArtistDirectory {
     // ------------------------------------------------------------ 热门榜（真实热度顺序）
 
     private const val HOT_PREFS = "artist_hot_chart"
-    private const val HOT_KEY = "list"
-    private const val HOT_STAMP = "stamp"
-    private const val HOT_URL = "https://music.163.com/api/artist/list?limit=100&offset=0"
+    private const val HOT_KEY = "list_v2"
+    private const val HOT_STAMP = "stamp_v2"
+    private const val QQ_HOT_URL =
+        "https://c.y.qq.com/v8/fcg-bin/v8.fcg?channel=singer&page=list&key=all_all_all&pagesize=100&pagenum=1&hostUin=0&format=json&inCharset=utf8&outCharset=utf-8&notice=0&platform=yqq.json&needNewCode=0"
+    private const val NETEASE_TOP_URL = "https://music.163.com/api/artist/list?limit=100&offset=0"
+    private const val NETEASE_SEARCH_URL = "https://music.163.com/api/search/get?s=%s&type=100&limit=3"
     private const val HOT_TTL_MS = 12 * 3600 * 1000L
 
     /** 榜单结果（按真实名次排好序）；Compose 读取后会在榜单刷新时自动重组。 */
@@ -302,52 +305,132 @@ internal object ArtistDirectory {
         return hotList.value.isEmpty() || System.currentTimeMillis() - hotStamp.value > HOT_TTL_MS
     }
 
-    /** 拉取网易云热门歌手总榜（真实热度顺序），失败保留旧缓存 / 内置兜底。 */
-    fun refresh(context: Context): Boolean {
+    private data class NetArtist(val id: Long, val name: String, val pic: String, val brief: String, val count: Int)
+
+    /** 名称归一：去掉括号里的补充说明（如「BIGBANG (빅뱅)」），只保留字母/数字并转小写，便于跨平台匹配同一歌手。 */
+    private fun normName(raw: String): String {
+        val core = raw.replace(Regex("[（(\\[【].*?[)）\\]】]"), " ")
+        return core.filter { it.isLetterOrDigit() }.lowercase()
+    }
+
+    /** QQ 音乐歌手页「全部歌手」官方榜单顺序（按平台统计的真实热度排列）。 */
+    private fun fetchQqHotNames(): List<String> {
         val body = NewsNet.get(
-            HOT_URL,
+            QQ_HOT_URL,
+            headers = mapOf("Referer" to "https://y.qq.com/"),
+            readTimeoutMs = 8_000,
+        ).getOrNull() ?: return emptyList()
+        return runCatching {
+            val arr = JSONObject(body).optJSONObject("data")?.optJSONArray("list") ?: return@runCatching emptyList<String>()
+            val out = ArrayList<String>(arr.length())
+            for (i in 0 until arr.length()) {
+                val n = arr.optJSONObject(i)?.optString("Fsinger_name").orEmpty().trim()
+                if (n.isNotEmpty() && n !in out) out.add(n)
+            }
+            out
+        }.getOrElse { emptyList() }
+    }
+
+    /** 网易云热门歌手池：用来把 QQ 榜单里的名字映射到网易云歌手（拿到头像、歌曲数、简介）。 */
+    private fun fetchNeteaseTop(): List<NetArtist> {
+        val body = NewsNet.get(
+            NETEASE_TOP_URL,
             headers = mapOf("Referer" to "https://music.163.com/"),
             readTimeoutMs = 8_000,
-        ).getOrNull() ?: return false
-        val parsed = runCatching {
-            val arr = JSONObject(body).optJSONArray("artists") ?: return@runCatching emptyList<Entry>()
-            val out = ArrayList<Entry>(arr.length())
+        ).getOrNull() ?: return emptyList()
+        return runCatching {
+            val arr = JSONObject(body).optJSONArray("artists") ?: return@runCatching emptyList<NetArtist>()
+            val out = ArrayList<NetArtist>(arr.length())
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
                 val id = o.optLong("id")
                 val name = o.optString("name").trim()
                 if (id <= 0L || name.isEmpty()) continue
-                val local = BY_ID[id]
-                val pic = o.optString("picUrl").ifBlank { o.optString("img1v1Url") }
-                    .ifBlank { local?.pic.orEmpty() }.replace("http://", "https://")
-                val brief = o.optString("briefDesc").trim()
-                val music = o.optInt("musicSize", 0)
-                out.add(
-                    Entry(
-                        id = id,
-                        name = name,
-                        category = local?.category ?: "热门歌手",
-                        pic = pic,
-                        songCount = if (music > 0) music else local?.songCount ?: 0,
-                        desc = ARTIST_BIOS[id] ?: cleanRemoteDesc(brief, local),
-                    )
-                )
+                val pic = o.optString("picUrl").ifBlank { o.optString("img1v1Url") }.replace("http://", "https://")
+                val brief = if (o.isNull("briefDesc")) "" else o.optString("briefDesc").trim()
+                out.add(NetArtist(id, name, pic, brief, o.optInt("musicSize", 0)))
             }
             out
         }.getOrElse { emptyList() }
-        if (parsed.isEmpty()) return false
-        hotList.value = parsed
+    }
+
+    private fun toEntry(a: NetArtist): Entry {
+        val local = BY_ID[a.id]
+        return Entry(
+            id = a.id,
+            name = local?.name ?: a.name,
+            category = local?.category ?: "热门歌手",
+            pic = a.pic.ifBlank { local?.pic.orEmpty() },
+            songCount = if (a.count > 0) a.count else local?.songCount ?: 0,
+            desc = ARTIST_BIOS[a.id] ?: cleanRemoteDesc(a.brief, null),
+        )
+    }
+
+    /** 把榜单里的歌手名解析成完整歌手条目：本地目录 → 网易云热门池 → 按名字搜索网易云歌手。 */
+    private fun resolveArtist(rawName: String, pool: List<NetArtist>): Entry? {
+        val raw = rawName.trim()
+        if (raw.isEmpty()) return null
+        val nk = normName(raw)
+        if (nk.isEmpty()) return null
+        val local = ALL.firstOrNull { normName(it.name) == nk }
+        if (local != null) return local
+        val fromPool = pool.firstOrNull { normName(it.name) == nk }
+            ?: pool.firstOrNull {
+                val n = normName(it.name)
+                n.length >= 2 && (n.contains(nk) || nk.contains(n))
+            }
+        if (fromPool != null) return toEntry(fromPool)
+        val kw = raw.replace(Regex("[（(\\[【].*?[)）\\]】]"), " ").trim()
+        val body = NewsNet.get(
+            NETEASE_SEARCH_URL.format(java.net.URLEncoder.encode(kw, "UTF-8")),
+            headers = mapOf("Referer" to "https://music.163.com/"),
+            readTimeoutMs = 6_000,
+        ).getOrNull() ?: return null
+        val arr = runCatching {
+            JSONObject(body).optJSONObject("result")?.optJSONArray("artists")
+        }.getOrNull() ?: return null
+        var best: NetArtist? = null
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val id = o.optLong("id")
+            val name = o.optString("name").trim()
+            if (id <= 0L || name.isEmpty()) continue
+            val n = normName(name)
+            if (n == nk || (n.length >= 2 && (n.contains(nk) || nk.contains(n)))) {
+                val pic = o.optString("picUrl").ifBlank { o.optString("img1v1Url") }.replace("http://", "https://")
+                val brief = if (o.isNull("briefDesc")) "" else o.optString("briefDesc").trim()
+                best = NetArtist(id, name, pic, brief, o.optInt("musicSize", 0))
+                if (n == nk) break
+            }
+        }
+        return best?.let { toEntry(it) }
+    }
+
+    /** 拉取 QQ 音乐热门歌手榜（真实热度顺序），逐一把歌手映射到网易云资料；失败保留旧缓存 / 内置兜底。 */
+    fun refresh(context: Context): Boolean {
+        val names = fetchQqHotNames()
+        if (names.isEmpty()) return false
+        val pool = fetchNeteaseTop()
+        val out = ArrayList<Entry>(names.size)
+        val seen = HashSet<Long>()
+        for (name in names.take(60)) {
+            val e = runCatching { resolveArtist(name, pool) }.getOrNull() ?: continue
+            if (isNoise(e.name) || !seen.add(e.id)) continue
+            out.add(e)
+        }
+        if (out.size < 6) return false
+        hotList.value = out
         hotStamp.value = System.currentTimeMillis()
         runCatching {
             val arr = JSONArray()
-            parsed.forEach { e ->
+            out.forEach { e ->
                 arr.put(JSONObject().apply {
                     put("id", e.id)
                     put("name", e.name)
                     put("category", e.category)
                     put("pic", e.pic)
                     put("count", e.songCount)
-                    put("desc", if (e.desc.length > 240) e.desc.take(240) else e.desc)
+                    put("desc", if (e.desc.length > 360) e.desc.take(360) else e.desc)
                 })
             }
             context.applicationContext.getSharedPreferences(HOT_PREFS, 0).edit()
@@ -358,7 +441,7 @@ internal object ArtistDirectory {
         return true
     }
 
-    /** 首页「热门歌手」：按真实热度从高到低，过滤掉儿歌 / DJ 串烧类账号；离线时用人工热度顺序兜底，绝不按歌曲数排。 */
+    /** 首页「热门歌手」：按 QQ 音乐歌手榜的真实热度从高到低，过滤掉儿歌 / DJ 串烧类账号；离线时用内置热度顺序兜底，绝不按歌曲数排。 */
     fun hot(): List<Entry> {
         val remote = hotList.value
         if (remote.isNotEmpty()) {
@@ -370,14 +453,16 @@ internal object ArtistDirectory {
     /** 榜单刷新完成的次数，Composable 读取它可触发重组。 */
     val hotVersion: Int get() = hotList.value.size
 
-    /** 歌手简介：优先用校对过的精简介绍；远端新歌手用清洗后的 briefDesc，再兜底为分类说明。 */
+    /** 歌手简介：优先用校对过的内置介绍；远端新歌手用清洗后的 briefDesc，再兜底为分类说明。 */
     fun bio(e: Entry): String = ARTIST_BIOS[e.id] ?: cleanRemoteDesc(e.desc, null).ifBlank {
         val label = when (e.category) {
             "华语男", "日韩男", "欧美男" -> "男歌手"
             "华语女", "日韩女", "欧美女" -> "女歌手"
+            "华语组合", "日韩组合", "欧美组合" -> "演唱组合"
+            "热门歌手" -> "歌手"
             else -> "演唱组合"
         }
-        "${e.name}，${e.category.take(2)}${label}。"
+        "${e.name}，${label}，热门歌曲与代表作可在下方列表播放。"
     }
 
     /** 远端简介清洗：去多余空白、去掉来源里常见的推广尾巴，超长时在句末截断。 */
@@ -385,10 +470,10 @@ internal object ArtistDirectory {
         if (local != null) ARTIST_BIOS[local.id]?.let { return it }
         var t = raw.replace(Regex("\\s+"), " ").trim()
             .removePrefix("网易云音乐").removePrefix("：").removePrefix(":").trim()
-        if (t.length > 170) {
-            val cut = t.take(170)
+        if (t.length > 220) {
+            val cut = t.take(220)
             val end = cut.indexOfLast { it in "。！？.!?" }
-            t = if (end >= 40) cut.substring(0, end + 1) else cut.trimEnd() + "…"
+            t = if (end >= 60) cut.substring(0, end + 1) else cut.trimEnd() + "…"
         }
         return t
     }

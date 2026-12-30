@@ -25,11 +25,14 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -106,6 +109,8 @@ fun MusicFloatingWindow(
         if (closedFor.isNotEmpty() && closedFor != songKey) closedFor = ""
     }
     if (closedFor == songKey) return
+    // 关闭按钮弹出确认框：彻底关闭音乐，或只隐藏悬浮窗继续播放
+    var showCloseDialog by remember { mutableStateOf(false) }
 
     val openPlayer by rememberUpdatedState(onOpenPlayer)
     val coverUrl = coverPic.ifBlank { current.pic }
@@ -116,7 +121,7 @@ fun MusicFloatingWindow(
         val maxH = constraints.maxHeight
         val edge = with(density) { 10.dp.roundToPx() }
         val bubblePx = with(density) { 58.dp.roundToPx() }
-        val cardW = with(density) { 264.dp.roundToPx() }
+        val cardW = with(density) { 300.dp.roundToPx() }
         val cardH = with(density) { 66.dp.roundToPx() }
         val itemW = if (expanded) cardW else bubblePx
         val itemH = if (expanded) cardH else bubblePx
@@ -255,7 +260,7 @@ fun MusicFloatingWindow(
             Surface(
                 modifier = Modifier
                     .offset { IntOffset(x, y) }
-                    .width(264.dp)
+                    .width(300.dp)
                     .height(66.dp)
                     .shadow(10.dp, RoundedCornerShape(22.dp), clip = false)
                     .then(dragModifier(tapOnRelease = null))
@@ -321,6 +326,17 @@ fun MusicFloatingWindow(
                             }
                         }
                         IconButton(
+                            onClick = { MusicPlaybackCore.playPrev() },
+                            modifier = Modifier.size(34.dp).semantics { contentDescription = "上一首" },
+                        ) {
+                            Icon(
+                                Icons.Rounded.SkipPrevious,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(21.dp),
+                            )
+                        }
+                        IconButton(
                             onClick = { MusicPlaybackCore.togglePlay() },
                             modifier = Modifier.size(36.dp).semantics { contentDescription = if (playing) "暂停" else "播放" },
                         ) {
@@ -333,19 +349,19 @@ fun MusicFloatingWindow(
                         }
                         IconButton(
                             onClick = { MusicPlaybackCore.playNext() },
-                            modifier = Modifier.size(36.dp).semantics { contentDescription = "下一首" },
+                            modifier = Modifier.size(34.dp).semantics { contentDescription = "下一首" },
                         ) {
                             Icon(
                                 Icons.Rounded.SkipNext,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(21.dp),
                             )
                         }
                         IconButton(
                             onClick = {
-                                closedFor = songKey
                                 Feedback.tap(context)
+                                showCloseDialog = true
                             },
                             modifier = Modifier.size(30.dp).semantics { contentDescription = "关闭悬浮窗" },
                         ) {
@@ -373,5 +389,34 @@ fun MusicFloatingWindow(
                 }
             }
         }
+    }
+
+    if (showCloseDialog) {
+        AlertDialog(
+            onDismissRequest = { showCloseDialog = false },
+            title = { Text("关闭音乐？", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "「关闭音乐」会停止播放并收起悬浮窗；「仅隐藏悬浮窗」只隐藏这个悬浮球，音乐继续播放，切歌后会再次出现。",
+                    fontSize = 13.5.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCloseDialog = false
+                    closedFor = songKey
+                    MusicPlaybackCore.stopPlayback()
+                }) { Text("关闭音乐") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        showCloseDialog = false
+                        closedFor = songKey
+                    }) { Text("仅隐藏悬浮窗") }
+                    TextButton(onClick = { showCloseDialog = false }) { Text("取消") }
+                }
+            },
+        )
     }
 }

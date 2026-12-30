@@ -82,6 +82,8 @@ internal object MusicDownloader {
             } else {
                 saveToPublicDir(context, finalFile, displayName, total) { _, _ -> }
             }
+            // 同目录写一份同名 .lrc 歌词文件：系统音乐/第三方播放器普遍能识别同名歌词
+            runCatching { saveLrcSidecar(context, displayName, useTags.lyrics) }
             return "${Environment.DIRECTORY_MUSIC}/$DIR_NAME/$displayName"
         } finally {
             runCatching { tmp.delete() }
@@ -120,6 +122,48 @@ internal object MusicDownloader {
             }
         } finally {
             conn.disconnect()
+        }
+    }
+
+    /** 在音频同目录写入同名 .lrc 歌词（UTF-8），覆盖旧文件；部分机型拒绝 Music 目录写非媒体文件时退回直接写盘。 */
+    private fun saveLrcSidecar(context: Context, displayName: String, lyrics: String) {
+        if (lyrics.isBlank()) return
+        val base = displayName.substringBeforeLast('.')
+        if (base.isBlank()) return
+        val lrcName = "$base.lrc"
+        val rel = Environment.DIRECTORY_MUSIC + "/" + DIR_NAME
+        val bytes = lyrics.toByteArray(Charsets.UTF_8)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val saved = runCatching {
+                val resolver = context.contentResolver
+                val collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+                resolver.delete(
+                    collection,
+                    "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+                    arrayOf(lrcName, "$rel/"),
+                )
+                resolver.delete(
+                    collection,
+                    "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+                    arrayOf(lrcName, rel),
+                )
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, lrcName)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(collection, values) ?: return@runCatching false
+                resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw IOException("无法写入歌词")
+                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                true
+            }.getOrDefault(false)
+            if (saved) return
+        }
+        runCatching {
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), DIR_NAME)
+            if (!dir.exists() && !dir.mkdirs()) return@runCatching
+            File(dir, lrcName).writeBytes(bytes)
         }
     }
 

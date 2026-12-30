@@ -25,8 +25,8 @@ android {
         applicationId = "com.dafeiyu.toolbox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 67
-        versionName = "1.12.15"
+        versionCode = 68
+        versionName = "1.12.16"
         // 展示版跳过 GitHub 点星门槛；正式包保持原逻辑
         buildConfigField("boolean", "STAR_GATE_ENABLED", "true")
         // FongMi QuickJS 只出 arm64-v8a / armeabi-v7a，x86_64 模拟器走 arm64 转译

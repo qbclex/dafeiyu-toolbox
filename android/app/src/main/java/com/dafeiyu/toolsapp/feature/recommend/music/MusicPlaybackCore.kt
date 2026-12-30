@@ -618,6 +618,17 @@ object MusicPlaybackCore {
         syncSessionPlayer()
     }
 
+    /** 停止播放：暂停、回到开头并清空位置（悬浮窗「关闭音乐」等场景使用）。 */
+    fun stopPlayback() {
+        preloadJob?.cancel()
+        switchJob?.cancel()
+        runCatching { mainPlayer().pause() }
+        runCatching { mainPlayer().seekTo(0L) }
+        positionMs.longValue = 0L
+        playing.value = false
+        syncSessionPlayer()
+    }
+
     fun setSpeed(s: Float) {
         speed.value = s
         players.forEach { runCatching { it.setPlaybackSpeed(s) } }

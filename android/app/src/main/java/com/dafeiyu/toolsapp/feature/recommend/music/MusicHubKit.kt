@@ -337,7 +337,7 @@ object MusicHubKit {
 
     private val LRC_STAMP = Regex("\\[(\\d{1,2}):(\\d{1,2})(?:[.:](\\d{1,3}))?]")
     private val YRC_LINE = Regex("^\\[(\\d+),(\\d+)](.*)$")
-    private val YRC_WORD = Regex("\\((\\d+),(\\d+)(?:,[-\\d]+)?\\)([^(]*)")
+    private val YRC_MARK = Regex("\\((\\d+),(\\d+)(?:,[-\\d]+)?\\)")
 
     /** 歌词正文里混入的署名/版权行（作词、作曲、编曲、制作人、词版权管理方等），不属于演唱内容。 */
     private val CREDIT_ROLE = "(?:作词|作曲|编曲|编曲人|编曲制作|填词|谱曲|词曲|制作人|联合制作人|音乐制作人|执行制作人|音乐制作|制作公司|制作统筹|制作|监制|总监制|音乐总监|混音|混音师|混音工程师|混音室|母带|母带工程师|母带处理|母带室|录音|录音师|录音工程师|录音棚|录音室|配唱|配唱制作人|人声编辑|人声|音频编辑|后期|后期制作|和声|和声编写|和声演唱|弦乐|弦乐编写|小提琴|中提琴|大提琴|钢琴|吉他|吉他手|贝斯|贝斯手|鼓|鼓手|打击乐|键盘|合成器|口琴|二胡|古筝|笛子|箫|出品人|出品方|出品公司|出品|发行公司|发行|企划|策划|统筹|项目统筹|宣发|宣传|营销|推广|封面设计|封面|设计|视觉|摄影|导演|MV导演|MV|经纪|艺人统筹|词版权管理方|曲版权管理方|版权管理方|词版权|曲版权|版权方|版权|OP|SP|A&R|词|曲)"
@@ -347,6 +347,7 @@ object MusicHubKit {
         RegexOption.IGNORE_CASE,
     )
     private val CREDIT_EXACT = Regex("^\\s*" + CREDIT_ROLE + "\\s*$")
+    private val CREDIT_ANY = Regex(CREDIT_ROLE)
     private val CREDIT_NOTE = Regex("^\\s*(?:未经(?:许可|授权)|本歌曲(?:版权|著作权)|版权归).{0,40}$")
 
     /** 是否是署名/版权类说明行。 */
@@ -357,6 +358,12 @@ object MusicHubKit {
         if (CREDIT_BY.containsMatchIn(t)) return true
         if (CREDIT_EXACT.matches(t)) return true
         if (CREDIT_NOTE.containsMatchIn(t)) return true
+        // 「视觉设计：…」「营销企划：…」「联合出品：…」等组合署名（冒号前缀里含有职能词）
+        val ci = t.indexOfFirst { it == '：' || it == ':' }
+        if (ci in 1..10) {
+            val pre = t.substring(0, ci).trim()
+            if (pre.isNotEmpty() && CREDIT_ANY.containsMatchIn(pre)) return true
+        }
         // 「词版权管理方：北京梦织音…」「曲版权管理方：…」等长说明（冒号可能为全角或半角）
         return t.length <= 48 && (t.contains("版权管理方") || t.contains("词版权") || t.contains("曲版权"))
     }
@@ -400,11 +407,14 @@ object MusicHubKit {
                 val start = m.groupValues[1].toLongOrNull() ?: continue
                 val dur = m.groupValues[2].toLongOrNull() ?: 0L
                 val body = m.groupValues[3]
-                val words = ArrayList<LrcWord>()
-                for (wm in YRC_WORD.findAll(body)) {
-                    val ws = wm.groupValues[1].toLongOrNull() ?: continue
-                    val wd = wm.groupValues[2].toLongOrNull() ?: 0L
-                    val wt = wm.groupValues[3]
+                val marks = YRC_MARK.findAll(body).toList()
+                val words = ArrayList<LrcWord>(marks.size)
+                for (i in marks.indices) {
+                    val mk = marks[i]
+                    val ws = mk.groupValues[1].toLongOrNull() ?: continue
+                    val wd = mk.groupValues[2].toLongOrNull() ?: 0L
+                    val end = if (i + 1 < marks.size) marks[i + 1].range.first else body.length
+                    val wt = body.substring(mk.range.last + 1, end)
                     if (wt.isNotEmpty()) words.add(LrcWord(ws, wd, wt))
                 }
                 if (words.isNotEmpty()) {
@@ -448,7 +458,14 @@ object MusicHubKit {
         return out.sortedBy { it.timeMs }
     }
 
-    /** 取歌词：优先网易云新版歌词接口（带 yrc 逐字时间轴），再退回旧接口与旧聚合接口；失败返回空（不影响播放）。 */
+    /** 只有行级歌词（没有逐字时间）时，尝试从酷狗 KRC / QQ QRC 补上真实逐字时间轴；失败则原样返回。 */
+    private fun withWordFallback(song: Song, base: List<LrcLine>): List<LrcLine> {
+        if (base.isEmpty() || base.any { it.words.isNotEmpty() }) return base
+        val timed = runCatching { WordLyricSource.fetch(song, base) }.getOrNull()
+        return if (!timed.isNullOrEmpty()) timed else base
+    }
+
+    /** 取歌词：优先网易云新版歌词接口（带 yrc 逐字时间轴）；没有 yrc 时用酷狗 KRC / QQ QRC 补逐字时间；再退回旧接口与旧聚合接口；失败返回空（不影响播放）。 */
     fun findLyrics(song: Song): List<LrcLine> {
         if (song.rid <= 0L && song.lyricId.isBlank()) return emptyList()
         lrcCache[song.rid]?.let { return it }
@@ -466,7 +483,7 @@ object MusicHubKit {
                 val lrcText = root?.optJSONObject("lrc")?.optString("lyric").orEmpty()
                 val fromYrc = if (yrcText.isNotBlank()) parseYrc(yrcText) else emptyList()
                 val parsed = if (fromYrc.isNotEmpty()) fromYrc else parseLrc(lrcText)
-                if (parsed.isNotEmpty()) lines = parsed
+                if (parsed.isNotEmpty()) lines = withWordFallback(song, parsed)
             }
         }
         if (lines.isNotEmpty()) {
@@ -478,7 +495,7 @@ object MusicHubKit {
             val text = runCatching {
                 JSONObject(body).optJSONObject("lrc")?.optString("lyric").orEmpty()
             }.getOrDefault("")
-            val parsed = parseLrc(text)
+            val parsed = withWordFallback(song, parseLrc(text))
             if (parsed.isNotEmpty()) lines = parsed
         }
         if (lines.isNotEmpty()) {
@@ -491,7 +508,7 @@ object MusicHubKit {
             val text = runCatching {
                 JSONObject(body).optString("lyric").ifBlank { JSONObject(body).optString("tlyric") }
             }.getOrDefault("")
-            val parsed = parseLrc(text)
+            val parsed = withWordFallback(song, parseLrc(text))
             if (parsed.isNotEmpty()) {
                 lrcCache[song.rid] = parsed
                 lines = parsed

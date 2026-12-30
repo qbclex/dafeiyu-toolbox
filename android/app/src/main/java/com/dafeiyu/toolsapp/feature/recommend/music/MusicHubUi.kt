@@ -1315,7 +1315,7 @@ internal fun MusicPlayerOverlay(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     PlayerDockItem(Icons.Rounded.Lyrics, "歌词", Modifier.weight(1f), onClick = onLyrics)
-                    PlayerDockItem(Icons.Rounded.Mic, "卡拉OK", Modifier.weight(1f), onClick = onKaraoke)
+                    PlayerDockItem(Icons.Rounded.Mic, "跟唱", Modifier.weight(1f), onClick = onKaraoke)
                     PlayerDockItem(
                         Icons.Rounded.Bedtime, if (sleepLabel.isBlank()) "定时" else "定时 $sleepLabel",
                         Modifier.weight(1f), onClick = onSleepTimer,
@@ -1482,7 +1482,7 @@ internal fun MusicLyricsOverlay(
             ),
         )
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            // 顶部：返回 + 小封面 + 歌名/歌手 + 卡拉OK + 收藏
+            // 顶部：返回 + 小封面 + 歌名/歌手 + 跟唱模式 + 收藏
             Row(
                 Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1520,7 +1520,7 @@ internal fun MusicLyricsOverlay(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Rounded.Mic, contentDescription = if (karaoke) "退出卡拉 OK" else "切换卡拉 OK",
+                        Icons.Rounded.Mic, contentDescription = if (karaoke) "退出跟唱模式" else "开启跟唱模式",
                         tint = if (karaoke) HubColors.Peach else Color.White.copy(alpha = 0.88f),
                         modifier = Modifier.size(21.dp),
                     )
@@ -1541,7 +1541,7 @@ internal fun MusicLyricsOverlay(
                         .background(HubColors.Peach.copy(alpha = 0.20f)).padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        "卡拉 OK · 逐字跟唱 · 点击歌词可跳转", color = HubColors.Peach,
+                        "跟唱模式 · 当前行放大 / 逐字高亮 · 点击歌词可跳转", color = HubColors.Peach,
                         fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
                     )
                 }

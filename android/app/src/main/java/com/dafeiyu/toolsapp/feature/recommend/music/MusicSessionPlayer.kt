@@ -122,11 +122,6 @@ internal class MusicSessionPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         val core = MusicPlaybackCore
-        android.util.Log.d(
-            "MusicSessionDbg",
-            "handleSetPlayWhenReady($playWhenReady) playing=${core.playing.value} idx=${core.queueIndex.intValue} song=${core.nowSong.value?.name}",
-            Throwable("trace"),
-        )
         if (core.nowSong.value != null) {
             val playing = core.playing.value || runCatching { core.mainPlayer().playWhenReady }.getOrDefault(false)
             if (playWhenReady != playing) core.togglePlay()
@@ -139,7 +134,6 @@ internal class MusicSessionPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleStop(): ListenableFuture<*> {
         val core = MusicPlaybackCore
-        android.util.Log.d("MusicSessionDbg", "handleStop() song=${core.nowSong.value?.name}", Throwable("trace"))
         runCatching { core.mainPlayer().pause() }
         core.refreshSession()
         return Futures.immediateVoidFuture()
