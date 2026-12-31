@@ -8,7 +8,7 @@
 
 - Android 工具箱：205 个工具 / 20 个分类，**无登录、离线优先**。Kotlin + Jetpack Compose + Material3（AGP 9.2.1 / Gradle 9.8.2 / compileSdk 37 / minSdk 26 / targetSdk 36 / media3 1.11.0）。
 - 应用 ID `com.dafeiyu.toolbox`，代码包 `com.dafeiyu.toolsapp`，主源码在 `android/app/src/main/java/com/dafeiyu/toolsapp/`。
-- 工作目录就是当前仓库根（纯 ASCII 路径，**不要移动或改名**）；版本号在 `android/app/build.gradle.kts`（当前 1.12.16 / versionCode 68）。
+- 工作目录（WSL 内）：`~/projects/dafeiyu_toolbox`（纯 ASCII 路径，**不要移动或改名**；Windows 原目录 `C:\Users\qbcle\Desktop\dafeiyu_toolbox` 只作备份，`archive/` 4.2GB 归档留在 Windows 那份，不在 WSL 里）；版本号在 `android/app/build.gradle.kts`（当前 1.12.16 / versionCode 68）。
 
 ## 硬性红线
 
@@ -22,16 +22,22 @@
 8. 改动前如果方案不唯一/代价大，先给用户方案再动手。
 9. **目录约定**：保持仓库根整洁，临时探测/截图放 `work/`（结构见 `work/README.md`），过时文件移入 `archive/`（清单见 `archive/README.md`，本地不入库），不要散落在根目录。`android/app/build`、`android/.gradle` 已清理，首次构建会自动重建（多花几分钟）。
 
-## 常用命令（Windows PowerShell，在 `android` 目录）
+## 常用命令（WSL，在 `~/projects/dafeiyu_toolbox/android` 目录）
 
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
-.\gradlew.bat --no-daemon :app:compileDebugKotlin    # 快速编译检查
-.\gradlew.bat --no-daemon :app:assembleDebug         # 模拟器实测包
-.\gradlew.bat --no-daemon :app:assembleRelease       # 发布包 -> app\build\outputs\apk\release\app-release.apk
+环境已用 `work/wsl-setup.sh` 配好：JDK 21、Linux 版 Android SDK 在 `~/Android/Sdk`、`android/local.properties` 已指向它，环境变量写在 `~/.bashrc`。若 `java -version` 不是 21 或 `adb` 找不到，先 `source ~/.bashrc`（JDK 路径可用 `echo $JAVA_HOME` 查看）。
+
+```bash
+cd ~/projects/dafeiyu_toolbox/android
+./gradlew --no-daemon :app:compileDebugKotlin    # 快速编译检查
+./gradlew --no-daemon :app:assembleDebug         # 模拟器实测包
+./gradlew --no-daemon :app:assembleRelease       # 发布包 -> app/build/outputs/apk/release/app-release.apk
 ```
 
-- adb：`$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`（装模拟器/真机、截图、`start_route` 深链、`logcat -b crash` 见 `HANDOVER.md` 第 3 节）。
-- 本机 Emulator：`emulator -avd Medium_Phone_API_37.0 -no-snapshot-load -no-boot-anim -dns-server 223.5.5.5,119.29.29.29,8.8.8.8 -gpu swiftshader_indirect`；测完 `adb -s emulator-5554 emu kill`。
-- 界面自动化抓取脚本：`work/_le/dump_ui.py`（dump + 截图 + 打印节点），坐标与文案可据此定位。
+- adb：直接敲 `adb`（`~/.local/bin/adb` 包装的是 **Windows 的 `adb.exe`**，控制的是 Windows 上的模拟器）；装包、截图、`start_route` 深链、`logcat -b crash` 用法见 `HANDOVER.md` 第 3 节。
+- 模拟器仍在 Windows 上：从 WSL 用下面命令启动（后台）；等 `adb wait-for-device` + `adb -s emulator-5554 shell getprop sys.boot_completed` 返回 1；测完 `adb -s emulator-5554 emu kill`。
+  ```bash
+  powershell.exe -NoProfile -Command "Start-Process 'C:\Users\qbcle\AppData\Local\Android\Sdk\emulator\emulator.exe' -ArgumentList '-avd Medium_Phone_API_37.0 -no-snapshot-load -no-boot-anim -dns-server 223.5.5.5,119.29.29.29,8.8.8.8 -gpu swiftshader_indirect'"
+  ```
+- 界面自动化抓取脚本：`python3 work/_le/dump_ui.py work/_le/<name>`（找不到 `adb` 时会自动用 Windows 的 `adb.exe`）。
+- git / gh：WSL 里已登录 `qbclex`（`repo`/`workflow` scope），并且同步了 Windows 根证书，`git push`、`gh release` 直接可用；若遇 502/超时，再 `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy` 并给 git 加 `-c http.proxy= -c https.proxy=`。
 - 发版/歌词/音乐模块的细则分别在 `.agents/rules/release.md`、`.agents/rules/music.md`（按需自动加载）。
